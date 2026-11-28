@@ -1,10 +1,11 @@
 import * as Phaser from "phaser";
 import { GameScene } from "./scenes/GameScene.js";
 import { EndScene } from "./scenes/EndScene.js";
+import { SIZE } from "./config.js";
 const config = {
   type: Phaser.AUTO,
-  width: 800,
-  height: 450,
+  width: SIZE.width,
+  height: SIZE.height,
   backgroundColor: "#f4efe6",
   scale: {
     mode: Phaser.Scale.ENVELOP,

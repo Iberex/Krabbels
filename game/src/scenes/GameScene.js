@@ -1,5 +1,5 @@
 import * as Phaser from "phaser";
-import { LEVELS } from "../scenes/levels.js";
+import { LEVELS } from "../levels.js";
 // TESTMENU: verwijderen bij merge
 import { addLevelMenu } from "../levelMenu.js";
 
