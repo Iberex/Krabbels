@@ -1,3 +1,6 @@
 node_modules/
 .env*
 .DS_Store
+.venv/
+tutorials/
+__pycache__/
