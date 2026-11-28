@@ -45,7 +45,6 @@ export class GameScene extends Phaser.Scene {
     this.gate = null;
 
     LEVELS.forEach((level, i) => this.buildLevel(level, i));
-    this.drawWorld();
 
     this.arrows = this.input.keyboard.createCursorKeys();
 
@@ -122,11 +121,10 @@ export class GameScene extends Phaser.Scene {
   }
 
   drawBoxes(graphics, boxes, depth, vanish) {
-    boxes.forEach((box) => {
-      this.drawSide(graphics, box, depth, vanish);
-      this.drawTop(graphics, box, depth, vanish);
-      this.drawFront(graphics, box, depth, vanish);
-    });
+    graphics.clear();
+    boxes.forEach((box) => this.drawSide(graphics, box, depth, vanish));
+    boxes.forEach((box) => this.drawTop(graphics, box, depth, vanish));
+    boxes.forEach((box) => this.drawFront(graphics, box, depth, vanish));
   }
 
   drawTop(graphics, box, depth, vanish) {
@@ -220,6 +218,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   update() {
+    this.drawWorld();
     if (this.arrows.left.isDown) {
       this.block.body.setVelocityX(-250);
       // TESTMENU: verwijderen bij merge, terug naar alleen this.arrows.right.isDown
