@@ -37,12 +37,15 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.existing(this.block);
     this.block.body.setCollideWorldBounds(true);
 
+    this.grounds = [];
+    this.groundGraphics = this.add.graphics().setDepth(-2);
     this.solid = this.physics.add.staticGroup();
     this.physics.add.collider(this.block, this.solid);
     this.ladders = [];
     this.gate = null;
 
     LEVELS.forEach((level, i) => this.buildLevel(level, i));
+    this.drawWorld();
 
     this.arrows = this.input.keyboard.createCursorKeys();
 
@@ -67,6 +70,7 @@ export class GameScene extends Phaser.Scene {
 
     level.ground.forEach((ground) => {
       this.addSolid(x + ground.x, ground.top, ground.w, height - ground.top);
+      this.grounds.push(this.groundBox(x + ground.x, ground.top, ground.w));
     });
 
     (level.walls ?? []).forEach((wall) => {
@@ -96,8 +100,46 @@ export class GameScene extends Phaser.Scene {
 
   addSolid(x, y, w, h) {
     const rect = this.add.rectangle(x, y, w, h, 0x333333).setOrigin(0);
+    rect.setVisible(false);
     this.solid.add(rect);
   }
+  groundBox(left, top, w) {
+    return {
+      left,
+      right: left + w,
+      top,
+      bottom: this.scale.height + 100,
+    };
+  }
+
+  drawWorld() {
+    const { width, height } = this.scale;
+    const vanish = {
+      x: this.cameras.main.scrollX + width / 2 + CAMERA_RIGHT,
+      y: height / 2 - CAMERA_UP,
+    };
+    this.drawBoxes(this.groundGraphics, this.grounds, GROUND_DEPTH, vanish);
+  }
+
+  drawBoxes(graphics, boxes, depth, vanish) {
+    boxes.forEach((box) => this.drawTop(graphics, box, depth, vanish));
+  }
+
+  drawTop(graphics, box, depth, vanish) {
+    if (box.top < vanish.y) return;
+
+    graphics.fillStyle(0x6b6b6b);
+    graphics.fillPoints(
+      [
+        project(box.left, box.top, depth, vanish),
+        project(box.left, box.top, -depth, vanish),
+        project(box.right, box.top, -depth, vanish),
+        project(box.right, box.top, depth, vanish),
+      ],
+      true,
+    );
+  }
+
   isOnLadder() {
     const feet = this.block.getBottomCenter();
     return this.ladders.some((ladder) =>
