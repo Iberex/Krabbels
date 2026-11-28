@@ -4,3 +4,8 @@ export const CAMERA_RIGHT = 125;
 export const CAMERA_UP = 125;
 export const GROUND_DEPTH = 28;
 export const OBSTACLE_DEPTH = 17;
+
+export const RESOLUTION = Math.max(
+  (window.innerWidth * window.devicePixelRatio) / SIZE.width,
+  (window.innerHeight * window.devicePixelRatio) / SIZE.height,
+);

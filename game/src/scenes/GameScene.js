@@ -3,6 +3,8 @@ import { LEVELS } from "../levels.js";
 // TESTMENU: verwijderen bij merge
 import { addLevelMenu } from "../levelMenu.js";
 import {
+  SIZE,
+  RESOLUTION,
   CAMERA_DISTANCE,
   CAMERA_RIGHT,
   CAMERA_UP,
@@ -28,7 +30,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   create() {
-    const { height } = this.scale;
+    const { height } = SIZE;
 
     this.block = this.add
       .rectangle(40, height - 100, 40, 40, 0xe4572e)
@@ -48,6 +50,12 @@ export class GameScene extends Phaser.Scene {
 
     this.arrows = this.input.keyboard.createCursorKeys();
 
+    this.cameras.main.setZoom(RESOLUTION);
+    this.cameras.main.centerOn(
+      (this.level - 1) * SIZE.width + SIZE.width / 2,
+      SIZE.height / 2,
+    );
+
     this.showPage();
 
     // TESTMENU: verwijderen bij merge
@@ -57,14 +65,14 @@ export class GameScene extends Phaser.Scene {
   // TESTMENU: verwijderen bij merge
   goToLevel(level) {
     this.level = level;
-    const { width } = this.scale;
+    const { width } = SIZE;
     const start = LEVELS[level - 1].ground[0];
     this.block.body.reset((level - 1) * width + start.x + 40, start.top - 40);
     this.showPage();
   }
 
   buildLevel(level, i) {
-    const { width, height } = this.scale;
+    const { width, height } = SIZE;
     const x = i * width;
 
     level.ground.forEach((ground) => {
@@ -103,19 +111,22 @@ export class GameScene extends Phaser.Scene {
     this.solid.add(rect);
   }
   groundBox(left, top, w) {
+    const { width, height } = SIZE;
+    const right = left + w;
+    const worldRight = LEVELS.length * width;
     return {
-      left,
-      right: left + w,
+      left: left === 0 ? left - 100 : left,
+      right: right === worldRight ? right + 100 : right,
       top,
-      bottom: this.scale.height + 100,
+      bottom: height + 100,
     };
   }
 
   drawWorld() {
-    const { width, height } = this.scale;
+    const camera = this.cameras.main;
     const vanish = {
-      x: this.cameras.main.scrollX + width / 2 + CAMERA_RIGHT,
-      y: height / 2 - CAMERA_UP,
+      x: camera.scrollX + camera.width / 2 + CAMERA_RIGHT,
+      y: SIZE.height / 2 - CAMERA_UP,
     };
     this.drawBoxes(this.groundGraphics, this.grounds, GROUND_DEPTH, vanish);
   }
@@ -180,7 +191,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   showPage() {
-    const { width, height } = this.scale;
+    const { width, height } = SIZE;
     this.pageX = (this.level - 1) * width;
 
     this.physics.world.setBounds(
@@ -254,7 +265,7 @@ export class GameScene extends Phaser.Scene {
     const crouch = (this.arrows.down.isDown && !onLadder) || !roomToStand;
     this.block.setScale(1, crouch ? 0.5 : 1);
 
-    const { width, height } = this.scale;
+    const { width, height } = SIZE;
 
     if (this.block.y > height + 50) {
       const start = LEVELS[this.level - 1].ground[0];
