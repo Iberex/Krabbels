@@ -122,7 +122,11 @@ export class GameScene extends Phaser.Scene {
   }
 
   drawBoxes(graphics, boxes, depth, vanish) {
-    boxes.forEach((box) => this.drawTop(graphics, box, depth, vanish));
+    boxes.forEach((box) => {
+      this.drawSide(graphics, box, depth, vanish);
+      this.drawTop(graphics, box, depth, vanish);
+      this.drawFront(graphics, box, depth, vanish);
+    });
   }
 
   drawTop(graphics, box, depth, vanish) {
@@ -135,6 +139,36 @@ export class GameScene extends Phaser.Scene {
         project(box.left, box.top, -depth, vanish),
         project(box.right, box.top, -depth, vanish),
         project(box.right, box.top, depth, vanish),
+      ],
+      true,
+    );
+  }
+  drawSide(graphics, box, depth, vanish) {
+    let x = null;
+    if (box.right < vanish.x) x = box.right;
+    if (box.left > vanish.x) x = box.left;
+    if (x === null) return;
+
+    graphics.fillStyle(0x1f1f1f);
+    graphics.fillPoints(
+      [
+        project(x, box.top, depth, vanish),
+        project(x, box.top, -depth, vanish),
+        project(x, box.bottom, -depth, vanish),
+        project(x, box.bottom, depth, vanish),
+      ],
+      true,
+    );
+  }
+
+  drawFront(graphics, box, depth, vanish) {
+    graphics.fillStyle(0x333333);
+    graphics.fillPoints(
+      [
+        project(box.left, box.top, depth, vanish),
+        project(box.right, box.top, depth, vanish),
+        project(box.right, box.bottom, depth, vanish),
+        project(box.left, box.bottom, depth, vanish),
       ],
       true,
     );
