@@ -2,6 +2,21 @@ import * as Phaser from "phaser";
 import { LEVELS } from "../levels.js";
 // TESTMENU: verwijderen bij merge
 import { addLevelMenu } from "../levelMenu.js";
+import {
+  CAMERA_DISTANCE,
+  CAMERA_RIGHT,
+  CAMERA_UP,
+  GROUND_DEPTH,
+  OBSTACLE_DEPTH,
+} from "../config.js";
+
+function project(x, y, z, vanish) {
+  const scale = CAMERA_DISTANCE / (CAMERA_DISTANCE - z);
+  return {
+    x: vanish.x + (x - vanish.x) * scale,
+    y: vanish.y + (y - vanish.y) * scale,
+  };
+}
 
 export class GameScene extends Phaser.Scene {
   constructor() {
