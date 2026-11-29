@@ -17,7 +17,7 @@ export const LEVELS = [
       { x: 300, w: 500, top: HIGH },
     ],
     ladders: [{ x: 260, top: HIGH - 45, bottom: LOW }],
-    ceilings: [{ x: 560, w: 80, bottom: HIGH - 30 }],
+    ceilings: [{ x: 560, w: 80, bottom: HIGH - 34 }],
   },
 
   {
@@ -40,7 +40,7 @@ export const LEVELS = [
       { x: 0, w: 500, top: LOW },
       { x: 500, w: 300, top: HIGH },
     ],
-    ceilings: [{ x: 200, w: 80, bottom: LOW - 30 }],
+    ceilings: [{ x: 200, w: 80, bottom: LOW - 34 }],
     ladders: [{ x: 460, top: HIGH - 45, bottom: LOW }],
     gate: { x: 700, top: HIGH },
   },

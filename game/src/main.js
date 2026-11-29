@@ -6,7 +6,6 @@ const config = {
   type: Phaser.AUTO,
   width: Math.round(SIZE.width * RESOLUTION),
   height: Math.round(SIZE.height * RESOLUTION),
-
   backgroundColor: "#f4efe6",
   scale: {
     mode: Phaser.Scale.ENVELOP,

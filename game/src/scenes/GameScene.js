@@ -29,6 +29,11 @@ export class GameScene extends Phaser.Scene {
     this.level = data.level ?? 1;
   }
 
+  preload() {
+    this.load.svg("potloden", "potloden.svg", { scale: 2 });
+    this.load.svg("bukpotlood", "bukpotlood.svg", { scale: 2 });
+  }
+
   create() {
     const { height } = SIZE;
 
@@ -41,6 +46,9 @@ export class GameScene extends Phaser.Scene {
 
     this.grounds = [];
     this.groundGraphics = this.add.graphics().setDepth(-2);
+    this.obstacles = [];
+    this.obstacleGraphics = this.add.graphics().setDepth(-1);
+    this.pencils = [];
     this.solid = this.physics.add.staticGroup();
     this.physics.add.collider(this.block, this.solid);
     this.ladders = [];
@@ -81,10 +89,57 @@ export class GameScene extends Phaser.Scene {
     });
 
     (level.walls ?? []).forEach((wall) => {
-      this.addSolid(x + wall.x, wall.top - wall.h, wall.w, wall.h);
+      const scale = SIZE.height / 1080 / 2;
+      const image = this.add
+        .image(0, 0, "potloden")
+        .setOrigin(0.5, 0)
+        .setDepth(2);
+      image.setScale(
+        (scale * CAMERA_DISTANCE) / (CAMERA_DISTANCE - GROUND_DEPTH),
+      );
+      image.setCrop(0, 0, image.width, wall.h / scale);
+      this.pencils.push({
+        image,
+        x: x + wall.x + wall.w / 2,
+        top: wall.top - wall.h,
+      });
+
+      const vanish = {
+        x: x + width / 2 + CAMERA_RIGHT,
+        y: height / 2 - CAMERA_UP,
+      };
+      const point = project(
+        x + wall.x + wall.w / 2,
+        wall.top - wall.h,
+        GROUND_DEPTH,
+        vanish,
+      );
+      const left = point.x - image.displayWidth / 2;
+      const size = image.displayWidth / 221;
+      [
+        { left: 16, right: 78, top: 62 },
+        { left: 78, right: 143, top: 2 },
+        { left: 143, right: 205, top: 54 },
+      ].forEach((pencil) => {
+        const top = point.y + pencil.top * size;
+        this.addSolid(
+          left + pencil.left * size,
+          top,
+          (pencil.right - pencil.left) * size,
+          wall.top - top,
+        );
+      });
     });
     (level.ceilings ?? []).forEach((ceiling) => {
-      this.addSolid(x + ceiling.x, 0, ceiling.w, ceiling.bottom);
+      const scale = SIZE.height / 1080;
+      const center = x + ceiling.x + ceiling.w / 2;
+      const top = ceiling.bottom - 60 * scale;
+      this.add
+        .image(center, ceiling.bottom, "bukpotlood")
+        .setOrigin(0.5, 1)
+        .setScale(scale / 2);
+      this.addSolid(center - 180 * scale, top, 360 * scale, 60 * scale);
+      this.addSolid(center - 130 * scale, 0, 260 * scale, top);
     });
     (level.ladders ?? []).forEach((ladder) => {
       const rect = this.add
@@ -129,6 +184,16 @@ export class GameScene extends Phaser.Scene {
       y: SIZE.height / 2 - CAMERA_UP,
     };
     this.drawBoxes(this.groundGraphics, this.grounds, GROUND_DEPTH, vanish);
+    this.drawBoxes(
+      this.obstacleGraphics,
+      this.obstacles,
+      OBSTACLE_DEPTH,
+      vanish,
+    );
+    this.pencils.forEach(({ image, x, top }) => {
+      const point = project(x, top, GROUND_DEPTH, vanish);
+      image.setPosition(point.x, point.y);
+    });
   }
 
   drawBoxes(graphics, boxes, depth, vanish) {
