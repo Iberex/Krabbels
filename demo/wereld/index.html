@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Krabbels · wereld (2D en 3D)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="c2d" width="1920" height="1080"></canvas>
+    <canvas id="c3d"></canvas>
+    <canvas id="c3dlaag" width="1920" height="1080"></canvas>
+    <canvas id="cwacht" width="1920" height="1080"></canvas>
+    <!-- wachtscherm: enkel symbolen, geen tekst (tik op de iPad / er wordt getekend) -->
+    <div id="wachtlabel" data-staat="tik" role="img" aria-label="Tik op de iPad">
+      <svg class="ic ic-tik" viewBox="0 0 120 90" aria-hidden="true">
+        <rect class="ipad" x="6" y="6" width="96" height="70" rx="10" />
+        <rect class="scherm" x="15" y="14" width="78" height="54" rx="3" />
+        <circle class="ring" cx="54" cy="41" r="9" />
+        <circle class="ring r2" cx="54" cy="41" r="9" />
+        <g class="hand">
+          <path d="M54 41 v-0 c0-3 5-3 5 0 v13 l2-1.5 c2-1.5 5 0 5 2 l2-1.2 c2-1.3 5 .2 5 2.4 l1.6-.8 c2.2-1 4.6.6 4.6 2.8 v9 c0 10-6 15-15 15 h-4 c-6 0-9-3-12-7 l-7-11 c-1.6-2.6 2-5 4.4-3 l4.4 4 z" />
+        </g>
+      </svg>
+      <svg class="ic ic-teken" viewBox="0 0 120 90" aria-hidden="true">
+        <rect class="ipad" x="6" y="6" width="96" height="70" rx="10" />
+        <rect class="scherm" x="15" y="14" width="78" height="54" rx="3" />
+        <path class="krabbel" d="M24 52 c6-18 12-18 15-5 s9 10 13-6 s10-10 14 4 s8 8 12-8" />
+        <g class="potlood">
+          <path class="hout" d="M0 0 l-5 -10 h10 z" />
+          <path class="lijf" d="M-5 -10 v-30 h10 v30 z" />
+          <path class="gom" d="M-5 -40 v-7 a3 3 0 0 1 3 -3 h4 a3 3 0 0 1 3 3 v7 z" />
+        </g>
+      </svg>
+    </div>
+    <div id="waas"></div>
+    <div id="melding" hidden></div>
+  </div>
+  <div id="hud">
+    <div class="knoppen">
+      <button id="b2d" class="aan">2D</button>
+      <button id="b3d">3D</button>
+      <button id="bwereld">Hele wereld</button>
+      <button id="bui" title="UI verbergen (H)">UI verbergen</button>
+      <button id="bvol" title="Volledig scherm (F)">Volledig scherm</button>
+    </div>
+    <div id="hint">De Krabbel loopt vanzelf · doe de beweging: <b>B</b> armen wijd · <b>L</b> armen omhoog · <b>K</b> bukken (ingedrukt houden) · <b>J</b> springen · <b>spatie</b> obstakel overslaan · <b>M</b> zelf lopen · <b>V</b> 2D/3D · <b>0–5</b> level · <b>R</b> opnieuw · <b>Enter</b> verhaal zonder iPad · <b>S</b> verhaal overslaan · <b>Esc</b> wachtscherm · <b>H</b> UI · <b>F</b> volledig scherm</div>
+    <div id="status" hidden></div>
+  </div>
+  <button id="uiterug" title="UI tonen (H)" aria-label="UI tonen">UI</button>
+  <script type="module" src="game.js"></script>
+<a class="krabbels-overzicht" href="../" title="Terug naar het overzicht">← overzicht</a><style>.krabbels-overzicht{position:fixed;left:12px;bottom:12px;z-index:99999;font:600 13px/1 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;color:#fff;background:rgba(34,34,34,.72);padding:8px 12px;border-radius:999px;text-decoration:none;opacity:.55}.krabbels-overzicht:hover{opacity:1}</style>
+</body>
+</html>

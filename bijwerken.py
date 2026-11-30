@@ -17,6 +17,7 @@ PARTS = {
     "demo-stijl": "5-demos/Demo-v2",
     "ux-demo": "5-demos/UX-demo",
     "wereld": "5-demos/Wereld",
+    "demo": "5-demos/krabbels-demo-sunday",  # de testdemo (Tjorven + wachtscherm, verhaal, Puntje); iPad -> laptop enkel lokaal met server.py
 }
 SKIP = shutil.ignore_patterns(".git", ".DS_Store", "v2", "*.zip", ".claude")
 
