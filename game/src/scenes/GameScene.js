@@ -15,6 +15,7 @@ import { femto, kalibreer } from "../femto.js";
 const LOOP_SNELHEID = 200;
 const SPRONG_SNELHEID = 500;
 const KLIM_SNELHEID = 150;
+const WACHT_AFSTAND = 10;
 
 function project(x, y, z, vanish) {
   const scale = CAMERA_DISTANCE / (CAMERA_DISTANCE - z);
@@ -55,10 +56,11 @@ export class GameScene extends Phaser.Scene {
     this.pencils = [];
     this.solid = this.physics.add.staticGroup();
     this.physics.add.collider(this.block, this.solid);
-    this.ladders = [];
+    this.obstakels = [];
     this.gate = null;
 
     LEVELS.forEach((level, i) => this.buildLevel(level, i));
+    this.obstakels.sort((a, b) => a.stop - b.stop);
 
     this.toetsen = this.input.keyboard.addKeys("UP,DOWN,B,L,K,D");
 
@@ -101,9 +103,17 @@ export class GameScene extends Phaser.Scene {
     const { width, height } = SIZE;
     const x = i * width;
 
-    level.ground.forEach((ground) => {
+    level.ground.forEach((ground, j) => {
       this.addSolid(x + ground.x, ground.top, ground.w, height - ground.top);
       this.grounds.push(this.groundBox(x + ground.x, ground.top, ground.w));
+
+      const volgende = level.ground[j + 1];
+      if (volgende && volgende.x > ground.x + ground.w) {
+        this.addObstakel("gat", x + ground.x + ground.w, x + volgende.x, {
+          van: ground.top,
+          naar: volgende.top,
+        });
+      }
     });
 
     (level.walls ?? []).forEach((wall) => {
@@ -134,6 +144,7 @@ export class GameScene extends Phaser.Scene {
       );
       const left = point.x - image.displayWidth / 2;
       const size = image.displayWidth / 221;
+      this.addObstakel("muur", left + 16 * size, left + 205 * size);
       [
         { left: 16, right: 78, top: 62 },
         { left: 78, right: 143, top: 2 },
@@ -157,6 +168,7 @@ export class GameScene extends Phaser.Scene {
         .setOrigin(0.5, 1)
         .setScale(scale / 2);
       this.addSolid(center - 180 * scale, top, 360 * scale, 60 * scale);
+      this.addObstakel("plafond", center - 180 * scale, center + 180 * scale);
       this.addSolid(center - 130 * scale, 0, 260 * scale, top);
     });
     (level.ladders ?? []).forEach((ladder) => {
@@ -169,13 +181,18 @@ export class GameScene extends Phaser.Scene {
           0x8d6e63,
         )
         .setOrigin(0);
-      this.ladders.push(rect);
+      this.addObstakel("ladder", x + ladder.x, x + ladder.x + 40, { rect });
     });
     if (level.gate) {
       this.gate = this.add
         .rectangle(x + level.gate.x, level.gate.top - 80, 40, 80, 0x2e86ab)
         .setOrigin(0);
     }
+  }
+
+  addObstakel(soort, links, rechts, extra = {}) {
+    const stop = soort === "ladder" ? links + 15 : links - 20 - WACHT_AFSTAND;
+    this.obstakels.push({ soort, links, rechts, stop, klaar: false, ...extra });
   }
 
   addSolid(x, y, w, h) {
@@ -302,11 +319,15 @@ export class GameScene extends Phaser.Scene {
       .setScale(SIZE.width / ((femto.rechts - femto.links) * 320));
   }
 
-  isOnLadder() {
+  ladderOnderBlock() {
     const feet = this.block.getBottomCenter();
-    return this.ladders.some((ladder) =>
-      ladder.getBounds().contains(feet.x, feet.y),
+    return this.obstakels.find(
+      (o) => o.soort === "ladder" && o.rect.getBounds().contains(feet.x, feet.y),
     );
+  }
+
+  volgendObstakel() {
+    return this.obstakels.find((o) => !o.klaar && this.block.x < o.rechts);
   }
 
   showPage() {
@@ -351,16 +372,14 @@ export class GameScene extends Phaser.Scene {
     this.drawWorld();
     this.tekenSilhouet();
     this.toonStatus();
-    this.block.body.setVelocityX(LOOP_SNELHEID);
+    const obstakel = this.volgendObstakel();
+    const wacht = obstakel !== undefined && this.block.x >= obstakel.stop;
 
-    const onLadder = this.isOnLadder();
-    this.block.body.setAllowGravity(!onLadder);
+    const ladder = this.ladderOnderBlock();
+    this.block.body.setAllowGravity(!ladder);
+    if (ladder) this.block.body.setVelocityY(0);
 
-    if (onLadder) {
-      this.block.body.setVelocityY(this.toetsen.UP.isDown ? -KLIM_SNELHEID : 0);
-    } else if (this.toetsen.UP.isDown && this.block.body.blocked.down) {
-      this.block.body.setVelocityY(-SPRONG_SNELHEID);
-    }
+    this.block.body.setVelocityX(wacht ? 0 : LOOP_SNELHEID);
     const roomToStand =
       this.physics.overlapRect(
         this.block.x - 18,
@@ -370,7 +389,7 @@ export class GameScene extends Phaser.Scene {
         false,
         true,
       ).length === 0;
-    const crouch = (this.toetsen.DOWN.isDown && !onLadder) || !roomToStand;
+    const crouch = (this.toetsen.DOWN.isDown && !ladder) || !roomToStand;
     this.block.setScale(1, crouch ? 0.5 : 1);
 
     const { width, height } = SIZE;
