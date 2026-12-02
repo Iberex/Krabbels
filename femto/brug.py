@@ -1,8 +1,10 @@
+import base64
 import json
 import threading
 import time
 
 import cv2
+import numpy as np
 import pykinect_azure as pykinect
 from websockets.exceptions import ConnectionClosed
 from websockets.sync.server import serve
@@ -10,6 +12,17 @@ from websockets.sync.server import serve
 from gedeeld import maak_masker, speler_in_beeld, start_femto, werk_plaatsen_bij, zoek_mensen
 
 POORT = 8765
+SPIEGEL = True                     # False als de camera ACHTER de spelers staat
+MASKER_GROOTTE = (320, 288)        # breedte, hoogte: de helft van het dieptebeeld (640 x 576)
+
+# Deze gewrichten heeft de game nodig om gebaren te herkennen
+GEWRICHTEN = {
+    "hoofd": pykinect.K4ABT_JOINT_HEAD,
+    "schouder_links": pykinect.K4ABT_JOINT_SHOULDER_LEFT,
+    "schouder_rechts": pykinect.K4ABT_JOINT_SHOULDER_RIGHT,
+    "pols_links": pykinect.K4ABT_JOINT_WRIST_LEFT,
+    "pols_rechts": pykinect.K4ABT_JOINT_WRIST_RIGHT,
+}
 
 # --- De WebSocket-server ---------------------------------------------------
 
@@ -41,7 +54,18 @@ def stuur_naar_iedereen(tekst):
 server = serve(nieuwe_verbinding, "localhost", POORT)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 print(f"Brug klaar op ws://localhost:{POORT}")
+
 # --- Wat we sturen -----------------------------------------------------------
+
+
+def maak_png(masker):
+    """Wit silhouet op een doorzichtige achtergrond, als tekst voor in JSON."""
+    klein = cv2.resize(masker, MASKER_GROOTTE, interpolation=cv2.INTER_NEAREST)
+    beeld = np.zeros((klein.shape[0], klein.shape[1], 4), dtype=np.uint8)
+    beeld[:, :, :3] = 255          # wit
+    beeld[:, :, 3] = klein         # doorzichtig waar het masker zwart is
+    _, png = cv2.imencode(".png", beeld)
+    return "data:image/png;base64," + base64.b64encode(png).decode()
 
 
 def maak_bericht(body_frame, body_map, mensen, fps):
@@ -50,15 +74,33 @@ def maak_bericht(body_frame, body_map, mensen, fps):
         return {"fps": round(fps), "speler": None}
 
     i = speler["index"]
+    skelet = body_frame.get_body_skeleton(i)
+    gewrichten = {}
+    for naam, nummer in GEWRICHTEN.items():
+        punt = skelet.joints[nummer].position.xyz
+        gewrichten[naam] = [round(punt.x), round(punt.y)]     # mm, y = naar beneden
 
     # Waar het bekken staat op het dieptebeeld: 0 = linkerrand, 1 = rechterrand
     bekken = body_frame.get_body2d(i).joints[pykinect.K4ABT_JOINT_PELVIS].position
     x = bekken.x / body_map.shape[1]
 
+    masker = maak_masker(body_map, mensen, 0)
+    rijen = np.flatnonzero(masker.any(axis=1))
+    voeten = (rijen[-1] + 1) / masker.shape[0]                # laagste rij van het silhouet, 0..1
+
+    if SPIEGEL:
+        masker = cv2.flip(masker, 1)
+        x = 1 - x
+        for punt in gewrichten.values():
+            punt[0] = -punt[0]
+
     return {
         "fps": round(fps),
         "speler": {
             "x": round(x, 3),
+            "voeten": round(voeten, 3),
+            "gewrichten": gewrichten,
+            "masker": maak_png(masker),
         },
     }
 
