@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import { extname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { networkInterfaces } from "node:os";
@@ -8,6 +9,8 @@ import { WebSocketServer, WebSocket } from "ws";
 const POORT = 3000;
 const TIME_OUT = 20000;
 const IPAD = fileURLToPath(new URL("./Ipad", import.meta.url));
+const WERELD = fileURLToPath(new URL("./wereld.json", import.meta.url));
+const MAX_BEWONERS = 15;
 const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript",
@@ -48,6 +51,21 @@ const server = createServer((vraag, antwoord) => {
 });
 const wss = new WebSocketServer({ server });
 let bezig = false;
+let bewoners = laadWereld();
+
+function laadWereld() {
+  try {
+    return JSON.parse(readFileSync(WERELD, "utf8"));
+  } catch {
+    return [];
+  }
+}
+
+function bewaarWereld() {
+  writeFile(WERELD, JSON.stringify(bewoners)).catch(() =>
+    console.log("wereld.json kon niet opgeslagen worden"),
+  );
+}
 
 function stuurNaar(rol, bericht) {
   const tekst = JSON.stringify(bericht);
