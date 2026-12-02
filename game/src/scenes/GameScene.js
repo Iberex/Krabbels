@@ -50,6 +50,7 @@ export class GameScene extends Phaser.Scene {
   preload() {
     this.load.svg("potloden", "potloden.svg", { scale: 2 });
     this.load.svg("bukpotlood", "bukpotlood.svg", { scale: 2 });
+    this.load.image("lucht", "lucht.png");
   }
 
   create() {
@@ -239,6 +240,12 @@ export class GameScene extends Phaser.Scene {
   buildLevel(level, i) {
     const { width, height } = SIZE;
     const x = i * width;
+
+    this.add
+      .image(x, 0, "lucht")
+      .setOrigin(0)
+      .setDisplaySize(width, height)
+      .setDepth(-10);
 
     level.ground.forEach((ground, j) => {
       this.addSolid(x + ground.x, ground.top, ground.w, height - ground.top);
