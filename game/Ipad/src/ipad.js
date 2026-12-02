@@ -63,7 +63,11 @@ const TITELS = [
 const GROOTTE = 600;
 const RUIMTE = 16;
 const DIKTE = 8;
-const BENEN = { kort: 40, lang: 90, poten: 40 };
+const BENEN = {
+  kort: { lengte: 50, heupen: [-45, 45], voet: 20, knie: false, poot: 0 },
+  lang: { lengte: 130, heupen: [-38, 38], voet: 30, knie: true, poot: 0 },
+  poten: { lengte: 30, heupen: [-80, -30, 30, 80], voet: 0, knie: false, poot: 8 },
+};
 const EENHEID = 150;
 const ROND = Math.PI * 2;
 
@@ -272,7 +276,7 @@ const STICKERS = {
     },
   },
 };
-const HEUP = 480;
+const HEUP = 440;
 const HANDPALM = 60;
 const STIL = 60000;
 
@@ -345,7 +349,7 @@ function tekenSticker(ctx, item) {
   ctx.lineWidth = DIKTE / EENHEID;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  STICKERS[item.sticker].teken(ctx, x < doek.width / 2 ? -1 : 1);
+  STICKERS[item.sticker].teken(ctx, x < GROOTTE / 2 ? -1 : 1);
   ctx.restore();
 }
 
@@ -357,7 +361,7 @@ function tekenItems(ctx) {
 }
 
 function tekenBenen() {
-  const lengte = BENEN[benen];
+  const soort = BENEN[benen];
   context.strokeStyle = "#999999";
   context.lineWidth = 6;
   context.setLineDash([12, 10]);
@@ -368,16 +372,24 @@ function tekenBenen() {
   context.setLineDash([]);
 
   context.strokeStyle = "#222222";
-  context.fillStyle = "#222222";
-  [-30, 30].forEach((kant) => {
+  context.fillStyle = "#ffffff";
+  context.lineWidth = DIKTE;
+  context.lineCap = "round";
+  context.lineJoin = "round";
+  soort.heupen.forEach((kant) => {
+    const x = GROOTTE / 2 + kant;
+    const y = HEUP + soort.lengte;
     context.beginPath();
-    context.moveTo(300 + kant, HEUP);
-    context.lineTo(300 + kant, HEUP + lengte);
+    context.moveTo(x, HEUP);
+    if (soort.knie) context.lineTo(x + 10, HEUP + soort.lengte / 2);
+    context.lineTo(x, y);
+    if (soort.voet) context.lineTo(x + soort.voet, y);
     context.stroke();
-    if (benen === "poten") {
+    if (soort.poot) {
       context.beginPath();
-      context.arc(300 + kant, HEUP + lengte, 14, 0, Math.PI * 2);
+      context.arc(x, y, soort.poot, 0, Math.PI * 2);
       context.fill();
+      context.stroke();
     }
   });
 }
@@ -396,7 +408,7 @@ function maakPng() {
     const punten = item.soort === "lijn" ? item.punten : [item.punt];
     const marge =
       item.soort === "lijn"
-        ? DIKTE * 3
+        ? DIKTE
         : STICKERS[item.sticker].maat * EENHEID + DIKTE;
     punten.forEach(([x, y]) => {
       links = Math.min(links, x - marge);

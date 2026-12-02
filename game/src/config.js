@@ -17,7 +17,7 @@ export const KRABBEL_MAAT = 60;
 export const VOLG_AFSTAND = 70;
 
 export const BENEN = {
-  kort: { lengte: 10, pas: 4, stappen: 3, wip: 2, voet: 0 },
-  lang: { lengte: 22, pas: 8, stappen: 2, wip: 3, voet: 0 },
-  poten: { lengte: 12, pas: 5, stappen: 4, wip: 1, voet: 4 },
+  kort: { lengte: 10, heupen: [-6, 6], pas: 4, til: 3, stappen: 2.2, wip: 2, voet: 4, knie: false, poot: 0 },
+  lang: { lengte: 24, heupen: [-5, 5], pas: 9, til: 6, stappen: 0.85, wip: 4, voet: 6, knie: true, poot: 0 },
+  poten: { lengte: 10, heupen: [-12, -4, 4, 12], pas: 2, til: 2, stappen: 4, wip: 1, voet: 0, knie: false, poot: 2 },
 };

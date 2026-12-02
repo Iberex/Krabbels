@@ -151,11 +151,26 @@ export class GameScene extends Phaser.Scene {
 
     benen.clear();
     benen.lineStyle(3, 0x222222);
-    benen.fillStyle(0x222222);
-    [-6, 6].forEach((kant, j) => {
-      const voet = plek.x + kant + Math.sin(fase + j * Math.PI) * soort.pas;
-      benen.lineBetween(plek.x + kant, heup, voet, plek.y);
-      if (soort.voet) benen.fillCircle(voet, plek.y - soort.voet, soort.voet);
+    benen.fillStyle(0xffffff);
+    soort.heupen.forEach((kant, j) => {
+      const stap = fase + (j % 2) * Math.PI;
+      const heupX = plek.x + kant;
+      const voetX = heupX + Math.sin(stap) * soort.pas;
+      const voetY = plek.y - soort.poot - (loopt ? Math.max(0, Math.cos(stap)) * soort.til : 0);
+
+      benen.beginPath();
+      benen.moveTo(heupX, heup);
+      if (soort.knie) {
+        benen.lineTo((heupX + voetX) / 2 + 2 + (plek.y - voetY) * 0.9, (heup + voetY) / 2);
+      }
+      benen.lineTo(voetX, voetY);
+      if (soort.voet) benen.lineTo(voetX + soort.voet, voetY);
+      benen.strokePath();
+
+      if (soort.poot) {
+        benen.fillCircle(voetX, voetY, soort.poot);
+        benen.strokeCircle(voetX, voetY, soort.poot);
+      }
     });
 
     lijf.setPosition(plek.x, heup + 2);
