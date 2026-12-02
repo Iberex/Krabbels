@@ -149,6 +149,13 @@ function verwerk(socket, bericht) {
     bewaarWereld();
     console.log(`${bewoners.length} Krabbels in de wereld`);
   }
+
+  if (bericht.type === "leegmaken") {
+    bewoners = [];
+    bewaarWereld();
+    stuurNaar("wereld", { type: "bewoners", lijst: bewoners });
+    console.log("Wereld leeggemaakt");
+  }
 }
 
 wss.on("connection", (socket) => {

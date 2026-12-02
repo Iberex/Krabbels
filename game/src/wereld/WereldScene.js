@@ -10,11 +10,15 @@ import {
 } from "../config.js";
 import { BENEN, tekenBenen, EENHEID } from "../../Ipad/src/benen.js";
 import { DOZEN, SCHUIN, BOOG, LADDER, DEUR, hoogte } from "./kaart.js";
-import { verbindWereld } from "./verbinding.js";
+import { verbindWereld, stuurWereld } from "./verbinding.js";
 
 const RAND = 40;
 const KEUZE_MIN = 2000;
 const KEUZE_MAX = 6000;
+const KLIM_SNELHEID = 60;
+const KLIM_KANS = 0.5;
+const STIL_KANS = 0.25;
+const OMKEER_KANS = 0.3;
 
 function project(x, y, z, vanish) {
   const scale = CAMERA_DISTANCE / (CAMERA_DISTANCE - z);
@@ -36,6 +40,7 @@ export class WereldScene extends Phaser.Scene {
     this.krabbels = [];
     this.ids = new Set();
     verbindWereld((bericht) => this.ontvang(bericht));
+    this.input.keyboard.on("keydown-R", () => stuurWereld({ type: "leegmaken" }));
   }
 
   tekenKaart() {
@@ -197,9 +202,14 @@ export class WereldScene extends Phaser.Scene {
 
   ontvang(bericht) {
     if (bericht.type === "bewoners") {
+      const ids = bericht.lijst.map((tekening) => tekening.id);
+      this.krabbels
+        .filter((krabbel) => !ids.includes(krabbel.id))
+        .forEach((krabbel) => this.vertrek(krabbel.id));
       bericht.lijst.forEach((tekening) => this.voegToe(tekening, false));
     }
     if (bericht.type === "nieuw") this.voegToe(bericht.krabbel, true);
+    if (bericht.type === "vertrek") this.vertrek(bericht.id);
   }
 
   voegToe(tekening, binnenkomen) {
@@ -230,12 +240,91 @@ export class WereldScene extends Phaser.Scene {
     this.textures.addBase64(sleutel, tekening.png);
   }
 
-  update() {
+  update(time, delta) {
+    const dt = delta / 1000;
     this.krabbels.forEach((krabbel) => {
+      const loopt = this.beweeg(krabbel, dt);
       const diepte = krabbel.lijn === "onder" ? 2 : 1;
       krabbel.lijf.setDepth(diepte);
       krabbel.benen.setDepth(diepte).setFlipX(krabbel.richting < 0);
-      this.tekenKrabbel(krabbel, false);
+      this.tekenKrabbel(krabbel, loopt);
+    });
+  }
+
+  beweeg(krabbel, dt) {
+    if (krabbel.weg) return false;
+    if (krabbel.klimt) return this.klim(krabbel, dt);
+    if (krabbel.vertrekt) this.naarDeur(krabbel);
+    else if (this.time.now > krabbel.keuzeOp) this.kies(krabbel);
+    if (krabbel.staat) return false;
+
+    const oudX = krabbel.x;
+    krabbel.x += krabbel.richting * krabbel.snelheid * dt;
+    if (krabbel.x < RAND || krabbel.x > SIZE.width - RAND) {
+      krabbel.x = Phaser.Math.Clamp(krabbel.x, RAND, SIZE.width - RAND);
+      krabbel.richting *= -1;
+    }
+
+    const langsLadder = (oudX - LADDER.x) * (krabbel.x - LADDER.x) < 0;
+    if (langsLadder && this.wilKlimmen(krabbel)) {
+      krabbel.x = LADDER.x;
+      krabbel.lijn = krabbel.lijn === "boven" ? "onder" : "boven";
+      krabbel.klimt = true;
+      return true;
+    }
+    krabbel.y = hoogte(krabbel.lijn, krabbel.x);
+    return true;
+  }
+
+  klim(krabbel, dt) {
+    const doel = hoogte(krabbel.lijn, LADDER.x);
+    const stap = KLIM_SNELHEID * dt;
+    if (Math.abs(doel - krabbel.y) <= stap) {
+      krabbel.y = doel;
+      krabbel.klimt = false;
+    } else {
+      krabbel.y += Math.sign(doel - krabbel.y) * stap;
+    }
+    return true;
+  }
+
+  wilKlimmen(krabbel) {
+    if (krabbel.vertrekt) return krabbel.lijn === "onder";
+    return Math.random() < KLIM_KANS;
+  }
+
+  kies(krabbel) {
+    krabbel.keuzeOp = this.time.now + Phaser.Math.Between(KEUZE_MIN, KEUZE_MAX);
+    krabbel.staat = Math.random() < STIL_KANS;
+    if (Math.random() < OMKEER_KANS) krabbel.richting *= -1;
+  }
+
+  vertrek(id) {
+    const krabbel = this.krabbels.find((k) => k.id === id);
+    if (krabbel) krabbel.vertrekt = true;
+  }
+
+  naarDeur(krabbel) {
+    krabbel.staat = false;
+    const doelX = krabbel.lijn === "onder" ? LADDER.x : DEUR.x;
+    krabbel.richting = Math.sign(doelX - krabbel.x) || -1;
+    if (krabbel.lijn === "boven" && krabbel.x <= DEUR.x) this.verdwijn(krabbel);
+  }
+
+  verdwijn(krabbel) {
+    krabbel.weg = true;
+    this.tweens.add({
+      targets: [krabbel.lijf, krabbel.benen],
+      alpha: 0,
+      duration: 600,
+      onComplete: () => {
+        krabbel.lijf.destroy();
+        krabbel.benen.destroy();
+        this.textures.remove(`krabbel${krabbel.id}`);
+        this.textures.remove(`benen${krabbel.id}`);
+        this.krabbels = this.krabbels.filter((k) => k !== krabbel);
+        this.ids.delete(krabbel.id);
+      },
     });
   }
 }
