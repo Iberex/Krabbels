@@ -13,3 +13,10 @@ export const OBSTACLE_DEPTH = 17;
 export const SILHOUET_SCHAAL = 1.2;
 export const AFTELLEN = 3000;
 export const SERVER = `ws://${location.hostname}:3000`;
+export const KRABBEL_MAAT = 60;
+
+export const BENEN = {
+  kort: { lengte: 10, pas: 4, stappen: 3, wip: 2, voet: 0 },
+  lang: { lengte: 22, pas: 8, stappen: 2, wip: 3, voet: 0 },
+  poten: { lengte: 12, pas: 5, stappen: 4, wip: 1, voet: 4 },
+};
