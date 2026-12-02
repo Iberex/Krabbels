@@ -19,6 +19,7 @@ const KLIM_SNELHEID = 60;
 const KLIM_KANS = 0.5;
 const STIL_KANS = 0.25;
 const OMKEER_KANS = 0.3;
+const TEMPO_SNELHEID = 140;
 
 function project(x, y, z, vanish) {
   const scale = CAMERA_DISTANCE / (CAMERA_DISTANCE - z);
@@ -171,8 +172,9 @@ export class WereldScene extends Phaser.Scene {
   tekenKrabbel(krabbel, loopt) {
     const { lijf, benen, doek, soort, eenheid } = krabbel;
     const been = BENEN[soort];
+    const stappen = (been.stappen * krabbel.snelheid) / TEMPO_SNELHEID;
     const fase = loopt
-      ? (this.time.now / 1000) * been.stappen * Math.PI * 2 + krabbel.verschuiving
+      ? (this.time.now / 1000) * stappen * Math.PI * 2 + krabbel.verschuiving
       : 0;
     const wip = loopt ? -Math.abs(Math.sin(fase)) * been.wip : 0;
     const rek = loopt ? 1 + Math.cos(fase * 2) * been.plet : 1;

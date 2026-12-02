@@ -172,7 +172,7 @@ export class GameScene extends Phaser.Scene {
     const wip = loopt ? -Math.abs(Math.sin(fase)) * been.wip : 0;
     const rek = loopt ? 1 + Math.cos(fase * 2) * been.plet : 1;
     const rx = eenheid * (2 - rek);
-    const ry = eenheid * rek * (plek.crouch ? 0.5 : 1);
+    const ry = eenheid * rek * (plek.crouch ? 0.65 : 1);
 
     const ctx = doek.getContext();
     const voetY = doek.height * (1 - benen.originY);
@@ -515,7 +515,9 @@ export class GameScene extends Phaser.Scene {
       this.block.body.setVelocityY(-SPRONG_SNELHEID);
       gebaren.springAt = -Infinity;
     }
-    if (obstakel.soort === "plafond") this.bukTot = obstakel.rechts;
+    if (obstakel.soort === "plafond") {
+      this.bukTot = obstakel.rechts + KRABBEL_MAAT / 2;
+    }
   }
 
   gebaarGelukt(obstakel, nu) {
