@@ -1,4 +1,5 @@
 import * as Phaser from "phaser";
+import { Waitscreen } from "./scenes/Waitscreen.js";
 import { GameScene } from "./scenes/GameScene.js";
 import { EndScene } from "./scenes/EndScene.js";
 import { SIZE, RESOLUTION } from "./config.js";
@@ -15,7 +16,7 @@ const config = {
     default: "arcade",
     arcade: { gravity: { y: 900 } },
   },
-  scene: [GameScene, EndScene],
+  scene: [Waitscreen, GameScene, EndScene],
 };
 
 new Phaser.Game(config);

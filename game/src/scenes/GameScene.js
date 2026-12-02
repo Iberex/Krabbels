@@ -39,6 +39,7 @@ export class GameScene extends Phaser.Scene {
 
   init(data) {
     this.level = data.level ?? 1;
+    this.tekeningen = data.tekeningen ?? [];
   }
 
   preload() {

@@ -1,0 +1,75 @@
+import * as Phaser from "phaser";
+import { ipads, stuur } from "../ipad.js";
+import { AFTELLEN } from "../config.js";
+
+export class Waitscreen extends Phaser.Scene {
+  constructor() {
+    super("wait");
+  }
+
+  create() {
+    ipads.tekeningen.clear();
+    stuur({ type: "status", bezig: false });
+    this.klaarSinds = null;
+    this.laden = false;
+    this.input.keyboard.once("keydown-S", () => this.start([]));
+    document.getElementById("title").classList.remove("end");
+  }
+
+  update() {
+    if (this.laden) return;
+    const klaar = ipads.tekeningen.size > 0 && ipads.tekenaars.size === 0;
+    if (!klaar) this.klaarSinds = null;
+    else this.klaarSinds ??= performance.now();
+
+    this.zetTitel(klaar);
+    if (klaar && performance.now() - this.klaarSinds > AFTELLEN) {
+      this.laadTekeningen();
+    }
+  }
+
+  zetTitel(klaar) {
+    const spelers = [
+      ...new Set([...ipads.tekenaars, ...ipads.tekeningen.keys()]),
+    ].sort();
+    let tekst = "Teken je Krabbel op de iPad";
+    if (!ipads.verbonden) tekst = "Server niet verbonden, druk S om te testen";
+    if (spelers.length > 0) {
+      tekst = spelers
+        .map(
+          (s) => `iPad ${s} ${ipads.tekenaars.has(s) ? "tekent..." : "klaar"}`,
+        )
+        .join("   ");
+    }
+    if (klaar) {
+      const seconden = Math.ceil(
+        (AFTELLEN - (performance.now() - this.klaarSinds)) / 1000,
+      );
+      tekst += `   Start over ${seconden}`;
+    }
+    const title = document.getElementById("title");
+    if (title.textContent !== tekst) title.textContent = tekst;
+  }
+
+  laadTekeningen() {
+    this.laden = true;
+    const lijst = [...ipads.tekeningen.values()].sort(
+      (a, b) => a.speler - b.speler,
+    );
+    let teLaden = lijst.length;
+    lijst.forEach((tekening) => {
+      const sleutel = `krabbel${tekening.speler}`;
+      if (this.textures.exists(sleutel)) this.textures.remove(sleutel);
+      this.textures.once(`addtexture-${sleutel}`, () => {
+        teLaden -= 1;
+        if (teLaden === 0) this.start(lijst);
+      });
+      this.textures.addBase64(sleutel, tekening.png);
+    });
+  }
+
+  start(lijst) {
+    stuur({ type: "status", bezig: true });
+    this.scene.start("game", { tekeningen: lijst });
+  }
+}

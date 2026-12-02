@@ -11,3 +11,5 @@ export const CAMERA_UP = 125;
 export const GROUND_DEPTH = 28;
 export const OBSTACLE_DEPTH = 17;
 export const SILHOUET_SCHAAL = 1.2;
+export const AFTELLEN = 3000;
+export const SERVER = `ws://${location.hostname}:3000`;
