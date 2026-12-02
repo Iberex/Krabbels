@@ -102,7 +102,7 @@ function verwerk(socket, bericht) {
       type: "tekening",
       speler: socket.speler,
       png: bericht.png,
-      heup: bericht.heup,
+      midden: bericht.midden,
       lijnen: bericht.lijnen,
       stickers: bericht.stickers,
       benen: bericht.benen,

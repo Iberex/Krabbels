@@ -1,3 +1,5 @@
+import { tekenBenen as benenOpDoek, EENHEID, DIKTE } from "./benen.js";
+
 const speler = Number(new URLSearchParams(location.search).get("speler") ?? 1);
 let socket = null;
 let bezig = false;
@@ -62,13 +64,6 @@ const TITELS = [
 ];
 const GROOTTE = 600;
 const RUIMTE = 16;
-const DIKTE = 8;
-const BENEN = {
-  kort: { lengte: 50, heupen: [-45, 45], voet: 20, knie: false, poot: 0 },
-  lang: { lengte: 130, heupen: [-38, 38], voet: 30, knie: true, poot: 0 },
-  poten: { lengte: 30, heupen: [-80, -30, 30, 80], voet: 0, knie: false, poot: 8 },
-};
-const EENHEID = 150;
 const ROND = Math.PI * 2;
 
 function oogbol(ctx, rx, ry, pupil, kijkY = 0) {
@@ -276,7 +271,7 @@ const STICKERS = {
     },
   },
 };
-const HEUP = 440;
+const MIDDEN_Y = 290;
 const HANDPALM = 60;
 const STIL = 60000;
 
@@ -361,37 +356,19 @@ function tekenItems(ctx) {
 }
 
 function tekenBenen() {
-  const soort = BENEN[benen];
   context.strokeStyle = "#999999";
   context.lineWidth = 6;
   context.setLineDash([12, 10]);
   context.beginPath();
-  context.moveTo(0, HEUP);
-  context.lineTo(GROOTTE, HEUP);
+  context.arc(GROOTTE / 2, MIDDEN_Y, EENHEID, 0, Math.PI * 2);
   context.stroke();
   context.setLineDash([]);
 
-  context.strokeStyle = "#222222";
-  context.fillStyle = "#ffffff";
-  context.lineWidth = DIKTE;
-  context.lineCap = "round";
-  context.lineJoin = "round";
-  soort.heupen.forEach((kant) => {
-    const x = GROOTTE / 2 + kant;
-    const y = HEUP + soort.lengte;
-    context.beginPath();
-    context.moveTo(x, HEUP);
-    if (soort.knie) context.lineTo(x + 10, HEUP + soort.lengte / 2);
-    context.lineTo(x, y);
-    if (soort.voet) context.lineTo(x + soort.voet, y);
-    context.stroke();
-    if (soort.poot) {
-      context.beginPath();
-      context.arc(x, y, soort.poot, 0, Math.PI * 2);
-      context.fill();
-      context.stroke();
-    }
-  });
+  context.save();
+  context.translate(GROOTTE / 2, MIDDEN_Y + EENHEID);
+  context.scale(EENHEID, EENHEID);
+  benenOpDoek(context, benen);
+  context.restore();
 }
 
 function teken() {
@@ -426,7 +403,7 @@ function maakPng() {
   tekenItems(ctx);
   return {
     png: uit.toDataURL("image/png"),
-    heup: [GROOTTE / 2 - links, HEUP - boven],
+    midden: [GROOTTE / 2 - links, MIDDEN_Y - boven],
   };
 }
 

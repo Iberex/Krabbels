@@ -10,11 +10,10 @@ import {
   GROUND_DEPTH,
   OBSTACLE_DEPTH,
   SILHOUET_SCHAAL,
-  BENEN,
-  BEEN_DIKTE,
   KRABBEL_MAAT,
   VOLG_AFSTAND,
 } from "../config.js";
+import { BENEN, tekenBenen, EENHEID } from "../../Ipad/src/benen.js";
 import { femto, kalibreer, schermX } from "../femto.js";
 import { gebaren, GEBAAR } from "../gebaren.js";
 
@@ -131,57 +130,65 @@ export class GameScene extends Phaser.Scene {
     const lijf = this.add
       .image(0, 0, `krabbel${tekening.speler}`)
       .setDepth(diepte);
-    const [heupX, heupY] = tekening.heup ?? [lijf.width / 2, lijf.height];
-    lijf.setOrigin(heupX / lijf.width, heupY / lijf.height);
-    const benen = this.add.graphics().setDepth(diepte);
-    return {
-      lijf,
-      benen,
-      soort: BENEN[tekening.benen] ?? BENEN.kort,
-      schaal: KRABBEL_MAAT / Math.max(lijf.width, lijf.height),
-    };
+    const soort = BENEN[tekening.benen] ? tekening.benen : "kort";
+    const been = BENEN[soort];
+    const [mx, my] = tekening.midden ?? [lijf.width / 2, lijf.height / 2];
+    lijf.setOrigin(mx / lijf.width, my / lijf.height);
+
+    const links = Math.min(-0.75, -mx / EENHEID);
+    const rechts = Math.max(0.75, (lijf.width - mx) / EENHEID);
+    const boven = Math.min(-1, -my / EENHEID);
+    const onder = Math.max(1 + been.hoogte, (lijf.height - my) / EENHEID);
+    const maat = Math.max(rechts - links, onder - boven);
+    const passen = Math.max(0.75, Math.min(1, 3 / maat));
+    const eenheid = (KRABBEL_MAAT * passen) / (2 + been.hoogte);
+
+    const pixels = eenheid * RESOLUTION * 1.2;
+    const sleutel = `benen${tekening.speler}`;
+    if (this.textures.exists(sleutel)) this.textures.remove(sleutel);
+    const doek = this.textures.createCanvas(
+      sleutel,
+      Math.ceil(2.4 * pixels),
+      Math.ceil((been.hoogte + 0.8) * pixels),
+    );
+    const benen = this.add
+      .image(0, 0, sleutel)
+      .setOrigin(0.5, 1 - (0.15 * pixels) / doek.height)
+      .setScale(1 / RESOLUTION)
+      .setDepth(diepte);
+    return { lijf, benen, doek, soort, eenheid };
   }
 
   tekenKrabbel(krabbel, plek, loopt) {
-    const { lijf, benen, soort, schaal } = krabbel;
+    const { lijf, benen, doek, soort, eenheid } = krabbel;
+    const been = BENEN[soort];
     const fase = loopt
-      ? (this.time.now / 1000) * soort.stappen * Math.PI * 2
+      ? (this.time.now / 1000) * been.stappen * Math.PI * 2
       : 0;
-    const wip = Math.abs(Math.sin(fase)) * soort.wip;
-    const lengte = soort.lengte * (plek.crouch ? 0.5 : 1);
-    const grond = soort.poot + BEEN_DIKTE / 2;
-    const heup = plek.y - (lengte + grond + wip) * schaal;
+    const wip = loopt ? -Math.abs(Math.sin(fase)) * been.wip : 0;
+    const rek = loopt ? 1 + Math.cos(fase * 2) * been.plet : 1;
+    const rx = eenheid * (2 - rek);
+    const ry = eenheid * rek * (plek.crouch ? 0.5 : 1);
 
-    benen.clear();
-    benen.lineStyle(BEEN_DIKTE * schaal, 0x222222);
-    benen.fillStyle(0xffffff);
-    soort.heupen.forEach((kant, j) => {
-      const stap = fase + (j % 2) * Math.PI;
-      const til = loopt ? Math.max(0, Math.cos(stap)) * soort.til : 0;
-      const heupX = plek.x + kant * schaal;
-      const voetX = heupX + Math.sin(stap) * soort.pas * schaal;
-      const voetY = plek.y - (grond + til) * schaal;
+    const ctx = doek.getContext();
+    const voetY = doek.height * (1 - benen.originY);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, doek.width, doek.height);
+    ctx.setTransform(
+      rx * RESOLUTION,
+      0,
+      0,
+      ry * RESOLUTION,
+      doek.width / 2,
+      doek.height - voetY,
+    );
+    ctx.translate(0, -been.hoogte);
+    tekenBenen(ctx, soort, fase, loopt ? 1 : 0, wip);
+    doek.refresh();
+    benen.setPosition(plek.x, plek.y);
 
-      benen.beginPath();
-      benen.moveTo(heupX, heup);
-      if (soort.knie) {
-        benen.lineTo(
-          (heupX + voetX) / 2 + (soort.knie + til * 0.9) * schaal,
-          (heup + voetY) / 2,
-        );
-      }
-      benen.lineTo(voetX, voetY);
-      if (soort.voet) benen.lineTo(voetX + soort.voet * schaal, voetY);
-      benen.strokePath();
-
-      if (soort.poot) {
-        benen.fillCircle(voetX, voetY, soort.poot * schaal);
-        benen.strokeCircle(voetX, voetY, soort.poot * schaal);
-      }
-    });
-
-    lijf.setPosition(plek.x, heup);
-    lijf.setScale(schaal, schaal * (plek.crouch ? 0.5 : 1));
+    lijf.setPosition(plek.x, plek.y + (-been.hoogte - 1 + wip) * ry);
+    lijf.setScale(rx / EENHEID, ry / EENHEID);
   }
 
   volgKrabbels(crouch) {
