@@ -14,12 +14,12 @@ from gedeeld import (
     zoek_mensen,
 )
 
-ANDERE_KLEUR = (255, 120, 0)       # blauw (BGR): mensen die geen speler zijn
+ANDERE_KLEUR = (255, 120, 0)
 SPELER_KLEUREN = [
-    (0, 140, 255),                 # oranje (BGR): speler 1
-    (80, 220, 80),                 # groen (BGR): speler 2
+    (0, 140, 255),
+    (80, 220, 80),
 ]
-TOON_IDS = True                    # toon het nummer van de tracker bovenaan (handig om te testen)
+TOON_IDS = True
 
 device, tracker = start_femto()
 print("Body tracking gestart. Druk op q of Esc in een venster om te stoppen.")
@@ -29,11 +29,9 @@ def maak_silhouetbeeld(diepte, body_map, mensen):
     grijs = cv2.convertScaleAbs(diepte, alpha=255 / 4000)
     beeld = cv2.cvtColor(grijs, cv2.COLOR_GRAY2BGR)
 
-    # Eerst iedereen blauw
     iemand = body_map != ACHTERGROND
     beeld[iemand] = (0.3 * beeld[iemand] + 0.7 * np.array(ANDERE_KLEUR)).astype(np.uint8)
 
-    # Daarna elke speler in zijn eigen kleur
     for p in range(MAX_SPELERS):
         speler = speler_in_beeld(p, mensen)
         if speler is None:
@@ -68,7 +66,6 @@ while True:
 
         beeld = maak_silhouetbeeld(diepte, body_map, mensen)
 
-        # Bovenaan: per speler de afstand, of "wacht" als zijn plaats leeg is
         delen = []
         for p, plaats in enumerate(plaatsen):
             speler = speler_in_beeld(p, mensen)
@@ -87,7 +84,7 @@ while True:
             cv2.imshow(f"Speler {p + 1}", maak_masker(body_map, mensen, p))
 
     toets = cv2.waitKey(1) & 0xFF
-    if toets in (ord("q"), ord("Q"), 27):   # q, Q of Esc
+    if toets in (ord("q"), ord("Q"), 27):
         break
 
 cv2.destroyAllWindows()

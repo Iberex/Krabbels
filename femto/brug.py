@@ -12,10 +12,9 @@ from websockets.sync.server import serve
 from gedeeld import maak_masker, speler_in_beeld, start_femto, werk_plaatsen_bij, zoek_mensen
 
 POORT = 8765
-SPIEGEL = True                     # False als de camera ACHTER de spelers staat
-MASKER_GROOTTE = (320, 288)        # breedte, hoogte: de helft van het dieptebeeld (640 x 576)
+SPIEGEL = True
+MASKER_GROOTTE = (320, 288)
 
-# Deze gewrichten heeft de game nodig om gebaren te herkennen
 GEWRICHTEN = {
     "hoofd": pykinect.K4ABT_JOINT_HEAD,
     "schouder_links": pykinect.K4ABT_JOINT_SHOULDER_LEFT,
@@ -24,17 +23,15 @@ GEWRICHTEN = {
     "pols_rechts": pykinect.K4ABT_JOINT_WRIST_RIGHT,
 }
 
-# --- De WebSocket-server ---------------------------------------------------
 
 verbindingen = set()
 
 
 def nieuwe_verbinding(websocket):
-    """Draait zolang één game verbonden is."""
     verbindingen.add(websocket)
     print("Game verbonden")
     try:
-        for _ in websocket:        # de game stuurt niets, we wachten tot ze weggaat
+        for _ in websocket:
             pass
     except ConnectionClosed:
         pass
@@ -55,15 +52,12 @@ server = serve(nieuwe_verbinding, "localhost", POORT)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 print(f"Brug klaar op ws://localhost:{POORT}")
 
-# --- Wat we sturen -----------------------------------------------------------
-
 
 def maak_png(masker):
-    """Wit silhouet op een doorzichtige achtergrond, als tekst voor in JSON."""
     klein = cv2.resize(masker, MASKER_GROOTTE, interpolation=cv2.INTER_NEAREST)
     beeld = np.zeros((klein.shape[0], klein.shape[1], 4), dtype=np.uint8)
-    beeld[:, :, :3] = 255          # wit
-    beeld[:, :, 3] = klein         # doorzichtig waar het masker zwart is
+    beeld[:, :, :3] = 255
+    beeld[:, :, 3] = klein
     _, png = cv2.imencode(".png", beeld)
     return "data:image/png;base64," + base64.b64encode(png).decode()
 
@@ -78,15 +72,14 @@ def maak_bericht(body_frame, body_map, mensen, fps):
     gewrichten = {}
     for naam, nummer in GEWRICHTEN.items():
         punt = skelet.joints[nummer].position.xyz
-        gewrichten[naam] = [round(punt.x), round(punt.y)]     # mm, y = naar beneden
+        gewrichten[naam] = [round(punt.x), round(punt.y)]
 
-    # Waar het bekken staat op het dieptebeeld: 0 = linkerrand, 1 = rechterrand
     bekken = body_frame.get_body2d(i).joints[pykinect.K4ABT_JOINT_PELVIS].position
     x = bekken.x / body_map.shape[1]
 
     masker = maak_masker(body_map, mensen, 0)
     rijen = np.flatnonzero(masker.any(axis=1))
-    voeten = (rijen[-1] + 1) / masker.shape[0]                # laagste rij van het silhouet, 0..1
+    voeten = (rijen[-1] + 1) / masker.shape[0]
 
     if SPIEGEL:
         masker = cv2.flip(masker, 1)
@@ -104,8 +97,6 @@ def maak_bericht(body_frame, body_map, mensen, fps):
         },
     }
 
-
-# --- De lus ------------------------------------------------------------------
 
 device, tracker = start_femto()
 print("Femto gestart. Druk op q of Esc in het venster om te stoppen.")
