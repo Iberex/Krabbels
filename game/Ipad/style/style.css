@@ -51,6 +51,26 @@ button {
   touch-action: manipulation;
 }
 
+#startscherm {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+}
+
+#startscherm[hidden] {
+  display: none;
+}
+
+#start {
+  font-size: 40px;
+  padding: 24px 64px;
+}
+
 button.gekozen {
   outline: 4px solid #000;
 }

@@ -19,6 +19,22 @@ function stuur(bericht) {
   return true;
 }
 
+function meldTekenen() {
+  if (pingTimer) return;
+  stuur({ type: "tekent", speler });
+  pingTimer = setInterval(() => stuur({ type: "tekent", speler }), 5000);
+}
+
+function stopMelden() {
+  clearInterval(pingTimer);
+  pingTimer = null;
+}
+
+function meldGestopt() {
+  stopMelden();
+  stuur({ type: "gestopt", speler });
+}
+
 function zetStatus() {
   const verbonden = socket.readyState === WebSocket.OPEN;
   document.getElementById("status").textContent =
@@ -40,6 +56,7 @@ const BENEN = { kort: 40, lang: 90, poten: 40 };
 const STICKER = 30;
 const HEUP = 480;
 const HANDPALM = 60;
+const STIL = 60000;
 
 let stap = 0;
 let kleur = "#222222";
@@ -48,6 +65,8 @@ let sticker = "oog";
 let items = [];
 let huidige = null;
 let vinger = null;
+let pingTimer = null;
+let stilTimer = null;
 
 function toonStap() {
   document.getElementById("titel").textContent = TITELS[stap];
@@ -276,6 +295,35 @@ function melding(tekst) {
   document.getElementById("melding").textContent = tekst;
 }
 
+function naarStart(tekst) {
+  clearTimeout(stilTimer);
+  items = [];
+  stap = 0;
+  toonStap();
+  teken();
+  melding("");
+  document.getElementById("bedankt").textContent = tekst;
+  document.getElementById("startscherm").hidden = false;
+}
+
+function wachtOpKind() {
+  clearTimeout(stilTimer);
+  stilTimer = setTimeout(() => {
+    meldGestopt();
+    naarStart("");
+  }, STIL);
+}
+
+document.getElementById("start").addEventListener("click", () => {
+  document.getElementById("startscherm").hidden = true;
+  meldTekenen();
+  wachtOpKind();
+});
+
+document.addEventListener("pointerdown", () => {
+  if (pingTimer) wachtOpKind();
+});
+
 document.getElementById("versturen").addEventListener("click", () => {
   if (!items.some((item) => item.soort === "lijn" && item.kleur !== "gom")) {
     melding("Teken eerst je Krabbel.");
@@ -293,11 +341,8 @@ document.getElementById("versturen").addEventListener("click", () => {
     melding("Niet verbonden. Probeer opnieuw.");
     return;
   }
-  items = [];
-  stap = 0;
-  toonStap();
-  teken();
-  melding("Verstuurd! Kijk naar het grote scherm.");
+  stopMelden();
+  naarStart("Verstuurd! Kijk naar het grote scherm.");
 });
 
 toonStap();

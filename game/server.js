@@ -6,6 +6,7 @@ import { networkInterfaces } from "node:os";
 import { WebSocketServer, WebSocket } from "ws";
 
 const POORT = 3000;
+const TIME_OUT = 20000;
 const IPAD = fileURLToPath(new URL("./Ipad", import.meta.url));
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -65,8 +66,25 @@ function verwerk(socket, bericht) {
         ? `iPad ${socket.speler} verbonden`
         : "Spel verbonden",
     );
+    if (socket.rol === "spel") {
+      wss.clients.forEach((client) => {
+        if (client.rol === "ipad" && client.laatstePing) {
+          socket.send(JSON.stringify({ type: "tekent", speler: client.speler }));
+        }
+      });
+    }
   }
+  if (bericht.type === "tekent") {
+    socket.laatstePing = Date.now();
+    stuurNaar("spel", { type: "tekent", speler: socket.speler });
+  }
+  if (bericht.type === "gestopt") {
+    socket.laatstePing = null;
+    stuurNaar("spel", { type: "gestopt", speler: socket.speler });
+  }
+
   if (bericht.type === "tekening") {
+    socket.laatstePing = null;
     console.log(`Tekening van iPad ${socket.speler}`);
     stuurNaar("spel", {
       type: "tekening",
@@ -98,6 +116,16 @@ wss.on("connection", (socket) => {
     if (socket.rol === "spel") console.log("Spel weg");
   });
 });
+
+setInterval(() => {
+  wss.clients.forEach((client) => {
+    if (client.rol !== "ipad" || !client.laatstePing) return;
+    if (Date.now() - client.laatstePing < TIME_OUT) return;
+    client.laatstePing = null;
+    console.log(`iPad ${client.speler} te lang stil`);
+    stuurNaar("spel", { type: "weg", speler: client.speler });
+  });
+}, 1000);
 
 server.on("error", (fout) => {
   if (fout.code === "EADDRINUSE") {
