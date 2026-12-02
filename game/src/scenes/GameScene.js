@@ -378,7 +378,7 @@ export class GameScene extends Phaser.Scene {
   drawTop(graphics, box, depth, vanish) {
     if (box.top < vanish.y) return;
 
-    graphics.fillStyle(0x6b6b6b);
+    graphics.fillStyle(0x86cc4e);
     graphics.fillPoints(
       [
         project(box.left, box.top, depth, vanish),
@@ -395,7 +395,7 @@ export class GameScene extends Phaser.Scene {
     if (box.left > vanish.x) x = box.left;
     if (x === null) return;
 
-    graphics.fillStyle(0x1f1f1f);
+    graphics.fillStyle(0x8f5f43);
     graphics.fillPoints(
       [
         project(x, box.top, depth, vanish),
@@ -408,7 +408,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   drawFront(graphics, box, depth, vanish) {
-    graphics.fillStyle(0x333333);
+    graphics.fillStyle(0xa9714f);
     graphics.fillPoints(
       [
         project(box.left, box.top, depth, vanish),
