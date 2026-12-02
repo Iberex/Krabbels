@@ -1,5 +1,7 @@
 const speler = Number(new URLSearchParams(location.search).get("speler") ?? 1);
 let socket = null;
+let bezig = false;
+let wachtend = null;
 
 function verbind() {
   socket = new WebSocket(`ws://${location.host}`);
@@ -10,6 +12,14 @@ function verbind() {
   socket.addEventListener("close", () => {
     zetStatus();
     setTimeout(verbind, 2000);
+  });
+  socket.addEventListener("message", (event) => {
+    const bericht = JSON.parse(event.data);
+    if (bericht.type === "status") {
+      bezig = bericht.bezig;
+      zetStatus();
+      if (!bezig && wachtend) verstuurWachtend();
+    }
   });
 }
 
@@ -37,8 +47,9 @@ function meldGestopt() {
 
 function zetStatus() {
   const verbonden = socket.readyState === WebSocket.OPEN;
-  document.getElementById("status").textContent =
-    `iPad ${speler}: ${verbonden ? "verbonden" : "niet verbonden"}`;
+  let tekst = `iPad ${speler}: ${verbonden ? "verbonden" : "niet verbonden"}`;
+  if (bezig) tekst += ", er wordt gespeeld ⏳";
+  document.getElementById("status").textContent = tekst;
 }
 
 const doek = document.getElementById("doek");
@@ -230,7 +241,7 @@ function pas() {
 new ResizeObserver(pas).observe(vlak);
 
 doek.addEventListener("pointerdown", (event) => {
-  if (huidige) return;
+  if (huidige || wachtend) return;
   if (event.pointerType === "touch" && event.width > HANDPALM) return;
   if (stap === 1) {
     huidige = { soort: "lijn", kleur, punten: [punt(event)] };
@@ -321,23 +332,43 @@ document.getElementById("start").addEventListener("click", () => {
 });
 
 document.addEventListener("pointerdown", () => {
-  if (pingTimer) wachtOpKind();
+  if (pingTimer && !wachtend) wachtOpKind();
 });
+
+function laatWachten(tekening) {
+  wachtend = tekening;
+  clearTimeout(stilTimer);
+  document.querySelector("footer").hidden = true;
+  document.getElementById("titel").textContent = "Je Krabbel wacht";
+  melding("Het spel is nog bezig. Je Krabbel vertrekt vanzelf.");
+}
+
+function verstuurWachtend() {
+  if (!stuur(wachtend)) return;
+  wachtend = null;
+  document.querySelector("footer").hidden = false;
+  stopMelden();
+  naarStart("Verstuurd! Kijk naar het grote scherm.");
+}
 
 document.getElementById("versturen").addEventListener("click", () => {
   if (!items.some((item) => item.soort === "lijn" && item.kleur !== "gom")) {
     melding("Teken eerst je Krabbel.");
     return;
   }
-  const gelukt = stuur({
+  const tekening = {
     type: "tekening",
     speler,
     png: maakPng(),
     lijnen: items.filter((item) => item.soort === "lijn"),
     stickers: items.filter((item) => item.soort === "sticker"),
     benen,
-  });
-  if (!gelukt) {
+  };
+  if (bezig) {
+    laatWachten(tekening);
+    return;
+  }
+  if (!stuur(tekening)) {
     melding("Niet verbonden. Probeer opnieuw.");
     return;
   }

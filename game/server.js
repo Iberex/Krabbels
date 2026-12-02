@@ -47,6 +47,7 @@ const server = createServer((vraag, antwoord) => {
   antwoord.writeHead(404).end("Niet gevonden");
 });
 const wss = new WebSocketServer({ server });
+let bezig = false;
 
 function stuurNaar(rol, bericht) {
   const tekst = JSON.stringify(bericht);
@@ -66,7 +67,12 @@ function verwerk(socket, bericht) {
         ? `iPad ${socket.speler} verbonden`
         : "Spel verbonden",
     );
+    if (socket.rol === "ipad") {
+      socket.send(JSON.stringify({ type: "status", bezig }));
+    }
     if (socket.rol === "spel") {
+      bezig = false;
+      stuurNaar("ipad", { type: "status", bezig });
       wss.clients.forEach((client) => {
         if (client.rol === "ipad" && client.laatstePing) {
           socket.send(JSON.stringify({ type: "tekent", speler: client.speler }));
@@ -83,8 +89,14 @@ function verwerk(socket, bericht) {
     stuurNaar("spel", { type: "gestopt", speler: socket.speler });
   }
 
+  if (bericht.type === "status") {
+    bezig = bericht.bezig;
+    stuurNaar("ipad", { type: "status", bezig });
+  }
+
   if (bericht.type === "tekening") {
     socket.laatstePing = null;
+    if (bezig) return;
     console.log(`Tekening van iPad ${socket.speler}`);
     stuurNaar("spel", {
       type: "tekening",
