@@ -16,6 +16,7 @@ import {
 import { BENEN, tekenBenen, EENHEID } from "../../Ipad/src/benen.js";
 import { femto, kalibreer, schermX } from "../femto.js";
 import { gebaren, GEBAAR } from "../gebaren.js";
+import { stuur } from "../ipad.js";
 
 const LOOP_SNELHEID = 200;
 const SPRONG_SPOOR = 100;
@@ -116,6 +117,9 @@ export class GameScene extends Phaser.Scene {
     this.showPage();
 
     addLevelMenu(this);
+    this.input.keyboard.on("keydown-W", () =>
+      stuur({ type: "wereld", tekeningen: this.tekeningen }),
+    );
   }
 
   goToLevel(level) {
@@ -168,7 +172,7 @@ export class GameScene extends Phaser.Scene {
     const wip = loopt ? -Math.abs(Math.sin(fase)) * been.wip : 0;
     const rek = loopt ? 1 + Math.cos(fase * 2) * been.plet : 1;
     const rx = eenheid * (2 - rek);
-    const ry = eenheid * rek * (plek.crouch ? 0.5 : 1);
+    const ry = eenheid * rek * (plek.crouch ? 0.65 : 1);
 
     const ctx = doek.getContext();
     const voetY = doek.height * (1 - benen.originY);
@@ -511,7 +515,9 @@ export class GameScene extends Phaser.Scene {
       this.block.body.setVelocityY(-SPRONG_SNELHEID);
       gebaren.springAt = -Infinity;
     }
-    if (obstakel.soort === "plafond") this.bukTot = obstakel.rechts;
+    if (obstakel.soort === "plafond") {
+      this.bukTot = obstakel.rechts + KRABBEL_MAAT / 2;
+    }
   }
 
   gebaarGelukt(obstakel, nu) {
@@ -622,6 +628,7 @@ export class GameScene extends Phaser.Scene {
       this.block.body.reset(this.pageX + start.x + 40, start.top - 40);
     }
     if (this.gate && this.block.x > this.gate.x + 20) {
+      stuur({ type: "wereld", tekeningen: this.tekeningen });
       this.scene.start("end");
       return;
     }

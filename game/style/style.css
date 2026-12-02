@@ -42,3 +42,23 @@ body {
   pointer-events: none;
   z-index: 5;
 }
+
+#template {
+  position: fixed;
+  bottom: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 32px;
+  font-family: "Schabo", sans-serif;
+  font-size: 28px;
+  letter-spacing: 4px;
+  color: #f4efe6;
+  background: #333333;
+  border: 0;
+  cursor: pointer;
+  z-index: 5;
+}
+
+#template[hidden] {
+  display: none;
+}

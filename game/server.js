@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import { extname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { networkInterfaces } from "node:os";
@@ -8,6 +9,8 @@ import { WebSocketServer, WebSocket } from "ws";
 const POORT = 3000;
 const TIME_OUT = 20000;
 const IPAD = fileURLToPath(new URL("./Ipad", import.meta.url));
+const WERELD = fileURLToPath(new URL("./wereld.json", import.meta.url));
+const MAX_BEWONERS = 15;
 const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript",
@@ -48,6 +51,21 @@ const server = createServer((vraag, antwoord) => {
 });
 const wss = new WebSocketServer({ server });
 let bezig = false;
+let bewoners = laadWereld();
+
+function laadWereld() {
+  try {
+    return JSON.parse(readFileSync(WERELD, "utf8"));
+  } catch {
+    return [];
+  }
+}
+
+function bewaarWereld() {
+  writeFile(WERELD, JSON.stringify(bewoners)).catch(() =>
+    console.log("wereld.json kon niet opgeslagen worden"),
+  );
+}
 
 function stuurNaar(rol, bericht) {
   const tekst = JSON.stringify(bericht);
@@ -62,11 +80,15 @@ function verwerk(socket, bericht) {
   if (bericht.type === "hallo") {
     socket.rol = bericht.rol;
     socket.speler = bericht.speler;
-    console.log(
-      socket.rol === "ipad"
-        ? `iPad ${socket.speler} verbonden`
-        : "Spel verbonden",
-    );
+    const namen = {
+      ipad: `iPad ${socket.speler}`,
+      spel: "Spel",
+      wereld: "Wereld",
+    };
+    console.log(`${namen[socket.rol]} verbonden`);
+    if (socket.rol === "wereld") {
+      socket.send(JSON.stringify({ type: "bewoners", lijst: bewoners }));
+    }
     if (socket.rol === "ipad") {
       socket.send(JSON.stringify({ type: "status", bezig }));
     }
@@ -108,6 +130,32 @@ function verwerk(socket, bericht) {
       benen: bericht.benen,
     });
   }
+
+  if (bericht.type === "wereld") {
+    bericht.tekeningen.forEach((tekening) => {
+      const krabbel = {
+        id: `${Date.now()}-${tekening.speler}`,
+        png: tekening.png,
+        midden: tekening.midden,
+        benen: tekening.benen,
+      };
+      bewoners.push(krabbel);
+      stuurNaar("wereld", { type: "nieuw", krabbel });
+    });
+    while (bewoners.length > MAX_BEWONERS) {
+      const oudste = bewoners.shift();
+      stuurNaar("wereld", { type: "vertrek", id: oudste.id });
+    }
+    bewaarWereld();
+    console.log(`${bewoners.length} Krabbels in de wereld`);
+  }
+
+  if (bericht.type === "leegmaken") {
+    bewoners = [];
+    bewaarWereld();
+    stuurNaar("wereld", { type: "bewoners", lijst: bewoners });
+    console.log("Wereld leeggemaakt");
+  }
 }
 
 wss.on("connection", (socket) => {
@@ -127,6 +175,7 @@ wss.on("connection", (socket) => {
       stuurNaar("spel", { type: "weg", speler: socket.speler });
     }
     if (socket.rol === "spel") console.log("Spel weg");
+    if (socket.rol === "wereld") console.log("Wereld weg");
   });
 });
 
