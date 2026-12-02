@@ -1,7 +1,24 @@
 import * as Phaser from "phaser";
-import { LEVELS } from "../scenes/levels.js";
+import { LEVELS } from "../levels.js";
 // TESTMENU: verwijderen bij merge
 import { addLevelMenu } from "../levelMenu.js";
+import {
+  SIZE,
+  RESOLUTION,
+  CAMERA_DISTANCE,
+  CAMERA_RIGHT,
+  CAMERA_UP,
+  GROUND_DEPTH,
+  OBSTACLE_DEPTH,
+} from "../config.js";
+
+function project(x, y, z, vanish) {
+  const scale = CAMERA_DISTANCE / (CAMERA_DISTANCE - z);
+  return {
+    x: vanish.x + (x - vanish.x) * scale,
+    y: vanish.y + (y - vanish.y) * scale,
+  };
+}
 
 export class GameScene extends Phaser.Scene {
   constructor() {
@@ -12,8 +29,13 @@ export class GameScene extends Phaser.Scene {
     this.level = data.level ?? 1;
   }
 
+  preload() {
+    this.load.svg("potloden", "potloden.svg", { scale: 2 });
+    this.load.svg("bukpotlood", "bukpotlood.svg", { scale: 2 });
+  }
+
   create() {
-    const { height } = this.scale;
+    const { height } = SIZE;
 
     this.block = this.add
       .rectangle(40, height - 100, 40, 40, 0xe4572e)
@@ -22,6 +44,11 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.existing(this.block);
     this.block.body.setCollideWorldBounds(true);
 
+    this.grounds = [];
+    this.groundGraphics = this.add.graphics().setDepth(-2);
+    this.obstacles = [];
+    this.obstacleGraphics = this.add.graphics().setDepth(-1);
+    this.pencils = [];
     this.solid = this.physics.add.staticGroup();
     this.physics.add.collider(this.block, this.solid);
     this.ladders = [];
@@ -30,6 +57,12 @@ export class GameScene extends Phaser.Scene {
     LEVELS.forEach((level, i) => this.buildLevel(level, i));
 
     this.arrows = this.input.keyboard.createCursorKeys();
+
+    this.cameras.main.setZoom(RESOLUTION);
+    this.cameras.main.centerOn(
+      (this.level - 1) * SIZE.width + SIZE.width / 2,
+      SIZE.height / 2,
+    );
 
     this.showPage();
 
@@ -40,25 +73,73 @@ export class GameScene extends Phaser.Scene {
   // TESTMENU: verwijderen bij merge
   goToLevel(level) {
     this.level = level;
-    const { width } = this.scale;
+    const { width } = SIZE;
     const start = LEVELS[level - 1].ground[0];
     this.block.body.reset((level - 1) * width + start.x + 40, start.top - 40);
     this.showPage();
   }
 
   buildLevel(level, i) {
-    const { width, height } = this.scale;
+    const { width, height } = SIZE;
     const x = i * width;
 
     level.ground.forEach((ground) => {
       this.addSolid(x + ground.x, ground.top, ground.w, height - ground.top);
+      this.grounds.push(this.groundBox(x + ground.x, ground.top, ground.w));
     });
 
     (level.walls ?? []).forEach((wall) => {
-      this.addSolid(x + wall.x, wall.top - wall.h, wall.w, wall.h);
+      const scale = SIZE.height / 1080 / 2;
+      const image = this.add
+        .image(0, 0, "potloden")
+        .setOrigin(0.5, 0)
+        .setDepth(2);
+      image.setScale(
+        (scale * CAMERA_DISTANCE) / (CAMERA_DISTANCE - GROUND_DEPTH),
+      );
+      image.setCrop(0, 0, image.width, wall.h / scale);
+      this.pencils.push({
+        image,
+        x: x + wall.x + wall.w / 2,
+        top: wall.top - wall.h,
+      });
+
+      const vanish = {
+        x: x + width / 2 + CAMERA_RIGHT,
+        y: height / 2 - CAMERA_UP,
+      };
+      const point = project(
+        x + wall.x + wall.w / 2,
+        wall.top - wall.h,
+        GROUND_DEPTH,
+        vanish,
+      );
+      const left = point.x - image.displayWidth / 2;
+      const size = image.displayWidth / 221;
+      [
+        { left: 16, right: 78, top: 62 },
+        { left: 78, right: 143, top: 2 },
+        { left: 143, right: 205, top: 54 },
+      ].forEach((pencil) => {
+        const top = point.y + pencil.top * size;
+        this.addSolid(
+          left + pencil.left * size,
+          top,
+          (pencil.right - pencil.left) * size,
+          wall.top - top,
+        );
+      });
     });
     (level.ceilings ?? []).forEach((ceiling) => {
-      this.addSolid(x + ceiling.x, 0, ceiling.w, ceiling.bottom);
+      const scale = SIZE.height / 1080;
+      const center = x + ceiling.x + ceiling.w / 2;
+      const top = ceiling.bottom - 60 * scale;
+      this.add
+        .image(center, ceiling.bottom, "bukpotlood")
+        .setOrigin(0.5, 1)
+        .setScale(scale / 2);
+      this.addSolid(center - 180 * scale, top, 360 * scale, 60 * scale);
+      this.addSolid(center - 130 * scale, 0, 260 * scale, top);
     });
     (level.ladders ?? []).forEach((ladder) => {
       const rect = this.add
@@ -81,8 +162,92 @@ export class GameScene extends Phaser.Scene {
 
   addSolid(x, y, w, h) {
     const rect = this.add.rectangle(x, y, w, h, 0x333333).setOrigin(0);
+    rect.setVisible(false);
     this.solid.add(rect);
   }
+  groundBox(left, top, w) {
+    const { width, height } = SIZE;
+    const right = left + w;
+    const worldRight = LEVELS.length * width;
+    return {
+      left: left === 0 ? left - 100 : left,
+      right: right === worldRight ? right + 100 : right,
+      top,
+      bottom: height + 100,
+    };
+  }
+
+  drawWorld() {
+    const camera = this.cameras.main;
+    const vanish = {
+      x: camera.scrollX + camera.width / 2 + CAMERA_RIGHT,
+      y: SIZE.height / 2 - CAMERA_UP,
+    };
+    this.drawBoxes(this.groundGraphics, this.grounds, GROUND_DEPTH, vanish);
+    this.drawBoxes(
+      this.obstacleGraphics,
+      this.obstacles,
+      OBSTACLE_DEPTH,
+      vanish,
+    );
+    this.pencils.forEach(({ image, x, top }) => {
+      const point = project(x, top, GROUND_DEPTH, vanish);
+      image.setPosition(point.x, point.y);
+    });
+  }
+
+  drawBoxes(graphics, boxes, depth, vanish) {
+    graphics.clear();
+    boxes.forEach((box) => this.drawSide(graphics, box, depth, vanish));
+    boxes.forEach((box) => this.drawTop(graphics, box, depth, vanish));
+    boxes.forEach((box) => this.drawFront(graphics, box, depth, vanish));
+  }
+
+  drawTop(graphics, box, depth, vanish) {
+    if (box.top < vanish.y) return;
+
+    graphics.fillStyle(0x6b6b6b);
+    graphics.fillPoints(
+      [
+        project(box.left, box.top, depth, vanish),
+        project(box.left, box.top, -depth, vanish),
+        project(box.right, box.top, -depth, vanish),
+        project(box.right, box.top, depth, vanish),
+      ],
+      true,
+    );
+  }
+  drawSide(graphics, box, depth, vanish) {
+    let x = null;
+    if (box.right < vanish.x) x = box.right;
+    if (box.left > vanish.x) x = box.left;
+    if (x === null) return;
+
+    graphics.fillStyle(0x1f1f1f);
+    graphics.fillPoints(
+      [
+        project(x, box.top, depth, vanish),
+        project(x, box.top, -depth, vanish),
+        project(x, box.bottom, -depth, vanish),
+        project(x, box.bottom, depth, vanish),
+      ],
+      true,
+    );
+  }
+
+  drawFront(graphics, box, depth, vanish) {
+    graphics.fillStyle(0x333333);
+    graphics.fillPoints(
+      [
+        project(box.left, box.top, depth, vanish),
+        project(box.right, box.top, depth, vanish),
+        project(box.right, box.bottom, depth, vanish),
+        project(box.left, box.bottom, depth, vanish),
+      ],
+      true,
+    );
+  }
+
   isOnLadder() {
     const feet = this.block.getBottomCenter();
     return this.ladders.some((ladder) =>
@@ -91,7 +256,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   showPage() {
-    const { width, height } = this.scale;
+    const { width, height } = SIZE;
     this.pageX = (this.level - 1) * width;
 
     this.physics.world.setBounds(
@@ -129,6 +294,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   update() {
+    this.drawWorld();
     if (this.arrows.left.isDown) {
       this.block.body.setVelocityX(-250);
       // TESTMENU: verwijderen bij merge, terug naar alleen this.arrows.right.isDown
@@ -164,7 +330,7 @@ export class GameScene extends Phaser.Scene {
     const crouch = (this.arrows.down.isDown && !onLadder) || !roomToStand;
     this.block.setScale(1, crouch ? 0.5 : 1);
 
-    const { width, height } = this.scale;
+    const { width, height } = SIZE;
 
     if (this.block.y > height + 50) {
       const start = LEVELS[this.level - 1].ground[0];

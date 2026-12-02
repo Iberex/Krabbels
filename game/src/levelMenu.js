@@ -1,5 +1,5 @@
 // TESTMENU: verwijderen bij merge
-import { LEVELS } from "./scenes/levels.js";
+import { LEVELS } from "./levels.js";
 
 const buttonStyle = "padding: 6px 12px; font-size: 14px; cursor: pointer;";
 
