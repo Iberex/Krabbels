@@ -19,6 +19,10 @@ const SPRONG_SNELHEID = 500;
 const KLIM_SNELHEID = 150;
 const WACHT_AFSTAND = 10;
 const TOETS_GELDIG = 500;
+const VASTHOUDEN = 200;
+const BIJ_AFSTAND = 150;
+const HOEK_MARGE = 25;
+const SPRONG_GELDIG = 900;
 
 function project(x, y, z, vanish) {
   const scale = CAMERA_DISTANCE / (CAMERA_DISTANCE - z);
@@ -306,10 +310,14 @@ export class GameScene extends Phaser.Scene {
     if (this.debug) {
       const hoek = gebaren.armen === null ? "-" : gebaren.armen.toFixed(0);
       const nodig = obstakel?.soort === "gat" ? this.brugHoek(obstakel).toFixed(0) : "-";
+      const bijNodig = obstakel?.soort === "gat" || obstakel?.soort === "ladder";
+      const midden = bijNodig ? ((obstakel.links + obstakel.rechts) / 2 - this.pageX).toFixed(0) : "-";
+      const bij = bijNodig ? (this.spelerBij(obstakel) ? "ja" : "nee") : "-";
       tekst += [
         "",
         `brug ${femto.fps} fps`,
         `x op scherm: ${femto.speler ? schermX(femto.speler.x).toFixed(0) : "-"}`,
+        `obstakel op: ${midden}, erbij: ${bij}`,
         `armen: ${hoek}° (nodig: ${nodig}°)`,
         `ladder: ${gebaren.ladder ? "ja" : "nee"}`,
         `hoogte: ${gebaren.hoogte.toFixed(2)} (spring > ${GEBAAR.springIn}, buk < -${GEBAAR.bukIn})`,
@@ -356,6 +364,12 @@ export class GameScene extends Phaser.Scene {
     return this.obstakels.find((o) => !o.klaar && this.block.x < o.rechts);
   }
 
+  spelerBij(obstakel) {
+    if (!femto.speler) return false;
+    const midden = (obstakel.links + obstakel.rechts) / 2 - this.pageX;
+    return Math.abs(schermX(femto.speler.x) - midden) < BIJ_AFSTAND;
+  }
+
   ingedrukt(naam) {
     const gedrukt = this.gedruktOp[naam] ?? -Infinity;
     return this.toetsen[naam].isDown || performance.now() - gedrukt < TOETS_GELDIG;
@@ -363,12 +377,29 @@ export class GameScene extends Phaser.Scene {
 
   probeer(obstakel) {
     const toets = { gat: "B", ladder: "L", muur: "UP", plafond: "DOWN" }[obstakel.soort];
-    if (!this.ingedrukt(toets)) return;
+    const nu = performance.now();
+    if (!this.ingedrukt(toets) && !this.gebaarGelukt(obstakel, nu)) return;
 
     obstakel.klaar = true;
     if (obstakel.soort === "gat") this.maakBrug(obstakel);
-    if (obstakel.soort === "muur") this.block.body.setVelocityY(-SPRONG_SNELHEID);
+    if (obstakel.soort === "muur") {
+      this.block.body.setVelocityY(-SPRONG_SNELHEID);
+      gebaren.springAt = -Infinity;
+    }
     if (obstakel.soort === "plafond") this.bukTot = obstakel.rechts;
+  }
+
+  gebaarGelukt(obstakel, nu) {
+    if (obstakel.soort === "muur") return nu - gebaren.springAt < SPRONG_GELDIG;
+    if (obstakel.soort === "plafond") return gebaren.bukt;
+
+    const houding =
+      obstakel.soort === "ladder"
+        ? gebaren.ladder
+        : gebaren.armen !== null && Math.abs(gebaren.armen - this.brugHoek(obstakel)) < HOEK_MARGE;
+    const goed = houding && this.spelerBij(obstakel);
+    obstakel.vastSinds = goed ? (obstakel.vastSinds ?? nu) : null;
+    return goed && nu - obstakel.vastSinds >= VASTHOUDEN;
   }
 
   brugHoek(gat) {
@@ -450,7 +481,7 @@ export class GameScene extends Phaser.Scene {
         false,
         true,
       ).length === 0;
-    const bukken = this.toetsen.DOWN.isDown;
+    const bukken = this.toetsen.DOWN.isDown || gebaren.bukt;
     const crouch = (bukken && !ladder) || !roomToStand || this.block.x < this.bukTot;
     this.block.setScale(1, crouch ? 0.5 : 1);
 
