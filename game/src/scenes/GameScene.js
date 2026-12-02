@@ -16,6 +16,7 @@ import {
 import { BENEN, tekenBenen, EENHEID } from "../../Ipad/src/benen.js";
 import { femto, kalibreer, schermX } from "../femto.js";
 import { gebaren, GEBAAR } from "../gebaren.js";
+import { stuur } from "../ipad.js";
 
 const LOOP_SNELHEID = 200;
 const SPRONG_SPOOR = 100;
@@ -116,6 +117,9 @@ export class GameScene extends Phaser.Scene {
     this.showPage();
 
     addLevelMenu(this);
+    this.input.keyboard.on("keydown-W", () =>
+      stuur({ type: "wereld", tekeningen: this.tekeningen }),
+    );
   }
 
   goToLevel(level) {
@@ -622,6 +626,7 @@ export class GameScene extends Phaser.Scene {
       this.block.body.reset(this.pageX + start.x + 40, start.top - 40);
     }
     if (this.gate && this.block.x > this.gate.x + 20) {
+      stuur({ type: "wereld", tekeningen: this.tekeningen });
       this.scene.start("end");
       return;
     }

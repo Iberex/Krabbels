@@ -6,9 +6,15 @@ import {
   CAMERA_RIGHT,
   CAMERA_UP,
   GROUND_DEPTH,
+  KRABBEL_MAAT,
 } from "../config.js";
+import { BENEN, tekenBenen, EENHEID } from "../../Ipad/src/benen.js";
 import { DOZEN, SCHUIN, BOOG, LADDER, DEUR, hoogte } from "./kaart.js";
 import { verbindWereld } from "./verbinding.js";
+
+const RAND = 40;
+const KEUZE_MIN = 2000;
+const KEUZE_MAX = 6000;
 
 function project(x, y, z, vanish) {
   const scale = CAMERA_DISTANCE / (CAMERA_DISTANCE - z);
@@ -27,7 +33,9 @@ export class WereldScene extends Phaser.Scene {
     this.cameras.main.setZoom(RESOLUTION);
     this.cameras.main.centerOn(SIZE.width / 2, SIZE.height / 2);
     this.tekenKaart();
-    verbindWereld((bericht) => console.log(bericht));
+    this.krabbels = [];
+    this.ids = new Set();
+    verbindWereld((bericht) => this.ontvang(bericht));
   }
 
   tekenKaart() {
@@ -115,5 +123,119 @@ export class WereldScene extends Phaser.Scene {
       ],
       true,
     );
+  }
+
+  maakKrabbel(tekening) {
+    const lijf = this.add.image(0, 0, `krabbel${tekening.id}`);
+    const soort = BENEN[tekening.benen] ? tekening.benen : "kort";
+    const been = BENEN[soort];
+    const [mx, my] = tekening.midden ?? [lijf.width / 2, lijf.height / 2];
+    lijf.setOrigin(mx / lijf.width, my / lijf.height);
+
+    const links = Math.min(-0.75, -mx / EENHEID);
+    const rechts = Math.max(0.75, (lijf.width - mx) / EENHEID);
+    const boven = Math.min(-1, -my / EENHEID);
+    const onder = Math.max(1 + been.hoogte, (lijf.height - my) / EENHEID);
+    const maat = Math.max(rechts - links, onder - boven);
+    const passen = Math.max(0.75, Math.min(1, 3 / maat));
+    const eenheid = (KRABBEL_MAAT * passen) / (2 + been.hoogte);
+
+    const pixels = eenheid * RESOLUTION * 1.2;
+    const sleutel = `benen${tekening.id}`;
+    if (this.textures.exists(sleutel)) this.textures.remove(sleutel);
+    const doek = this.textures.createCanvas(
+      sleutel,
+      Math.ceil(2.4 * pixels),
+      Math.ceil((been.hoogte + 0.8) * pixels),
+    );
+    const benen = this.add
+      .image(0, 0, sleutel)
+      .setOrigin(0.5, 1 - (0.15 * pixels) / doek.height)
+      .setScale(1 / RESOLUTION);
+    return {
+      id: tekening.id,
+      lijf,
+      benen,
+      doek,
+      soort,
+      eenheid,
+      verschuiving: Math.random() * Math.PI * 2,
+    };
+  }
+
+  tekenKrabbel(krabbel, loopt) {
+    const { lijf, benen, doek, soort, eenheid } = krabbel;
+    const been = BENEN[soort];
+    const fase = loopt
+      ? (this.time.now / 1000) * been.stappen * Math.PI * 2 + krabbel.verschuiving
+      : 0;
+    const wip = loopt ? -Math.abs(Math.sin(fase)) * been.wip : 0;
+    const rek = loopt ? 1 + Math.cos(fase * 2) * been.plet : 1;
+    const rx = eenheid * (2 - rek);
+    const ry = eenheid * rek;
+
+    const ctx = doek.getContext();
+    const voetY = doek.height * (1 - benen.originY);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, doek.width, doek.height);
+    ctx.setTransform(
+      rx * RESOLUTION,
+      0,
+      0,
+      ry * RESOLUTION,
+      doek.width / 2,
+      doek.height - voetY,
+    );
+    ctx.translate(0, -been.hoogte);
+    tekenBenen(ctx, soort, fase, loopt ? 1 : 0, wip);
+    doek.refresh();
+    benen.setPosition(krabbel.x, krabbel.y);
+
+    lijf.setPosition(krabbel.x, krabbel.y + (-been.hoogte - 1 + wip) * ry);
+    lijf.setScale(rx / EENHEID, ry / EENHEID);
+  }
+
+  ontvang(bericht) {
+    if (bericht.type === "bewoners") {
+      bericht.lijst.forEach((tekening) => this.voegToe(tekening, false));
+    }
+    if (bericht.type === "nieuw") this.voegToe(bericht.krabbel, true);
+  }
+
+  voegToe(tekening, binnenkomen) {
+    if (this.ids.has(tekening.id)) return;
+    this.ids.add(tekening.id);
+    const sleutel = `krabbel${tekening.id}`;
+    this.textures.once(`addtexture-${sleutel}`, () => {
+      const krabbel = this.maakKrabbel(tekening);
+      krabbel.lijn = binnenkomen ? "boven" : Phaser.Math.RND.pick(["boven", "onder"]);
+      krabbel.x = binnenkomen
+        ? DEUR.x
+        : Phaser.Math.Between(RAND, SIZE.width - RAND);
+      krabbel.y = hoogte(krabbel.lijn, krabbel.x);
+      krabbel.richting = binnenkomen ? 1 : Phaser.Math.RND.pick([-1, 1]);
+      krabbel.snelheid = Phaser.Math.Between(50, 90);
+      krabbel.keuzeOp = this.time.now + Phaser.Math.Between(KEUZE_MIN, KEUZE_MAX);
+      this.krabbels.push(krabbel);
+      if (binnenkomen) {
+        krabbel.lijf.setAlpha(0);
+        krabbel.benen.setAlpha(0);
+        this.tweens.add({
+          targets: [krabbel.lijf, krabbel.benen],
+          alpha: 1,
+          duration: 600,
+        });
+      }
+    });
+    this.textures.addBase64(sleutel, tekening.png);
+  }
+
+  update() {
+    this.krabbels.forEach((krabbel) => {
+      const diepte = krabbel.lijn === "onder" ? 2 : 1;
+      krabbel.lijf.setDepth(diepte);
+      krabbel.benen.setDepth(diepte).setFlipX(krabbel.richting < 0);
+      this.tekenKrabbel(krabbel, false);
+    });
   }
 }
