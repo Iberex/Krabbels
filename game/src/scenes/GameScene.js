@@ -18,6 +18,7 @@ import { femto, kalibreer, schermX } from "../femto.js";
 import { gebaren, GEBAAR } from "../gebaren.js";
 
 const LOOP_SNELHEID = 200;
+const SPRONG_SPOOR = 100;
 const SPRONG_SNELHEID = 500;
 const KLIM_SNELHEID = 150;
 const WACHT_AFSTAND = 10;
@@ -162,13 +163,44 @@ export class GameScene extends Phaser.Scene {
   }
 
   volgKrabbels(crouch) {
-    this.spoor.unshift({ x: this.block.x, y: this.block.y, crouch });
-    this.spoor.length = Math.min(this.spoor.length, VOLG_AFSTAND + 1);
+    const { x, y } = this.block;
+    const kop = this.spoor[0];
+    const verspringt = kop && Math.hypot(x - kop.x, y - kop.y) > SPRONG_SPOOR;
+    if (!kop || verspringt) {
+      if (!this.block.body.blocked.down) {
+        this.krabbels.forEach((krabbel) => {
+          this.tekenKrabbel(krabbel, { x, y, crouch }, false);
+        });
+        this.spoor = [];
+        return;
+      }
+      const achteraan = Math.max(
+        x - VOLG_AFSTAND * (this.krabbels.length - 1),
+        (this.level - 1) * SIZE.width + KRABBEL_MAAT / 2,
+      );
+      this.spoor = [
+        { x, y, crouch },
+        { x: achteraan, y, crouch: false },
+      ];
+    } else if (Math.hypot(x - kop.x, y - kop.y) > 1) {
+      this.spoor.unshift({ x, y, crouch });
+    } else {
+      kop.crouch = crouch;
+    }
+
     const loopt = this.block.body.velocity.x !== 0;
+    let weg = 0;
+    let k = 0;
     this.krabbels.forEach((krabbel, i) => {
-      const plek = this.spoor[Math.min(i * VOLG_AFSTAND, this.spoor.length - 1)];
-      this.tekenKrabbel(krabbel, plek, loopt);
+      while (weg < i * VOLG_AFSTAND && k < this.spoor.length - 1) {
+        const a = this.spoor[k];
+        const b = this.spoor[k + 1];
+        weg += Math.hypot(b.x - a.x, b.y - a.y);
+        k += 1;
+      }
+      this.tekenKrabbel(krabbel, this.spoor[k], loopt);
     });
+    this.spoor.length = Math.min(this.spoor.length, k + 2);
   }
 
   buildLevel(level, i) {

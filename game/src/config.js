@@ -14,7 +14,7 @@ export const SILHOUET_SCHAAL = 1.2;
 export const AFTELLEN = 3000;
 export const SERVER = `ws://${location.hostname}:3000`;
 export const KRABBEL_MAAT = 60;
-export const VOLG_AFSTAND = 20;
+export const VOLG_AFSTAND = 70;
 
 export const BENEN = {
   kort: { lengte: 10, pas: 4, stappen: 3, wip: 2, voet: 0 },
