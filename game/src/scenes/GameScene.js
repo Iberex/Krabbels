@@ -11,6 +11,7 @@ import {
   GROUND_DEPTH,
   OBSTACLE_DEPTH,
 } from "../config.js";
+import { femto } from "../femto.js";
 
 function project(x, y, z, vanish) {
   const scale = CAMERA_DISTANCE / (CAMERA_DISTANCE - z);
@@ -248,6 +249,18 @@ export class GameScene extends Phaser.Scene {
     );
   }
 
+  toonStatus() {
+    const tekst = femto.verbonden
+      ? `Femto: verbonden${femto.speler ? "" : ", niemand in beeld"}`
+      : "Femto: niet verbonden, speel met de toetsen";
+    this.zetTekst("femto", tekst);
+  }
+
+  zetTekst(id, tekst) {
+    const element = document.getElementById(id);
+    if (element.textContent !== tekst) element.textContent = tekst;
+  }
+
   isOnLadder() {
     const feet = this.block.getBottomCenter();
     return this.ladders.some((ladder) =>
@@ -295,6 +308,7 @@ export class GameScene extends Phaser.Scene {
 
   update() {
     this.drawWorld();
+    this.toonStatus();
     if (this.arrows.left.isDown) {
       this.block.body.setVelocityX(-250);
       // TESTMENU: verwijderen bij merge, terug naar alleen this.arrows.right.isDown
