@@ -1,47 +1,47 @@
-export const LOW = 405;
-export const MID = 330;
-export const HIGH = 255;
+export const LOW = 368;
+export const MID = 318;
+export const HIGH = 268;
 
 export const LEVELS = [
   {
     ground: [
-      { x: 0, w: 187, top: LOW },
-      { x: 387, w: 413, top: LOW },
+      { x: 0, w: 225, top: LOW },
+      { x: 375, w: 425, top: LOW },
     ],
-    walls: [{ x: 573, w: 40, h: 70, top: LOW }],
+    walls: [{ x: 580, w: 40, h: 69, top: LOW }],
   },
 
   {
     ground: [
-      { x: 0, w: 300, top: LOW },
-      { x: 300, w: 500, top: HIGH },
+      { x: 0, w: 250, top: LOW },
+      { x: 250, w: 550, top: HIGH },
     ],
-    ladders: [{ x: 260, top: HIGH - 45, bottom: LOW }],
-    ceilings: [{ x: 560, w: 80, bottom: HIGH - 50 }],
+    ladders: [{ x: 210, top: HIGH - 45, bottom: LOW }],
+    ceilings: [{ x: 560, w: 80, bottom: HIGH - 57 }],
   },
 
   {
     ground: [
-      { x: 0, w: 240, top: HIGH },
-      { x: 360, w: 440, top: MID },
+      { x: 0, w: 225, top: HIGH },
+      { x: 375, w: 425, top: MID },
     ],
-    walls: [{ x: 580, w: 40, h: 70, top: MID }],
+    walls: [{ x: 580, w: 40, h: 69, top: MID }],
   },
   {
     ground: [
-      { x: 0, w: 220, top: MID },
-      { x: 340, w: 200, top: MID },
-      { x: 660, w: 140, top: LOW },
+      { x: 0, w: 225, top: MID },
+      { x: 375, w: 150, top: MID },
+      { x: 675, w: 125, top: LOW },
     ],
   },
 
   {
     ground: [
-      { x: 0, w: 500, top: LOW },
-      { x: 500, w: 300, top: HIGH },
+      { x: 0, w: 550, top: LOW },
+      { x: 550, w: 250, top: HIGH },
     ],
-    ceilings: [{ x: 200, w: 80, bottom: LOW - 50 }],
-    ladders: [{ x: 460, top: HIGH - 45, bottom: LOW }],
+    ceilings: [{ x: 260, w: 80, bottom: LOW - 57 }],
+    ladders: [{ x: 510, top: HIGH - 45, bottom: LOW }],
     gate: { x: 700, top: HIGH },
   },
 ];
