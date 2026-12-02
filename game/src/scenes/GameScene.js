@@ -12,6 +12,7 @@ import {
   SILHOUET_SCHAAL,
 } from "../config.js";
 import { femto, kalibreer, schermX } from "../femto.js";
+import { gebaren, GEBAAR } from "../gebaren.js";
 
 const LOOP_SNELHEID = 200;
 const SPRONG_SNELHEID = 500;
@@ -79,6 +80,8 @@ export class GameScene extends Phaser.Scene {
       this.melding = kalibreer();
       this.meldingTot = performance.now() + 5000;
     });
+    this.debug ??= true;
+    this.toetsen.D.on("down", () => (this.debug = !this.debug));
 
     if (!this.textures.exists("silhouet")) {
       this.textures.createCanvas("silhouet", 320, 288);
@@ -293,12 +296,25 @@ export class GameScene extends Phaser.Scene {
     );
   }
 
-  toonStatus() {
+  toonStatus(obstakel) {
     let tekst = femto.verbonden
       ? `Femto: verbonden${femto.speler ? "" : ", niemand in beeld"}`
       : "Femto: niet verbonden, speel met de toetsen";
     if (performance.now() < this.meldingTot) {
       tekst = this.melding + "\n" + tekst;
+    }
+    if (this.debug) {
+      const hoek = gebaren.armen === null ? "-" : gebaren.armen.toFixed(0);
+      const nodig = obstakel?.soort === "gat" ? this.brugHoek(obstakel).toFixed(0) : "-";
+      tekst += [
+        "",
+        `brug ${femto.fps} fps`,
+        `x op scherm: ${femto.speler ? schermX(femto.speler.x).toFixed(0) : "-"}`,
+        `armen: ${hoek}° (nodig: ${nodig}°)`,
+        `ladder: ${gebaren.ladder ? "ja" : "nee"}`,
+        `hoogte: ${gebaren.hoogte.toFixed(2)} (spring > ${GEBAAR.springIn}, buk < -${GEBAAR.bukIn})`,
+        `bukt: ${gebaren.bukt ? "ja" : "nee"}`,
+      ].join("\n");
     }
     this.zetTekst("femto", tekst);
   }
@@ -412,10 +428,10 @@ export class GameScene extends Phaser.Scene {
   update() {
     this.drawWorld();
     this.tekenSilhouet();
-    this.toonStatus();
     const obstakel = this.volgendObstakel();
     const wacht = obstakel !== undefined && this.block.x >= obstakel.stop;
     if (wacht) this.probeer(obstakel);
+    this.toonStatus(obstakel);
 
     const ladder = this.ladderOnderBlock();
     this.block.body.setAllowGravity(!ladder);

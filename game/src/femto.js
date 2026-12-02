@@ -1,4 +1,5 @@
 import { SIZE } from "./config.js";
+import { leesGebaren } from "./gebaren.js";
 
 const ADRES = "ws://localhost:8765";
 const KALIBRATIE = "krabbels-femto-kalibratie";
@@ -25,6 +26,7 @@ function verbind() {
     femto.verbonden = false;
     femto.speler = null;
     femto.masker = null;
+    leesGebaren(null);
     setTimeout(verbind, 2000);
   });
 
@@ -32,6 +34,7 @@ function verbind() {
     const bericht = JSON.parse(event.data);
     femto.fps = bericht.fps;
     femto.speler = bericht.speler;
+    leesGebaren(bericht.speler, performance.now());
 
     if (!bericht.speler) {
       femto.masker = null;

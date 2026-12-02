@@ -32,13 +32,13 @@ body {
 #femto {
   position: fixed;
   right: 8px;
-  bottom: 8px;
+  top: 8px;
   font-family: monospace;
-  font-size: 12px;
+  font-size: 20px;
   white-space: pre;
   text-align: right;
-  color: #333333;
-  opacity: 0.6;
+  color: #d00000;
+  font-weight: 700;
   pointer-events: none;
   z-index: 5;
 }
