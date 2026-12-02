@@ -12,6 +12,7 @@ import {
   SILHOUET_SCHAAL,
   BENEN,
   KRABBEL_MAAT,
+  VOLG_AFSTAND,
 } from "../config.js";
 import { femto, kalibreer, schermX } from "../femto.js";
 import { gebaren, GEBAAR } from "../gebaren.js";
@@ -62,6 +63,7 @@ export class GameScene extends Phaser.Scene {
       this.maakKrabbel(tekening, i),
     );
     this.block.setVisible(this.krabbels.length === 0);
+    this.spoor = [];
 
     this.grounds = [];
     this.groundGraphics = this.add.graphics().setDepth(-2);
@@ -157,6 +159,16 @@ export class GameScene extends Phaser.Scene {
 
     lijf.setPosition(plek.x, heup + 2);
     lijf.setScale(schaal, schaal * (plek.crouch ? 0.5 : 1));
+  }
+
+  volgKrabbels(crouch) {
+    this.spoor.unshift({ x: this.block.x, y: this.block.y, crouch });
+    this.spoor.length = Math.min(this.spoor.length, VOLG_AFSTAND + 1);
+    const loopt = this.block.body.velocity.x !== 0;
+    this.krabbels.forEach((krabbel, i) => {
+      const plek = this.spoor[Math.min(i * VOLG_AFSTAND, this.spoor.length - 1)];
+      this.tekenKrabbel(krabbel, plek, loopt);
+    });
   }
 
   buildLevel(level, i) {
@@ -540,14 +552,7 @@ export class GameScene extends Phaser.Scene {
     const crouch =
       (bukken && !ladder) || !roomToStand || this.block.x < this.bukTot;
     this.block.setScale(1, crouch ? 0.5 : 1);
-    const loopt = this.block.body.velocity.x !== 0;
-    this.krabbels.forEach((krabbel) => {
-      this.tekenKrabbel(
-        krabbel,
-        { x: this.block.x, y: this.block.y, crouch },
-        loopt,
-      );
-    });
+    this.volgKrabbels(crouch);
 
     const { width, height } = SIZE;
 
