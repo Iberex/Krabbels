@@ -36,10 +36,13 @@ const TITELS = [
 const GROOTTE = 600;
 const RUIMTE = 16;
 const DIKTE = 8;
+const BENEN = { kort: 40, lang: 90, poten: 40 };
+const HEUP = 480;
 const HANDPALM = 60;
 
-let stap = 1;
+let stap = 0;
 let kleur = "#222222";
+let benen = "kort";
 let items = [];
 let huidige = null;
 let vinger = null;
@@ -100,16 +103,43 @@ function tekenItems(ctx) {
     if (item.soort === "lijn") tekenLijn(ctx, item);
   });
 }
+function tekenBenen() {
+  const lengte = BENEN[benen];
+  context.strokeStyle = "#999999";
+  context.lineWidth = 6;
+  context.setLineDash([12, 10]);
+  context.beginPath();
+  context.moveTo(0, HEUP);
+  context.lineTo(GROOTTE, HEUP);
+  context.stroke();
+  context.setLineDash([]);
+
+  context.strokeStyle = "#222222";
+  context.fillStyle = "#222222";
+  [-30, 30].forEach((kant) => {
+    context.beginPath();
+    context.moveTo(300 + kant, HEUP);
+    context.lineTo(300 + kant, HEUP + lengte);
+    context.stroke();
+    if (benen === "poten") {
+      context.beginPath();
+      context.arc(300 + kant, HEUP + lengte, 14, 0, Math.PI * 2);
+      context.fill();
+    }
+  });
+}
 
 function teken() {
   context.clearRect(0, 0, GROOTTE, GROOTTE);
   tekenItems(context);
+  tekenBenen();
 }
 
 const vlak = document.getElementById("vlak");
 
 function pas() {
-  const zijde = Math.floor(Math.min(vlak.clientWidth, vlak.clientHeight)) - RUIMTE;
+  const zijde =
+    Math.floor(Math.min(vlak.clientWidth, vlak.clientHeight)) - RUIMTE;
   const scherpte = window.devicePixelRatio || 1;
   doek.style.width = `${zijde}px`;
   doek.style.height = `${zijde}px`;
@@ -166,6 +196,14 @@ document.getElementById("wissen").addEventListener("click", () => {
 ["gesturestart", "dblclick", "contextmenu"].forEach((soort) => {
   document.addEventListener(soort, (event) => event.preventDefault());
 });
+document.querySelectorAll("[data-benen]").forEach((knop) => {
+  knop.addEventListener("click", () => {
+    benen = knop.dataset.benen;
+    markeer(knop);
+    teken();
+  });
+});
 
 toonStap();
+
 verbind();
