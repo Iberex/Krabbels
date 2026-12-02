@@ -9,13 +9,15 @@ import {
   CAMERA_UP,
   GROUND_DEPTH,
   OBSTACLE_DEPTH,
+  SILHOUET_SCHAAL,
 } from "../config.js";
-import { femto, kalibreer } from "../femto.js";
+import { femto, kalibreer, schermX } from "../femto.js";
 
 const LOOP_SNELHEID = 200;
 const SPRONG_SNELHEID = 500;
 const KLIM_SNELHEID = 150;
 const WACHT_AFSTAND = 10;
+const TOETS_GELDIG = 500;
 
 function project(x, y, z, vanish) {
   const scale = CAMERA_DISTANCE / (CAMERA_DISTANCE - z);
@@ -57,12 +59,20 @@ export class GameScene extends Phaser.Scene {
     this.solid = this.physics.add.staticGroup();
     this.physics.add.collider(this.block, this.solid);
     this.obstakels = [];
+    this.brugGraphics = this.add.graphics().setDepth(0);
+    this.bukTot = -Infinity;
     this.gate = null;
 
     LEVELS.forEach((level, i) => this.buildLevel(level, i));
     this.obstakels.sort((a, b) => a.stop - b.stop);
 
     this.toetsen = this.input.keyboard.addKeys("UP,DOWN,B,L,K,D");
+    this.gedruktOp = {};
+    ["UP", "DOWN", "B", "L"].forEach((naam) => {
+      this.toetsen[naam].on("down", () => {
+        this.gedruktOp[naam] = performance.now();
+      });
+    });
 
     this.meldingTot = 0;
     this.toetsen.K.on("down", () => {
@@ -314,9 +324,9 @@ export class GameScene extends Phaser.Scene {
     const camera = this.cameras.main;
     const schermLinks = camera.scrollX + camera.width / 2 - SIZE.width / 2;
     this.silhouet
-      .setOrigin(femto.links, femto.voeten)
-      .setPosition(schermLinks, SIZE.height)
-      .setScale(SIZE.width / ((femto.rechts - femto.links) * 320));
+      .setOrigin(femto.x, femto.voeten)
+      .setPosition(schermLinks + schermX(femto.x), SIZE.height)
+      .setScale(SILHOUET_SCHAAL);
   }
 
   ladderOnderBlock() {
@@ -328,6 +338,37 @@ export class GameScene extends Phaser.Scene {
 
   volgendObstakel() {
     return this.obstakels.find((o) => !o.klaar && this.block.x < o.rechts);
+  }
+
+  ingedrukt(naam) {
+    const gedrukt = this.gedruktOp[naam] ?? -Infinity;
+    return this.toetsen[naam].isDown || performance.now() - gedrukt < TOETS_GELDIG;
+  }
+
+  probeer(obstakel) {
+    const toets = { gat: "B", ladder: "L", muur: "UP", plafond: "DOWN" }[obstakel.soort];
+    if (!this.ingedrukt(toets)) return;
+
+    obstakel.klaar = true;
+    if (obstakel.soort === "gat") this.maakBrug(obstakel);
+    if (obstakel.soort === "muur") this.block.body.setVelocityY(-SPRONG_SNELHEID);
+    if (obstakel.soort === "plafond") this.bukTot = obstakel.rechts;
+  }
+
+  brugHoek(gat) {
+    return Phaser.Math.RadToDeg(Math.atan2(gat.van - gat.naar, gat.rechts - gat.links));
+  }
+
+  maakBrug(gat) {
+    this.brugGraphics.lineStyle(6, 0x8d6e63);
+    this.brugGraphics.lineBetween(gat.links, gat.van, gat.rechts, gat.naar);
+
+    const stukken = Math.ceil((gat.rechts - gat.links) / 8);
+    for (let i = 0; i < stukken; i++) {
+      const x = gat.links + i * 8;
+      const y = gat.van + ((gat.naar - gat.van) * i) / stukken;
+      this.addSolid(x, y, 8, 8);
+    }
   }
 
   showPage() {
@@ -374,12 +415,16 @@ export class GameScene extends Phaser.Scene {
     this.toonStatus();
     const obstakel = this.volgendObstakel();
     const wacht = obstakel !== undefined && this.block.x >= obstakel.stop;
+    if (wacht) this.probeer(obstakel);
 
     const ladder = this.ladderOnderBlock();
     this.block.body.setAllowGravity(!ladder);
-    if (ladder) this.block.body.setVelocityY(0);
+    if (ladder) {
+      this.block.body.setVelocityY(ladder.klaar ? -KLIM_SNELHEID : 0);
+    }
 
-    this.block.body.setVelocityX(wacht ? 0 : LOOP_SNELHEID);
+    const stilstaan = (wacht && !obstakel.klaar) || ladder?.klaar;
+    this.block.body.setVelocityX(stilstaan ? 0 : LOOP_SNELHEID);
     const roomToStand =
       this.physics.overlapRect(
         this.block.x - 18,
@@ -389,7 +434,8 @@ export class GameScene extends Phaser.Scene {
         false,
         true,
       ).length === 0;
-    const crouch = (this.toetsen.DOWN.isDown && !ladder) || !roomToStand;
+    const bukken = this.toetsen.DOWN.isDown;
+    const crouch = (bukken && !ladder) || !roomToStand || this.block.x < this.bukTot;
     this.block.setScale(1, crouch ? 0.5 : 1);
 
     const { width, height } = SIZE;

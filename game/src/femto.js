@@ -9,6 +9,7 @@ export const femto = {
   speler: null,
   masker: null,
   voeten: 1,
+  x: 0.5,
   links: 0.15,
   rechts: 0.85,
 };
@@ -41,6 +42,7 @@ function verbind() {
       if (!femto.speler) return;
       femto.masker = plaatje;
       femto.voeten = bericht.speler.voeten;
+      femto.x = bericht.speler.x;
     });
     plaatje.src = bericht.speler.masker;
   });
