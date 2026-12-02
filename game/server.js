@@ -80,11 +80,15 @@ function verwerk(socket, bericht) {
   if (bericht.type === "hallo") {
     socket.rol = bericht.rol;
     socket.speler = bericht.speler;
-    console.log(
-      socket.rol === "ipad"
-        ? `iPad ${socket.speler} verbonden`
-        : "Spel verbonden",
-    );
+    const namen = {
+      ipad: `iPad ${socket.speler}`,
+      spel: "Spel",
+      wereld: "Wereld",
+    };
+    console.log(`${namen[socket.rol]} verbonden`);
+    if (socket.rol === "wereld") {
+      socket.send(JSON.stringify({ type: "bewoners", lijst: bewoners }));
+    }
     if (socket.rol === "ipad") {
       socket.send(JSON.stringify({ type: "status", bezig }));
     }
@@ -126,6 +130,25 @@ function verwerk(socket, bericht) {
       benen: bericht.benen,
     });
   }
+
+  if (bericht.type === "wereld") {
+    bericht.tekeningen.forEach((tekening) => {
+      const krabbel = {
+        id: `${Date.now()}-${tekening.speler}`,
+        png: tekening.png,
+        midden: tekening.midden,
+        benen: tekening.benen,
+      };
+      bewoners.push(krabbel);
+      stuurNaar("wereld", { type: "nieuw", krabbel });
+    });
+    while (bewoners.length > MAX_BEWONERS) {
+      const oudste = bewoners.shift();
+      stuurNaar("wereld", { type: "vertrek", id: oudste.id });
+    }
+    bewaarWereld();
+    console.log(`${bewoners.length} Krabbels in de wereld`);
+  }
 }
 
 wss.on("connection", (socket) => {
@@ -145,6 +168,7 @@ wss.on("connection", (socket) => {
       stuurNaar("spel", { type: "weg", speler: socket.speler });
     }
     if (socket.rol === "spel") console.log("Spel weg");
+    if (socket.rol === "wereld") console.log("Wereld weg");
   });
 });
 
