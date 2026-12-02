@@ -59,6 +59,16 @@ export class GameScene extends Phaser.Scene {
 
     this.arrows = this.input.keyboard.createCursorKeys();
 
+    if (!this.textures.exists("silhouet")) {
+      this.textures.createCanvas("silhouet", 320, 288);
+    }
+    this.silhouetTextuur = this.textures.get("silhouet");
+    this.silhouet = this.add
+      .image(0, 0, "silhouet")
+      .setDepth(0.5)
+      .setAlpha(0.5)
+      .setTint(0x3a6ea5);
+
     this.cameras.main.setZoom(RESOLUTION);
     this.cameras.main.centerOn(
       (this.level - 1) * SIZE.width + SIZE.width / 2,
@@ -261,6 +271,29 @@ export class GameScene extends Phaser.Scene {
     if (element.textContent !== tekst) element.textContent = tekst;
   }
 
+  tekenSilhouet() {
+    const masker = femto.masker;
+    this.silhouet.setVisible(masker !== null);
+    if (!masker) return;
+
+    // Nieuw beeld van de brug? Teken het op de canvas-texture.
+    if (masker !== this.vorigMasker) {
+      const context = this.silhouetTextuur.getContext();
+      context.clearRect(0, 0, 320, 288);
+      context.drawImage(masker, 0, 0);
+      this.silhouetTextuur.refresh();
+      this.vorigMasker = masker;
+    }
+
+    // femto.links op het dieptebeeld = linkerrand van het scherm, voeten = onderrand
+    const camera = this.cameras.main;
+    const schermLinks = camera.scrollX + camera.width / 2 - SIZE.width / 2;
+    this.silhouet
+      .setOrigin(femto.links, femto.voeten)
+      .setPosition(schermLinks, SIZE.height)
+      .setScale(SIZE.width / ((femto.rechts - femto.links) * 320));
+  }
+
   isOnLadder() {
     const feet = this.block.getBottomCenter();
     return this.ladders.some((ladder) =>
@@ -308,6 +341,7 @@ export class GameScene extends Phaser.Scene {
 
   update() {
     this.drawWorld();
+    this.tekenSilhouet();
     this.toonStatus();
     if (this.arrows.left.isDown) {
       this.block.body.setVelocityX(-250);
