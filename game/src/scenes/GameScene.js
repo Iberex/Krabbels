@@ -11,6 +11,7 @@ import {
   OBSTACLE_DEPTH,
   SILHOUET_SCHAAL,
   BENEN,
+  BEEN_DIKTE,
   KRABBEL_MAAT,
   VOLG_AFSTAND,
 } from "../config.js";
@@ -129,8 +130,9 @@ export class GameScene extends Phaser.Scene {
     const diepte = 1 - i * 0.1;
     const lijf = this.add
       .image(0, 0, `krabbel${tekening.speler}`)
-      .setOrigin(0.5, 1)
       .setDepth(diepte);
+    const [heupX, heupY] = tekening.heup ?? [lijf.width / 2, lijf.height];
+    lijf.setOrigin(heupX / lijf.width, heupY / lijf.height);
     const benen = this.add.graphics().setDepth(diepte);
     return {
       lijf,
@@ -147,33 +149,38 @@ export class GameScene extends Phaser.Scene {
       : 0;
     const wip = Math.abs(Math.sin(fase)) * soort.wip;
     const lengte = soort.lengte * (plek.crouch ? 0.5 : 1);
-    const heup = plek.y - lengte - wip;
+    const grond = soort.poot + BEEN_DIKTE / 2;
+    const heup = plek.y - (lengte + grond + wip) * schaal;
 
     benen.clear();
-    benen.lineStyle(3, 0x222222);
+    benen.lineStyle(BEEN_DIKTE * schaal, 0x222222);
     benen.fillStyle(0xffffff);
     soort.heupen.forEach((kant, j) => {
       const stap = fase + (j % 2) * Math.PI;
-      const heupX = plek.x + kant;
-      const voetX = heupX + Math.sin(stap) * soort.pas;
-      const voetY = plek.y - soort.poot - (loopt ? Math.max(0, Math.cos(stap)) * soort.til : 0);
+      const til = loopt ? Math.max(0, Math.cos(stap)) * soort.til : 0;
+      const heupX = plek.x + kant * schaal;
+      const voetX = heupX + Math.sin(stap) * soort.pas * schaal;
+      const voetY = plek.y - (grond + til) * schaal;
 
       benen.beginPath();
       benen.moveTo(heupX, heup);
       if (soort.knie) {
-        benen.lineTo((heupX + voetX) / 2 + 2 + (plek.y - voetY) * 0.9, (heup + voetY) / 2);
+        benen.lineTo(
+          (heupX + voetX) / 2 + (soort.knie + til * 0.9) * schaal,
+          (heup + voetY) / 2,
+        );
       }
       benen.lineTo(voetX, voetY);
-      if (soort.voet) benen.lineTo(voetX + soort.voet, voetY);
+      if (soort.voet) benen.lineTo(voetX + soort.voet * schaal, voetY);
       benen.strokePath();
 
       if (soort.poot) {
-        benen.fillCircle(voetX, voetY, soort.poot);
-        benen.strokeCircle(voetX, voetY, soort.poot);
+        benen.fillCircle(voetX, voetY, soort.poot * schaal);
+        benen.strokeCircle(voetX, voetY, soort.poot * schaal);
       }
     });
 
-    lijf.setPosition(plek.x, heup + 2);
+    lijf.setPosition(plek.x, heup);
     lijf.setScale(schaal, schaal * (plek.crouch ? 0.5 : 1));
   }
 

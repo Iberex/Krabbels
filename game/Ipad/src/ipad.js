@@ -424,7 +424,10 @@ function maakPng() {
   const ctx = uit.getContext("2d");
   ctx.translate(-links, -boven);
   tekenItems(ctx);
-  return uit.toDataURL("image/png");
+  return {
+    png: uit.toDataURL("image/png"),
+    heup: [GROOTTE / 2 - links, HEUP - boven],
+  };
 }
 
 const vlak = document.getElementById("vlak");
@@ -565,7 +568,7 @@ document.getElementById("versturen").addEventListener("click", () => {
   const tekening = {
     type: "tekening",
     speler,
-    png: maakPng(),
+    ...maakPng(),
     lijnen: items.filter((item) => item.soort === "lijn"),
     stickers: items.filter((item) => item.soort === "sticker"),
     benen,
