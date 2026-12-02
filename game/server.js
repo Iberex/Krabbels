@@ -1,0 +1,160 @@
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { extname, join, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+import { networkInterfaces } from "node:os";
+import { WebSocketServer, WebSocket } from "ws";
+
+const POORT = 3000;
+const TIME_OUT = 20000;
+const IPAD = fileURLToPath(new URL("./Ipad", import.meta.url));
+const TYPES = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript",
+  ".css": "text/css",
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
+  ".otf": "font/otf",
+};
+
+async function stuurBestand(antwoord, map, pad) {
+  const bestand = join(map, pad.endsWith("/") ? pad + "index.html" : pad);
+  if (!bestand.startsWith(map + sep)) {
+    antwoord.writeHead(404).end("Niet gevonden");
+    return;
+  }
+  try {
+    const inhoud = await readFile(bestand);
+    const type = TYPES[extname(bestand)] ?? "application/octet-stream";
+    antwoord.writeHead(200, { "Content-Type": type }).end(inhoud);
+  } catch {
+    antwoord.writeHead(404).end("Niet gevonden");
+  }
+}
+
+const server = createServer((vraag, antwoord) => {
+  const url = new URL(vraag.url, "http://localhost");
+  const pad = decodeURIComponent(url.pathname);
+
+  if (pad === "/ipad") {
+    antwoord.writeHead(301, { Location: "/ipad/" + url.search }).end();
+    return;
+  }
+  if (pad.startsWith("/ipad/")) {
+    stuurBestand(antwoord, IPAD, pad.slice("/ipad".length));
+    return;
+  }
+  antwoord.writeHead(404).end("Niet gevonden");
+});
+const wss = new WebSocketServer({ server });
+let bezig = false;
+
+function stuurNaar(rol, bericht) {
+  const tekst = JSON.stringify(bericht);
+  wss.clients.forEach((client) => {
+    if (client.rol === rol && client.readyState === WebSocket.OPEN) {
+      client.send(tekst);
+    }
+  });
+}
+
+function verwerk(socket, bericht) {
+  if (bericht.type === "hallo") {
+    socket.rol = bericht.rol;
+    socket.speler = bericht.speler;
+    console.log(
+      socket.rol === "ipad"
+        ? `iPad ${socket.speler} verbonden`
+        : "Spel verbonden",
+    );
+    if (socket.rol === "ipad") {
+      socket.send(JSON.stringify({ type: "status", bezig }));
+    }
+    if (socket.rol === "spel") {
+      bezig = false;
+      stuurNaar("ipad", { type: "status", bezig });
+      wss.clients.forEach((client) => {
+        if (client.rol === "ipad" && client.laatstePing) {
+          socket.send(JSON.stringify({ type: "tekent", speler: client.speler }));
+        }
+      });
+    }
+  }
+  if (bericht.type === "tekent") {
+    socket.laatstePing = Date.now();
+    stuurNaar("spel", { type: "tekent", speler: socket.speler });
+  }
+  if (bericht.type === "gestopt") {
+    socket.laatstePing = null;
+    stuurNaar("spel", { type: "gestopt", speler: socket.speler });
+  }
+
+  if (bericht.type === "status") {
+    bezig = bericht.bezig;
+    stuurNaar("ipad", { type: "status", bezig });
+  }
+
+  if (bericht.type === "tekening") {
+    socket.laatstePing = null;
+    if (bezig) return;
+    console.log(`Tekening van iPad ${socket.speler}`);
+    stuurNaar("spel", {
+      type: "tekening",
+      speler: socket.speler,
+      png: bericht.png,
+      midden: bericht.midden,
+      lijnen: bericht.lijnen,
+      stickers: bericht.stickers,
+      benen: bericht.benen,
+    });
+  }
+}
+
+wss.on("connection", (socket) => {
+  socket.on("message", (data) => {
+    let bericht;
+    try {
+      bericht = JSON.parse(data);
+    } catch {
+      return;
+    }
+    verwerk(socket, bericht);
+  });
+
+  socket.on("close", () => {
+    if (socket.rol === "ipad") {
+      console.log(`iPad ${socket.speler} weg`);
+      stuurNaar("spel", { type: "weg", speler: socket.speler });
+    }
+    if (socket.rol === "spel") console.log("Spel weg");
+  });
+});
+
+setInterval(() => {
+  wss.clients.forEach((client) => {
+    if (client.rol !== "ipad" || !client.laatstePing) return;
+    if (Date.now() - client.laatstePing < TIME_OUT) return;
+    client.laatstePing = null;
+    console.log(`iPad ${client.speler} te lang stil`);
+    stuurNaar("spel", { type: "weg", speler: client.speler });
+  });
+}, 1000);
+
+server.on("error", (fout) => {
+  if (fout.code === "EADDRINUSE") {
+    console.log(`Poort ${POORT} is al in gebruik. Draait de server al?`);
+    process.exit(1);
+  }
+  throw fout;
+});
+
+server.listen(POORT, () => {
+  console.log(`Server draait op poort ${POORT}`);
+  Object.values(networkInterfaces())
+    .flat()
+    .filter((adres) => adres.family === "IPv4" && !adres.internal)
+    .forEach((adres) => {
+      console.log(`iPad 1: http://${adres.address}:${POORT}/ipad/?speler=1`);
+      console.log(`iPad 2: http://${adres.address}:${POORT}/ipad/?speler=2`);
+    });
+});

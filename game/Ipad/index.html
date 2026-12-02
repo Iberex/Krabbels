@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Krabbels iPad</title>
+    <link rel="stylesheet" href="style/style.css" />
+  </head>
+<body>
+  <div id="startscherm">
+    <p id="bedankt"></p>
+    <button id="start">Start</button>
+  </div>
+
+  <header>
+    <p id="status">iPad</p>
+    <h1 id="titel"></h1>
+    <p id="melding"></p>
+  </header>
+
+  <main id="vlak">
+    <canvas id="doek" width="600" height="600"></canvas>
+  </main>
+
+  <footer>
+    <section data-stap="0">
+      <button data-benen="kort" class="gekozen">Korte benen</button>
+      <button data-benen="lang">Lange benen</button>
+      <button data-benen="poten">Pootjes</button>
+    </section>
+    <section data-stap="1">
+      <button data-kleur="#222222" class="gekozen">Zwart</button>
+      <button data-kleur="#e4572e">Rood</button>
+      <button data-kleur="#2e86ab">Blauw</button>
+      <button data-kleur="#3bb273">Groen</button>
+      <button data-kleur="gom">Gom</button>
+    </section>
+    <section data-stap="2">
+      <div>
+        <button data-sticker="oog_rond" class="gekozen">Oog rond</button>
+        <button data-sticker="oog_slaperig">Oog slaperig</button>
+        <button data-sticker="oog_boos">Oog boos</button>
+        <button data-sticker="oog_groot">Oog groot</button>
+        <button data-sticker="oog_cycloop">Cycloop</button>
+      </div>
+      <div>
+        <button data-sticker="mond_lach">Lach</button>
+        <button data-sticker="mond_tanden">Tanden</button>
+        <button data-sticker="mond_o">Oh!</button>
+      </div>
+      <div>
+        <button data-sticker="extra_hoed">Hoed</button>
+        <button data-sticker="extra_strik">Strik</button>
+        <button data-sticker="extra_antenne">Antenne</button>
+        <button data-sticker="extra_staart">Staart</button>
+      </div>
+      <div>
+        <button data-sticker="armen_kort">Korte armen</button>
+        <button data-sticker="armen_lang">Lange armen</button>
+      </div>
+    </section>
+    <section data-stap="3">
+      <button id="versturen">Versturen</button>
+    </section>
+
+    <nav>
+      <button id="terug">Terug</button>
+      <button id="ongedaan">Ongedaan</button>
+      <button id="wissen">Wissen</button>
+      <button id="volgende">Volgende</button>
+    </nav>
+  </footer>
+  <script type="module" src="src/ipad.js"></script>
+</body>
+</html>

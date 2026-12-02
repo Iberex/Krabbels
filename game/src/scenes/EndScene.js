@@ -6,7 +6,7 @@ export class EndScene extends Phaser.Scene {
   }
 
   create() {
-    this.time.delayedCall(3000, () => this.scene.start("game"));
+    this.time.delayedCall(3000, () => this.scene.start("wait"));
 
     const title = document.getElementById("title");
     title.textContent = "Einde";

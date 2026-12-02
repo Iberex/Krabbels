@@ -10,11 +10,15 @@ import {
   GROUND_DEPTH,
   OBSTACLE_DEPTH,
   SILHOUET_SCHAAL,
+  KRABBEL_MAAT,
+  VOLG_AFSTAND,
 } from "../config.js";
+import { BENEN, tekenBenen, EENHEID } from "../../Ipad/src/benen.js";
 import { femto, kalibreer, schermX } from "../femto.js";
 import { gebaren, GEBAAR } from "../gebaren.js";
 
 const LOOP_SNELHEID = 200;
+const SPRONG_SPOOR = 100;
 const SPRONG_SNELHEID = 500;
 const KLIM_SNELHEID = 150;
 const WACHT_AFSTAND = 10;
@@ -39,6 +43,7 @@ export class GameScene extends Phaser.Scene {
 
   init(data) {
     this.level = data.level ?? 1;
+    this.tekeningen = data.tekeningen ?? [];
   }
 
   preload() {
@@ -55,6 +60,11 @@ export class GameScene extends Phaser.Scene {
     this.block.setDepth(1);
     this.physics.add.existing(this.block);
     this.block.body.setCollideWorldBounds(true);
+    this.krabbels = this.tekeningen.map((tekening, i) =>
+      this.maakKrabbel(tekening, i),
+    );
+    this.block.setVisible(this.krabbels.length === 0);
+    this.spoor = [];
 
     this.grounds = [];
     this.groundGraphics = this.add.graphics().setDepth(-2);
@@ -114,6 +124,112 @@ export class GameScene extends Phaser.Scene {
     const start = LEVELS[level - 1].ground[0];
     this.block.body.reset((level - 1) * width + start.x + 40, start.top - 40);
     this.showPage();
+  }
+  maakKrabbel(tekening, i) {
+    const diepte = 1 - i * 0.1;
+    const lijf = this.add
+      .image(0, 0, `krabbel${tekening.speler}`)
+      .setDepth(diepte);
+    const soort = BENEN[tekening.benen] ? tekening.benen : "kort";
+    const been = BENEN[soort];
+    const [mx, my] = tekening.midden ?? [lijf.width / 2, lijf.height / 2];
+    lijf.setOrigin(mx / lijf.width, my / lijf.height);
+
+    const links = Math.min(-0.75, -mx / EENHEID);
+    const rechts = Math.max(0.75, (lijf.width - mx) / EENHEID);
+    const boven = Math.min(-1, -my / EENHEID);
+    const onder = Math.max(1 + been.hoogte, (lijf.height - my) / EENHEID);
+    const maat = Math.max(rechts - links, onder - boven);
+    const passen = Math.max(0.75, Math.min(1, 3 / maat));
+    const eenheid = (KRABBEL_MAAT * passen) / (2 + been.hoogte);
+
+    const pixels = eenheid * RESOLUTION * 1.2;
+    const sleutel = `benen${tekening.speler}`;
+    if (this.textures.exists(sleutel)) this.textures.remove(sleutel);
+    const doek = this.textures.createCanvas(
+      sleutel,
+      Math.ceil(2.4 * pixels),
+      Math.ceil((been.hoogte + 0.8) * pixels),
+    );
+    const benen = this.add
+      .image(0, 0, sleutel)
+      .setOrigin(0.5, 1 - (0.15 * pixels) / doek.height)
+      .setScale(1 / RESOLUTION)
+      .setDepth(diepte);
+    return { lijf, benen, doek, soort, eenheid };
+  }
+
+  tekenKrabbel(krabbel, plek, loopt) {
+    const { lijf, benen, doek, soort, eenheid } = krabbel;
+    const been = BENEN[soort];
+    const fase = loopt
+      ? (this.time.now / 1000) * been.stappen * Math.PI * 2
+      : 0;
+    const wip = loopt ? -Math.abs(Math.sin(fase)) * been.wip : 0;
+    const rek = loopt ? 1 + Math.cos(fase * 2) * been.plet : 1;
+    const rx = eenheid * (2 - rek);
+    const ry = eenheid * rek * (plek.crouch ? 0.5 : 1);
+
+    const ctx = doek.getContext();
+    const voetY = doek.height * (1 - benen.originY);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, doek.width, doek.height);
+    ctx.setTransform(
+      rx * RESOLUTION,
+      0,
+      0,
+      ry * RESOLUTION,
+      doek.width / 2,
+      doek.height - voetY,
+    );
+    ctx.translate(0, -been.hoogte);
+    tekenBenen(ctx, soort, fase, loopt ? 1 : 0, wip);
+    doek.refresh();
+    benen.setPosition(plek.x, plek.y);
+
+    lijf.setPosition(plek.x, plek.y + (-been.hoogte - 1 + wip) * ry);
+    lijf.setScale(rx / EENHEID, ry / EENHEID);
+  }
+
+  volgKrabbels(crouch) {
+    const { x, y } = this.block;
+    const kop = this.spoor[0];
+    const verspringt = kop && Math.hypot(x - kop.x, y - kop.y) > SPRONG_SPOOR;
+    if (!kop || verspringt) {
+      if (!this.block.body.blocked.down) {
+        this.krabbels.forEach((krabbel) => {
+          this.tekenKrabbel(krabbel, { x, y, crouch }, false);
+        });
+        this.spoor = [];
+        return;
+      }
+      const achteraan = Math.max(
+        x - VOLG_AFSTAND * (this.krabbels.length - 1),
+        (this.level - 1) * SIZE.width + KRABBEL_MAAT / 2,
+      );
+      this.spoor = [
+        { x, y, crouch },
+        { x: achteraan, y, crouch: false },
+      ];
+    } else if (Math.hypot(x - kop.x, y - kop.y) > 1) {
+      this.spoor.unshift({ x, y, crouch });
+    } else {
+      kop.crouch = crouch;
+    }
+
+    const loopt = this.block.body.velocity.x !== 0;
+    let weg = 0;
+    let k = 0;
+    this.krabbels.forEach((krabbel, i) => {
+      while (weg < i * VOLG_AFSTAND && k < this.spoor.length - 1) {
+        const a = this.spoor[k];
+        const b = this.spoor[k + 1];
+        weg += Math.hypot(b.x - a.x, b.y - a.y);
+        k += 1;
+      }
+      this.tekenKrabbel(krabbel, this.spoor[k], loopt);
+    });
+    this.spoor.length = Math.min(this.spoor.length, k + 2);
   }
 
   buildLevel(level, i) {
@@ -309,9 +425,13 @@ export class GameScene extends Phaser.Scene {
     }
     if (this.debug) {
       const hoek = gebaren.armen === null ? "-" : gebaren.armen.toFixed(0);
-      const nodig = obstakel?.soort === "gat" ? this.brugHoek(obstakel).toFixed(0) : "-";
-      const bijNodig = obstakel?.soort === "gat" || obstakel?.soort === "ladder";
-      const midden = bijNodig ? ((obstakel.links + obstakel.rechts) / 2 - this.pageX).toFixed(0) : "-";
+      const nodig =
+        obstakel?.soort === "gat" ? this.brugHoek(obstakel).toFixed(0) : "-";
+      const bijNodig =
+        obstakel?.soort === "gat" || obstakel?.soort === "ladder";
+      const midden = bijNodig
+        ? ((obstakel.links + obstakel.rechts) / 2 - this.pageX).toFixed(0)
+        : "-";
       const bij = bijNodig ? (this.spelerBij(obstakel) ? "ja" : "nee") : "-";
       tekst += [
         "",
@@ -356,7 +476,8 @@ export class GameScene extends Phaser.Scene {
   ladderOnderBlock() {
     const feet = this.block.getBottomCenter();
     return this.obstakels.find(
-      (o) => o.soort === "ladder" && o.rect.getBounds().contains(feet.x, feet.y),
+      (o) =>
+        o.soort === "ladder" && o.rect.getBounds().contains(feet.x, feet.y),
     );
   }
 
@@ -372,11 +493,15 @@ export class GameScene extends Phaser.Scene {
 
   ingedrukt(naam) {
     const gedrukt = this.gedruktOp[naam] ?? -Infinity;
-    return this.toetsen[naam].isDown || performance.now() - gedrukt < TOETS_GELDIG;
+    return (
+      this.toetsen[naam].isDown || performance.now() - gedrukt < TOETS_GELDIG
+    );
   }
 
   probeer(obstakel) {
-    const toets = { gat: "B", ladder: "L", muur: "UP", plafond: "DOWN" }[obstakel.soort];
+    const toets = { gat: "B", ladder: "L", muur: "UP", plafond: "DOWN" }[
+      obstakel.soort
+    ];
     const nu = performance.now();
     if (!this.ingedrukt(toets) && !this.gebaarGelukt(obstakel, nu)) return;
 
@@ -396,14 +521,17 @@ export class GameScene extends Phaser.Scene {
     const houding =
       obstakel.soort === "ladder"
         ? gebaren.ladder
-        : gebaren.armen !== null && Math.abs(gebaren.armen - this.brugHoek(obstakel)) < HOEK_MARGE;
+        : gebaren.armen !== null &&
+          Math.abs(gebaren.armen - this.brugHoek(obstakel)) < HOEK_MARGE;
     const goed = houding && this.spelerBij(obstakel);
     obstakel.vastSinds = goed ? (obstakel.vastSinds ?? nu) : null;
     return goed && nu - obstakel.vastSinds >= VASTHOUDEN;
   }
 
   brugHoek(gat) {
-    return Phaser.Math.RadToDeg(Math.atan2(gat.van - gat.naar, gat.rechts - gat.links));
+    return Phaser.Math.RadToDeg(
+      Math.atan2(gat.van - gat.naar, gat.rechts - gat.links),
+    );
   }
 
   maakBrug(gat) {
@@ -482,8 +610,10 @@ export class GameScene extends Phaser.Scene {
         true,
       ).length === 0;
     const bukken = this.toetsen.DOWN.isDown || gebaren.bukt;
-    const crouch = (bukken && !ladder) || !roomToStand || this.block.x < this.bukTot;
+    const crouch =
+      (bukken && !ladder) || !roomToStand || this.block.x < this.bukTot;
     this.block.setScale(1, crouch ? 0.5 : 1);
+    this.volgKrabbels(crouch);
 
     const { width, height } = SIZE;
 
