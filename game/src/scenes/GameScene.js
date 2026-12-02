@@ -1,6 +1,5 @@
 import * as Phaser from "phaser";
 import { LEVELS } from "../levels.js";
-// TESTMENU: verwijderen bij merge
 import { addLevelMenu } from "../levelMenu.js";
 import {
   SIZE,
@@ -10,7 +9,20 @@ import {
   CAMERA_UP,
   GROUND_DEPTH,
   OBSTACLE_DEPTH,
+  SILHOUET_SCHAAL,
 } from "../config.js";
+import { femto, kalibreer, schermX } from "../femto.js";
+import { gebaren, GEBAAR } from "../gebaren.js";
+
+const LOOP_SNELHEID = 200;
+const SPRONG_SNELHEID = 500;
+const KLIM_SNELHEID = 150;
+const WACHT_AFSTAND = 10;
+const TOETS_GELDIG = 500;
+const VASTHOUDEN = 200;
+const BIJ_AFSTAND = 150;
+const HOEK_MARGE = 25;
+const SPRONG_GELDIG = 900;
 
 function project(x, y, z, vanish) {
   const scale = CAMERA_DISTANCE / (CAMERA_DISTANCE - z);
@@ -51,12 +63,39 @@ export class GameScene extends Phaser.Scene {
     this.pencils = [];
     this.solid = this.physics.add.staticGroup();
     this.physics.add.collider(this.block, this.solid);
-    this.ladders = [];
+    this.obstakels = [];
+    this.brugGraphics = this.add.graphics().setDepth(0);
+    this.bukTot = -Infinity;
     this.gate = null;
 
     LEVELS.forEach((level, i) => this.buildLevel(level, i));
+    this.obstakels.sort((a, b) => a.stop - b.stop);
 
-    this.arrows = this.input.keyboard.createCursorKeys();
+    this.toetsen = this.input.keyboard.addKeys("UP,DOWN,B,L,K,D");
+    this.gedruktOp = {};
+    ["UP", "DOWN", "B", "L"].forEach((naam) => {
+      this.toetsen[naam].on("down", () => {
+        this.gedruktOp[naam] = performance.now();
+      });
+    });
+
+    this.meldingTot = 0;
+    this.toetsen.K.on("down", () => {
+      this.melding = kalibreer();
+      this.meldingTot = performance.now() + 5000;
+    });
+    this.debug ??= true;
+    this.toetsen.D.on("down", () => (this.debug = !this.debug));
+
+    if (!this.textures.exists("silhouet")) {
+      this.textures.createCanvas("silhouet", 320, 288);
+    }
+    this.silhouetTextuur = this.textures.get("silhouet");
+    this.silhouet = this.add
+      .image(0, 0, "silhouet")
+      .setDepth(0.5)
+      .setAlpha(0.5)
+      .setTint(0x3a6ea5);
 
     this.cameras.main.setZoom(RESOLUTION);
     this.cameras.main.centerOn(
@@ -66,11 +105,9 @@ export class GameScene extends Phaser.Scene {
 
     this.showPage();
 
-    // TESTMENU: verwijderen bij merge
     addLevelMenu(this);
   }
 
-  // TESTMENU: verwijderen bij merge
   goToLevel(level) {
     this.level = level;
     const { width } = SIZE;
@@ -83,9 +120,17 @@ export class GameScene extends Phaser.Scene {
     const { width, height } = SIZE;
     const x = i * width;
 
-    level.ground.forEach((ground) => {
+    level.ground.forEach((ground, j) => {
       this.addSolid(x + ground.x, ground.top, ground.w, height - ground.top);
       this.grounds.push(this.groundBox(x + ground.x, ground.top, ground.w));
+
+      const volgende = level.ground[j + 1];
+      if (volgende && volgende.x > ground.x + ground.w) {
+        this.addObstakel("gat", x + ground.x + ground.w, x + volgende.x, {
+          van: ground.top,
+          naar: volgende.top,
+        });
+      }
     });
 
     (level.walls ?? []).forEach((wall) => {
@@ -116,6 +161,7 @@ export class GameScene extends Phaser.Scene {
       );
       const left = point.x - image.displayWidth / 2;
       const size = image.displayWidth / 221;
+      this.addObstakel("muur", left + 16 * size, left + 205 * size);
       [
         { left: 16, right: 78, top: 62 },
         { left: 78, right: 143, top: 2 },
@@ -139,6 +185,7 @@ export class GameScene extends Phaser.Scene {
         .setOrigin(0.5, 1)
         .setScale(scale / 2);
       this.addSolid(center - 180 * scale, top, 360 * scale, 60 * scale);
+      this.addObstakel("plafond", center - 180 * scale, center + 180 * scale);
       this.addSolid(center - 130 * scale, 0, 260 * scale, top);
     });
     (level.ladders ?? []).forEach((ladder) => {
@@ -151,13 +198,18 @@ export class GameScene extends Phaser.Scene {
           0x8d6e63,
         )
         .setOrigin(0);
-      this.ladders.push(rect);
+      this.addObstakel("ladder", x + ladder.x, x + ladder.x + 40, { rect });
     });
     if (level.gate) {
       this.gate = this.add
         .rectangle(x + level.gate.x, level.gate.top - 80, 40, 80, 0x2e86ab)
         .setOrigin(0);
     }
+  }
+
+  addObstakel(soort, links, rechts, extra = {}) {
+    const stop = soort === "ladder" ? links + 15 : links - 20 - WACHT_AFSTAND;
+    this.obstakels.push({ soort, links, rechts, stop, klaar: false, ...extra });
   }
 
   addSolid(x, y, w, h) {
@@ -248,11 +300,122 @@ export class GameScene extends Phaser.Scene {
     );
   }
 
-  isOnLadder() {
+  toonStatus(obstakel) {
+    let tekst = femto.verbonden
+      ? `Femto: verbonden${femto.speler ? "" : ", niemand in beeld"}`
+      : "Femto: niet verbonden, speel met de toetsen";
+    if (performance.now() < this.meldingTot) {
+      tekst = this.melding + "\n" + tekst;
+    }
+    if (this.debug) {
+      const hoek = gebaren.armen === null ? "-" : gebaren.armen.toFixed(0);
+      const nodig = obstakel?.soort === "gat" ? this.brugHoek(obstakel).toFixed(0) : "-";
+      const bijNodig = obstakel?.soort === "gat" || obstakel?.soort === "ladder";
+      const midden = bijNodig ? ((obstakel.links + obstakel.rechts) / 2 - this.pageX).toFixed(0) : "-";
+      const bij = bijNodig ? (this.spelerBij(obstakel) ? "ja" : "nee") : "-";
+      tekst += [
+        "",
+        `brug ${femto.fps} fps`,
+        `x op scherm: ${femto.speler ? schermX(femto.speler.x).toFixed(0) : "-"}`,
+        `obstakel op: ${midden}, erbij: ${bij}`,
+        `armen: ${hoek}° (nodig: ${nodig}°)`,
+        `ladder: ${gebaren.ladder ? "ja" : "nee"}`,
+        `hoogte: ${gebaren.hoogte.toFixed(2)} (spring > ${GEBAAR.springIn}, buk < -${GEBAAR.bukIn})`,
+        `bukt: ${gebaren.bukt ? "ja" : "nee"}`,
+      ].join("\n");
+    }
+    this.zetTekst("femto", tekst);
+  }
+
+  zetTekst(id, tekst) {
+    const element = document.getElementById(id);
+    if (element.textContent !== tekst) element.textContent = tekst;
+  }
+
+  tekenSilhouet() {
+    const masker = femto.masker;
+    this.silhouet.setVisible(masker !== null);
+    if (!masker) return;
+
+    if (masker !== this.vorigMasker) {
+      const context = this.silhouetTextuur.getContext();
+      context.clearRect(0, 0, 320, 288);
+      context.drawImage(masker, 0, 0);
+      this.silhouetTextuur.refresh();
+      this.vorigMasker = masker;
+    }
+
+    const camera = this.cameras.main;
+    const schermLinks = camera.scrollX + camera.width / 2 - SIZE.width / 2;
+    this.silhouet
+      .setOrigin(femto.x, femto.voeten)
+      .setPosition(schermLinks + schermX(femto.x), SIZE.height)
+      .setScale(SILHOUET_SCHAAL);
+  }
+
+  ladderOnderBlock() {
     const feet = this.block.getBottomCenter();
-    return this.ladders.some((ladder) =>
-      ladder.getBounds().contains(feet.x, feet.y),
+    return this.obstakels.find(
+      (o) => o.soort === "ladder" && o.rect.getBounds().contains(feet.x, feet.y),
     );
+  }
+
+  volgendObstakel() {
+    return this.obstakels.find((o) => !o.klaar && this.block.x < o.rechts);
+  }
+
+  spelerBij(obstakel) {
+    if (!femto.speler) return false;
+    const midden = (obstakel.links + obstakel.rechts) / 2 - this.pageX;
+    return Math.abs(schermX(femto.speler.x) - midden) < BIJ_AFSTAND;
+  }
+
+  ingedrukt(naam) {
+    const gedrukt = this.gedruktOp[naam] ?? -Infinity;
+    return this.toetsen[naam].isDown || performance.now() - gedrukt < TOETS_GELDIG;
+  }
+
+  probeer(obstakel) {
+    const toets = { gat: "B", ladder: "L", muur: "UP", plafond: "DOWN" }[obstakel.soort];
+    const nu = performance.now();
+    if (!this.ingedrukt(toets) && !this.gebaarGelukt(obstakel, nu)) return;
+
+    obstakel.klaar = true;
+    if (obstakel.soort === "gat") this.maakBrug(obstakel);
+    if (obstakel.soort === "muur") {
+      this.block.body.setVelocityY(-SPRONG_SNELHEID);
+      gebaren.springAt = -Infinity;
+    }
+    if (obstakel.soort === "plafond") this.bukTot = obstakel.rechts;
+  }
+
+  gebaarGelukt(obstakel, nu) {
+    if (obstakel.soort === "muur") return nu - gebaren.springAt < SPRONG_GELDIG;
+    if (obstakel.soort === "plafond") return gebaren.bukt;
+
+    const houding =
+      obstakel.soort === "ladder"
+        ? gebaren.ladder
+        : gebaren.armen !== null && Math.abs(gebaren.armen - this.brugHoek(obstakel)) < HOEK_MARGE;
+    const goed = houding && this.spelerBij(obstakel);
+    obstakel.vastSinds = goed ? (obstakel.vastSinds ?? nu) : null;
+    return goed && nu - obstakel.vastSinds >= VASTHOUDEN;
+  }
+
+  brugHoek(gat) {
+    return Phaser.Math.RadToDeg(Math.atan2(gat.van - gat.naar, gat.rechts - gat.links));
+  }
+
+  maakBrug(gat) {
+    this.brugGraphics.lineStyle(6, 0x8d6e63);
+    this.brugGraphics.lineBetween(gat.links, gat.van, gat.rechts, gat.naar);
+
+    const stukken = Math.ceil((gat.rechts - gat.links) / 8);
+    for (let i = 0; i < stukken; i++) {
+      const x = gat.links + i * 8;
+      const y = gat.van + ((gat.naar - gat.van) * i) / stukken;
+      this.addSolid(x, y, 8, 8);
+    }
   }
 
   showPage() {
@@ -295,29 +458,20 @@ export class GameScene extends Phaser.Scene {
 
   update() {
     this.drawWorld();
-    if (this.arrows.left.isDown) {
-      this.block.body.setVelocityX(-250);
-      // TESTMENU: verwijderen bij merge, terug naar alleen this.arrows.right.isDown
-    } else if (this.arrows.right.isDown || this.autoWalk) {
-      this.block.body.setVelocityX(250);
-    } else {
-      this.block.body.setVelocityX(0);
+    this.tekenSilhouet();
+    const obstakel = this.volgendObstakel();
+    const wacht = obstakel !== undefined && this.block.x >= obstakel.stop;
+    if (wacht) this.probeer(obstakel);
+    this.toonStatus(obstakel);
+
+    const ladder = this.ladderOnderBlock();
+    this.block.body.setAllowGravity(!ladder);
+    if (ladder) {
+      this.block.body.setVelocityY(ladder.klaar ? -KLIM_SNELHEID : 0);
     }
 
-    const onLadder = this.isOnLadder();
-    this.block.body.setAllowGravity(!onLadder);
-
-    if (onLadder) {
-      if (this.arrows.up.isDown) {
-        this.block.body.setVelocityY(-150);
-      } else if (this.arrows.down.isDown) {
-        this.block.body.setVelocityY(150);
-      } else {
-        this.block.body.setVelocityY(0);
-      }
-    } else if (this.arrows.up.isDown && this.block.body.blocked.down) {
-      this.block.body.setVelocityY(-450);
-    }
+    const stilstaan = (wacht && !obstakel.klaar) || ladder?.klaar;
+    this.block.body.setVelocityX(stilstaan ? 0 : LOOP_SNELHEID);
     const roomToStand =
       this.physics.overlapRect(
         this.block.x - 18,
@@ -327,7 +481,8 @@ export class GameScene extends Phaser.Scene {
         false,
         true,
       ).length === 0;
-    const crouch = (this.arrows.down.isDown && !onLadder) || !roomToStand;
+    const bukken = this.toetsen.DOWN.isDown || gebaren.bukt;
+    const crouch = (bukken && !ladder) || !roomToStand || this.block.x < this.bukTot;
     this.block.setScale(1, crouch ? 0.5 : 1);
 
     const { width, height } = SIZE;

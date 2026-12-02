@@ -28,3 +28,17 @@ body {
   letter-spacing: 8px;
   opacity: 1;
 }
+
+#femto {
+  position: fixed;
+  right: 8px;
+  top: 8px;
+  font-family: monospace;
+  font-size: 20px;
+  white-space: pre;
+  text-align: right;
+  color: #d00000;
+  font-weight: 700;
+  pointer-events: none;
+  z-index: 5;
+}

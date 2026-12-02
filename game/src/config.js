@@ -10,3 +10,4 @@ export const CAMERA_RIGHT = 125;
 export const CAMERA_UP = 125;
 export const GROUND_DEPTH = 28;
 export const OBSTACLE_DEPTH = 17;
+export const SILHOUET_SCHAAL = 1.2;

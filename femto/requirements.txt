@@ -1,3 +1,4 @@
 pykinect_azure
 opencv-python
 numpy
+websockets
