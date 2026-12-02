@@ -1,15 +1,16 @@
-// Praat met femto/brug.py. Werkt de brug niet, dan blijft alles leeg
-// en speelt de game gewoon verder met de toetsen.
+import { SIZE } from "./config.js";
+
 const ADRES = "ws://localhost:8765";
+const KALIBRATIE = "krabbels-femto-kalibratie";
 
 export const femto = {
   verbonden: false,
   fps: 0,
-  speler: null, // laatste gegevens van speler 1, of null
-  masker: null, // het silhouet als <img>, of null
-  voeten: 1, // waar de voeten staan in het masker (0 = boven, 1 = onder)
-  links: 0.15, // deel van het dieptebeeld dat de linkerrand van het scherm is
-  rechts: 0.85, // ...en de rechterrand
+  speler: null,
+  masker: null,
+  voeten: 1,
+  links: 0.15,
+  rechts: 0.85,
 };
 
 function verbind() {
@@ -23,7 +24,7 @@ function verbind() {
     femto.verbonden = false;
     femto.speler = null;
     femto.masker = null;
-    setTimeout(verbind, 2000); // over 2 seconden opnieuw proberen
+    setTimeout(verbind, 2000);
   });
 
   socket.addEventListener("message", (event) => {
@@ -37,7 +38,7 @@ function verbind() {
     }
     const plaatje = new Image();
     plaatje.addEventListener("load", () => {
-      if (!femto.speler) return; // intussen weg
+      if (!femto.speler) return;
       femto.masker = plaatje;
       femto.voeten = bericht.speler.voeten;
     });
@@ -46,3 +47,35 @@ function verbind() {
 }
 
 verbind();
+
+const bewaard = JSON.parse(localStorage.getItem(KALIBRATIE) ?? "null");
+if (bewaard) {
+  femto.links = bewaard.links;
+  femto.rechts = bewaard.rechts;
+}
+
+let volgendeRand = "links";
+
+export function kalibreer() {
+  if (!femto.speler) return "Kalibratie: niemand gezien";
+
+  if (volgendeRand === "links") {
+    femto.links = femto.speler.x;
+    volgendeRand = "rechts";
+    return "Linkerrand bewaard. Ga naar de rechterrand en druk K.";
+  }
+
+  volgendeRand = "links";
+  if (femto.speler.x - femto.links < 0.1) {
+    femto.links = 0.15;
+    femto.rechts = 0.85;
+    return "Rechts moet rechts van links liggen. Begin opnieuw met K.";
+  }
+  femto.rechts = femto.speler.x;
+  localStorage.setItem(KALIBRATIE, JSON.stringify({ links: femto.links, rechts: femto.rechts }));
+  return "Kalibratie klaar.";
+}
+
+export function schermX(x) {
+  return ((x - femto.links) / (femto.rechts - femto.links)) * SIZE.width;
+}

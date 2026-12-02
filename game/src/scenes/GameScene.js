@@ -1,6 +1,5 @@
 import * as Phaser from "phaser";
 import { LEVELS } from "../levels.js";
-// TESTMENU: verwijderen bij merge
 import { addLevelMenu } from "../levelMenu.js";
 import {
   SIZE,
@@ -11,9 +10,9 @@ import {
   GROUND_DEPTH,
   OBSTACLE_DEPTH,
 } from "../config.js";
-import { femto } from "../femto.js";
+import { femto, kalibreer } from "../femto.js";
 
-const LOOP_SNELHEID = 200; // px per seconde
+const LOOP_SNELHEID = 200;
 const SPRONG_SNELHEID = 500;
 const KLIM_SNELHEID = 150;
 
@@ -63,6 +62,12 @@ export class GameScene extends Phaser.Scene {
 
     this.toetsen = this.input.keyboard.addKeys("UP,DOWN,B,L,K,D");
 
+    this.meldingTot = 0;
+    this.toetsen.K.on("down", () => {
+      this.melding = kalibreer();
+      this.meldingTot = performance.now() + 5000;
+    });
+
     if (!this.textures.exists("silhouet")) {
       this.textures.createCanvas("silhouet", 320, 288);
     }
@@ -81,11 +86,9 @@ export class GameScene extends Phaser.Scene {
 
     this.showPage();
 
-    // TESTMENU: verwijderen bij merge
     addLevelMenu(this);
   }
 
-  // TESTMENU: verwijderen bij merge
   goToLevel(level) {
     this.level = level;
     const { width } = SIZE;
@@ -264,9 +267,12 @@ export class GameScene extends Phaser.Scene {
   }
 
   toonStatus() {
-    const tekst = femto.verbonden
+    let tekst = femto.verbonden
       ? `Femto: verbonden${femto.speler ? "" : ", niemand in beeld"}`
       : "Femto: niet verbonden, speel met de toetsen";
+    if (performance.now() < this.meldingTot) {
+      tekst = this.melding + "\n" + tekst;
+    }
     this.zetTekst("femto", tekst);
   }
 
@@ -280,7 +286,6 @@ export class GameScene extends Phaser.Scene {
     this.silhouet.setVisible(masker !== null);
     if (!masker) return;
 
-    // Nieuw beeld van de brug? Teken het op de canvas-texture.
     if (masker !== this.vorigMasker) {
       const context = this.silhouetTextuur.getContext();
       context.clearRect(0, 0, 320, 288);
@@ -289,7 +294,6 @@ export class GameScene extends Phaser.Scene {
       this.vorigMasker = masker;
     }
 
-    // femto.links op het dieptebeeld = linkerrand van het scherm, voeten = onderrand
     const camera = this.cameras.main;
     const schermLinks = camera.scrollX + camera.width / 2 - SIZE.width / 2;
     this.silhouet
