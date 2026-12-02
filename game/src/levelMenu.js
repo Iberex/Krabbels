@@ -24,19 +24,6 @@ export function addLevelMenu(scene) {
     menu.appendChild(button);
   });
 
-  const autoWalk = document.createElement("button");
-  autoWalk.style.cssText = `${buttonStyle} position: fixed; top: 8px; right: 8px; z-index: 10;`;
-  const showAutoWalk = () => {
-    autoWalk.textContent = scene.autoWalk ? "Auto walk: aan" : "Auto walk: uit";
-  };
-  showAutoWalk();
-  autoWalk.addEventListener("click", () => {
-    autoWalk.blur();
-    scene.autoWalk = !scene.autoWalk;
-    showAutoWalk();
-  });
-
   wrapper.appendChild(menu);
-  wrapper.appendChild(autoWalk);
   document.body.appendChild(wrapper);
 }

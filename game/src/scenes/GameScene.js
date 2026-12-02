@@ -13,6 +13,10 @@ import {
 } from "../config.js";
 import { femto } from "../femto.js";
 
+const LOOP_SNELHEID = 200; // px per seconde
+const SPRONG_SNELHEID = 500;
+const KLIM_SNELHEID = 150;
+
 function project(x, y, z, vanish) {
   const scale = CAMERA_DISTANCE / (CAMERA_DISTANCE - z);
   return {
@@ -57,7 +61,7 @@ export class GameScene extends Phaser.Scene {
 
     LEVELS.forEach((level, i) => this.buildLevel(level, i));
 
-    this.arrows = this.input.keyboard.createCursorKeys();
+    this.toetsen = this.input.keyboard.addKeys("UP,DOWN,B,L,K,D");
 
     if (!this.textures.exists("silhouet")) {
       this.textures.createCanvas("silhouet", 320, 288);
@@ -343,28 +347,15 @@ export class GameScene extends Phaser.Scene {
     this.drawWorld();
     this.tekenSilhouet();
     this.toonStatus();
-    if (this.arrows.left.isDown) {
-      this.block.body.setVelocityX(-250);
-      // TESTMENU: verwijderen bij merge, terug naar alleen this.arrows.right.isDown
-    } else if (this.arrows.right.isDown || this.autoWalk) {
-      this.block.body.setVelocityX(250);
-    } else {
-      this.block.body.setVelocityX(0);
-    }
+    this.block.body.setVelocityX(LOOP_SNELHEID);
 
     const onLadder = this.isOnLadder();
     this.block.body.setAllowGravity(!onLadder);
 
     if (onLadder) {
-      if (this.arrows.up.isDown) {
-        this.block.body.setVelocityY(-150);
-      } else if (this.arrows.down.isDown) {
-        this.block.body.setVelocityY(150);
-      } else {
-        this.block.body.setVelocityY(0);
-      }
-    } else if (this.arrows.up.isDown && this.block.body.blocked.down) {
-      this.block.body.setVelocityY(-450);
+      this.block.body.setVelocityY(this.toetsen.UP.isDown ? -KLIM_SNELHEID : 0);
+    } else if (this.toetsen.UP.isDown && this.block.body.blocked.down) {
+      this.block.body.setVelocityY(-SPRONG_SNELHEID);
     }
     const roomToStand =
       this.physics.overlapRect(
@@ -375,7 +366,7 @@ export class GameScene extends Phaser.Scene {
         false,
         true,
       ).length === 0;
-    const crouch = (this.arrows.down.isDown && !onLadder) || !roomToStand;
+    const crouch = (this.toetsen.DOWN.isDown && !onLadder) || !roomToStand;
     this.block.setScale(1, crouch ? 0.5 : 1);
 
     const { width, height } = SIZE;
