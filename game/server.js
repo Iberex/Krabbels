@@ -66,6 +66,17 @@ function verwerk(socket, bericht) {
         : "Spel verbonden",
     );
   }
+  if (bericht.type === "tekening") {
+    console.log(`Tekening van iPad ${socket.speler}`);
+    stuurNaar("spel", {
+      type: "tekening",
+      speler: socket.speler,
+      png: bericht.png,
+      lijnen: bericht.lijnen,
+      stickers: bericht.stickers,
+      benen: bericht.benen,
+    });
+  }
 }
 
 wss.on("connection", (socket) => {

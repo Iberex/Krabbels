@@ -169,6 +169,30 @@ function teken() {
   tekenItems(context);
   tekenBenen();
 }
+function maakPng() {
+  let links = Infinity;
+  let boven = Infinity;
+  let rechts = -Infinity;
+  let onder = -Infinity;
+  items.forEach((item) => {
+    const punten = item.soort === "lijn" ? item.punten : [item.punt];
+    const marge = item.soort === "lijn" ? DIKTE * 3 : STICKER;
+    punten.forEach(([x, y]) => {
+      links = Math.min(links, x - marge);
+      boven = Math.min(boven, y - marge);
+      rechts = Math.max(rechts, x + marge);
+      onder = Math.max(onder, y + marge);
+    });
+  });
+
+  const uit = document.createElement("canvas");
+  uit.width = Math.ceil(rechts - links);
+  uit.height = Math.ceil(onder - boven);
+  const ctx = uit.getContext("2d");
+  ctx.translate(-links, -boven);
+  tekenItems(ctx);
+  return uit.toDataURL("image/png");
+}
 
 const vlak = document.getElementById("vlak");
 
@@ -247,6 +271,33 @@ document.querySelectorAll("[data-sticker]").forEach((knop) => {
     sticker = knop.dataset.sticker;
     markeer(knop);
   });
+});
+function melding(tekst) {
+  document.getElementById("melding").textContent = tekst;
+}
+
+document.getElementById("versturen").addEventListener("click", () => {
+  if (!items.some((item) => item.soort === "lijn" && item.kleur !== "gom")) {
+    melding("Teken eerst je Krabbel.");
+    return;
+  }
+  const gelukt = stuur({
+    type: "tekening",
+    speler,
+    png: maakPng(),
+    lijnen: items.filter((item) => item.soort === "lijn"),
+    stickers: items.filter((item) => item.soort === "sticker"),
+    benen,
+  });
+  if (!gelukt) {
+    melding("Niet verbonden. Probeer opnieuw.");
+    return;
+  }
+  items = [];
+  stap = 0;
+  toonStap();
+  teken();
+  melding("Verstuurd! Kijk naar het grote scherm.");
 });
 
 toonStap();
