@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { extname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { networkInterfaces } from "node:os";
+import { WebSocketServer, WebSocket } from "ws";
 
 const POORT = 3000;
 const IPAD = fileURLToPath(new URL("./Ipad", import.meta.url));
@@ -43,6 +44,48 @@ const server = createServer((vraag, antwoord) => {
     return;
   }
   antwoord.writeHead(404).end("Niet gevonden");
+});
+const wss = new WebSocketServer({ server });
+
+function stuurNaar(rol, bericht) {
+  const tekst = JSON.stringify(bericht);
+  wss.clients.forEach((client) => {
+    if (client.rol === rol && client.readyState === WebSocket.OPEN) {
+      client.send(tekst);
+    }
+  });
+}
+
+function verwerk(socket, bericht) {
+  if (bericht.type === "hallo") {
+    socket.rol = bericht.rol;
+    socket.speler = bericht.speler;
+    console.log(
+      socket.rol === "ipad"
+        ? `iPad ${socket.speler} verbonden`
+        : "Spel verbonden",
+    );
+  }
+}
+
+wss.on("connection", (socket) => {
+  socket.on("message", (data) => {
+    let bericht;
+    try {
+      bericht = JSON.parse(data);
+    } catch {
+      return;
+    }
+    verwerk(socket, bericht);
+  });
+
+  socket.on("close", () => {
+    if (socket.rol === "ipad") {
+      console.log(`iPad ${socket.speler} weg`);
+      stuurNaar("spel", { type: "weg", speler: socket.speler });
+    }
+    if (socket.rol === "spel") console.log("Spel weg");
+  });
 });
 
 server.on("error", (fout) => {
