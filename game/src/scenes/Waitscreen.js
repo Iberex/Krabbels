@@ -2,6 +2,31 @@ import * as Phaser from "phaser";
 import { ipads, stuur } from "../ipad.js";
 import { AFTELLEN } from "../config.js";
 
+function maakTemplate() {
+  const doek = document.createElement("canvas");
+  doek.width = 316;
+  doek.height = 316;
+  const ctx = doek.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.strokeStyle = "#222222";
+  ctx.lineWidth = 8;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.arc(158, 158, 150, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#222222";
+  [108, 208].forEach((x) => {
+    ctx.beginPath();
+    ctx.arc(x, 120, 16, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.beginPath();
+  ctx.arc(158, 180, 60, 0.15 * Math.PI, 0.85 * Math.PI);
+  ctx.stroke();
+  return { speler: 1, png: doek.toDataURL(), midden: [158, 158], benen: "kort" };
+}
+
 export class Waitscreen extends Phaser.Scene {
   constructor() {
     super("wait");
@@ -14,6 +39,13 @@ export class Waitscreen extends Phaser.Scene {
     this.laden = false;
     this.input.keyboard.once("keydown-S", () => this.start([]));
     document.getElementById("title").classList.remove("end");
+    const knop = document.getElementById("template");
+    knop.hidden = false;
+    knop.onclick = () => {
+      if (this.laden) return;
+      ipads.tekeningen.set(1, maakTemplate());
+      this.laadTekeningen();
+    };
   }
 
   update() {
@@ -69,6 +101,7 @@ export class Waitscreen extends Phaser.Scene {
   }
 
   start(lijst) {
+    document.getElementById("template").hidden = true;
     stuur({ type: "status", bezig: true });
     this.scene.start("game", { tekeningen: lijst });
   }
