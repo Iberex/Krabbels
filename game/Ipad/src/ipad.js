@@ -37,12 +37,14 @@ const GROOTTE = 600;
 const RUIMTE = 16;
 const DIKTE = 8;
 const BENEN = { kort: 40, lang: 90, poten: 40 };
+const STICKER = 30;
 const HEUP = 480;
 const HANDPALM = 60;
 
 let stap = 0;
 let kleur = "#222222";
 let benen = "kort";
+let sticker = "oog";
 let items = [];
 let huidige = null;
 let vinger = null;
@@ -97,12 +99,45 @@ function tekenLijn(ctx, lijn) {
   ctx.stroke();
   ctx.globalCompositeOperation = "source-over";
 }
+function tekenSticker(ctx, item) {
+  const [x, y] = item.punt;
+  ctx.strokeStyle = "#222222";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  if (item.sticker === "oog") {
+    ctx.fillStyle = "#ffffff";
+    ctx.arc(x, y, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#222222";
+    ctx.beginPath();
+    ctx.arc(x, y, 9, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  if (item.sticker === "mond") {
+    ctx.arc(x, y - 20, 30, 0.2 * Math.PI, 0.8 * Math.PI);
+    ctx.stroke();
+  }
+  if (item.sticker === "ster") {
+    for (let i = 0; i < 10; i++) {
+      const straal = i % 2 === 0 ? 26 : 11;
+      const hoek = (i * Math.PI) / 5 - Math.PI / 2;
+      ctx.lineTo(x + Math.cos(hoek) * straal, y + Math.sin(hoek) * straal);
+    }
+    ctx.closePath();
+    ctx.fillStyle = "#f6c90e";
+    ctx.fill();
+    ctx.stroke();
+  }
+}
 
 function tekenItems(ctx) {
   items.forEach((item) => {
     if (item.soort === "lijn") tekenLijn(ctx, item);
+    if (item.soort === "sticker") tekenSticker(ctx, item);
   });
 }
+
 function tekenBenen() {
   const lengte = BENEN[benen];
   context.strokeStyle = "#999999";
@@ -160,6 +195,10 @@ doek.addEventListener("pointerdown", (event) => {
     doek.setPointerCapture(vinger);
     items.push(huidige);
   }
+  if (stap === 2) {
+    items.push({ soort: "sticker", sticker, punt: punt(event) });
+  }
+
   teken();
 });
 
@@ -201,6 +240,12 @@ document.querySelectorAll("[data-benen]").forEach((knop) => {
     benen = knop.dataset.benen;
     markeer(knop);
     teken();
+  });
+});
+document.querySelectorAll("[data-sticker]").forEach((knop) => {
+  knop.addEventListener("click", () => {
+    sticker = knop.dataset.sticker;
+    markeer(knop);
   });
 });
 
