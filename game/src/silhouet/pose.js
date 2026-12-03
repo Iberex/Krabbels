@@ -32,6 +32,14 @@ const MAX_LIFT = 220;
 const VOL_BUKKEN = 0.7;
 const BUK_KRIMP = 0.18;
 const BUK = { hR: 60, kR: -115, hL: -60, kL: 115 };
+const SNELHEID = 12;
+const SNELHEID_SPRONG = 20;
+const NA_SNELHEID = 13;
+const NAZWAAI = 0.35;
+const HOOFD_NAZWAAI = 0.3;
+const MAX_HOOFD = 14;
+const REK_PER_SNELHEID = 0.00008;
+const MAX_REK = 0.08;
 const NODIG = ["schouder", "elleboog", "pols", "heup", "knie", "enkel"];
 
 const hoekVerschil = (a, b) => ((((a - b) % 360) + 540) % 360) - 180;
@@ -98,4 +106,45 @@ export function metHoogte(pose, hoogte, armenOmhoog) {
     gebukt[naam] = pose[naam] + hoekVerschil(doel, pose[naam]) * diep;
   }
   return gebukt;
+}
+
+export function maakBeweging() {
+  let nu = null;
+  let na = null;
+  let rek = 0;
+
+  function volg(doel, dt) {
+    const streef = { stretch: 0, ...doel };
+    if (nu === null) {
+      nu = { ...streef };
+      na = { ...streef };
+    }
+    const vorigeLift = nu.lift;
+    for (const k of Object.keys(streef)) {
+      const lineair = k === "lift" || k === "stretch";
+      const verschil = (a, b) => (lineair ? a - b : hoekVerschil(a, b));
+      const snel = k === "lift" ? SNELHEID_SPRONG : SNELHEID;
+      nu[k] += verschil(streef[k], nu[k]) * (1 - Math.exp(-dt * snel));
+      na[k] += verschil(nu[k], na[k]) * (1 - Math.exp(-dt * NA_SNELHEID));
+    }
+    const vaart = Math.abs(nu.lift - vorigeLift) / Math.max(dt, 0.001);
+    const doelRek = Math.min(MAX_REK, vaart * REK_PER_SNELHEID);
+    rek += (doelRek - rek) * Math.min(1, dt * 12);
+  }
+
+  function pose() {
+    return {
+      ...nu,
+      eR: na.eR + hoekVerschil(na.sR, nu.sR) * NAZWAAI,
+      eL: na.eL + hoekVerschil(na.sL, nu.sL) * NAZWAAI,
+      head: begrens((nu.lift - na.lift) * HOOFD_NAZWAAI, -MAX_HOOFD, MAX_HOOFD),
+      stretch: nu.stretch + rek,
+    };
+  }
+
+  function vergeet() {
+    nu = null;
+  }
+
+  return { volg, pose, vergeet };
 }
