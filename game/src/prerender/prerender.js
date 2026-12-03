@@ -13,11 +13,25 @@ const renderer = new THREE.WebGLRenderer({
 });
 renderer.setSize(TEGEL.breedte, TEGEL.boven - TEGEL.onder, false);
 
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+
 const scene = new THREE.Scene();
-scene.add(new THREE.AmbientLight(0xffffff, 2.5));
-const zon = new THREE.DirectionalLight(0xffffff, 1.1);
-zon.position.set(300, 800, 700);
-scene.add(zon);
+scene.add(new THREE.AmbientLight(0xffffff, 2.3));
+const zon = new THREE.DirectionalLight(0xffffff, 1.4);
+zon.castShadow = true;
+zon.shadow.mapSize.set(4096, 4096);
+zon.shadow.radius = 4;
+zon.shadow.normalBias = 2;
+Object.assign(zon.shadow.camera, {
+  left: -2600,
+  right: 2600,
+  top: 2600,
+  bottom: -2600,
+  near: 1,
+  far: 8000,
+});
+scene.add(zon, zon.target);
 
 const wereld = new THREE.Group();
 wereld.matrixAutoUpdate = false;
@@ -35,6 +49,11 @@ async function laad(naam) {
   const gltf = await lader.loadAsync(`/prerender/models/${naam}_level1.glb`);
   const model = gltf.scene;
   model.scale.setScalar(100);
+  model.traverse((deel) => {
+    if (!deel.isMesh) return;
+    deel.castShadow = naam !== "decor";
+    deel.receiveShadow = naam !== "decor";
+  });
   wereld.add(model);
   return model;
 }
@@ -50,6 +69,9 @@ function renderTile(i) {
     4000,
   );
   camera.position.set(links, 0, 2000);
+  const midden = links + TEGEL.breedte / 2;
+  zon.position.set(midden + 700, 1900, 1500);
+  zon.target.position.set(midden, 300, 0);
 
   renderer.render(scene, camera);
 
