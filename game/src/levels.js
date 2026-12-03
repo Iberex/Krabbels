@@ -1,14 +1,14 @@
-export const LOW = 368;
-export const MID = 318;
-export const HIGH = 268;
+export const LOW = 367.5;
+export const MID = 317.5;
+export const HIGH = 267.5;
 
 export const LEVELS = [
   {
     ground: [
       { x: 0, w: 225, top: LOW },
-      { x: 375, w: 425, top: LOW },
+      { x: 362.5, w: 437.5, top: LOW },
     ],
-    walls: [{ x: 580, w: 40, h: 69, top: LOW }],
+    walls: [{ x: 554, w: 92, h: 69, top: LOW }],
   },
 
   {
@@ -25,7 +25,7 @@ export const LEVELS = [
       { x: 0, w: 225, top: HIGH },
       { x: 375, w: 425, top: MID },
     ],
-    walls: [{ x: 580, w: 40, h: 69, top: MID }],
+    walls: [{ x: 554, w: 92, h: 69, top: MID }],
   },
   {
     ground: [
@@ -37,11 +37,11 @@ export const LEVELS = [
 
   {
     ground: [
-      { x: 0, w: 550, top: LOW },
-      { x: 550, w: 250, top: HIGH },
+      { x: 0, w: 616, top: LOW },
+      { x: 616, w: 184, top: HIGH },
     ],
     ceilings: [{ x: 260, w: 80, bottom: LOW - 57 }],
-    ladders: [{ x: 510, top: HIGH - 45, bottom: LOW }],
-    gate: { x: 700, top: HIGH },
+    ladders: [{ x: 576, top: HIGH - 45, bottom: LOW }],
+    gate: { x: 718, top: HIGH },
   },
 ];

@@ -4,10 +4,6 @@ import { addLevelMenu } from "../levelMenu.js";
 import {
   SIZE,
   RESOLUTION,
-  CAMERA_DISTANCE,
-  CAMERA_RIGHT,
-  CAMERA_UP,
-  GROUND_DEPTH,
   SILHOUET_SCHAAL,
   KRABBEL_MAAT,
   VOLG_AFSTAND,
@@ -29,14 +25,11 @@ const VASTHOUDEN = 200;
 const BIJ_AFSTAND = 150;
 const HOEK_MARGE = 25;
 const SPRONG_GELDIG = 900;
-function project(x, y, z, vanish) {
-  const scale = CAMERA_DISTANCE / (CAMERA_DISTANCE - z);
-  return {
-    x: vanish.x + (x - vanish.x) * scale,
-    y: vanish.y + (y - vanish.y) * scale,
-  };
-}
-
+const POTLODEN = [
+  { van: 0, tot: 1 / 3, lager: 24 },
+  { van: 1 / 3, tot: 2 / 3, lager: 0 },
+  { van: 2 / 3, tot: 1, lager: 22 },
+];
 export class GameScene extends Phaser.Scene {
   constructor() {
     super("game");
@@ -244,31 +237,14 @@ export class GameScene extends Phaser.Scene {
     });
 
     (level.walls ?? []).forEach((wall) => {
-      const vanish = {
-        x: x + width / 2 + CAMERA_RIGHT,
-        y: height / 2 - CAMERA_UP,
-      };
-      const point = project(
-        x + wall.x + wall.w / 2,
-        wall.top - wall.h,
-        GROUND_DEPTH,
-        vanish,
-      );
-      const size =
-        ((SIZE.height / 1080) * CAMERA_DISTANCE) /
-        (CAMERA_DISTANCE - GROUND_DEPTH);
-      const left = point.x - (221 * size) / 2;
-      this.addObstakel("muur", left + 16 * size, left + 205 * size);
-      [
-        { left: 16, right: 78, top: 62 },
-        { left: 78, right: 143, top: 2 },
-        { left: 143, right: 205, top: 54 },
-      ].forEach((pencil) => {
-        const top = point.y + pencil.top * size;
+      const links = x + wall.x;
+      this.addObstakel("muur", links, links + wall.w);
+      POTLODEN.forEach((potlood) => {
+        const top = wall.top - wall.h + potlood.lager;
         this.addSolid(
-          left + pencil.left * size,
+          links + potlood.van * wall.w,
           top,
-          (pencil.right - pencil.left) * size,
+          (potlood.tot - potlood.van) * wall.w,
           wall.top - top,
         );
       });
