@@ -3,7 +3,7 @@ export const GEBAAR = {
   armenRecht: 55,
   ladderHoek: 50,
   bukIn: 0.45,
-  bukUit: 0.28,
+  bukUit: 0.38,
   bukTijd: 550,
   landTijd: 900,
   springIn: 0.14,

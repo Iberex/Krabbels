@@ -1,6 +1,6 @@
 import { SIZE, RESOLUTION, SILHOUET_SCHAAL } from "../config.js";
 import { femto } from "../femto.js";
-import { gebaren } from "../gebaren.js";
+import { gebaren, GEBAAR } from "../gebaren.js";
 import { figuurKlaar, tekenFiguur, figuurOmtrek } from "./figuur.js";
 import { tekenKrijtlijn } from "./krijtlijn.js";
 import { STAND, uitLichaam, metHoogte, maakBeweging } from "./pose.js";
@@ -24,6 +24,7 @@ export class Silhouet {
     this.px = SILHOUET_SCHAAL * RESOLUTION;
     this.bericht = null;
     this.doel = STAND;
+    this.houding = STAND;
     this.beweging = maakBeweging();
     this.stap = null;
     this.x = null;
@@ -139,8 +140,12 @@ export class Silhouet {
   leesBericht(speler) {
     if (speler === this.bericht) return;
     this.bericht = speler;
-    const houding = uitLichaam(speler.gewrichten) ?? STAND;
-    this.doel = metHoogte(houding, gebaren.hoogte, gebaren.ladder, gebaren.bukt);
+    const nieuw = uitLichaam(speler.gewrichten, speler.onzeker);
+    this.houding = nieuw ? { ...this.houding, ...nieuw } : STAND;
+    const vrij =
+      !gebaren.springt &&
+      performance.now() - gebaren.luchtAt > GEBAAR.landTijd;
+    this.doel = metHoogte(this.houding, gebaren.hoogte, gebaren.ladder, vrij);
   }
 
   beweeg(speler, dt) {
@@ -157,6 +162,7 @@ export class Silhouet {
 
   vergeet() {
     this.beweging.vergeet();
+    this.houding = STAND;
     this.stap = null;
     this.x = null;
   }

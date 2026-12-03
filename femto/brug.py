@@ -17,6 +17,9 @@ MASKER_GROOTTE = (320, 288)
 
 GEWRICHTEN = {
     "hoofd": pykinect.K4ABT_JOINT_HEAD,
+    "nek": pykinect.K4ABT_JOINT_NECK,
+    "borst": pykinect.K4ABT_JOINT_SPINE_CHEST,
+    "bekken": pykinect.K4ABT_JOINT_PELVIS,
     "schouder_links": pykinect.K4ABT_JOINT_SHOULDER_LEFT,
     "schouder_rechts": pykinect.K4ABT_JOINT_SHOULDER_RIGHT,
     "pols_links": pykinect.K4ABT_JOINT_WRIST_LEFT,
@@ -78,9 +81,13 @@ def maak_bericht(body_frame, body_map, mensen, fps):
     i = speler["index"]
     skelet = body_frame.get_body_skeleton(i)
     gewrichten = {}
+    onzeker = []
     for naam, nummer in GEWRICHTEN.items():
-        punt = skelet.joints[nummer].position.xyz
+        gewricht = skelet.joints[nummer]
+        punt = gewricht.position.xyz
         gewrichten[naam] = [round(punt.x), round(punt.y)]
+        if gewricht.confidence_level < pykinect.K4ABT_JOINT_CONFIDENCE_MEDIUM:
+            onzeker.append(naam)
 
     bekken = body_frame.get_body2d(i).joints[pykinect.K4ABT_JOINT_PELVIS].position
     x = bekken.x / body_map.shape[1]
@@ -101,6 +108,7 @@ def maak_bericht(body_frame, body_map, mensen, fps):
             "x": round(x, 3),
             "voeten": round(voeten, 3),
             "gewrichten": gewrichten,
+            "onzeker": onzeker,
             "masker": maak_png(masker),
         },
     }
