@@ -7,12 +7,16 @@ const TEGEL = 1920;
 const NIET = ["03-tekenlijnen.svg", "03b-krijt.svg", "02-anchors.svg", "01-papierrand.svg", "00-ui.svg"];
 
 // vanaf: wereld-x waar deze lagen beginnen; tot: enkel tonen links van deze wereld-x (de tutorial), anders rechts van vanaf
-export async function maakLagenV2({ stage, voor, map, vanaf, schermen, tot = null }) {
+export async function maakLagenV2({ stage, voor, midden = voor, map, vanaf, schermen, tot = null }) {
   const MIDDEN = ((schermen - 1) * 1920) / 2;
-  const doos = document.createElement("div");
-  doos.className = "lagen-v2";
-  Object.assign(doos.style, { position: "absolute", left: 0, top: 0, width: "1920px", height: "1080px", transformOrigin: "0 0", pointerEvents: "none" });
-  stage.insertBefore(doos, voor);
+  const maakDoos = (voorWie) => {
+    const d = document.createElement("div");
+    d.className = "lagen-v2";
+    Object.assign(d.style, { position: "absolute", left: 0, top: 0, width: "1920px", height: "1080px", transformOrigin: "0 0", pointerEvents: "none" });
+    stage.insertBefore(d, voorWie);
+    return d;
+  };
+  const dozen = [maakDoos(midden), maakDoos(voor)];
   const lijst = (await (await fetch(`${map}/lagen.json`)).json()).filter((l) => !NIET.includes(l.bestand));
   const wacht = [];
   const lagen = lijst.map((l) => {
@@ -26,7 +30,7 @@ export async function maakLagenV2({ stage, voor, map, vanaf, schermen, tot = nul
       img.src = `${map}/${l.bestand}#svgView(viewBox(${(x * s).toFixed(3)},0,${(w * s).toFixed(3)},${l.vb[1]});preserveAspectRatio(none))`;
       el.appendChild(img); wacht.push(img.decode().catch(() => {}));
     }
-    doos.appendChild(el);
+    dozen[l.stap > 0 ? 0 : 1].appendChild(el);
     return { el, f: 1 - 0.08 * l.stap, x: null };
   });
   await Promise.all(wacht);
@@ -40,12 +44,13 @@ export async function maakLagenV2({ stage, voor, map, vanaf, schermen, tot = nul
     zet(cx, z, cy, aan, plat) {
       const lx = cx - vanaf;
       aan = aan && (tot === null ? lx + 1920 / z > 0 : cx < tot);
-      if (aan !== zicht) { zicht = aan; doos.style.visibility = aan ? "visible" : "hidden"; }
+      if (aan !== zicht) { zicht = aan; for (const d of dozen) d.style.visibility = aan ? "visible" : "hidden"; }
       if (!aan) return;
-      doos.style.transform = `scale(${K * z}) translateY(${-cy}px)`;
+      const vorm = `scale(${K * z}) translateY(${-cy}px)`;
       // levels: links van het begin niets tonen; tutorial: rechts van "tot" niets (daar liggen de levels)
       const L = tot === null ? Math.max(0, -lx) : -99999, R = tot === null ? 99999 : tot - cx;
-      doos.style.clipPath = `polygon(${L}px -9999px, ${R}px -9999px, ${R}px 9999px, ${L}px 9999px)`;
+      const knip = `polygon(${L}px -9999px, ${R}px -9999px, ${R}px 9999px, ${L}px 9999px)`;
+      for (const d of dozen) { d.style.transform = vorm; d.style.clipPath = knip; }
       for (const l of lagen) {
         const e = plat ? lx : lx * l.f + (1 - l.f) * MIDDEN;
         const r = Math.round(e * 2) / 2; // halve pixels: geen trillende naden tussen de tegels

@@ -14,6 +14,7 @@ import { maakLagenV2 } from "./lagen-v2.js";
 
 const $ = (id) => document.getElementById(id);
 const c2d = $("c2d"), ctx = c2d.getContext("2d");
+const csil = $("csil"), sctx = csil.getContext("2d");
 const c3d = $("c3d");
 // in 3D: Puntje, de ballon en de blokken/balken op een doorzichtige laag boven het 3D-beeld (z = 0 valt in 3D
 // precies samen met het 2D-beeld, zie game3d.js: de camera wordt zo teruggeschoven)
@@ -81,8 +82,8 @@ PLATEN.eind = await loadImg("assets/achtergrond/eind.jpg");           // 2D: het
 PLATEN.eindAchter = await loadImg("assets/achtergrond/eind_achter.jpg"); // 3D: enkel de achtergrond ervan
 document.title = "Krabbels · de wereld";
 // de nieuwe levels (SVG-lagen achter het canvas, zie lagen-v2.js); zonder wereld.lagenV2 de oude beelden
-const LAGEN_V2 = wereld.lagenV2 ? await maakLagenV2({ stage: $("stage"), voor: c2d, map: wereld.lagenV2, vanaf: LEVELS_VANAF, schermen: AANTAL }) : null;
-const TUT_V2 = wereld.tutorialV2 ? await maakLagenV2({ stage: $("stage"), voor: c2d, map: wereld.tutorialV2, vanaf: 0, schermen: 4, tot: LEVELS_VANAF }) : null;
+const LAGEN_V2 = wereld.lagenV2 ? await maakLagenV2({ stage: $("stage"), voor: c2d, midden: csil, map: wereld.lagenV2, vanaf: LEVELS_VANAF, schermen: AANTAL }) : null;
+const TUT_V2 = wereld.tutorialV2 ? await maakLagenV2({ stage: $("stage"), voor: c2d, midden: csil, map: wereld.tutorialV2, vanaf: 0, schermen: 4, tot: LEVELS_VANAF }) : null;
 
 // ---------------------------------------------------------------- waar je kan staan
 const maakVlakken = (w) => [
@@ -212,6 +213,7 @@ function terugUitEind() {
 function toonDoek() {
   const d3 = S.mode === "3d";
   c2d.style.display = d3 ? "none" : "block";
+  csil.style.display = d3 ? "none" : "block";
   c3d.style.display = d3 ? "block" : "none";
   laag.style.display = d3 ? "block" : "none";
   if (d3 && typeof LAGEN_V2 !== "undefined" && LAGEN_V2) LAGEN_V2.zet(0, 1, 0, false);
@@ -407,6 +409,8 @@ function tekenKrabbel(schaal) {
 }
 
 function draw2D() {
+  sctx.setTransform(1, 0, 0, 1, 0, 0);
+  sctx.clearRect(0, 0, csil.width, csil.height);
   if (TUT_V2) TUT_V2.zet(S.cam.z === 1 ? Math.round(S.cam.x) : S.cam.x, S.cam.z, 540 - 540 / S.cam.z, !S.eind && S.mode === "2d", S.overview);
   if (LAGEN_V2) LAGEN_V2.zet(S.cam.z === 1 ? Math.round(S.cam.x) : S.cam.x, S.cam.z, 540 - 540 / S.cam.z, !S.eind && S.mode === "2d", S.overview);
   if (S.eind) {
@@ -448,7 +452,9 @@ function draw2D() {
     ctx.restore();
   }
   // het silhouet van de speler, achter de voorgrond (zo staat het "in" de wereld)
-  if (!S.overview) spel.tekenAchtergrond(ctx, cx + viewW / 2, 1.0);
+  const silCtx = LAGEN_V2 || TUT_V2 ? sctx : ctx;
+  silCtx.setTransform(z, 0, 0, z, -cx * z, -cy * z);
+  if (!S.overview) spel.tekenAchtergrond(silCtx, cx + viewW / 2, 1.0);
   // voorgrond
   if (!TUT_V2) blok.forEach((t, i) => { if (inBeeld(i * SCHERM, SCHERM)) ctx.drawImage(t, i * SCHERM, 0); });
   if (inBeeld(0, SCHERM)) ctx.drawImage(PLATEN.logo[wiggle()], PLATEN.logoPlek.x, PLATEN.logoPlek.y + verhaal.logoDy); // zelfde wiggle als de Krabbel
