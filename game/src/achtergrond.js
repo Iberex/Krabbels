@@ -24,6 +24,8 @@ const SVG = {
 };
 const SCHAAL = SIZE.height / 1080;
 const TEGEL = 1920;
+const RAND = { breedte: 300, aantal: 6 };
+const DOORTREKKEN = ["05-grond.svg", "04-gras.svg"];
 const LAGEN = lagen.filter((laag) => laag.bestand in SVG);
 
 function aantalTegels(laag) {
@@ -55,6 +57,32 @@ export function laadAchtergrond(scene) {
   });
 }
 
+function verlengRanden(scene, laag, container) {
+  const laatste = aantalTegels(laag) - 1;
+  const eindTegel = laag.breedte - laatste * TEGEL;
+  [
+    { i: 0, uitsnede: 0, plek: (k) => -k * RAND.breedte },
+    {
+      i: laatste,
+      uitsnede: eindTegel - RAND.breedte,
+      plek: (k) => laag.breedte + (k - 1) * RAND.breedte,
+    },
+  ].forEach(({ i, uitsnede, plek }) => {
+    const textuur = scene.textures.get(sleutel(laag, i));
+    if (!textuur.has("rand")) {
+      textuur.add("rand", 0, uitsnede, 0, RAND.breedte, 1080);
+    }
+    for (let k = 1; k <= RAND.aantal; k++) {
+      container.add(
+        scene.add
+          .image(plek(k), 0, sleutel(laag, i), "rand")
+          .setOrigin(0)
+          .setFlipX(k % 2 === 1),
+      );
+    }
+  });
+}
+
 export function toonAchtergrond(scene) {
   const midden = ((LEVELS.length - 1) * SIZE.width) / 2;
   const lagenInBeeld = LAGEN.map((laag) => {
@@ -66,6 +94,9 @@ export function toonAchtergrond(scene) {
       container.add(
         scene.add.image(i * TEGEL, 0, sleutel(laag, i)).setOrigin(0),
       );
+    }
+    if (DOORTREKKEN.includes(laag.bestand)) {
+      verlengRanden(scene, laag, container);
     }
     return { laag, container };
   });
