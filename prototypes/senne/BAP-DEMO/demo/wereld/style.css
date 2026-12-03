@@ -1,0 +1,80 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #1b1b22; overflow: hidden; font-family: "Fredoka", ui-rounded, system-ui, sans-serif; }
+/* het beeld (16:9) vult altijd het hele scherm; wat niet past valt boven/onder of links/rechts weg */
+#stage { position: absolute; left: 50%; top: 50%; width: max(100vw, 177.78vh); height: max(56.25vw, 100vh); transform: translate(-50%, -50%); background: #000; }
+#stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#c3d, #c3dlaag { display: none; }
+#c3dlaag { pointer-events: none; }
+/* knoppen en HUD hangen aan het echte scherm, niet aan het beeld (dat kan groter zijn dan het scherm) */
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+.knoppen { position: absolute; bottom: 14px; right: 14px; display: flex; gap: 8px; pointer-events: auto; }
+button {
+  font: 600 15px/1 inherit; font-family: inherit; color: #2b3f8f; background: #fffdf6; border: 2px solid #34344a;
+  border-radius: 999px; padding: 9px 16px; cursor: pointer; box-shadow: 0 3px 0 rgba(52,52,74,.35);
+}
+button.aan { background: #2b3f8f; color: #fffdf6; }
+button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(52,52,74,.35); }
+#testmenu { flex-direction: column; align-items: flex-end; }
+#testpaneel { background: rgba(255,253,246,.96); border: 2px solid #34344a; border-radius: 18px; padding: 10px 12px; box-shadow: 0 6px 0 rgba(52,52,74,.25); max-width: min(560px, 92vw); max-height: 75vh; overflow: auto; }
+#testpaneel section { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+#testpaneel section:last-child { margin-bottom: 0; }
+#testpaneel h4 { width: 100%; margin: 2px 0 0; font-size: 12px; color: #34344a; opacity: .7; font-weight: 600; }
+#testpaneel h4 small { font-weight: 500; }
+#testpaneel button { font-size: 13px; padding: 7px 12px; touch-action: none; }
+/* spel-HUD (hud.js): voortgang in het midden, tijd rechtsboven; schaalt mee met het beeld */
+#hud svg { position: absolute; overflow: visible; }
+/* maten uit het ontwerp van 1920 × 1080, geschaald met het scherm (vw of vh, wat kleiner is) */
+#hud-voortgang { left: 50%; transform: translateX(-50%); top: min(1.04vw, 1.85vh); width: min(35.42vw, 62.96vh); height: min(6.25vw, 11.11vh); }
+#hud-tijd { right: min(.78vw, 1.39vh); top: min(.78vw, 1.39vh); width: min(19.79vw, 35.19vh); height: min(10.42vw, 18.52vh); }
+#melding {
+  position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); text-align: center; font-size: clamp(22px, 4vw, 52px);
+  color: #34344a; background: #fffdf6; border: 3px solid #34344a; border-radius: 24px; padding: 22px 34px; box-shadow: 0 8px 0 rgba(52,52,74,.3);
+}
+#melding small { display: block; font-size: .42em; margin-top: 8px; opacity: .8; }
+
+/* wit moment bij het door de deur gaan */
+#waas { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .7s ease; }
+
+/* gameplay (spelregels.js): statusregel linksboven en een klein camerabeeld linksonder, gespiegeld zoals een spiegel */
+#status { position: absolute; left: 14px; top: 14px; max-width: 30vw; font-size: 13px; color: #fffdf6; background: rgba(36,54,126,.85); padding: 7px 12px; border-radius: 12px; }
+#spelcamera { position: absolute; left: 14px; bottom: 54px; width: min(16vw, 220px); aspect-ratio: 16 / 9; object-fit: cover; transform: scaleX(-1); border: 3px solid #24367e; border-radius: 12px; opacity: 0; transition: opacity .3s; background: #000; }
+#spelcamera.aan { opacity: .9; }
+
+/* wachtscherm (wachtscherm.js): eigen doek boven de wereld, faded weg als de Krabbel binnenkomt */
+#stage { --u: calc(max(100vw, 177.78vh) / 1920); }
+#cwacht { z-index: 2; transition: opacity .8s ease; }
+#cwacht.weg, #wachtlabel.weg { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .8s ease, visibility 0s .8s; }
+#wachtlabel {
+  position: absolute; z-index: 3; left: 50%; bottom: calc(36 * var(--u)); transform: translateX(-50%);
+  display: flex; align-items: center; justify-content: center;
+  filter: drop-shadow(calc(7 * var(--u)) calc(10 * var(--u)) calc(2 * var(--u)) rgba(0, 0, 0, .4));
+  transition: opacity .6s ease; animation: wieg 3s ease-in-out infinite;
+}
+@keyframes wieg { 0%, 100% { transform: translateX(-50%) rotate(-1.5deg); } 50% { transform: translateX(-50%) rotate(1.5deg) translateY(calc(-6 * var(--u))); } }
+#wachtlabel .ic { width: calc(420 * var(--u)); height: calc(315 * var(--u)); fill: none; stroke: #24367e; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+#wachtlabel .ipad { fill: #fffdf6; stroke-width: 4; }
+#wachtlabel .scherm { fill: #e8eefc; stroke-width: 2; }
+#wachtlabel[data-staat="tik"] .ic-teken, #wachtlabel[data-staat="teken"] .ic-tik { display: none; }
+/* tikken: de hand tikt op het scherm, er gaan kringen uit */
+#wachtlabel .hand path { fill: #fffdf6; stroke-width: 3.4; }
+#wachtlabel .hand { animation: tikhand 1.4s ease-in-out infinite; }
+#wachtlabel .ring { stroke: #ff821c; stroke-width: 3.5; transform-box: fill-box; transform-origin: center; animation: tikring 1.4s ease-out infinite; }
+#wachtlabel .ring.r2 { animation-delay: .25s; }
+@keyframes tikhand { 0%, 100% { transform: translate(6px, 8px) scale(1.03); } 30%, 40% { transform: translate(0, 0) scale(1); } }
+@keyframes tikring { 0%, 32% { transform: scale(.3); opacity: 0; } 40% { opacity: 1; } 100% { transform: scale(3.2); opacity: 0; } }
+/* tekenen: een krabbel verschijnt, het potlood (Puntje-kleuren) tekent mee */
+#wachtlabel .krabbel { stroke: #ff821c; stroke-width: 4.5; stroke-dasharray: 130; animation: krabbelen 2.4s linear infinite; }
+#wachtlabel .potlood { offset-path: path("M24 52 c6-18 12-18 15-5 s9 10 13-6 s10-10 14 4 s8 8 12-8"); offset-rotate: 0deg; animation: potloodje 2.4s linear infinite; }
+#wachtlabel .potlood path { stroke-width: 2.4; }
+#wachtlabel .potlood .lijf { fill: #ecb143; } #wachtlabel .potlood .hout { fill: #ecc48e; } #wachtlabel .potlood .gom { fill: #ec97a0; }
+@keyframes krabbelen { 0% { stroke-dashoffset: 130; } 75%, 100% { stroke-dashoffset: 0; } }
+@keyframes potloodje { 0% { offset-distance: 0%; transform: rotate(20deg); } 75% { offset-distance: 100%; transform: rotate(20deg); } 100% { offset-distance: 100%; transform: rotate(20deg); } }
+/* tijdens het wachten: geen spel-HUD */
+body.wachten #hud-voortgang, body.wachten #hud-tijd, body.wachten #status { display: none; }
+/* UI verbergen (knop of H): enkel het beeld en de spel-HUD; rechtsonder verschijnt een klein knopje als je erover gaat */
+body.ui-uit .knoppen, body.ui-uit #status, body.ui-uit #spelcamera, body.ui-uit .krabbels-overzicht { display: none !important; }
+#uiterug { position: fixed; right: 10px; bottom: 10px; z-index: 6; display: none; opacity: 0; transition: opacity .2s; padding: 6px 10px; font-size: 12px; }
+body.ui-uit #uiterug { display: block; }
+#uiterug:hover { opacity: .85; }
+body.ui-uit { cursor: none; }
+body.ui-uit #uiterug:hover, body.ui-uit:has(#uiterug:hover) { cursor: default; }

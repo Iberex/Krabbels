@@ -1,0 +1,122 @@
+[
+ {
+  "bestand": "12-backdrop.svg",
+  "breedte": 11520,
+  "extra": 1920,
+  "stap": 5,
+  "vb": [
+   4096.0,
+   384.0
+  ]
+ },
+ {
+  "bestand": "10-bg-layer-3.svg",
+  "breedte": 9984,
+  "extra": 1152,
+  "stap": 3,
+  "vb": [
+   4096.0,
+   443.077
+  ]
+ },
+ {
+  "bestand": "09-bg-layer-2.svg",
+  "breedte": 9216,
+  "extra": 768,
+  "stap": 2,
+  "vb": [
+   4096.0,
+   480.0
+  ]
+ },
+ {
+  "bestand": "08-bg-layer-1.svg",
+  "breedte": 8448,
+  "extra": 384,
+  "stap": 1,
+  "vb": [
+   4096.0,
+   523.636
+  ]
+ },
+ {
+  "bestand": "06-obstakels.svg",
+  "breedte": 7680,
+  "extra": 0,
+  "stap": 0,
+  "vb": [
+   4096.0,
+   576.0
+  ]
+ },
+ {
+  "bestand": "05-grond.svg",
+  "breedte": 7680,
+  "extra": 0,
+  "stap": 0,
+  "vb": [
+   4096.0,
+   576.0
+  ]
+ },
+ {
+  "bestand": "03-tekenlijnen.svg",
+  "breedte": 7680,
+  "extra": 0,
+  "stap": 0,
+  "vb": [
+   4096.0,
+   576.0
+  ]
+ },
+ {
+  "bestand": "03a-sjabloon.svg",
+  "breedte": 7680,
+  "extra": 0,
+  "stap": 0,
+  "vb": [
+   4096.0,
+   576.0
+  ]
+ },
+ {
+  "bestand": "03b-krijt.svg",
+  "breedte": 7680,
+  "extra": 0,
+  "stap": 0,
+  "vb": [
+   4096.0,
+   576.0
+  ]
+ },
+ {
+  "bestand": "02-anchors.svg",
+  "breedte": 7680,
+  "extra": 0,
+  "stap": 0,
+  "vb": [
+   4096.0,
+   576.0
+  ]
+ },
+ {
+  "bestand": "01-papierrand.svg",
+  "breedte": 7880,
+  "extra": 0,
+  "stap": 0,
+  "vb": [
+   4096.0,
+   561.381
+  ]
+ },
+ {
+  "bestand": "00-ui.svg",
+  "breedte": 7680,
+  "extra": 0,
+  "stap": 0,
+  "vb": [
+   4096.0,
+   576.0
+  ]
+ }
+]

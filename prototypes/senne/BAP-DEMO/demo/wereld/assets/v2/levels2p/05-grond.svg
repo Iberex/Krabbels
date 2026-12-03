@@ -1,0 +1,1472 @@
+<svg width="9600" height="1080" viewBox="0 0 4096 460.800" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="levels2p/05-grond" clip-path="url(#clip0_617_2)">
+<g id="5. Grond">
+<g id="level 5 &#194;&#183; grond" filter="url(#filter1_dd_617_2)">
+<rect id="ground_high" x="3840" y="293.12" width="256" height="169.813" fill="#A9714F"/>
+<g id="ground_fade">
+<g id="kloof diepte 6">
+<rect x="3840" y="418.987" width="256" height="32.4267" fill="#8F5F43"/>
+<mask id="stroke0_617_2" maskUnits="userSpaceOnUse" x="3838.72" y="417.707" width="258.56" height="34.9867" fill="black">
+<rect fill="white" x="3838.72" y="417.707" width="258.56" height="34.9867"/>
+<path d="M3840 418.987H4096V451.413H3840V418.987Z"/>
+</mask>
+<rect x="3840" y="418.987" width="256" height="32.4267" stroke-width="2.56" stroke-linejoin="round" stroke="#8F5F43" mask="url(#stroke0_617_2)"/>
+</g>
+<g id="kloof diepte 7">
+<rect x="3840" y="451.413" width="256" height="11.52" fill="#82573D"/>
+<mask id="stroke1_617_2" maskUnits="userSpaceOnUse" x="3838.72" y="450.133" width="258.56" height="14.08" fill="black">
+<rect fill="white" x="3838.72" y="450.133" width="258.56" height="14.08"/>
+<path d="M3840 451.413H4096V462.933H3840V451.413Z"/>
+</mask>
+<rect x="3840" y="451.413" width="256" height="11.52" stroke-width="2.56" stroke-linejoin="round" stroke="#82573D" mask="url(#stroke1_617_2)"/>
+</g>
+</g>
+<g id="Group 47">
+<g id="Ellipse 106">
+<path d="M3840 314.453C3847.07 314.453 3852.8 308.723 3852.8 301.653C3852.8 298.375 3851.57 295.385 3849.54 293.12H3840V314.453Z" fill-rule="evenodd" clip-rule="evenodd" fill="#9C6849"/>
+<mask id="stroke2_617_2" maskUnits="userSpaceOnUse" x="3839.15" y="292.267" width="14.5067" height="23.04" fill="black">
+<rect fill="white" x="3839.15" y="292.267" width="14.5067" height="23.04"/>
+<path d="M3840 314.453C3847.07 314.453 3852.8 308.723 3852.8 301.653C3852.8 298.375 3851.57 295.385 3849.54 293.12H3840V314.453Z" fill-rule="evenodd" clip-rule="evenodd"/>
+</mask>
+<path d="M3840 314.453C3847.07 314.453 3852.8 308.723 3852.8 301.653C3852.8 298.375 3851.57 295.385 3849.54 293.12H3840V314.453Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke2_617_2)"/>
+</g>
+<g id="Ellipse 115">
+<use xlink:href="#stroke3_617_2" fill="#9C6849"/>
+<mask id="stroke4_617_2" maskUnits="userSpaceOnUse" x="4056.75" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="4056.75" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke3_617_2"/>
+</mask>
+<path d="M4083.2 301.653C4083.2 308.723 4077.47 314.453 4070.4 314.453C4063.33 314.453 4057.6 308.723 4057.6 301.653C4057.6 294.584 4063.33 288.853 4070.4 288.853C4077.47 288.853 4083.2 294.584 4083.2 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke4_617_2)"/>
+</g>
+<g id="Ellipse 107">
+<use xlink:href="#stroke5_617_2" fill="#9C6849"/>
+<mask id="stroke6_617_2" maskUnits="userSpaceOnUse" x="3851.95" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3851.95" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke5_617_2"/>
+</mask>
+<path d="M3878.4 301.653C3878.4 308.723 3872.67 314.453 3865.6 314.453C3858.53 314.453 3852.8 308.723 3852.8 301.653C3852.8 294.584 3858.53 288.853 3865.6 288.853C3872.67 288.853 3878.4 294.584 3878.4 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke6_617_2)"/>
+</g>
+<g id="Ellipse 116">
+<use xlink:href="#stroke7_617_2" fill="#9C6849"/>
+<mask id="stroke8_617_2" maskUnits="userSpaceOnUse" x="4082.35" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="4082.35" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke7_617_2"/>
+</mask>
+<path d="M4108.8 301.653C4108.8 308.723 4103.07 314.453 4096 314.453C4088.93 314.453 4083.2 308.723 4083.2 301.653C4083.2 294.584 4088.93 288.853 4096 288.853C4103.07 288.853 4108.8 294.584 4108.8 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke8_617_2)"/>
+</g>
+<g id="Ellipse 108">
+<use xlink:href="#stroke9_617_2" fill="#9C6849"/>
+<mask id="stroke10_617_2" maskUnits="userSpaceOnUse" x="3877.55" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3877.55" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke9_617_2"/>
+</mask>
+<path d="M3904 301.653C3904 308.723 3898.27 314.453 3891.2 314.453C3884.13 314.453 3878.4 308.723 3878.4 301.653C3878.4 294.584 3884.13 288.853 3891.2 288.853C3898.27 288.853 3904 294.584 3904 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke10_617_2)"/>
+</g>
+<g id="Ellipse 109">
+<use xlink:href="#stroke11_617_2" fill="#9C6849"/>
+<mask id="stroke12_617_2" maskUnits="userSpaceOnUse" x="3903.15" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3903.15" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke11_617_2"/>
+</mask>
+<path d="M3929.6 301.653C3929.6 308.723 3923.87 314.453 3916.8 314.453C3909.73 314.453 3904 308.723 3904 301.653C3904 294.584 3909.73 288.853 3916.8 288.853C3923.87 288.853 3929.6 294.584 3929.6 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke12_617_2)"/>
+</g>
+<g id="Ellipse 110">
+<use xlink:href="#stroke13_617_2" fill="#9C6849"/>
+<mask id="stroke14_617_2" maskUnits="userSpaceOnUse" x="3928.75" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3928.75" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke13_617_2"/>
+</mask>
+<path d="M3955.2 301.653C3955.2 308.723 3949.47 314.453 3942.4 314.453C3935.33 314.453 3929.6 308.723 3929.6 301.653C3929.6 294.584 3935.33 288.853 3942.4 288.853C3949.47 288.853 3955.2 294.584 3955.2 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke14_617_2)"/>
+</g>
+<g id="Ellipse 111">
+<use xlink:href="#stroke15_617_2" fill="#9C6849"/>
+<mask id="stroke16_617_2" maskUnits="userSpaceOnUse" x="3954.35" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3954.35" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke15_617_2"/>
+</mask>
+<path d="M3980.8 301.653C3980.8 308.723 3975.07 314.453 3968 314.453C3960.93 314.453 3955.2 308.723 3955.2 301.653C3955.2 294.584 3960.93 288.853 3968 288.853C3975.07 288.853 3980.8 294.584 3980.8 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke16_617_2)"/>
+</g>
+<g id="Ellipse 112">
+<use xlink:href="#stroke17_617_2" fill="#9C6849"/>
+<mask id="stroke18_617_2" maskUnits="userSpaceOnUse" x="3979.95" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3979.95" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke17_617_2"/>
+</mask>
+<path d="M4006.4 301.653C4006.4 308.723 4000.67 314.453 3993.6 314.453C3986.53 314.453 3980.8 308.723 3980.8 301.653C3980.8 294.584 3986.53 288.853 3993.6 288.853C4000.67 288.853 4006.4 294.584 4006.4 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke18_617_2)"/>
+</g>
+<g id="Ellipse 113">
+<use xlink:href="#stroke19_617_2" fill="#9C6849"/>
+<mask id="stroke20_617_2" maskUnits="userSpaceOnUse" x="4005.55" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="4005.55" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke19_617_2"/>
+</mask>
+<path d="M4032 301.653C4032 308.723 4026.27 314.453 4019.2 314.453C4012.13 314.453 4006.4 308.723 4006.4 301.653C4006.4 294.584 4012.13 288.853 4019.2 288.853C4026.27 288.853 4032 294.584 4032 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke20_617_2)"/>
+</g>
+<g id="Ellipse 114">
+<use xlink:href="#stroke21_617_2" fill="#9C6849"/>
+<mask id="stroke22_617_2" maskUnits="userSpaceOnUse" x="4031.15" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="4031.15" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke21_617_2"/>
+</mask>
+<path d="M4057.6 301.653C4057.6 308.723 4051.87 314.453 4044.8 314.453C4037.73 314.453 4032 308.723 4032 301.653C4032 294.584 4037.73 288.853 4044.8 288.853C4051.87 288.853 4057.6 294.584 4057.6 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke22_617_2)"/>
+</g>
+</g>
+<g id="Group 64">
+<rect id="Rectangle 63" x="3929.6" y="330.092" width="51.2" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 69" x="3970.99" y="376.306" width="51.2" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 65" x="4057.6" y="320.673" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 66" x="4006.4" y="398.382" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 67" x="4061.44" y="358.645" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 68" x="3865.6" y="316.258" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+</g>
+</g>
+<g id="level 2-3 (2P) &#194;&#183; grond (doorlopend)" filter="url(#filter2_dd_617_2)">
+<g id="ground">
+<rect id="ground_high_2" x="1075.2" y="293.12" width="563.2" height="169.813" fill="#A9714F"/>
+<g id="ground_fade_2">
+<g id="kloof diepte 6_2">
+<rect x="1075.2" y="418.987" width="563.2" height="32.4267" fill="#8F5F43"/>
+<mask id="stroke23_617_2" maskUnits="userSpaceOnUse" x="1073.92" y="417.707" width="565.76" height="34.9867" fill="black">
+<rect fill="white" x="1073.92" y="417.707" width="565.76" height="34.9867"/>
+<path d="M1075.2 418.987H1638.4V451.413H1075.2V418.987Z"/>
+</mask>
+<rect x="1075.2" y="418.987" width="563.2" height="32.4267" stroke-width="2.56" stroke-linejoin="round" stroke="#8F5F43" mask="url(#stroke23_617_2)"/>
+</g>
+<g id="kloof diepte 7_2">
+<rect x="1075.2" y="451.413" width="563.2" height="11.52" fill="#82573D"/>
+<mask id="stroke24_617_2" maskUnits="userSpaceOnUse" x="1073.92" y="450.133" width="565.76" height="14.08" fill="black">
+<rect fill="white" x="1073.92" y="450.133" width="565.76" height="14.08"/>
+<path d="M1075.2 451.413H1638.4V462.933H1075.2V451.413Z"/>
+</mask>
+<rect x="1075.2" y="451.413" width="563.2" height="11.52" stroke-width="2.56" stroke-linejoin="round" stroke="#82573D" mask="url(#stroke24_617_2)"/>
+</g>
+</g>
+<g id="Group 48">
+<g id="Group 46">
+<g id="Ellipse 115_2">
+<use xlink:href="#stroke25_617_2" fill="#9C6849"/>
+<mask id="stroke26_617_2" maskUnits="userSpaceOnUse" x="1240.75" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="1240.75" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke25_617_2"/>
+</mask>
+<path d="M1241.6 301.653C1241.6 308.723 1247.33 314.453 1254.4 314.453C1261.47 314.453 1267.2 308.723 1267.2 301.653C1267.2 294.584 1261.47 288.853 1254.4 288.853C1247.33 288.853 1241.6 294.584 1241.6 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke26_617_2)"/>
+</g>
+<g id="Ellipse 116_2">
+<use xlink:href="#stroke27_617_2" fill="#9C6849"/>
+<mask id="stroke28_617_2" maskUnits="userSpaceOnUse" x="1215.15" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="1215.15" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke27_617_2"/>
+</mask>
+<path d="M1216 301.653C1216 308.723 1221.73 314.453 1228.8 314.453C1235.87 314.453 1241.6 308.723 1241.6 301.653C1241.6 294.584 1235.87 288.853 1228.8 288.853C1221.73 288.853 1216 294.584 1216 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke28_617_2)"/>
+</g>
+<g id="Ellipse 108_2">
+<use xlink:href="#stroke29_617_2" fill="#9C6849"/>
+<mask id="stroke30_617_2" maskUnits="userSpaceOnUse" x="1419.95" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="1419.95" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke29_617_2"/>
+</mask>
+<path d="M1420.8 301.653C1420.8 308.723 1426.53 314.453 1433.6 314.453C1440.67 314.453 1446.4 308.723 1446.4 301.653C1446.4 294.584 1440.67 288.853 1433.6 288.853C1426.53 288.853 1420.8 294.584 1420.8 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke30_617_2)"/>
+</g>
+<g id="Ellipse 117">
+<use xlink:href="#stroke31_617_2" fill="#9C6849"/>
+<mask id="stroke32_617_2" maskUnits="userSpaceOnUse" x="1189.55" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="1189.55" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke31_617_2"/>
+</mask>
+<path d="M1190.4 301.653C1190.4 308.723 1196.13 314.453 1203.2 314.453C1210.27 314.453 1216 308.723 1216 301.653C1216 294.584 1210.27 288.853 1203.2 288.853C1196.13 288.853 1190.4 294.584 1190.4 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke32_617_2)"/>
+</g>
+<g id="Ellipse 109_2">
+<use xlink:href="#stroke33_617_2" fill="#9C6849"/>
+<mask id="stroke34_617_2" maskUnits="userSpaceOnUse" x="1394.35" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="1394.35" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke33_617_2"/>
+</mask>
+<path d="M1395.2 301.653C1395.2 308.723 1400.93 314.453 1408 314.453C1415.07 314.453 1420.8 308.723 1420.8 301.653C1420.8 294.584 1415.07 288.853 1408 288.853C1400.93 288.853 1395.2 294.584 1395.2 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke34_617_2)"/>
+</g>
+<g id="Ellipse 118">
+<use xlink:href="#stroke35_617_2" fill="#9C6849"/>
+<mask id="stroke36_617_2" maskUnits="userSpaceOnUse" x="1163.95" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="1163.95" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke35_617_2"/>
+</mask>
+<path d="M1164.8 301.653C1164.8 308.723 1170.53 314.453 1177.6 314.453C1184.67 314.453 1190.4 308.723 1190.4 301.653C1190.4 294.584 1184.67 288.853 1177.6 288.853C1170.53 288.853 1164.8 294.584 1164.8 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke36_617_2)"/>
+</g>
+<g id="Ellipse 110_2">
+<use xlink:href="#stroke37_617_2" fill="#9C6849"/>
+<mask id="stroke38_617_2" maskUnits="userSpaceOnUse" x="1368.75" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="1368.75" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke37_617_2"/>
+</mask>
+<path d="M1369.6 301.653C1369.6 308.723 1375.33 314.453 1382.4 314.453C1389.47 314.453 1395.2 308.723 1395.2 301.653C1395.2 294.584 1389.47 288.853 1382.4 288.853C1375.33 288.853 1369.6 294.584 1369.6 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke38_617_2)"/>
+</g>
+<g id="Ellipse 119">
+<use xlink:href="#stroke39_617_2" fill="#9C6849"/>
+<mask id="stroke40_617_2" maskUnits="userSpaceOnUse" x="1138.35" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="1138.35" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke39_617_2"/>
+</mask>
+<path d="M1139.2 301.653C1139.2 308.723 1144.93 314.453 1152 314.453C1159.07 314.453 1164.8 308.723 1164.8 301.653C1164.8 294.584 1159.07 288.853 1152 288.853C1144.93 288.853 1139.2 294.584 1139.2 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke40_617_2)"/>
+</g>
+<g id="Ellipse 111_2">
+<use xlink:href="#stroke41_617_2" fill="#9C6849"/>
+<mask id="stroke42_617_2" maskUnits="userSpaceOnUse" x="1343.15" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="1343.15" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke41_617_2"/>
+</mask>
+<path d="M1344 301.653C1344 308.723 1349.73 314.453 1356.8 314.453C1363.87 314.453 1369.6 308.723 1369.6 301.653C1369.6 294.584 1363.87 288.853 1356.8 288.853C1349.73 288.853 1344 294.584 1344 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke42_617_2)"/>
+</g>
+<g id="Ellipse 120">
+<use xlink:href="#stroke43_617_2" fill="#9C6849"/>
+<mask id="stroke44_617_2" maskUnits="userSpaceOnUse" x="1112.75" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="1112.75" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke43_617_2"/>
+</mask>
+<path d="M1113.6 301.653C1113.6 308.723 1119.33 314.453 1126.4 314.453C1133.47 314.453 1139.2 308.723 1139.2 301.653C1139.2 294.584 1133.47 288.853 1126.4 288.853C1119.33 288.853 1113.6 294.584 1113.6 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke44_617_2)"/>
+</g>
+<g id="Ellipse 112_2">
+<use xlink:href="#stroke45_617_2" fill="#9C6849"/>
+<mask id="stroke46_617_2" maskUnits="userSpaceOnUse" x="1317.55" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="1317.55" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke45_617_2"/>
+</mask>
+<path d="M1318.4 301.653C1318.4 308.723 1324.13 314.453 1331.2 314.453C1338.27 314.453 1344 308.723 1344 301.653C1344 294.584 1338.27 288.853 1331.2 288.853C1324.13 288.853 1318.4 294.584 1318.4 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke46_617_2)"/>
+</g>
+<g id="Ellipse 121">
+<use xlink:href="#stroke47_617_2" fill="#9C6849"/>
+<mask id="stroke48_617_2" maskUnits="userSpaceOnUse" x="1087.15" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="1087.15" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke47_617_2"/>
+</mask>
+<path d="M1088 301.653C1088 308.723 1093.73 314.453 1100.8 314.453C1107.87 314.453 1113.6 308.723 1113.6 301.653C1113.6 294.584 1107.87 288.853 1100.8 288.853C1093.73 288.853 1088 294.584 1088 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke48_617_2)"/>
+</g>
+<g id="Ellipse 113_2">
+<use xlink:href="#stroke49_617_2" fill="#9C6849"/>
+<mask id="stroke50_617_2" maskUnits="userSpaceOnUse" x="1291.95" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="1291.95" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke49_617_2"/>
+</mask>
+<path d="M1292.8 301.653C1292.8 308.723 1298.53 314.453 1305.6 314.453C1312.67 314.453 1318.4 308.723 1318.4 301.653C1318.4 294.584 1312.67 288.853 1305.6 288.853C1298.53 288.853 1292.8 294.584 1292.8 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke50_617_2)"/>
+</g>
+<g id="Ellipse 122">
+<path d="M1084.74 293.12C1086.77 295.385 1088 298.375 1088 301.653C1088 308.723 1082.27 314.453 1075.2 314.453V293.12H1084.74Z" fill-rule="evenodd" clip-rule="evenodd" fill="#9C6849"/>
+<mask id="stroke51_617_2" maskUnits="userSpaceOnUse" x="1074.35" y="292.267" width="14.5067" height="23.04" fill="black">
+<rect fill="white" x="1074.35" y="292.267" width="14.5067" height="23.04"/>
+<path d="M1084.74 293.12C1086.77 295.385 1088 298.375 1088 301.653C1088 308.723 1082.27 314.453 1075.2 314.453V293.12H1084.74Z" fill-rule="evenodd" clip-rule="evenodd"/>
+</mask>
+<path d="M1084.74 293.12C1086.77 295.385 1088 298.375 1088 301.653C1088 308.723 1082.27 314.453 1075.2 314.453V293.12H1084.74Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke51_617_2)"/>
+</g>
+<g id="Ellipse 114_2">
+<use xlink:href="#stroke52_617_2" fill="#9C6849"/>
+<mask id="stroke53_617_2" maskUnits="userSpaceOnUse" x="1266.35" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="1266.35" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke52_617_2"/>
+</mask>
+<path d="M1267.2 301.653C1267.2 308.723 1272.93 314.453 1280 314.453C1287.07 314.453 1292.8 308.723 1292.8 301.653C1292.8 294.584 1287.07 288.853 1280 288.853C1272.93 288.853 1267.2 294.584 1267.2 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke53_617_2)"/>
+</g>
+</g>
+<g id="Ellipse 115_3">
+<use xlink:href="#stroke54_617_2" fill="#9C6849"/>
+<mask id="stroke55_617_2" maskUnits="userSpaceOnUse" x="1522.35" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="1522.35" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke54_617_2"/>
+</mask>
+<path d="M1523.2 301.653C1523.2 308.723 1528.93 314.453 1536 314.453C1543.07 314.453 1548.8 308.723 1548.8 301.653C1548.8 294.584 1543.07 288.853 1536 288.853C1528.93 288.853 1523.2 294.584 1523.2 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke55_617_2)"/>
+</g>
+<g id="Ellipse 116_3">
+<use xlink:href="#stroke56_617_2" fill="#9C6849"/>
+<mask id="stroke57_617_2" maskUnits="userSpaceOnUse" x="1496.75" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="1496.75" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke56_617_2"/>
+</mask>
+<path d="M1497.6 301.653C1497.6 308.723 1503.33 314.453 1510.4 314.453C1517.47 314.453 1523.2 308.723 1523.2 301.653C1523.2 294.584 1517.47 288.853 1510.4 288.853C1503.33 288.853 1497.6 294.584 1497.6 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke57_617_2)"/>
+</g>
+<g id="Ellipse 117_2">
+<use xlink:href="#stroke58_617_2" fill="#9C6849"/>
+<mask id="stroke59_617_2" maskUnits="userSpaceOnUse" x="1471.15" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="1471.15" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke58_617_2"/>
+</mask>
+<path d="M1472 301.653C1472 308.723 1477.73 314.453 1484.8 314.453C1491.87 314.453 1497.6 308.723 1497.6 301.653C1497.6 294.584 1491.87 288.853 1484.8 288.853C1477.73 288.853 1472 294.584 1472 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke59_617_2)"/>
+</g>
+<g id="Ellipse 118_2">
+<use xlink:href="#stroke60_617_2" fill="#9C6849"/>
+<mask id="stroke61_617_2" maskUnits="userSpaceOnUse" x="1445.55" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="1445.55" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke60_617_2"/>
+</mask>
+<path d="M1446.4 301.653C1446.4 308.723 1452.13 314.453 1459.2 314.453C1466.27 314.453 1472 308.723 1472 301.653C1472 294.584 1466.27 288.853 1459.2 288.853C1452.13 288.853 1446.4 294.584 1446.4 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke61_617_2)"/>
+</g>
+<g id="Ellipse 111_3">
+<use xlink:href="#stroke62_617_2" fill="#9C6849"/>
+<mask id="stroke63_617_2" maskUnits="userSpaceOnUse" x="1624.75" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="1624.75" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke62_617_2"/>
+</mask>
+<path d="M1625.6 301.653C1625.6 308.723 1631.33 314.453 1638.4 314.453C1645.47 314.453 1651.2 308.723 1651.2 301.653C1651.2 294.584 1645.47 288.853 1638.4 288.853C1631.33 288.853 1625.6 294.584 1625.6 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke63_617_2)"/>
+</g>
+<g id="Ellipse 112_3">
+<use xlink:href="#stroke64_617_2" fill="#9C6849"/>
+<mask id="stroke65_617_2" maskUnits="userSpaceOnUse" x="1599.15" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="1599.15" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke64_617_2"/>
+</mask>
+<path d="M1600 301.653C1600 308.723 1605.73 314.453 1612.8 314.453C1619.87 314.453 1625.6 308.723 1625.6 301.653C1625.6 294.584 1619.87 288.853 1612.8 288.853C1605.73 288.853 1600 294.584 1600 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke65_617_2)"/>
+</g>
+<g id="Ellipse 113_3">
+<use xlink:href="#stroke66_617_2" fill="#9C6849"/>
+<mask id="stroke67_617_2" maskUnits="userSpaceOnUse" x="1573.55" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="1573.55" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke66_617_2"/>
+</mask>
+<path d="M1574.4 301.653C1574.4 308.723 1580.13 314.453 1587.2 314.453C1594.27 314.453 1600 308.723 1600 301.653C1600 294.584 1594.27 288.853 1587.2 288.853C1580.13 288.853 1574.4 294.584 1574.4 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke67_617_2)"/>
+</g>
+<g id="Ellipse 114_3">
+<use xlink:href="#stroke68_617_2" fill="#9C6849"/>
+<mask id="stroke69_617_2" maskUnits="userSpaceOnUse" x="1547.95" y="288" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="1547.95" y="288" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke68_617_2"/>
+</mask>
+<path d="M1548.8 301.653C1548.8 308.723 1554.53 314.453 1561.6 314.453C1568.67 314.453 1574.4 308.723 1574.4 301.653C1574.4 294.584 1568.67 288.853 1561.6 288.853C1554.53 288.853 1548.8 294.584 1548.8 301.653Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke69_617_2)"/>
+</g>
+</g>
+<rect id="Rectangle 61" x="1156.27" y="391.612" width="51.2" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 62" x="1228.8" y="361.588" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 66_2" x="1311.57" y="341.572" width="51.2" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 67_2" x="1467.73" y="340.983" width="51.2" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 68_2" x="1605.97" y="361.588" width="51.2" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 63_2" x="1382.4" y="376.306" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 69_2" x="1194.67" y="314.492" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 64" x="1395.2" y="318.907" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 65_2" x="1523.2" y="384.253" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+</g>
+<g id="ground_2">
+<rect id="ground_high_3" x="1638.4" y="293.12" width="230.4" height="169.813" fill="#A9714F"/>
+<g id="ground_fade_3">
+<g id="kloof diepte 6_3">
+<rect x="1638.4" y="418.987" width="230.4" height="32.4267" fill="#8F5F43"/>
+<mask id="stroke70_617_2" maskUnits="userSpaceOnUse" x="1637.12" y="417.707" width="232.96" height="34.9867" fill="black">
+<rect fill="white" x="1637.12" y="417.707" width="232.96" height="34.9867"/>
+<path d="M1638.4 418.987H1868.8V451.413H1638.4V418.987Z"/>
+</mask>
+<rect x="1638.4" y="418.987" width="230.4" height="32.4267" stroke-width="2.56" stroke-linejoin="round" stroke="#8F5F43" mask="url(#stroke70_617_2)"/>
+</g>
+<g id="kloof diepte 7_3">
+<rect x="1638.4" y="451.413" width="230.4" height="11.52" fill="#82573D"/>
+<mask id="stroke71_617_2" maskUnits="userSpaceOnUse" x="1637.12" y="450.133" width="232.96" height="14.08" fill="black">
+<rect fill="white" x="1637.12" y="450.133" width="232.96" height="14.08"/>
+<path d="M1638.4 451.413H1868.8V462.933H1638.4V451.413Z"/>
+</mask>
+<rect x="1638.4" y="451.413" width="230.4" height="11.52" stroke-width="2.56" stroke-linejoin="round" stroke="#82573D" mask="url(#stroke71_617_2)"/>
+</g>
+</g>
+<g id="Group 44">
+<circle id="Ellipse 106_2" cx="1638.4" cy="301.653" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 107_2" cx="1664" cy="301.653" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 108_3" cx="1689.6" cy="301.653" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 109_3" cx="1715.2" cy="301.653" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 110_3" cx="1740.8" cy="301.653" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 111_4" cx="1766.4" cy="301.653" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 112_4" cx="1792" cy="301.653" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 113_4" cx="1843.2" cy="301.653" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 114_4" cx="1817.6" cy="301.653" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<g id="Ellipse 115_4">
+<path d="M1859.26 293.12C1857.23 295.385 1856 298.375 1856 301.653C1856 308.723 1861.73 314.453 1868.8 314.453V293.12H1859.26Z" fill-rule="evenodd" clip-rule="evenodd" fill="#9C6849"/>
+<mask id="stroke72_617_2" maskUnits="userSpaceOnUse" x="1855.15" y="292.267" width="14.5067" height="23.04" fill="black">
+<rect fill="white" x="1855.15" y="292.267" width="14.5067" height="23.04"/>
+<path d="M1859.26 293.12C1857.23 295.385 1856 298.375 1856 301.653C1856 308.723 1861.73 314.453 1868.8 314.453V293.12H1859.26Z" fill-rule="evenodd" clip-rule="evenodd"/>
+</mask>
+<path d="M1859.26 293.12C1857.23 295.385 1856 298.375 1856 301.653C1856 308.723 1861.73 314.453 1868.8 314.453V293.12H1859.26Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke72_617_2)"/>
+</g>
+</g>
+<g id="Group 69">
+<rect id="Rectangle 67_3" x="1715.2" y="326.56" width="51.2" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 65_3" x="1740.8" y="381.898" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 68_3" x="1672.96" y="393.967" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 69_3" x="1808.21" y="330.975" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 70" x="1612.8" y="361.588" width="51.2" height="6.4" rx="3.2" fill="#8F5F43"/>
+</g>
+</g>
+<g id="ground_3">
+<rect id="ground_high_4" x="2312.53" y="293.12" width="230.4" height="169.813" fill="#A9714F"/>
+<g id="ground_fade_4">
+<g id="kloof diepte 6_4">
+<rect x="2312.53" y="418.987" width="230.4" height="32.4267" fill="#8F5F43"/>
+<mask id="stroke73_617_2" maskUnits="userSpaceOnUse" x="2311.25" y="417.707" width="232.96" height="34.9867" fill="black">
+<rect fill="white" x="2311.25" y="417.707" width="232.96" height="34.9867"/>
+<path d="M2312.53 418.987H2542.93V451.413H2312.53V418.987Z"/>
+</mask>
+<rect x="2312.53" y="418.987" width="230.4" height="32.4267" stroke-width="2.56" stroke-linejoin="round" stroke="#8F5F43" mask="url(#stroke73_617_2)"/>
+</g>
+<g id="kloof diepte 7_4">
+<rect x="2312.53" y="451.413" width="230.4" height="11.52" fill="#82573D"/>
+<mask id="stroke74_617_2" maskUnits="userSpaceOnUse" x="2311.25" y="450.133" width="232.96" height="14.08" fill="black">
+<rect fill="white" x="2311.25" y="450.133" width="232.96" height="14.08"/>
+<path d="M2312.53 451.413H2542.93V462.933H2312.53V451.413Z"/>
+</mask>
+<rect x="2312.53" y="451.413" width="230.4" height="11.52" stroke-width="2.56" stroke-linejoin="round" stroke="#82573D" mask="url(#stroke74_617_2)"/>
+</g>
+</g>
+<g id="Group 44_2">
+<circle id="Ellipse 106_3" cx="2312.53" cy="301.653" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 107_3" cx="2338.13" cy="301.653" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 108_4" cx="2363.73" cy="301.653" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 109_4" cx="2389.33" cy="301.653" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 110_4" cx="2414.93" cy="301.653" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 111_5" cx="2440.53" cy="301.653" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 112_5" cx="2466.13" cy="301.653" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 113_5" cx="2517.33" cy="301.653" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 114_5" cx="2491.73" cy="301.653" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<g id="Ellipse 115_5">
+<path d="M2533.39 293.12C2531.37 295.385 2530.13 298.375 2530.13 301.653C2530.13 308.723 2535.86 314.453 2542.93 314.453V293.12H2533.39Z" fill-rule="evenodd" clip-rule="evenodd" fill="#9C6849"/>
+<mask id="stroke75_617_2" maskUnits="userSpaceOnUse" x="2529.28" y="292.267" width="14.5067" height="23.04" fill="black">
+<rect fill="white" x="2529.28" y="292.267" width="14.5067" height="23.04"/>
+<path d="M2533.39 293.12C2531.37 295.385 2530.13 298.375 2530.13 301.653C2530.13 308.723 2535.86 314.453 2542.93 314.453V293.12H2533.39Z" fill-rule="evenodd" clip-rule="evenodd"/>
+</mask>
+<path d="M2533.39 293.12C2531.37 295.385 2530.13 298.375 2530.13 301.653C2530.13 308.723 2535.86 314.453 2542.93 314.453V293.12H2533.39Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke75_617_2)"/>
+</g>
+</g>
+<g id="Group 69_2">
+<rect id="Rectangle 67_4" x="2419.2" y="326.56" width="51.2" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 65_4" x="2444.8" y="381.898" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 68_4" x="2376.96" y="393.967" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 69_4" x="2512.21" y="330.975" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 70_2" x="2316.8" y="361.588" width="51.2" height="6.4" rx="3.2" fill="#8F5F43"/>
+</g>
+</g>
+<g id="ground_4">
+<rect id="ground_high_5" x="2457.6" y="293.12" width="230.4" height="169.813" fill="#A9714F"/>
+<g id="ground_fade_5">
+<g id="kloof diepte 6_5">
+<rect x="2457.6" y="418.987" width="230.4" height="32.4267" fill="#8F5F43"/>
+<mask id="stroke76_617_2" maskUnits="userSpaceOnUse" x="2456.32" y="417.707" width="232.96" height="34.9867" fill="black">
+<rect fill="white" x="2456.32" y="417.707" width="232.96" height="34.9867"/>
+<path d="M2457.6 418.987H2688V451.413H2457.6V418.987Z"/>
+</mask>
+<rect x="2457.6" y="418.987" width="230.4" height="32.4267" stroke-width="2.56" stroke-linejoin="round" stroke="#8F5F43" mask="url(#stroke76_617_2)"/>
+</g>
+<g id="kloof diepte 7_5">
+<rect x="2457.6" y="451.413" width="230.4" height="11.52" fill="#82573D"/>
+<mask id="stroke77_617_2" maskUnits="userSpaceOnUse" x="2456.32" y="450.133" width="232.96" height="14.08" fill="black">
+<rect fill="white" x="2456.32" y="450.133" width="232.96" height="14.08"/>
+<path d="M2457.6 451.413H2688V462.933H2457.6V451.413Z"/>
+</mask>
+<rect x="2457.6" y="451.413" width="230.4" height="11.52" stroke-width="2.56" stroke-linejoin="round" stroke="#82573D" mask="url(#stroke77_617_2)"/>
+</g>
+</g>
+<g id="Group 44_3">
+<circle id="Ellipse 106_4" cx="2457.6" cy="301.653" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 107_4" cx="2483.2" cy="301.653" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 108_5" cx="2508.8" cy="301.653" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 109_5" cx="2534.4" cy="301.653" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 110_5" cx="2560" cy="301.653" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 111_6" cx="2585.6" cy="301.653" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 112_6" cx="2611.2" cy="301.653" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 113_6" cx="2662.4" cy="301.653" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 114_6" cx="2636.8" cy="301.653" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<g id="Ellipse 115_6">
+<path d="M2678.46 293.12C2676.43 295.385 2675.2 298.375 2675.2 301.653C2675.2 308.723 2680.93 314.453 2688 314.453V293.12H2678.46Z" fill-rule="evenodd" clip-rule="evenodd" fill="#9C6849"/>
+<mask id="stroke78_617_2" maskUnits="userSpaceOnUse" x="2674.35" y="292.267" width="14.5067" height="23.04" fill="black">
+<rect fill="white" x="2674.35" y="292.267" width="14.5067" height="23.04"/>
+<path d="M2678.46 293.12C2676.43 295.385 2675.2 298.375 2675.2 301.653C2675.2 308.723 2680.93 314.453 2688 314.453V293.12H2678.46Z" fill-rule="evenodd" clip-rule="evenodd"/>
+</mask>
+<path d="M2678.46 293.12C2676.43 295.385 2675.2 298.375 2675.2 301.653C2675.2 308.723 2680.93 314.453 2688 314.453V293.12H2678.46Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke78_617_2)"/>
+</g>
+</g>
+<g id="Group 69_3">
+<rect id="Rectangle 67_5" x="2534.4" y="326.56" width="51.2" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 65_5" x="2560" y="381.898" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 68_5" x="2492.16" y="393.967" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 69_5" x="2627.41" y="330.975" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 70_3" x="2432" y="361.588" width="51.2" height="6.4" rx="3.2" fill="#8F5F43"/>
+</g>
+</g>
+</g>
+<g id="level 4 &#194;&#183; grond" filter="url(#filter3_dd_617_2)">
+<path id="ground_high_6" d="M2841.6 344.32H2851.51H2985.29H2995.2V358.158V462.933H2841.6V358.158V344.32Z" fill="#A9714F"/>
+<g id="ground_fade_6">
+<g id="kloof diepte 6_6">
+<rect x="2841.6" y="423.253" width="153.6" height="29.0133" fill="#8F5F43"/>
+<mask id="stroke79_617_2" maskUnits="userSpaceOnUse" x="2840.32" y="421.973" width="156.16" height="31.5733" fill="black">
+<rect fill="white" x="2840.32" y="421.973" width="156.16" height="31.5733"/>
+<path d="M2841.6 423.253H2995.2V452.267H2841.6V423.253Z"/>
+</mask>
+<rect x="2841.6" y="423.253" width="153.6" height="29.0133" stroke-width="2.56" stroke-linejoin="round" stroke="#8F5F43" mask="url(#stroke79_617_2)"/>
+</g>
+<g id="kloof diepte 7_6">
+<rect x="2841.6" y="452.267" width="153.6" height="10.6667" fill="#82573D"/>
+<mask id="stroke80_617_2" maskUnits="userSpaceOnUse" x="2840.32" y="450.987" width="156.16" height="13.2267" fill="black">
+<rect fill="white" x="2840.32" y="450.987" width="156.16" height="13.2267"/>
+<path d="M2841.6 452.267H2995.2V462.933H2841.6V452.267Z"/>
+</mask>
+<rect x="2841.6" y="452.267" width="153.6" height="10.6667" stroke-width="2.56" stroke-linejoin="round" stroke="#82573D" mask="url(#stroke80_617_2)"/>
+</g>
+</g>
+<g id="Group 49">
+<g id="Ellipse 106_5">
+<path d="M2841.6 365.227C2848.67 365.227 2854.4 359.496 2854.4 352.427C2854.4 349.35 2853.31 346.527 2851.51 344.32H2841.6V365.227Z" fill-rule="evenodd" clip-rule="evenodd" fill="#9C6849"/>
+<mask id="stroke81_617_2" maskUnits="userSpaceOnUse" x="2840.75" y="343.467" width="14.5067" height="22.6133" fill="black">
+<rect fill="white" x="2840.75" y="343.467" width="14.5067" height="22.6133"/>
+<path d="M2841.6 365.227C2848.67 365.227 2854.4 359.496 2854.4 352.427C2854.4 349.35 2853.31 346.527 2851.51 344.32H2841.6V365.227Z" fill-rule="evenodd" clip-rule="evenodd"/>
+</mask>
+<path d="M2841.6 365.227C2848.67 365.227 2854.4 359.496 2854.4 352.427C2854.4 349.35 2853.31 346.527 2851.51 344.32H2841.6V365.227Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke81_617_2)"/>
+</g>
+<g id="Ellipse 107_5">
+<use xlink:href="#stroke82_617_2" fill="#9C6849"/>
+<mask id="stroke83_617_2" maskUnits="userSpaceOnUse" x="2853.55" y="338.773" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="2853.55" y="338.773" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke82_617_2"/>
+</mask>
+<path d="M2880 352.427C2880 359.496 2874.27 365.227 2867.2 365.227C2860.13 365.227 2854.4 359.496 2854.4 352.427C2854.4 345.357 2860.13 339.627 2867.2 339.627C2874.27 339.627 2880 345.357 2880 352.427Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke83_617_2)"/>
+</g>
+<g id="Ellipse 108_6">
+<use xlink:href="#stroke84_617_2" fill="#9C6849"/>
+<mask id="stroke85_617_2" maskUnits="userSpaceOnUse" x="2879.15" y="338.773" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="2879.15" y="338.773" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke84_617_2"/>
+</mask>
+<path d="M2905.6 352.427C2905.6 359.496 2899.87 365.227 2892.8 365.227C2885.73 365.227 2880 359.496 2880 352.427C2880 345.357 2885.73 339.627 2892.8 339.627C2899.87 339.627 2905.6 345.357 2905.6 352.427Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke85_617_2)"/>
+</g>
+<g id="Ellipse 109_6">
+<use xlink:href="#stroke86_617_2" fill="#9C6849"/>
+<mask id="stroke87_617_2" maskUnits="userSpaceOnUse" x="2904.75" y="338.773" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="2904.75" y="338.773" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke86_617_2"/>
+</mask>
+<path d="M2931.2 352.427C2931.2 359.496 2925.47 365.227 2918.4 365.227C2911.33 365.227 2905.6 359.496 2905.6 352.427C2905.6 345.357 2911.33 339.627 2918.4 339.627C2925.47 339.627 2931.2 345.357 2931.2 352.427Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke87_617_2)"/>
+</g>
+<g id="Ellipse 110_6">
+<use xlink:href="#stroke88_617_2" fill="#9C6849"/>
+<mask id="stroke89_617_2" maskUnits="userSpaceOnUse" x="2930.35" y="338.773" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="2930.35" y="338.773" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke88_617_2"/>
+</mask>
+<path d="M2956.8 352.427C2956.8 359.496 2951.07 365.227 2944 365.227C2936.93 365.227 2931.2 359.496 2931.2 352.427C2931.2 345.357 2936.93 339.627 2944 339.627C2951.07 339.627 2956.8 345.357 2956.8 352.427Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke89_617_2)"/>
+</g>
+<g id="Ellipse 111_7">
+<use xlink:href="#stroke90_617_2" fill="#9C6849"/>
+<mask id="stroke91_617_2" maskUnits="userSpaceOnUse" x="2955.95" y="338.773" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="2955.95" y="338.773" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke90_617_2"/>
+</mask>
+<path d="M2982.4 352.427C2982.4 359.496 2976.67 365.227 2969.6 365.227C2962.53 365.227 2956.8 359.496 2956.8 352.427C2956.8 345.357 2962.53 339.627 2969.6 339.627C2976.67 339.627 2982.4 345.357 2982.4 352.427Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke91_617_2)"/>
+</g>
+<g id="Ellipse 112_7">
+<path d="M2985.29 344.32H2995.2V365.227C2988.13 365.227 2982.4 359.496 2982.4 352.427C2982.4 349.35 2983.49 346.527 2985.29 344.32Z" fill-rule="evenodd" clip-rule="evenodd" fill="#9C6849"/>
+<mask id="stroke92_617_2" maskUnits="userSpaceOnUse" x="2981.55" y="343.467" width="14.5067" height="22.6133" fill="black">
+<rect fill="white" x="2981.55" y="343.467" width="14.5067" height="22.6133"/>
+<path d="M2985.29 344.32H2995.2V365.227C2988.13 365.227 2982.4 359.496 2982.4 352.427C2982.4 349.35 2983.49 346.527 2985.29 344.32Z" fill-rule="evenodd" clip-rule="evenodd"/>
+</mask>
+<path d="M2985.29 344.32H2995.2V365.227C2988.13 365.227 2982.4 359.496 2982.4 352.427C2982.4 349.35 2983.49 346.527 2985.29 344.32Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke92_617_2)"/>
+</g>
+</g>
+<rect id="Rectangle 72" x="2892.8" y="366.696" width="51.2" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 73" x="2880" y="386.827" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 74" x="2937.6" y="409.167" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+</g>
+<g id="level 5 &#194;&#183; grond (doorlopend)" filter="url(#filter4_dd_617_2)">
+<g id="ground_5">
+<rect id="ground_high_7" x="3148.8" y="395.52" width="128" height="67.4133" fill="#A9714F"/>
+<g id="ground_fade_7">
+<g id="kloof diepte 6_7">
+<rect x="3148.8" y="427.52" width="128" height="25.6" fill="#8F5F43"/>
+<mask id="stroke93_617_2" maskUnits="userSpaceOnUse" x="3147.52" y="426.24" width="130.56" height="28.16" fill="black">
+<rect fill="white" x="3147.52" y="426.24" width="130.56" height="28.16"/>
+<path d="M3148.8 427.52H3276.8V453.12H3148.8V427.52Z"/>
+</mask>
+<rect x="3148.8" y="427.52" width="128" height="25.6" stroke-width="2.56" stroke-linejoin="round" stroke="#8F5F43" mask="url(#stroke93_617_2)"/>
+</g>
+<g id="kloof diepte 7_7">
+<rect x="3148.8" y="453.12" width="128" height="9.81333" fill="#82573D"/>
+<mask id="stroke94_617_2" maskUnits="userSpaceOnUse" x="3147.52" y="451.84" width="130.56" height="12.3733" fill="black">
+<rect fill="white" x="3147.52" y="451.84" width="130.56" height="12.3733"/>
+<path d="M3148.8 453.12H3276.8V462.933H3148.8V453.12Z"/>
+</mask>
+<rect x="3148.8" y="453.12" width="128" height="9.81333" stroke-width="2.56" stroke-linejoin="round" stroke="#82573D" mask="url(#stroke94_617_2)"/>
+</g>
+</g>
+<g id="Group 50">
+<g id="Ellipse 106_6">
+<path d="M3148.8 416.427C3155.87 416.427 3161.6 410.696 3161.6 403.627C3161.6 400.55 3160.51 397.727 3158.71 395.52H3148.8V416.427Z" fill-rule="evenodd" clip-rule="evenodd" fill="#9C6849"/>
+<mask id="stroke95_617_2" maskUnits="userSpaceOnUse" x="3147.95" y="394.667" width="14.5067" height="22.6133" fill="black">
+<rect fill="white" x="3147.95" y="394.667" width="14.5067" height="22.6133"/>
+<path d="M3148.8 416.427C3155.87 416.427 3161.6 410.696 3161.6 403.627C3161.6 400.55 3160.51 397.727 3158.71 395.52H3148.8V416.427Z" fill-rule="evenodd" clip-rule="evenodd"/>
+</mask>
+<path d="M3148.8 416.427C3155.87 416.427 3161.6 410.696 3161.6 403.627C3161.6 400.55 3160.51 397.727 3158.71 395.52H3148.8V416.427Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke95_617_2)"/>
+</g>
+<g id="Ellipse 107_6">
+<use xlink:href="#stroke96_617_2" fill="#9C6849"/>
+<mask id="stroke97_617_2" maskUnits="userSpaceOnUse" x="3160.75" y="389.973" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3160.75" y="389.973" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke96_617_2"/>
+</mask>
+<path d="M3187.2 403.627C3187.2 410.696 3181.47 416.427 3174.4 416.427C3167.33 416.427 3161.6 410.696 3161.6 403.627C3161.6 396.557 3167.33 390.827 3174.4 390.827C3181.47 390.827 3187.2 396.557 3187.2 403.627Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke97_617_2)"/>
+</g>
+<g id="Ellipse 108_7">
+<use xlink:href="#stroke98_617_2" fill="#9C6849"/>
+<mask id="stroke99_617_2" maskUnits="userSpaceOnUse" x="3186.35" y="389.973" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3186.35" y="389.973" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke98_617_2"/>
+</mask>
+<path d="M3212.8 403.627C3212.8 410.696 3207.07 416.427 3200 416.427C3192.93 416.427 3187.2 410.696 3187.2 403.627C3187.2 396.557 3192.93 390.827 3200 390.827C3207.07 390.827 3212.8 396.557 3212.8 403.627Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke99_617_2)"/>
+</g>
+<g id="Ellipse 109_7">
+<use xlink:href="#stroke100_617_2" fill="#9C6849"/>
+<mask id="stroke101_617_2" maskUnits="userSpaceOnUse" x="3211.95" y="389.973" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3211.95" y="389.973" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke100_617_2"/>
+</mask>
+<path d="M3238.4 403.627C3238.4 410.696 3232.67 416.427 3225.6 416.427C3218.53 416.427 3212.8 410.696 3212.8 403.627C3212.8 396.557 3218.53 390.827 3225.6 390.827C3232.67 390.827 3238.4 396.557 3238.4 403.627Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke101_617_2)"/>
+</g>
+<g id="Ellipse 110_7">
+<use xlink:href="#stroke102_617_2" fill="#9C6849"/>
+<mask id="stroke103_617_2" maskUnits="userSpaceOnUse" x="3237.55" y="389.973" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3237.55" y="389.973" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke102_617_2"/>
+</mask>
+<path d="M3264 403.627C3264 410.696 3258.27 416.427 3251.2 416.427C3244.13 416.427 3238.4 410.696 3238.4 403.627C3238.4 396.557 3244.13 390.827 3251.2 390.827C3258.27 390.827 3264 396.557 3264 403.627Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke103_617_2)"/>
+</g>
+<g id="Ellipse 111_8">
+<use xlink:href="#stroke104_617_2" fill="#9C6849"/>
+<mask id="stroke105_617_2" maskUnits="userSpaceOnUse" x="3263.15" y="389.973" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3263.15" y="389.973" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke104_617_2"/>
+</mask>
+<path d="M3289.6 403.627C3289.6 410.696 3283.87 416.427 3276.8 416.427C3269.73 416.427 3264 410.696 3264 403.627C3264 396.557 3269.73 390.827 3276.8 390.827C3283.87 390.827 3289.6 396.557 3289.6 403.627Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke105_617_2)"/>
+</g>
+</g>
+<rect id="Rectangle 73_2" x="3166.29" y="403.09" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 74_2" x="3222.61" y="412.014" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+</g>
+<g id="ground_6">
+<rect id="ground_high_8" x="3276.8" y="395.52" width="665.6" height="67.4133" fill="#A9714F"/>
+<g id="ground_fade_8">
+<g id="kloof diepte 6_8">
+<rect x="3276.8" y="427.52" width="665.6" height="25.6" fill="#8F5F43"/>
+<mask id="stroke106_617_2" maskUnits="userSpaceOnUse" x="3275.52" y="426.24" width="668.16" height="28.16" fill="black">
+<rect fill="white" x="3275.52" y="426.24" width="668.16" height="28.16"/>
+<path d="M3276.8 427.52H3942.4V453.12H3276.8V427.52Z"/>
+</mask>
+<rect x="3276.8" y="427.52" width="665.6" height="25.6" stroke-width="2.56" stroke-linejoin="round" stroke="#8F5F43" mask="url(#stroke106_617_2)"/>
+</g>
+<g id="kloof diepte 7_8">
+<rect x="3276.8" y="453.12" width="665.6" height="9.81333" fill="#82573D"/>
+<mask id="stroke107_617_2" maskUnits="userSpaceOnUse" x="3275.52" y="451.84" width="668.16" height="12.3733" fill="black">
+<rect fill="white" x="3275.52" y="451.84" width="668.16" height="12.3733"/>
+<path d="M3276.8 453.12H3942.4V462.933H3276.8V453.12Z"/>
+</mask>
+<rect x="3276.8" y="453.12" width="665.6" height="9.81333" stroke-width="2.56" stroke-linejoin="round" stroke="#82573D" mask="url(#stroke107_617_2)"/>
+</g>
+</g>
+<g id="Group 51">
+<g id="Group 47_2">
+<g id="Ellipse 106_7">
+<path d="M3942.4 416.853C3935.33 416.853 3929.6 411.123 3929.6 404.053C3929.6 400.775 3930.83 397.785 3932.86 395.52H3942.4V416.853Z" fill-rule="evenodd" clip-rule="evenodd" fill="#9C6849"/>
+<mask id="stroke108_617_2" maskUnits="userSpaceOnUse" x="3928.75" y="394.667" width="14.5067" height="23.04" fill="black">
+<rect fill="white" x="3928.75" y="394.667" width="14.5067" height="23.04"/>
+<path d="M3942.4 416.853C3935.33 416.853 3929.6 411.123 3929.6 404.053C3929.6 400.775 3930.83 397.785 3932.86 395.52H3942.4V416.853Z" fill-rule="evenodd" clip-rule="evenodd"/>
+</mask>
+<path d="M3942.4 416.853C3935.33 416.853 3929.6 411.123 3929.6 404.053C3929.6 400.775 3930.83 397.785 3932.86 395.52H3942.4V416.853Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke108_617_2)"/>
+</g>
+<g id="Ellipse 115_7">
+<use xlink:href="#stroke109_617_2" fill="#9C6849"/>
+<mask id="stroke110_617_2" maskUnits="userSpaceOnUse" x="3698.35" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3698.35" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke109_617_2"/>
+</mask>
+<path d="M3699.2 404.053C3699.2 411.123 3704.93 416.853 3712 416.853C3719.07 416.853 3724.8 411.123 3724.8 404.053C3724.8 396.984 3719.07 391.253 3712 391.253C3704.93 391.253 3699.2 396.984 3699.2 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke110_617_2)"/>
+</g>
+<g id="Ellipse 107_7">
+<use xlink:href="#stroke111_617_2" fill="#9C6849"/>
+<mask id="stroke112_617_2" maskUnits="userSpaceOnUse" x="3903.15" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3903.15" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke111_617_2"/>
+</mask>
+<path d="M3904 404.053C3904 411.123 3909.73 416.853 3916.8 416.853C3923.87 416.853 3929.6 411.123 3929.6 404.053C3929.6 396.984 3923.87 391.253 3916.8 391.253C3909.73 391.253 3904 396.984 3904 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke112_617_2)"/>
+</g>
+<g id="Ellipse 116_4">
+<use xlink:href="#stroke113_617_2" fill="#9C6849"/>
+<mask id="stroke114_617_2" maskUnits="userSpaceOnUse" x="3672.75" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3672.75" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke113_617_2"/>
+</mask>
+<path d="M3673.6 404.053C3673.6 411.123 3679.33 416.853 3686.4 416.853C3693.47 416.853 3699.2 411.123 3699.2 404.053C3699.2 396.984 3693.47 391.253 3686.4 391.253C3679.33 391.253 3673.6 396.984 3673.6 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke114_617_2)"/>
+</g>
+<g id="Ellipse 108_8">
+<use xlink:href="#stroke115_617_2" fill="#9C6849"/>
+<mask id="stroke116_617_2" maskUnits="userSpaceOnUse" x="3877.55" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3877.55" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke115_617_2"/>
+</mask>
+<path d="M3878.4 404.053C3878.4 411.123 3884.13 416.853 3891.2 416.853C3898.27 416.853 3904 411.123 3904 404.053C3904 396.984 3898.27 391.253 3891.2 391.253C3884.13 391.253 3878.4 396.984 3878.4 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke116_617_2)"/>
+</g>
+<g id="Ellipse 117_3">
+<use xlink:href="#stroke117_617_2" fill="#9C6849"/>
+<mask id="stroke118_617_2" maskUnits="userSpaceOnUse" x="3647.15" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3647.15" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke117_617_2"/>
+</mask>
+<path d="M3648 404.053C3648 411.123 3653.73 416.853 3660.8 416.853C3667.87 416.853 3673.6 411.123 3673.6 404.053C3673.6 396.984 3667.87 391.253 3660.8 391.253C3653.73 391.253 3648 396.984 3648 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke118_617_2)"/>
+</g>
+<g id="Ellipse 109_8">
+<use xlink:href="#stroke119_617_2" fill="#9C6849"/>
+<mask id="stroke120_617_2" maskUnits="userSpaceOnUse" x="3851.95" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3851.95" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke119_617_2"/>
+</mask>
+<path d="M3852.8 404.053C3852.8 411.123 3858.53 416.853 3865.6 416.853C3872.67 416.853 3878.4 411.123 3878.4 404.053C3878.4 396.984 3872.67 391.253 3865.6 391.253C3858.53 391.253 3852.8 396.984 3852.8 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke120_617_2)"/>
+</g>
+<g id="Ellipse 118_3">
+<use xlink:href="#stroke121_617_2" fill="#9C6849"/>
+<mask id="stroke122_617_2" maskUnits="userSpaceOnUse" x="3621.55" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3621.55" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke121_617_2"/>
+</mask>
+<path d="M3622.4 404.053C3622.4 411.123 3628.13 416.853 3635.2 416.853C3642.27 416.853 3648 411.123 3648 404.053C3648 396.984 3642.27 391.253 3635.2 391.253C3628.13 391.253 3622.4 396.984 3622.4 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke122_617_2)"/>
+</g>
+<g id="Ellipse 110_8">
+<use xlink:href="#stroke123_617_2" fill="#9C6849"/>
+<mask id="stroke124_617_2" maskUnits="userSpaceOnUse" x="3826.35" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3826.35" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke123_617_2"/>
+</mask>
+<path d="M3827.2 404.053C3827.2 411.123 3832.93 416.853 3840 416.853C3847.07 416.853 3852.8 411.123 3852.8 404.053C3852.8 396.984 3847.07 391.253 3840 391.253C3832.93 391.253 3827.2 396.984 3827.2 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke124_617_2)"/>
+</g>
+<g id="Ellipse 119_2">
+<use xlink:href="#stroke125_617_2" fill="#9C6849"/>
+<mask id="stroke126_617_2" maskUnits="userSpaceOnUse" x="3595.95" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3595.95" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke125_617_2"/>
+</mask>
+<path d="M3596.8 404.053C3596.8 411.123 3602.53 416.853 3609.6 416.853C3616.67 416.853 3622.4 411.123 3622.4 404.053C3622.4 396.984 3616.67 391.253 3609.6 391.253C3602.53 391.253 3596.8 396.984 3596.8 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke126_617_2)"/>
+</g>
+<g id="Ellipse 111_9">
+<use xlink:href="#stroke127_617_2" fill="#9C6849"/>
+<mask id="stroke128_617_2" maskUnits="userSpaceOnUse" x="3800.75" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3800.75" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke127_617_2"/>
+</mask>
+<path d="M3801.6 404.053C3801.6 411.123 3807.33 416.853 3814.4 416.853C3821.47 416.853 3827.2 411.123 3827.2 404.053C3827.2 396.984 3821.47 391.253 3814.4 391.253C3807.33 391.253 3801.6 396.984 3801.6 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke128_617_2)"/>
+</g>
+<g id="Ellipse 120_2">
+<use xlink:href="#stroke129_617_2" fill="#9C6849"/>
+<mask id="stroke130_617_2" maskUnits="userSpaceOnUse" x="3570.35" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3570.35" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke129_617_2"/>
+</mask>
+<path d="M3571.2 404.053C3571.2 411.123 3576.93 416.853 3584 416.853C3591.07 416.853 3596.8 411.123 3596.8 404.053C3596.8 396.984 3591.07 391.253 3584 391.253C3576.93 391.253 3571.2 396.984 3571.2 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke130_617_2)"/>
+</g>
+<g id="Ellipse 112_8">
+<use xlink:href="#stroke131_617_2" fill="#9C6849"/>
+<mask id="stroke132_617_2" maskUnits="userSpaceOnUse" x="3775.15" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3775.15" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke131_617_2"/>
+</mask>
+<path d="M3776 404.053C3776 411.123 3781.73 416.853 3788.8 416.853C3795.87 416.853 3801.6 411.123 3801.6 404.053C3801.6 396.984 3795.87 391.253 3788.8 391.253C3781.73 391.253 3776 396.984 3776 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke132_617_2)"/>
+</g>
+<g id="Ellipse 121_2">
+<use xlink:href="#stroke133_617_2" fill="#9C6849"/>
+<mask id="stroke134_617_2" maskUnits="userSpaceOnUse" x="3544.75" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3544.75" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke133_617_2"/>
+</mask>
+<path d="M3545.6 404.053C3545.6 411.123 3551.33 416.853 3558.4 416.853C3565.47 416.853 3571.2 411.123 3571.2 404.053C3571.2 396.984 3565.47 391.253 3558.4 391.253C3551.33 391.253 3545.6 396.984 3545.6 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke134_617_2)"/>
+</g>
+<g id="Ellipse 113_7">
+<use xlink:href="#stroke135_617_2" fill="#9C6849"/>
+<mask id="stroke136_617_2" maskUnits="userSpaceOnUse" x="3749.55" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3749.55" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke135_617_2"/>
+</mask>
+<path d="M3750.4 404.053C3750.4 411.123 3756.13 416.853 3763.2 416.853C3770.27 416.853 3776 411.123 3776 404.053C3776 396.984 3770.27 391.253 3763.2 391.253C3756.13 391.253 3750.4 396.984 3750.4 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke136_617_2)"/>
+</g>
+<g id="Ellipse 122_2">
+<use xlink:href="#stroke137_617_2" fill="#9C6849"/>
+<mask id="stroke138_617_2" maskUnits="userSpaceOnUse" x="3519.15" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3519.15" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke137_617_2"/>
+</mask>
+<path d="M3520 404.053C3520 411.123 3525.73 416.853 3532.8 416.853C3539.87 416.853 3545.6 411.123 3545.6 404.053C3545.6 396.984 3539.87 391.253 3532.8 391.253C3525.73 391.253 3520 396.984 3520 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke138_617_2)"/>
+</g>
+<g id="Ellipse 114_7">
+<use xlink:href="#stroke139_617_2" fill="#9C6849"/>
+<mask id="stroke140_617_2" maskUnits="userSpaceOnUse" x="3723.95" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3723.95" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke139_617_2"/>
+</mask>
+<path d="M3724.8 404.053C3724.8 411.123 3730.53 416.853 3737.6 416.853C3744.67 416.853 3750.4 411.123 3750.4 404.053C3750.4 396.984 3744.67 391.253 3737.6 391.253C3730.53 391.253 3724.8 396.984 3724.8 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke140_617_2)"/>
+</g>
+<g id="Ellipse 123">
+<use xlink:href="#stroke141_617_2" fill="#9C6849"/>
+<mask id="stroke142_617_2" maskUnits="userSpaceOnUse" x="3493.55" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3493.55" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke141_617_2"/>
+</mask>
+<path d="M3494.4 404.053C3494.4 411.123 3500.13 416.853 3507.2 416.853C3514.27 416.853 3520 411.123 3520 404.053C3520 396.984 3514.27 391.253 3507.2 391.253C3500.13 391.253 3494.4 396.984 3494.4 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke142_617_2)"/>
+</g>
+</g>
+<g id="Group 48_2">
+<g id="Ellipse 115_8">
+<use xlink:href="#stroke143_617_2" fill="#9C6849"/>
+<mask id="stroke144_617_2" maskUnits="userSpaceOnUse" x="3467.95" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3467.95" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke143_617_2"/>
+</mask>
+<path d="M3468.8 404.053C3468.8 411.123 3474.53 416.853 3481.6 416.853C3488.67 416.853 3494.4 411.123 3494.4 404.053C3494.4 396.984 3488.67 391.253 3481.6 391.253C3474.53 391.253 3468.8 396.984 3468.8 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke144_617_2)"/>
+</g>
+<g id="Ellipse 116_5">
+<use xlink:href="#stroke145_617_2" fill="#9C6849"/>
+<mask id="stroke146_617_2" maskUnits="userSpaceOnUse" x="3442.35" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3442.35" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke145_617_2"/>
+</mask>
+<path d="M3443.2 404.053C3443.2 411.123 3448.93 416.853 3456 416.853C3463.07 416.853 3468.8 411.123 3468.8 404.053C3468.8 396.984 3463.07 391.253 3456 391.253C3448.93 391.253 3443.2 396.984 3443.2 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke146_617_2)"/>
+</g>
+<g id="Ellipse 117_4">
+<use xlink:href="#stroke147_617_2" fill="#9C6849"/>
+<mask id="stroke148_617_2" maskUnits="userSpaceOnUse" x="3416.75" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3416.75" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke147_617_2"/>
+</mask>
+<path d="M3417.6 404.053C3417.6 411.123 3423.33 416.853 3430.4 416.853C3437.47 416.853 3443.2 411.123 3443.2 404.053C3443.2 396.984 3437.47 391.253 3430.4 391.253C3423.33 391.253 3417.6 396.984 3417.6 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke148_617_2)"/>
+</g>
+<g id="Ellipse 118_4">
+<use xlink:href="#stroke149_617_2" fill="#9C6849"/>
+<mask id="stroke150_617_2" maskUnits="userSpaceOnUse" x="3391.15" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3391.15" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke149_617_2"/>
+</mask>
+<path d="M3392 404.053C3392 411.123 3397.73 416.853 3404.8 416.853C3411.87 416.853 3417.6 411.123 3417.6 404.053C3417.6 396.984 3411.87 391.253 3404.8 391.253C3397.73 391.253 3392 396.984 3392 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke150_617_2)"/>
+</g>
+<g id="Ellipse 119_3">
+<use xlink:href="#stroke151_617_2" fill="#9C6849"/>
+<mask id="stroke152_617_2" maskUnits="userSpaceOnUse" x="3365.55" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3365.55" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke151_617_2"/>
+</mask>
+<path d="M3366.4 404.053C3366.4 411.123 3372.13 416.853 3379.2 416.853C3386.27 416.853 3392 411.123 3392 404.053C3392 396.984 3386.27 391.253 3379.2 391.253C3372.13 391.253 3366.4 396.984 3366.4 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke152_617_2)"/>
+</g>
+<g id="Ellipse 120_3">
+<use xlink:href="#stroke153_617_2" fill="#9C6849"/>
+<mask id="stroke154_617_2" maskUnits="userSpaceOnUse" x="3339.95" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3339.95" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke153_617_2"/>
+</mask>
+<path d="M3340.8 404.053C3340.8 411.123 3346.53 416.853 3353.6 416.853C3360.67 416.853 3366.4 411.123 3366.4 404.053C3366.4 396.984 3360.67 391.253 3353.6 391.253C3346.53 391.253 3340.8 396.984 3340.8 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke154_617_2)"/>
+</g>
+<g id="Ellipse 121_3">
+<use xlink:href="#stroke155_617_2" fill="#9C6849"/>
+<mask id="stroke156_617_2" maskUnits="userSpaceOnUse" x="3314.35" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3314.35" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke155_617_2"/>
+</mask>
+<path d="M3315.2 404.053C3315.2 411.123 3320.93 416.853 3328 416.853C3335.07 416.853 3340.8 411.123 3340.8 404.053C3340.8 396.984 3335.07 391.253 3328 391.253C3320.93 391.253 3315.2 396.984 3315.2 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke156_617_2)"/>
+</g>
+<g id="Ellipse 122_3">
+<use xlink:href="#stroke157_617_2" fill="#9C6849"/>
+<mask id="stroke158_617_2" maskUnits="userSpaceOnUse" x="3288.75" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3288.75" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke157_617_2"/>
+</mask>
+<path d="M3289.6 404.053C3289.6 411.123 3295.33 416.853 3302.4 416.853C3309.47 416.853 3315.2 411.123 3315.2 404.053C3315.2 396.984 3309.47 391.253 3302.4 391.253C3295.33 391.253 3289.6 396.984 3289.6 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke158_617_2)"/>
+</g>
+<g id="Ellipse 123_2">
+<use xlink:href="#stroke159_617_2" fill="#9C6849"/>
+<mask id="stroke160_617_2" maskUnits="userSpaceOnUse" x="3263.15" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="3263.15" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke159_617_2"/>
+</mask>
+<path d="M3264 404.053C3264 411.123 3269.73 416.853 3276.8 416.853C3283.87 416.853 3289.6 411.123 3289.6 404.053C3289.6 396.984 3283.87 391.253 3276.8 391.253C3269.73 391.253 3264 396.984 3264 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke160_617_2)"/>
+</g>
+</g>
+</g>
+<rect id="Rectangle 56" x="3283.2" y="406.158" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 61_2" x="3660.8" y="410.62" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 59" x="3338.24" y="401.974" width="51.2" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 62_2" x="3715.84" y="414.803" width="51.2" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 66_3" x="3571.2" y="407.134" width="51.2" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 60" x="3466.67" y="412.432" width="51.2" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 63_3" x="3810.13" y="404.066" width="51.2" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 57" x="3379.2" y="413.409" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 58" x="3526.4" y="404.066" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 65_6" x="3904" y="412.712" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+</g>
+</g>
+<g id="level 1 &#194;&#183; grond" filter="url(#filter5_dd_617_2)">
+<path id="ground_high_9" d="M0 395.52H220.859H230.4V406.756V462.933H0V395.52Z" fill="#A9714F"/>
+<g id="ground_fade_9">
+<g id="kloof diepte 6_9">
+<rect y="427.52" width="230.4" height="25.6" fill="#8F5F43"/>
+<mask id="stroke161_617_2" maskUnits="userSpaceOnUse" x="-1.28" y="426.24" width="232.96" height="28.16" fill="black">
+<rect fill="white" x="-1.28" y="426.24" width="232.96" height="28.16"/>
+<path d="M0 427.52H230.4V453.12H0V427.52Z"/>
+</mask>
+<rect y="427.52" width="230.4" height="25.6" stroke-width="2.56" stroke-linejoin="round" stroke="#8F5F43" mask="url(#stroke161_617_2)"/>
+</g>
+<g id="kloof diepte 7_9">
+<rect y="453.12" width="230.4" height="9.81333" fill="#82573D"/>
+<mask id="stroke162_617_2" maskUnits="userSpaceOnUse" x="-1.28" y="451.84" width="232.96" height="12.3733" fill="black">
+<rect fill="white" x="-1.28" y="451.84" width="232.96" height="12.3733"/>
+<path d="M0 453.12H230.4V462.933H0V453.12Z"/>
+</mask>
+<rect y="453.12" width="230.4" height="9.81333" stroke-width="2.56" stroke-linejoin="round" stroke="#82573D" mask="url(#stroke162_617_2)"/>
+</g>
+</g>
+<g id="Group 44_4">
+<circle id="Ellipse 106_8" cy="404.053" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 107_8" cx="25.6" cy="404.053" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 108_9" cx="51.2" cy="404.053" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 109_9" cx="76.8" cy="404.053" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 110_9" cx="102.4" cy="404.053" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 111_10" cx="128" cy="404.053" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 112_9" cx="153.6" cy="404.053" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 113_8" cx="179.2" cy="404.053" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<circle id="Ellipse 114_8" cx="204.8" cy="404.053" r="13.2267" fill="#9C6849" stroke-width="0.853333" stroke-linejoin="round" stroke="#9C6849"/>
+<g id="Ellipse 115_9">
+<path d="M220.859 395.52C218.832 397.785 217.6 400.775 217.6 404.053C217.6 411.123 223.331 416.853 230.4 416.853V395.52H220.859Z" fill-rule="evenodd" clip-rule="evenodd" fill="#9C6849"/>
+<mask id="stroke163_617_2" maskUnits="userSpaceOnUse" x="216.747" y="394.667" width="14.5067" height="23.04" fill="black">
+<rect fill="white" x="216.747" y="394.667" width="14.5067" height="23.04"/>
+<path d="M220.859 395.52C218.832 397.785 217.6 400.775 217.6 404.053C217.6 411.123 223.331 416.853 230.4 416.853V395.52H220.859Z" fill-rule="evenodd" clip-rule="evenodd"/>
+</mask>
+<path d="M220.859 395.52C218.832 397.785 217.6 400.775 217.6 404.053C217.6 411.123 223.331 416.853 230.4 416.853V395.52H220.859Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke163_617_2)"/>
+</g>
+</g>
+<g id="Group 61">
+<rect id="Rectangle 54" x="25.6" y="398.767" width="51.2" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 56_2" x="76.8" y="407.134" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 57_2" x="153.6" y="415.5" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 55" x="153.6" y="398.767" width="51.2" height="6.4" rx="3.2" fill="#8F5F43"/>
+</g>
+</g>
+<g id="level 1 &#194;&#183; grond (doorlopend)" filter="url(#filter6_dd_617_2)">
+<g id="ground_7">
+<path id="ground_high_10" d="M384 395.52H393.541H819.2V462.933H384V406.756V395.52Z" fill="#A9714F"/>
+<g id="ground_fade_10">
+<g id="kloof diepte 6_10">
+<rect x="384" y="427.52" width="435.2" height="25.6" fill="#8F5F43"/>
+<mask id="stroke164_617_2" maskUnits="userSpaceOnUse" x="382.72" y="426.24" width="437.76" height="28.16" fill="black">
+<rect fill="white" x="382.72" y="426.24" width="437.76" height="28.16"/>
+<path d="M384 427.52H819.2V453.12H384V427.52Z"/>
+</mask>
+<rect x="384" y="427.52" width="435.2" height="25.6" stroke-width="2.56" stroke-linejoin="round" stroke="#8F5F43" mask="url(#stroke164_617_2)"/>
+</g>
+<g id="kloof diepte 7_10">
+<rect x="384" y="453.12" width="435.2" height="9.81333" fill="#82573D"/>
+<mask id="stroke165_617_2" maskUnits="userSpaceOnUse" x="382.72" y="451.84" width="437.76" height="12.3733" fill="black">
+<rect fill="white" x="382.72" y="451.84" width="437.76" height="12.3733"/>
+<path d="M384 453.12H819.2V462.933H384V453.12Z"/>
+</mask>
+<rect x="384" y="453.12" width="435.2" height="9.81333" stroke-width="2.56" stroke-linejoin="round" stroke="#82573D" mask="url(#stroke165_617_2)"/>
+</g>
+</g>
+<g id="Group 47_3">
+<g id="Ellipse 106_9">
+<path d="M384 416.853C391.069 416.853 396.8 411.123 396.8 404.053C396.8 400.775 395.568 397.785 393.541 395.52H384V416.853Z" fill-rule="evenodd" clip-rule="evenodd" fill="#9C6849"/>
+<mask id="stroke166_617_2" maskUnits="userSpaceOnUse" x="383.147" y="394.667" width="14.5067" height="23.04" fill="black">
+<rect fill="white" x="383.147" y="394.667" width="14.5067" height="23.04"/>
+<path d="M384 416.853C391.069 416.853 396.8 411.123 396.8 404.053C396.8 400.775 395.568 397.785 393.541 395.52H384V416.853Z" fill-rule="evenodd" clip-rule="evenodd"/>
+</mask>
+<path d="M384 416.853C391.069 416.853 396.8 411.123 396.8 404.053C396.8 400.775 395.568 397.785 393.541 395.52H384V416.853Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke166_617_2)"/>
+</g>
+<g id="Ellipse 115_10">
+<use xlink:href="#stroke167_617_2" fill="#9C6849"/>
+<mask id="stroke168_617_2" maskUnits="userSpaceOnUse" x="600.747" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="600.747" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke167_617_2"/>
+</mask>
+<path d="M627.2 404.053C627.2 411.123 621.469 416.853 614.4 416.853C607.331 416.853 601.6 411.123 601.6 404.053C601.6 396.984 607.331 391.253 614.4 391.253C621.469 391.253 627.2 396.984 627.2 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke168_617_2)"/>
+</g>
+<g id="Ellipse 107_9">
+<use xlink:href="#stroke169_617_2" fill="#9C6849"/>
+<mask id="stroke170_617_2" maskUnits="userSpaceOnUse" x="395.947" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="395.947" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke169_617_2"/>
+</mask>
+<path d="M422.4 404.053C422.4 411.123 416.669 416.853 409.6 416.853C402.531 416.853 396.8 411.123 396.8 404.053C396.8 396.984 402.531 391.253 409.6 391.253C416.669 391.253 422.4 396.984 422.4 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke170_617_2)"/>
+</g>
+<g id="Ellipse 116_6">
+<use xlink:href="#stroke171_617_2" fill="#9C6849"/>
+<mask id="stroke172_617_2" maskUnits="userSpaceOnUse" x="626.347" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="626.347" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke171_617_2"/>
+</mask>
+<path d="M652.8 404.053C652.8 411.123 647.069 416.853 640 416.853C632.931 416.853 627.2 411.123 627.2 404.053C627.2 396.984 632.931 391.253 640 391.253C647.069 391.253 652.8 396.984 652.8 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke172_617_2)"/>
+</g>
+<g id="Ellipse 108_10">
+<use xlink:href="#stroke173_617_2" fill="#9C6849"/>
+<mask id="stroke174_617_2" maskUnits="userSpaceOnUse" x="421.547" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="421.547" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke173_617_2"/>
+</mask>
+<path d="M448 404.053C448 411.123 442.269 416.853 435.2 416.853C428.131 416.853 422.4 411.123 422.4 404.053C422.4 396.984 428.131 391.253 435.2 391.253C442.269 391.253 448 396.984 448 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke174_617_2)"/>
+</g>
+<g id="Ellipse 117_5">
+<use xlink:href="#stroke175_617_2" fill="#9C6849"/>
+<mask id="stroke176_617_2" maskUnits="userSpaceOnUse" x="651.947" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="651.947" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke175_617_2"/>
+</mask>
+<path d="M678.4 404.053C678.4 411.123 672.669 416.853 665.6 416.853C658.531 416.853 652.8 411.123 652.8 404.053C652.8 396.984 658.531 391.253 665.6 391.253C672.669 391.253 678.4 396.984 678.4 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke176_617_2)"/>
+</g>
+<g id="Ellipse 109_10">
+<use xlink:href="#stroke177_617_2" fill="#9C6849"/>
+<mask id="stroke178_617_2" maskUnits="userSpaceOnUse" x="447.147" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="447.147" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke177_617_2"/>
+</mask>
+<path d="M473.6 404.053C473.6 411.123 467.869 416.853 460.8 416.853C453.731 416.853 448 411.123 448 404.053C448 396.984 453.731 391.253 460.8 391.253C467.869 391.253 473.6 396.984 473.6 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke178_617_2)"/>
+</g>
+<g id="Ellipse 118_5">
+<use xlink:href="#stroke179_617_2" fill="#9C6849"/>
+<mask id="stroke180_617_2" maskUnits="userSpaceOnUse" x="677.547" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="677.547" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke179_617_2"/>
+</mask>
+<path d="M704 404.053C704 411.123 698.269 416.853 691.2 416.853C684.131 416.853 678.4 411.123 678.4 404.053C678.4 396.984 684.131 391.253 691.2 391.253C698.269 391.253 704 396.984 704 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke180_617_2)"/>
+</g>
+<g id="Ellipse 110_10">
+<use xlink:href="#stroke181_617_2" fill="#9C6849"/>
+<mask id="stroke182_617_2" maskUnits="userSpaceOnUse" x="472.747" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="472.747" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke181_617_2"/>
+</mask>
+<path d="M499.2 404.053C499.2 411.123 493.469 416.853 486.4 416.853C479.331 416.853 473.6 411.123 473.6 404.053C473.6 396.984 479.331 391.253 486.4 391.253C493.469 391.253 499.2 396.984 499.2 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke182_617_2)"/>
+</g>
+<g id="Ellipse 119_4">
+<use xlink:href="#stroke183_617_2" fill="#9C6849"/>
+<mask id="stroke184_617_2" maskUnits="userSpaceOnUse" x="703.147" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="703.147" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke183_617_2"/>
+</mask>
+<path d="M729.6 404.053C729.6 411.123 723.869 416.853 716.8 416.853C709.731 416.853 704 411.123 704 404.053C704 396.984 709.731 391.253 716.8 391.253C723.869 391.253 729.6 396.984 729.6 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke184_617_2)"/>
+</g>
+<g id="Ellipse 111_11">
+<use xlink:href="#stroke185_617_2" fill="#9C6849"/>
+<mask id="stroke186_617_2" maskUnits="userSpaceOnUse" x="498.347" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="498.347" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke185_617_2"/>
+</mask>
+<path d="M524.8 404.053C524.8 411.123 519.069 416.853 512 416.853C504.931 416.853 499.2 411.123 499.2 404.053C499.2 396.984 504.931 391.253 512 391.253C519.069 391.253 524.8 396.984 524.8 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke186_617_2)"/>
+</g>
+<g id="Ellipse 120_4">
+<use xlink:href="#stroke187_617_2" fill="#9C6849"/>
+<mask id="stroke188_617_2" maskUnits="userSpaceOnUse" x="728.747" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="728.747" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke187_617_2"/>
+</mask>
+<path d="M755.2 404.053C755.2 411.123 749.469 416.853 742.4 416.853C735.331 416.853 729.6 411.123 729.6 404.053C729.6 396.984 735.331 391.253 742.4 391.253C749.469 391.253 755.2 396.984 755.2 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke188_617_2)"/>
+</g>
+<g id="Ellipse 112_10">
+<use xlink:href="#stroke189_617_2" fill="#9C6849"/>
+<mask id="stroke190_617_2" maskUnits="userSpaceOnUse" x="523.947" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="523.947" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke189_617_2"/>
+</mask>
+<path d="M550.4 404.053C550.4 411.123 544.669 416.853 537.6 416.853C530.531 416.853 524.8 411.123 524.8 404.053C524.8 396.984 530.531 391.253 537.6 391.253C544.669 391.253 550.4 396.984 550.4 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke190_617_2)"/>
+</g>
+<g id="Ellipse 121_4">
+<use xlink:href="#stroke191_617_2" fill="#9C6849"/>
+<mask id="stroke192_617_2" maskUnits="userSpaceOnUse" x="754.347" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="754.347" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke191_617_2"/>
+</mask>
+<path d="M780.8 404.053C780.8 411.123 775.069 416.853 768 416.853C760.931 416.853 755.2 411.123 755.2 404.053C755.2 396.984 760.931 391.253 768 391.253C775.069 391.253 780.8 396.984 780.8 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke192_617_2)"/>
+</g>
+<g id="Ellipse 113_9">
+<use xlink:href="#stroke193_617_2" fill="#9C6849"/>
+<mask id="stroke194_617_2" maskUnits="userSpaceOnUse" x="549.547" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="549.547" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke193_617_2"/>
+</mask>
+<path d="M576 404.053C576 411.123 570.269 416.853 563.2 416.853C556.131 416.853 550.4 411.123 550.4 404.053C550.4 396.984 556.131 391.253 563.2 391.253C570.269 391.253 576 396.984 576 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke194_617_2)"/>
+</g>
+<g id="Ellipse 122_4">
+<use xlink:href="#stroke195_617_2" fill="#9C6849"/>
+<mask id="stroke196_617_2" maskUnits="userSpaceOnUse" x="779.947" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="779.947" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke195_617_2"/>
+</mask>
+<path d="M806.4 404.053C806.4 411.123 800.669 416.853 793.6 416.853C786.531 416.853 780.8 411.123 780.8 404.053C780.8 396.984 786.531 391.253 793.6 391.253C800.669 391.253 806.4 396.984 806.4 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke196_617_2)"/>
+</g>
+<g id="Ellipse 114_9">
+<use xlink:href="#stroke197_617_2" fill="#9C6849"/>
+<mask id="stroke198_617_2" maskUnits="userSpaceOnUse" x="575.147" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="575.147" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke197_617_2"/>
+</mask>
+<path d="M601.6 404.053C601.6 411.123 595.869 416.853 588.8 416.853C581.731 416.853 576 411.123 576 404.053C576 396.984 581.731 391.253 588.8 391.253C595.869 391.253 601.6 396.984 601.6 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke198_617_2)"/>
+</g>
+<g id="Ellipse 123_3">
+<use xlink:href="#stroke199_617_2" fill="#9C6849"/>
+<mask id="stroke200_617_2" maskUnits="userSpaceOnUse" x="805.547" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="805.547" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke199_617_2"/>
+</mask>
+<path d="M832 404.053C832 411.123 826.269 416.853 819.2 416.853C812.131 416.853 806.4 411.123 806.4 404.053C806.4 396.984 812.131 391.253 819.2 391.253C826.269 391.253 832 396.984 832 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke200_617_2)"/>
+</g>
+</g>
+<g id="Group 62">
+<rect id="Rectangle 54_2" x="409.6" y="398.767" width="51.2" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 56_3" x="460.8" y="407.134" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 57_3" x="537.6" y="415.5" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 55_2" x="537.6" y="405.042" width="51.2" height="6.4" rx="3.2" fill="#8F5F43"/>
+</g>
+<g id="Group 63">
+<rect id="Rectangle 56_4" x="640" y="407.134" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 57_4" x="716.8" y="415.5" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 55_3" x="716.8" y="398.767" width="51.2" height="6.4" rx="3.2" fill="#8F5F43"/>
+</g>
+</g>
+<g id="ground_8">
+<path id="ground_high_11" d="M819.2 395.52H1168.06H1177.6V406.756V462.933H819.2V395.52Z" fill="#A9714F"/>
+<g id="ground_fade_11">
+<g id="kloof diepte 6_11">
+<rect x="819.2" y="427.52" width="358.4" height="25.6" fill="#8F5F43"/>
+<mask id="stroke201_617_2" maskUnits="userSpaceOnUse" x="817.92" y="426.24" width="360.96" height="28.16" fill="black">
+<rect fill="white" x="817.92" y="426.24" width="360.96" height="28.16"/>
+<path d="M819.2 427.52H1177.6V453.12H819.2V427.52Z"/>
+</mask>
+<rect x="819.2" y="427.52" width="358.4" height="25.6" stroke-width="2.56" stroke-linejoin="round" stroke="#8F5F43" mask="url(#stroke201_617_2)"/>
+</g>
+<g id="kloof diepte 7_11">
+<rect x="819.2" y="453.12" width="358.4" height="9.81333" fill="#82573D"/>
+<mask id="stroke202_617_2" maskUnits="userSpaceOnUse" x="817.92" y="451.84" width="360.96" height="12.3733" fill="black">
+<rect fill="white" x="817.92" y="451.84" width="360.96" height="12.3733"/>
+<path d="M819.2 453.12H1177.6V462.933H819.2V453.12Z"/>
+</mask>
+<rect x="819.2" y="453.12" width="358.4" height="9.81333" stroke-width="2.56" stroke-linejoin="round" stroke="#82573D" mask="url(#stroke202_617_2)"/>
+</g>
+</g>
+<g id="Group 45">
+<g id="Ellipse 115_11">
+<use xlink:href="#stroke203_617_2" fill="#9C6849"/>
+<mask id="stroke204_617_2" maskUnits="userSpaceOnUse" x="984.747" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="984.747" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke203_617_2"/>
+</mask>
+<path d="M1011.2 404.053C1011.2 411.123 1005.47 416.853 998.4 416.853C991.331 416.853 985.6 411.123 985.6 404.053C985.6 396.984 991.331 391.253 998.4 391.253C1005.47 391.253 1011.2 396.984 1011.2 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke204_617_2)"/>
+</g>
+<g id="Ellipse 116_7">
+<use xlink:href="#stroke205_617_2" fill="#9C6849"/>
+<mask id="stroke206_617_2" maskUnits="userSpaceOnUse" x="1010.35" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="1010.35" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke205_617_2"/>
+</mask>
+<path d="M1036.8 404.053C1036.8 411.123 1031.07 416.853 1024 416.853C1016.93 416.853 1011.2 411.123 1011.2 404.053C1011.2 396.984 1016.93 391.253 1024 391.253C1031.07 391.253 1036.8 396.984 1036.8 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke206_617_2)"/>
+</g>
+<g id="Ellipse 108_11">
+<use xlink:href="#stroke207_617_2" fill="#9C6849"/>
+<mask id="stroke208_617_2" maskUnits="userSpaceOnUse" x="805.547" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="805.547" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke207_617_2"/>
+</mask>
+<path d="M832 404.053C832 411.123 826.269 416.853 819.2 416.853C812.131 416.853 806.4 411.123 806.4 404.053C806.4 396.984 812.131 391.253 819.2 391.253C826.269 391.253 832 396.984 832 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke208_617_2)"/>
+</g>
+<g id="Ellipse 117_6">
+<use xlink:href="#stroke209_617_2" fill="#9C6849"/>
+<mask id="stroke210_617_2" maskUnits="userSpaceOnUse" x="1035.95" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="1035.95" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke209_617_2"/>
+</mask>
+<path d="M1062.4 404.053C1062.4 411.123 1056.67 416.853 1049.6 416.853C1042.53 416.853 1036.8 411.123 1036.8 404.053C1036.8 396.984 1042.53 391.253 1049.6 391.253C1056.67 391.253 1062.4 396.984 1062.4 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke210_617_2)"/>
+</g>
+<g id="Ellipse 109_11">
+<use xlink:href="#stroke211_617_2" fill="#9C6849"/>
+<mask id="stroke212_617_2" maskUnits="userSpaceOnUse" x="831.147" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="831.147" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke211_617_2"/>
+</mask>
+<path d="M857.6 404.053C857.6 411.123 851.869 416.853 844.8 416.853C837.731 416.853 832 411.123 832 404.053C832 396.984 837.731 391.253 844.8 391.253C851.869 391.253 857.6 396.984 857.6 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke212_617_2)"/>
+</g>
+<g id="Ellipse 118_6">
+<use xlink:href="#stroke213_617_2" fill="#9C6849"/>
+<mask id="stroke214_617_2" maskUnits="userSpaceOnUse" x="1061.55" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="1061.55" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke213_617_2"/>
+</mask>
+<path d="M1088 404.053C1088 411.123 1082.27 416.853 1075.2 416.853C1068.13 416.853 1062.4 411.123 1062.4 404.053C1062.4 396.984 1068.13 391.253 1075.2 391.253C1082.27 391.253 1088 396.984 1088 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke214_617_2)"/>
+</g>
+<g id="Ellipse 110_11">
+<use xlink:href="#stroke215_617_2" fill="#9C6849"/>
+<mask id="stroke216_617_2" maskUnits="userSpaceOnUse" x="856.747" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="856.747" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke215_617_2"/>
+</mask>
+<path d="M883.2 404.053C883.2 411.123 877.469 416.853 870.4 416.853C863.331 416.853 857.6 411.123 857.6 404.053C857.6 396.984 863.331 391.253 870.4 391.253C877.469 391.253 883.2 396.984 883.2 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke216_617_2)"/>
+</g>
+<g id="Ellipse 119_5">
+<use xlink:href="#stroke217_617_2" fill="#9C6849"/>
+<mask id="stroke218_617_2" maskUnits="userSpaceOnUse" x="1087.15" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="1087.15" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke217_617_2"/>
+</mask>
+<path d="M1113.6 404.053C1113.6 411.123 1107.87 416.853 1100.8 416.853C1093.73 416.853 1088 411.123 1088 404.053C1088 396.984 1093.73 391.253 1100.8 391.253C1107.87 391.253 1113.6 396.984 1113.6 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke218_617_2)"/>
+</g>
+<g id="Ellipse 111_12">
+<use xlink:href="#stroke219_617_2" fill="#9C6849"/>
+<mask id="stroke220_617_2" maskUnits="userSpaceOnUse" x="882.347" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="882.347" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke219_617_2"/>
+</mask>
+<path d="M908.8 404.053C908.8 411.123 903.069 416.853 896 416.853C888.931 416.853 883.2 411.123 883.2 404.053C883.2 396.984 888.931 391.253 896 391.253C903.069 391.253 908.8 396.984 908.8 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke220_617_2)"/>
+</g>
+<g id="Ellipse 120_5">
+<use xlink:href="#stroke221_617_2" fill="#9C6849"/>
+<mask id="stroke222_617_2" maskUnits="userSpaceOnUse" x="1112.75" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="1112.75" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke221_617_2"/>
+</mask>
+<path d="M1139.2 404.053C1139.2 411.123 1133.47 416.853 1126.4 416.853C1119.33 416.853 1113.6 411.123 1113.6 404.053C1113.6 396.984 1119.33 391.253 1126.4 391.253C1133.47 391.253 1139.2 396.984 1139.2 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke222_617_2)"/>
+</g>
+<g id="Ellipse 112_11">
+<use xlink:href="#stroke223_617_2" fill="#9C6849"/>
+<mask id="stroke224_617_2" maskUnits="userSpaceOnUse" x="907.947" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="907.947" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke223_617_2"/>
+</mask>
+<path d="M934.4 404.053C934.4 411.123 928.669 416.853 921.6 416.853C914.531 416.853 908.8 411.123 908.8 404.053C908.8 396.984 914.531 391.253 921.6 391.253C928.669 391.253 934.4 396.984 934.4 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke224_617_2)"/>
+</g>
+<g id="Ellipse 121_5">
+<use xlink:href="#stroke225_617_2" fill="#9C6849"/>
+<mask id="stroke226_617_2" maskUnits="userSpaceOnUse" x="1138.35" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="1138.35" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke225_617_2"/>
+</mask>
+<path d="M1164.8 404.053C1164.8 411.123 1159.07 416.853 1152 416.853C1144.93 416.853 1139.2 411.123 1139.2 404.053C1139.2 396.984 1144.93 391.253 1152 391.253C1159.07 391.253 1164.8 396.984 1164.8 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke226_617_2)"/>
+</g>
+<g id="Ellipse 113_10">
+<use xlink:href="#stroke227_617_2" fill="#9C6849"/>
+<mask id="stroke228_617_2" maskUnits="userSpaceOnUse" x="933.547" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="933.547" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke227_617_2"/>
+</mask>
+<path d="M960 404.053C960 411.123 954.269 416.853 947.2 416.853C940.131 416.853 934.4 411.123 934.4 404.053C934.4 396.984 940.131 391.253 947.2 391.253C954.269 391.253 960 396.984 960 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke228_617_2)"/>
+</g>
+<g id="Ellipse 122_5">
+<path d="M1168.06 395.52C1166.03 397.785 1164.8 400.775 1164.8 404.053C1164.8 411.123 1170.53 416.853 1177.6 416.853V395.52H1168.06Z" fill-rule="evenodd" clip-rule="evenodd" fill="#9C6849"/>
+<mask id="stroke229_617_2" maskUnits="userSpaceOnUse" x="1163.95" y="394.667" width="14.5067" height="23.04" fill="black">
+<rect fill="white" x="1163.95" y="394.667" width="14.5067" height="23.04"/>
+<path d="M1168.06 395.52C1166.03 397.785 1164.8 400.775 1164.8 404.053C1164.8 411.123 1170.53 416.853 1177.6 416.853V395.52H1168.06Z" fill-rule="evenodd" clip-rule="evenodd"/>
+</mask>
+<path d="M1168.06 395.52C1166.03 397.785 1164.8 400.775 1164.8 404.053C1164.8 411.123 1170.53 416.853 1177.6 416.853V395.52H1168.06Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke229_617_2)"/>
+</g>
+<g id="Ellipse 114_10">
+<use xlink:href="#stroke230_617_2" fill="#9C6849"/>
+<mask id="stroke231_617_2" maskUnits="userSpaceOnUse" x="959.147" y="390.4" width="27.3067" height="27.3067" fill="black">
+<rect fill="white" x="959.147" y="390.4" width="27.3067" height="27.3067"/>
+<use xlink:href="#stroke230_617_2"/>
+</mask>
+<path d="M985.6 404.053C985.6 411.123 979.869 416.853 972.8 416.853C965.731 416.853 960 411.123 960 404.053C960 396.984 965.731 391.253 972.8 391.253C979.869 391.253 985.6 396.984 985.6 404.053Z" stroke-width="1.70667" stroke-linejoin="round" stroke="#9C6849" mask="url(#stroke231_617_2)"/>
+</g>
+</g>
+<rect id="Rectangle 56_5" x="832" y="407.134" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 59_2" x="887.04" y="402.95" width="51.2" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 60_2" x="1015.47" y="413.409" width="51.2" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 57_5" x="928" y="414.385" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+<rect id="Rectangle 58_2" x="1075.2" y="405.042" width="25.6" height="6.4" rx="3.2" fill="#8F5F43"/>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<filter id="filter0_dd_617_2" x="-22.1867" y="282.88" width="4140.37" height="193.28" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="3.413"/>
+<feGaussianBlur stdDeviation="4.267"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.28 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_617_2"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="1.280"/>
+<feGaussianBlur stdDeviation="1.280"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.22 0"/>
+<feBlend mode="normal" in2="effect1_dropShadow_617_2" result="effect2_dropShadow_617_2"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_617_2" result="shape"/>
+</filter>
+<filter id="filter1_dd_617_2" x="3830.19" y="282.88" width="288" height="193.28" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="3.413"/>
+<feGaussianBlur stdDeviation="4.267"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.28 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_617_2"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="1.280"/>
+<feGaussianBlur stdDeviation="1.280"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.22 0"/>
+<feBlend mode="normal" in2="effect1_dropShadow_617_2" result="effect2_dropShadow_617_2"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_617_2" result="shape"/>
+</filter>
+<filter id="filter2_dd_617_2" x="1065.39" y="282.88" width="1632.43" height="193.28" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="3.413"/>
+<feGaussianBlur stdDeviation="4.267"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.28 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_617_2"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="1.280"/>
+<feGaussianBlur stdDeviation="1.280"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.22 0"/>
+<feBlend mode="normal" in2="effect1_dropShadow_617_2" result="effect2_dropShadow_617_2"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_617_2" result="shape"/>
+</filter>
+<filter id="filter3_dd_617_2" x="2831.79" y="333.653" width="173.227" height="142.507" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="3.413"/>
+<feGaussianBlur stdDeviation="4.267"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.28 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_617_2"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="1.280"/>
+<feGaussianBlur stdDeviation="1.280"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.22 0"/>
+<feBlend mode="normal" in2="effect1_dropShadow_617_2" result="effect2_dropShadow_617_2"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_617_2" result="shape"/>
+</filter>
+<filter id="filter4_dd_617_2" x="3138.99" y="384.853" width="813.227" height="91.3067" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="3.413"/>
+<feGaussianBlur stdDeviation="4.267"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.28 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_617_2"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="1.280"/>
+<feGaussianBlur stdDeviation="1.280"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.22 0"/>
+<feBlend mode="normal" in2="effect1_dropShadow_617_2" result="effect2_dropShadow_617_2"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_617_2" result="shape"/>
+</filter>
+<filter id="filter5_dd_617_2" x="-22.1867" y="385.28" width="262.4" height="90.88" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="3.413"/>
+<feGaussianBlur stdDeviation="4.267"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.28 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_617_2"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="1.280"/>
+<feGaussianBlur stdDeviation="1.280"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.22 0"/>
+<feBlend mode="normal" in2="effect1_dropShadow_617_2" result="effect2_dropShadow_617_2"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_617_2" result="shape"/>
+</filter>
+<filter id="filter6_dd_617_2" x="374.187" y="385.28" width="813.227" height="90.88" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="3.413"/>
+<feGaussianBlur stdDeviation="4.267"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.28 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_617_2"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="1.280"/>
+<feGaussianBlur stdDeviation="1.280"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.22 0"/>
+<feBlend mode="normal" in2="effect1_dropShadow_617_2" result="effect2_dropShadow_617_2"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_617_2" result="shape"/>
+</filter>
+<clipPath id="clip0_617_2">
+<rect width="9600" height="1080" fill="white" transform="scale(0.426667)"/>
+</clipPath>
+<path id="stroke3_617_2" d="M4083.2 301.653C4083.2 308.723 4077.47 314.453 4070.4 314.453C4063.33 314.453 4057.6 308.723 4057.6 301.653C4057.6 294.584 4063.33 288.853 4070.4 288.853C4077.47 288.853 4083.2 294.584 4083.2 301.653Z"/>
+<path id="stroke5_617_2" d="M3878.4 301.653C3878.4 308.723 3872.67 314.453 3865.6 314.453C3858.53 314.453 3852.8 308.723 3852.8 301.653C3852.8 294.584 3858.53 288.853 3865.6 288.853C3872.67 288.853 3878.4 294.584 3878.4 301.653Z"/>
+<path id="stroke7_617_2" d="M4108.8 301.653C4108.8 308.723 4103.07 314.453 4096 314.453C4088.93 314.453 4083.2 308.723 4083.2 301.653C4083.2 294.584 4088.93 288.853 4096 288.853C4103.07 288.853 4108.8 294.584 4108.8 301.653Z"/>
+<path id="stroke9_617_2" d="M3904 301.653C3904 308.723 3898.27 314.453 3891.2 314.453C3884.13 314.453 3878.4 308.723 3878.4 301.653C3878.4 294.584 3884.13 288.853 3891.2 288.853C3898.27 288.853 3904 294.584 3904 301.653Z"/>
+<path id="stroke11_617_2" d="M3929.6 301.653C3929.6 308.723 3923.87 314.453 3916.8 314.453C3909.73 314.453 3904 308.723 3904 301.653C3904 294.584 3909.73 288.853 3916.8 288.853C3923.87 288.853 3929.6 294.584 3929.6 301.653Z"/>
+<path id="stroke13_617_2" d="M3955.2 301.653C3955.2 308.723 3949.47 314.453 3942.4 314.453C3935.33 314.453 3929.6 308.723 3929.6 301.653C3929.6 294.584 3935.33 288.853 3942.4 288.853C3949.47 288.853 3955.2 294.584 3955.2 301.653Z"/>
+<path id="stroke15_617_2" d="M3980.8 301.653C3980.8 308.723 3975.07 314.453 3968 314.453C3960.93 314.453 3955.2 308.723 3955.2 301.653C3955.2 294.584 3960.93 288.853 3968 288.853C3975.07 288.853 3980.8 294.584 3980.8 301.653Z"/>
+<path id="stroke17_617_2" d="M4006.4 301.653C4006.4 308.723 4000.67 314.453 3993.6 314.453C3986.53 314.453 3980.8 308.723 3980.8 301.653C3980.8 294.584 3986.53 288.853 3993.6 288.853C4000.67 288.853 4006.4 294.584 4006.4 301.653Z"/>
+<path id="stroke19_617_2" d="M4032 301.653C4032 308.723 4026.27 314.453 4019.2 314.453C4012.13 314.453 4006.4 308.723 4006.4 301.653C4006.4 294.584 4012.13 288.853 4019.2 288.853C4026.27 288.853 4032 294.584 4032 301.653Z"/>
+<path id="stroke21_617_2" d="M4057.6 301.653C4057.6 308.723 4051.87 314.453 4044.8 314.453C4037.73 314.453 4032 308.723 4032 301.653C4032 294.584 4037.73 288.853 4044.8 288.853C4051.87 288.853 4057.6 294.584 4057.6 301.653Z"/>
+<path id="stroke25_617_2" d="M1241.6 301.653C1241.6 308.723 1247.33 314.453 1254.4 314.453C1261.47 314.453 1267.2 308.723 1267.2 301.653C1267.2 294.584 1261.47 288.853 1254.4 288.853C1247.33 288.853 1241.6 294.584 1241.6 301.653Z"/>
+<path id="stroke27_617_2" d="M1216 301.653C1216 308.723 1221.73 314.453 1228.8 314.453C1235.87 314.453 1241.6 308.723 1241.6 301.653C1241.6 294.584 1235.87 288.853 1228.8 288.853C1221.73 288.853 1216 294.584 1216 301.653Z"/>
+<path id="stroke29_617_2" d="M1420.8 301.653C1420.8 308.723 1426.53 314.453 1433.6 314.453C1440.67 314.453 1446.4 308.723 1446.4 301.653C1446.4 294.584 1440.67 288.853 1433.6 288.853C1426.53 288.853 1420.8 294.584 1420.8 301.653Z"/>
+<path id="stroke31_617_2" d="M1190.4 301.653C1190.4 308.723 1196.13 314.453 1203.2 314.453C1210.27 314.453 1216 308.723 1216 301.653C1216 294.584 1210.27 288.853 1203.2 288.853C1196.13 288.853 1190.4 294.584 1190.4 301.653Z"/>
+<path id="stroke33_617_2" d="M1395.2 301.653C1395.2 308.723 1400.93 314.453 1408 314.453C1415.07 314.453 1420.8 308.723 1420.8 301.653C1420.8 294.584 1415.07 288.853 1408 288.853C1400.93 288.853 1395.2 294.584 1395.2 301.653Z"/>
+<path id="stroke35_617_2" d="M1164.8 301.653C1164.8 308.723 1170.53 314.453 1177.6 314.453C1184.67 314.453 1190.4 308.723 1190.4 301.653C1190.4 294.584 1184.67 288.853 1177.6 288.853C1170.53 288.853 1164.8 294.584 1164.8 301.653Z"/>
+<path id="stroke37_617_2" d="M1369.6 301.653C1369.6 308.723 1375.33 314.453 1382.4 314.453C1389.47 314.453 1395.2 308.723 1395.2 301.653C1395.2 294.584 1389.47 288.853 1382.4 288.853C1375.33 288.853 1369.6 294.584 1369.6 301.653Z"/>
+<path id="stroke39_617_2" d="M1139.2 301.653C1139.2 308.723 1144.93 314.453 1152 314.453C1159.07 314.453 1164.8 308.723 1164.8 301.653C1164.8 294.584 1159.07 288.853 1152 288.853C1144.93 288.853 1139.2 294.584 1139.2 301.653Z"/>
+<path id="stroke41_617_2" d="M1344 301.653C1344 308.723 1349.73 314.453 1356.8 314.453C1363.87 314.453 1369.6 308.723 1369.6 301.653C1369.6 294.584 1363.87 288.853 1356.8 288.853C1349.73 288.853 1344 294.584 1344 301.653Z"/>
+<path id="stroke43_617_2" d="M1113.6 301.653C1113.6 308.723 1119.33 314.453 1126.4 314.453C1133.47 314.453 1139.2 308.723 1139.2 301.653C1139.2 294.584 1133.47 288.853 1126.4 288.853C1119.33 288.853 1113.6 294.584 1113.6 301.653Z"/>
+<path id="stroke45_617_2" d="M1318.4 301.653C1318.4 308.723 1324.13 314.453 1331.2 314.453C1338.27 314.453 1344 308.723 1344 301.653C1344 294.584 1338.27 288.853 1331.2 288.853C1324.13 288.853 1318.4 294.584 1318.4 301.653Z"/>
+<path id="stroke47_617_2" d="M1088 301.653C1088 308.723 1093.73 314.453 1100.8 314.453C1107.87 314.453 1113.6 308.723 1113.6 301.653C1113.6 294.584 1107.87 288.853 1100.8 288.853C1093.73 288.853 1088 294.584 1088 301.653Z"/>
+<path id="stroke49_617_2" d="M1292.8 301.653C1292.8 308.723 1298.53 314.453 1305.6 314.453C1312.67 314.453 1318.4 308.723 1318.4 301.653C1318.4 294.584 1312.67 288.853 1305.6 288.853C1298.53 288.853 1292.8 294.584 1292.8 301.653Z"/>
+<path id="stroke52_617_2" d="M1267.2 301.653C1267.2 308.723 1272.93 314.453 1280 314.453C1287.07 314.453 1292.8 308.723 1292.8 301.653C1292.8 294.584 1287.07 288.853 1280 288.853C1272.93 288.853 1267.2 294.584 1267.2 301.653Z"/>
+<path id="stroke54_617_2" d="M1523.2 301.653C1523.2 308.723 1528.93 314.453 1536 314.453C1543.07 314.453 1548.8 308.723 1548.8 301.653C1548.8 294.584 1543.07 288.853 1536 288.853C1528.93 288.853 1523.2 294.584 1523.2 301.653Z"/>
+<path id="stroke56_617_2" d="M1497.6 301.653C1497.6 308.723 1503.33 314.453 1510.4 314.453C1517.47 314.453 1523.2 308.723 1523.2 301.653C1523.2 294.584 1517.47 288.853 1510.4 288.853C1503.33 288.853 1497.6 294.584 1497.6 301.653Z"/>
+<path id="stroke58_617_2" d="M1472 301.653C1472 308.723 1477.73 314.453 1484.8 314.453C1491.87 314.453 1497.6 308.723 1497.6 301.653C1497.6 294.584 1491.87 288.853 1484.8 288.853C1477.73 288.853 1472 294.584 1472 301.653Z"/>
+<path id="stroke60_617_2" d="M1446.4 301.653C1446.4 308.723 1452.13 314.453 1459.2 314.453C1466.27 314.453 1472 308.723 1472 301.653C1472 294.584 1466.27 288.853 1459.2 288.853C1452.13 288.853 1446.4 294.584 1446.4 301.653Z"/>
+<path id="stroke62_617_2" d="M1625.6 301.653C1625.6 308.723 1631.33 314.453 1638.4 314.453C1645.47 314.453 1651.2 308.723 1651.2 301.653C1651.2 294.584 1645.47 288.853 1638.4 288.853C1631.33 288.853 1625.6 294.584 1625.6 301.653Z"/>
+<path id="stroke64_617_2" d="M1600 301.653C1600 308.723 1605.73 314.453 1612.8 314.453C1619.87 314.453 1625.6 308.723 1625.6 301.653C1625.6 294.584 1619.87 288.853 1612.8 288.853C1605.73 288.853 1600 294.584 1600 301.653Z"/>
+<path id="stroke66_617_2" d="M1574.4 301.653C1574.4 308.723 1580.13 314.453 1587.2 314.453C1594.27 314.453 1600 308.723 1600 301.653C1600 294.584 1594.27 288.853 1587.2 288.853C1580.13 288.853 1574.4 294.584 1574.4 301.653Z"/>
+<path id="stroke68_617_2" d="M1548.8 301.653C1548.8 308.723 1554.53 314.453 1561.6 314.453C1568.67 314.453 1574.4 308.723 1574.4 301.653C1574.4 294.584 1568.67 288.853 1561.6 288.853C1554.53 288.853 1548.8 294.584 1548.8 301.653Z"/>
+<path id="stroke82_617_2" d="M2880 352.427C2880 359.496 2874.27 365.227 2867.2 365.227C2860.13 365.227 2854.4 359.496 2854.4 352.427C2854.4 345.357 2860.13 339.627 2867.2 339.627C2874.27 339.627 2880 345.357 2880 352.427Z"/>
+<path id="stroke84_617_2" d="M2905.6 352.427C2905.6 359.496 2899.87 365.227 2892.8 365.227C2885.73 365.227 2880 359.496 2880 352.427C2880 345.357 2885.73 339.627 2892.8 339.627C2899.87 339.627 2905.6 345.357 2905.6 352.427Z"/>
+<path id="stroke86_617_2" d="M2931.2 352.427C2931.2 359.496 2925.47 365.227 2918.4 365.227C2911.33 365.227 2905.6 359.496 2905.6 352.427C2905.6 345.357 2911.33 339.627 2918.4 339.627C2925.47 339.627 2931.2 345.357 2931.2 352.427Z"/>
+<path id="stroke88_617_2" d="M2956.8 352.427C2956.8 359.496 2951.07 365.227 2944 365.227C2936.93 365.227 2931.2 359.496 2931.2 352.427C2931.2 345.357 2936.93 339.627 2944 339.627C2951.07 339.627 2956.8 345.357 2956.8 352.427Z"/>
+<path id="stroke90_617_2" d="M2982.4 352.427C2982.4 359.496 2976.67 365.227 2969.6 365.227C2962.53 365.227 2956.8 359.496 2956.8 352.427C2956.8 345.357 2962.53 339.627 2969.6 339.627C2976.67 339.627 2982.4 345.357 2982.4 352.427Z"/>
+<path id="stroke96_617_2" d="M3187.2 403.627C3187.2 410.696 3181.47 416.427 3174.4 416.427C3167.33 416.427 3161.6 410.696 3161.6 403.627C3161.6 396.557 3167.33 390.827 3174.4 390.827C3181.47 390.827 3187.2 396.557 3187.2 403.627Z"/>
+<path id="stroke98_617_2" d="M3212.8 403.627C3212.8 410.696 3207.07 416.427 3200 416.427C3192.93 416.427 3187.2 410.696 3187.2 403.627C3187.2 396.557 3192.93 390.827 3200 390.827C3207.07 390.827 3212.8 396.557 3212.8 403.627Z"/>
+<path id="stroke100_617_2" d="M3238.4 403.627C3238.4 410.696 3232.67 416.427 3225.6 416.427C3218.53 416.427 3212.8 410.696 3212.8 403.627C3212.8 396.557 3218.53 390.827 3225.6 390.827C3232.67 390.827 3238.4 396.557 3238.4 403.627Z"/>
+<path id="stroke102_617_2" d="M3264 403.627C3264 410.696 3258.27 416.427 3251.2 416.427C3244.13 416.427 3238.4 410.696 3238.4 403.627C3238.4 396.557 3244.13 390.827 3251.2 390.827C3258.27 390.827 3264 396.557 3264 403.627Z"/>
+<path id="stroke104_617_2" d="M3289.6 403.627C3289.6 410.696 3283.87 416.427 3276.8 416.427C3269.73 416.427 3264 410.696 3264 403.627C3264 396.557 3269.73 390.827 3276.8 390.827C3283.87 390.827 3289.6 396.557 3289.6 403.627Z"/>
+<path id="stroke109_617_2" d="M3699.2 404.053C3699.2 411.123 3704.93 416.853 3712 416.853C3719.07 416.853 3724.8 411.123 3724.8 404.053C3724.8 396.984 3719.07 391.253 3712 391.253C3704.93 391.253 3699.2 396.984 3699.2 404.053Z"/>
+<path id="stroke111_617_2" d="M3904 404.053C3904 411.123 3909.73 416.853 3916.8 416.853C3923.87 416.853 3929.6 411.123 3929.6 404.053C3929.6 396.984 3923.87 391.253 3916.8 391.253C3909.73 391.253 3904 396.984 3904 404.053Z"/>
+<path id="stroke113_617_2" d="M3673.6 404.053C3673.6 411.123 3679.33 416.853 3686.4 416.853C3693.47 416.853 3699.2 411.123 3699.2 404.053C3699.2 396.984 3693.47 391.253 3686.4 391.253C3679.33 391.253 3673.6 396.984 3673.6 404.053Z"/>
+<path id="stroke115_617_2" d="M3878.4 404.053C3878.4 411.123 3884.13 416.853 3891.2 416.853C3898.27 416.853 3904 411.123 3904 404.053C3904 396.984 3898.27 391.253 3891.2 391.253C3884.13 391.253 3878.4 396.984 3878.4 404.053Z"/>
+<path id="stroke117_617_2" d="M3648 404.053C3648 411.123 3653.73 416.853 3660.8 416.853C3667.87 416.853 3673.6 411.123 3673.6 404.053C3673.6 396.984 3667.87 391.253 3660.8 391.253C3653.73 391.253 3648 396.984 3648 404.053Z"/>
+<path id="stroke119_617_2" d="M3852.8 404.053C3852.8 411.123 3858.53 416.853 3865.6 416.853C3872.67 416.853 3878.4 411.123 3878.4 404.053C3878.4 396.984 3872.67 391.253 3865.6 391.253C3858.53 391.253 3852.8 396.984 3852.8 404.053Z"/>
+<path id="stroke121_617_2" d="M3622.4 404.053C3622.4 411.123 3628.13 416.853 3635.2 416.853C3642.27 416.853 3648 411.123 3648 404.053C3648 396.984 3642.27 391.253 3635.2 391.253C3628.13 391.253 3622.4 396.984 3622.4 404.053Z"/>
+<path id="stroke123_617_2" d="M3827.2 404.053C3827.2 411.123 3832.93 416.853 3840 416.853C3847.07 416.853 3852.8 411.123 3852.8 404.053C3852.8 396.984 3847.07 391.253 3840 391.253C3832.93 391.253 3827.2 396.984 3827.2 404.053Z"/>
+<path id="stroke125_617_2" d="M3596.8 404.053C3596.8 411.123 3602.53 416.853 3609.6 416.853C3616.67 416.853 3622.4 411.123 3622.4 404.053C3622.4 396.984 3616.67 391.253 3609.6 391.253C3602.53 391.253 3596.8 396.984 3596.8 404.053Z"/>
+<path id="stroke127_617_2" d="M3801.6 404.053C3801.6 411.123 3807.33 416.853 3814.4 416.853C3821.47 416.853 3827.2 411.123 3827.2 404.053C3827.2 396.984 3821.47 391.253 3814.4 391.253C3807.33 391.253 3801.6 396.984 3801.6 404.053Z"/>
+<path id="stroke129_617_2" d="M3571.2 404.053C3571.2 411.123 3576.93 416.853 3584 416.853C3591.07 416.853 3596.8 411.123 3596.8 404.053C3596.8 396.984 3591.07 391.253 3584 391.253C3576.93 391.253 3571.2 396.984 3571.2 404.053Z"/>
+<path id="stroke131_617_2" d="M3776 404.053C3776 411.123 3781.73 416.853 3788.8 416.853C3795.87 416.853 3801.6 411.123 3801.6 404.053C3801.6 396.984 3795.87 391.253 3788.8 391.253C3781.73 391.253 3776 396.984 3776 404.053Z"/>
+<path id="stroke133_617_2" d="M3545.6 404.053C3545.6 411.123 3551.33 416.853 3558.4 416.853C3565.47 416.853 3571.2 411.123 3571.2 404.053C3571.2 396.984 3565.47 391.253 3558.4 391.253C3551.33 391.253 3545.6 396.984 3545.6 404.053Z"/>
+<path id="stroke135_617_2" d="M3750.4 404.053C3750.4 411.123 3756.13 416.853 3763.2 416.853C3770.27 416.853 3776 411.123 3776 404.053C3776 396.984 3770.27 391.253 3763.2 391.253C3756.13 391.253 3750.4 396.984 3750.4 404.053Z"/>
+<path id="stroke137_617_2" d="M3520 404.053C3520 411.123 3525.73 416.853 3532.8 416.853C3539.87 416.853 3545.6 411.123 3545.6 404.053C3545.6 396.984 3539.87 391.253 3532.8 391.253C3525.73 391.253 3520 396.984 3520 404.053Z"/>
+<path id="stroke139_617_2" d="M3724.8 404.053C3724.8 411.123 3730.53 416.853 3737.6 416.853C3744.67 416.853 3750.4 411.123 3750.4 404.053C3750.4 396.984 3744.67 391.253 3737.6 391.253C3730.53 391.253 3724.8 396.984 3724.8 404.053Z"/>
+<path id="stroke141_617_2" d="M3494.4 404.053C3494.4 411.123 3500.13 416.853 3507.2 416.853C3514.27 416.853 3520 411.123 3520 404.053C3520 396.984 3514.27 391.253 3507.2 391.253C3500.13 391.253 3494.4 396.984 3494.4 404.053Z"/>
+<path id="stroke143_617_2" d="M3468.8 404.053C3468.8 411.123 3474.53 416.853 3481.6 416.853C3488.67 416.853 3494.4 411.123 3494.4 404.053C3494.4 396.984 3488.67 391.253 3481.6 391.253C3474.53 391.253 3468.8 396.984 3468.8 404.053Z"/>
+<path id="stroke145_617_2" d="M3443.2 404.053C3443.2 411.123 3448.93 416.853 3456 416.853C3463.07 416.853 3468.8 411.123 3468.8 404.053C3468.8 396.984 3463.07 391.253 3456 391.253C3448.93 391.253 3443.2 396.984 3443.2 404.053Z"/>
+<path id="stroke147_617_2" d="M3417.6 404.053C3417.6 411.123 3423.33 416.853 3430.4 416.853C3437.47 416.853 3443.2 411.123 3443.2 404.053C3443.2 396.984 3437.47 391.253 3430.4 391.253C3423.33 391.253 3417.6 396.984 3417.6 404.053Z"/>
+<path id="stroke149_617_2" d="M3392 404.053C3392 411.123 3397.73 416.853 3404.8 416.853C3411.87 416.853 3417.6 411.123 3417.6 404.053C3417.6 396.984 3411.87 391.253 3404.8 391.253C3397.73 391.253 3392 396.984 3392 404.053Z"/>
+<path id="stroke151_617_2" d="M3366.4 404.053C3366.4 411.123 3372.13 416.853 3379.2 416.853C3386.27 416.853 3392 411.123 3392 404.053C3392 396.984 3386.27 391.253 3379.2 391.253C3372.13 391.253 3366.4 396.984 3366.4 404.053Z"/>
+<path id="stroke153_617_2" d="M3340.8 404.053C3340.8 411.123 3346.53 416.853 3353.6 416.853C3360.67 416.853 3366.4 411.123 3366.4 404.053C3366.4 396.984 3360.67 391.253 3353.6 391.253C3346.53 391.253 3340.8 396.984 3340.8 404.053Z"/>
+<path id="stroke155_617_2" d="M3315.2 404.053C3315.2 411.123 3320.93 416.853 3328 416.853C3335.07 416.853 3340.8 411.123 3340.8 404.053C3340.8 396.984 3335.07 391.253 3328 391.253C3320.93 391.253 3315.2 396.984 3315.2 404.053Z"/>
+<path id="stroke157_617_2" d="M3289.6 404.053C3289.6 411.123 3295.33 416.853 3302.4 416.853C3309.47 416.853 3315.2 411.123 3315.2 404.053C3315.2 396.984 3309.47 391.253 3302.4 391.253C3295.33 391.253 3289.6 396.984 3289.6 404.053Z"/>
+<path id="stroke159_617_2" d="M3264 404.053C3264 411.123 3269.73 416.853 3276.8 416.853C3283.87 416.853 3289.6 411.123 3289.6 404.053C3289.6 396.984 3283.87 391.253 3276.8 391.253C3269.73 391.253 3264 396.984 3264 404.053Z"/>
+<path id="stroke167_617_2" d="M627.2 404.053C627.2 411.123 621.469 416.853 614.4 416.853C607.331 416.853 601.6 411.123 601.6 404.053C601.6 396.984 607.331 391.253 614.4 391.253C621.469 391.253 627.2 396.984 627.2 404.053Z"/>
+<path id="stroke169_617_2" d="M422.4 404.053C422.4 411.123 416.669 416.853 409.6 416.853C402.531 416.853 396.8 411.123 396.8 404.053C396.8 396.984 402.531 391.253 409.6 391.253C416.669 391.253 422.4 396.984 422.4 404.053Z"/>
+<path id="stroke171_617_2" d="M652.8 404.053C652.8 411.123 647.069 416.853 640 416.853C632.931 416.853 627.2 411.123 627.2 404.053C627.2 396.984 632.931 391.253 640 391.253C647.069 391.253 652.8 396.984 652.8 404.053Z"/>
+<path id="stroke173_617_2" d="M448 404.053C448 411.123 442.269 416.853 435.2 416.853C428.131 416.853 422.4 411.123 422.4 404.053C422.4 396.984 428.131 391.253 435.2 391.253C442.269 391.253 448 396.984 448 404.053Z"/>
+<path id="stroke175_617_2" d="M678.4 404.053C678.4 411.123 672.669 416.853 665.6 416.853C658.531 416.853 652.8 411.123 652.8 404.053C652.8 396.984 658.531 391.253 665.6 391.253C672.669 391.253 678.4 396.984 678.4 404.053Z"/>
+<path id="stroke177_617_2" d="M473.6 404.053C473.6 411.123 467.869 416.853 460.8 416.853C453.731 416.853 448 411.123 448 404.053C448 396.984 453.731 391.253 460.8 391.253C467.869 391.253 473.6 396.984 473.6 404.053Z"/>
+<path id="stroke179_617_2" d="M704 404.053C704 411.123 698.269 416.853 691.2 416.853C684.131 416.853 678.4 411.123 678.4 404.053C678.4 396.984 684.131 391.253 691.2 391.253C698.269 391.253 704 396.984 704 404.053Z"/>
+<path id="stroke181_617_2" d="M499.2 404.053C499.2 411.123 493.469 416.853 486.4 416.853C479.331 416.853 473.6 411.123 473.6 404.053C473.6 396.984 479.331 391.253 486.4 391.253C493.469 391.253 499.2 396.984 499.2 404.053Z"/>
+<path id="stroke183_617_2" d="M729.6 404.053C729.6 411.123 723.869 416.853 716.8 416.853C709.731 416.853 704 411.123 704 404.053C704 396.984 709.731 391.253 716.8 391.253C723.869 391.253 729.6 396.984 729.6 404.053Z"/>
+<path id="stroke185_617_2" d="M524.8 404.053C524.8 411.123 519.069 416.853 512 416.853C504.931 416.853 499.2 411.123 499.2 404.053C499.2 396.984 504.931 391.253 512 391.253C519.069 391.253 524.8 396.984 524.8 404.053Z"/>
+<path id="stroke187_617_2" d="M755.2 404.053C755.2 411.123 749.469 416.853 742.4 416.853C735.331 416.853 729.6 411.123 729.6 404.053C729.6 396.984 735.331 391.253 742.4 391.253C749.469 391.253 755.2 396.984 755.2 404.053Z"/>
+<path id="stroke189_617_2" d="M550.4 404.053C550.4 411.123 544.669 416.853 537.6 416.853C530.531 416.853 524.8 411.123 524.8 404.053C524.8 396.984 530.531 391.253 537.6 391.253C544.669 391.253 550.4 396.984 550.4 404.053Z"/>
+<path id="stroke191_617_2" d="M780.8 404.053C780.8 411.123 775.069 416.853 768 416.853C760.931 416.853 755.2 411.123 755.2 404.053C755.2 396.984 760.931 391.253 768 391.253C775.069 391.253 780.8 396.984 780.8 404.053Z"/>
+<path id="stroke193_617_2" d="M576 404.053C576 411.123 570.269 416.853 563.2 416.853C556.131 416.853 550.4 411.123 550.4 404.053C550.4 396.984 556.131 391.253 563.2 391.253C570.269 391.253 576 396.984 576 404.053Z"/>
+<path id="stroke195_617_2" d="M806.4 404.053C806.4 411.123 800.669 416.853 793.6 416.853C786.531 416.853 780.8 411.123 780.8 404.053C780.8 396.984 786.531 391.253 793.6 391.253C800.669 391.253 806.4 396.984 806.4 404.053Z"/>
+<path id="stroke197_617_2" d="M601.6 404.053C601.6 411.123 595.869 416.853 588.8 416.853C581.731 416.853 576 411.123 576 404.053C576 396.984 581.731 391.253 588.8 391.253C595.869 391.253 601.6 396.984 601.6 404.053Z"/>
+<path id="stroke199_617_2" d="M832 404.053C832 411.123 826.269 416.853 819.2 416.853C812.131 416.853 806.4 411.123 806.4 404.053C806.4 396.984 812.131 391.253 819.2 391.253C826.269 391.253 832 396.984 832 404.053Z"/>
+<path id="stroke203_617_2" d="M1011.2 404.053C1011.2 411.123 1005.47 416.853 998.4 416.853C991.331 416.853 985.6 411.123 985.6 404.053C985.6 396.984 991.331 391.253 998.4 391.253C1005.47 391.253 1011.2 396.984 1011.2 404.053Z"/>
+<path id="stroke205_617_2" d="M1036.8 404.053C1036.8 411.123 1031.07 416.853 1024 416.853C1016.93 416.853 1011.2 411.123 1011.2 404.053C1011.2 396.984 1016.93 391.253 1024 391.253C1031.07 391.253 1036.8 396.984 1036.8 404.053Z"/>
+<path id="stroke207_617_2" d="M832 404.053C832 411.123 826.269 416.853 819.2 416.853C812.131 416.853 806.4 411.123 806.4 404.053C806.4 396.984 812.131 391.253 819.2 391.253C826.269 391.253 832 396.984 832 404.053Z"/>
+<path id="stroke209_617_2" d="M1062.4 404.053C1062.4 411.123 1056.67 416.853 1049.6 416.853C1042.53 416.853 1036.8 411.123 1036.8 404.053C1036.8 396.984 1042.53 391.253 1049.6 391.253C1056.67 391.253 1062.4 396.984 1062.4 404.053Z"/>
+<path id="stroke211_617_2" d="M857.6 404.053C857.6 411.123 851.869 416.853 844.8 416.853C837.731 416.853 832 411.123 832 404.053C832 396.984 837.731 391.253 844.8 391.253C851.869 391.253 857.6 396.984 857.6 404.053Z"/>
+<path id="stroke213_617_2" d="M1088 404.053C1088 411.123 1082.27 416.853 1075.2 416.853C1068.13 416.853 1062.4 411.123 1062.4 404.053C1062.4 396.984 1068.13 391.253 1075.2 391.253C1082.27 391.253 1088 396.984 1088 404.053Z"/>
+<path id="stroke215_617_2" d="M883.2 404.053C883.2 411.123 877.469 416.853 870.4 416.853C863.331 416.853 857.6 411.123 857.6 404.053C857.6 396.984 863.331 391.253 870.4 391.253C877.469 391.253 883.2 396.984 883.2 404.053Z"/>
+<path id="stroke217_617_2" d="M1113.6 404.053C1113.6 411.123 1107.87 416.853 1100.8 416.853C1093.73 416.853 1088 411.123 1088 404.053C1088 396.984 1093.73 391.253 1100.8 391.253C1107.87 391.253 1113.6 396.984 1113.6 404.053Z"/>
+<path id="stroke219_617_2" d="M908.8 404.053C908.8 411.123 903.069 416.853 896 416.853C888.931 416.853 883.2 411.123 883.2 404.053C883.2 396.984 888.931 391.253 896 391.253C903.069 391.253 908.8 396.984 908.8 404.053Z"/>
+<path id="stroke221_617_2" d="M1139.2 404.053C1139.2 411.123 1133.47 416.853 1126.4 416.853C1119.33 416.853 1113.6 411.123 1113.6 404.053C1113.6 396.984 1119.33 391.253 1126.4 391.253C1133.47 391.253 1139.2 396.984 1139.2 404.053Z"/>
+<path id="stroke223_617_2" d="M934.4 404.053C934.4 411.123 928.669 416.853 921.6 416.853C914.531 416.853 908.8 411.123 908.8 404.053C908.8 396.984 914.531 391.253 921.6 391.253C928.669 391.253 934.4 396.984 934.4 404.053Z"/>
+<path id="stroke225_617_2" d="M1164.8 404.053C1164.8 411.123 1159.07 416.853 1152 416.853C1144.93 416.853 1139.2 411.123 1139.2 404.053C1139.2 396.984 1144.93 391.253 1152 391.253C1159.07 391.253 1164.8 396.984 1164.8 404.053Z"/>
+<path id="stroke227_617_2" d="M960 404.053C960 411.123 954.269 416.853 947.2 416.853C940.131 416.853 934.4 411.123 934.4 404.053C934.4 396.984 940.131 391.253 947.2 391.253C954.269 391.253 960 396.984 960 404.053Z"/>
+<path id="stroke230_617_2" d="M985.6 404.053C985.6 411.123 979.869 416.853 972.8 416.853C965.731 416.853 960 411.123 960 404.053C960 396.984 965.731 391.253 972.8 391.253C979.869 391.253 985.6 396.984 985.6 404.053Z"/>
+</defs>
+</svg>

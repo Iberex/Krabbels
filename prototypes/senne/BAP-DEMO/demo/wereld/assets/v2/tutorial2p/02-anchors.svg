@@ -1,0 +1,27 @@
+<svg width="7680" height="1080" viewBox="0 0 4096 576.000" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="tutorial2p/02-anchors">
+<g id="ankers" filter="url(#filter0_g_617_2)">
+<circle id="Ellipse 102" cx="1488" cy="520" r="10.6667" fill="#333333"/>
+<circle id="Ellipse 104" cx="2880" cy="520" r="10.6667" fill="#333333"/>
+<circle id="Ellipse 106" cx="3344" cy="520" r="10.6667" fill="#333333"/>
+<circle id="Ellipse 108" cx="3754.67" cy="392" r="10.6667" fill="#333333"/>
+<circle id="Ellipse 103" cx="1328" cy="520" r="10.6667" fill="#333333"/>
+<circle id="Ellipse 105" cx="2720" cy="520" r="10.6667" fill="#333333"/>
+<circle id="Ellipse 107" cx="3184" cy="520" r="10.6667" fill="#333333"/>
+<circle id="Ellipse 109" cx="3690.67" cy="520" r="10.6667" fill="#333333"/>
+<circle id="Ellipse 103_2" cx="1813.33" cy="520" r="10.6667" fill="#333333"/>
+<circle id="Ellipse 103_3" cx="2320" cy="520" r="10.6667" fill="#333333"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_g_617_2" x="1315.2" y="379.2" width="2452.27" height="153.6" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.0938 0.0938" numOctaves="3" seed="9246" />
+<feDisplacementMap in="shape" scale="4.267" xChannelSelector="R" yChannelSelector="G" result="displacedImage" />
+<feMerge result="effect1_texture_617_2">
+<feMergeNode in="displacedImage"/>
+</feMerge>
+</filter>
+</defs>
+</svg>

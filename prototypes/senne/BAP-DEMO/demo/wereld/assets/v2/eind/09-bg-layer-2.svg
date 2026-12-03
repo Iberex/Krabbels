@@ -1,0 +1,47 @@
+<svg width="2304" height="1080" viewBox="0 0 2304 1080.000" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="9. Bg layer 2" clip-path="url(#clip0_575_1528)">
+<g id="9. Bg layer 2 &#194;&#183; rand links">
+<g id="heuvels achter" filter="url(#filter0_dd_575_1528)">
+<path id="heuvel (samengevoegd &#195;&#151;5)" d="M-1303.5 343C-1354.27 343 -1399.13 368.31 -1426.15 407H-1825.5C-1869.87 407 -1909.72 426.328 -1937.1 457.022C-1957.35 446.775 -1980.25 441 -2004.5 441H-2481.5C-2564.07 441 -2631 507.933 -2631 590.5V744.5C-2631 827.067 -2564.07 894 -2481.5 894H-2004.5C-1960.13 894 -1920.28 874.671 -1892.9 843.977C-1872.65 854.224 -1849.75 860 -1825.5 860H-1348.5C-1297.73 860 -1252.87 834.69 -1225.85 796H-940.985C-932.32 870.321 -869.147 928 -792.5 928H-629.432C-604.958 977.196 -554.177 1011 -495.5 1011H-18.5C64.0666 1011 131 944.067 131 861.5V707.5C131 624.933 64.0666 558 -18.5 558H-181.568C-206.042 508.804 -256.823 475 -315.5 475H-678.015C-686.68 400.679 -749.854 343 -826.5 343H-1303.5Z" fill="#78BFA3"/>
+</g>
+</g>
+<g id="9. Bg layer 2_2">
+<g id="heuvels achter_2" filter="url(#filter1_dd_575_1528)">
+<path id="heuvel (samengevoegd &#195;&#151;5)_2" d="M1458.5 343C1407.73 343 1362.87 368.31 1335.85 407H936.5C892.133 407 852.281 426.328 824.901 457.022C804.649 446.775 781.749 441 757.5 441H280.5C197.933 441 131 507.933 131 590.5V744.5C131 827.067 197.933 894 280.5 894H757.5C801.868 894 841.72 874.671 869.1 843.977C889.352 854.224 912.251 860 936.5 860H1413.5C1464.27 860 1509.13 834.69 1536.15 796H1821.01C1829.68 870.321 1892.85 928 1969.5 928H2132.57C2157.04 977.196 2207.82 1011 2266.5 1011H2743.5C2826.07 1011 2893 944.067 2893 861.5V707.5C2893 624.933 2826.07 558 2743.5 558H2580.43C2555.96 508.804 2505.18 475 2446.5 475H2083.99C2075.32 400.679 2012.15 343 1935.5 343H1458.5Z" fill="#78BFA3"/>
+</g>
+</g>
+</g>
+<defs>
+<filter id="filter0_dd_575_1528" x="-2651" y="331" width="2802" height="708" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="8.000"/>
+<feGaussianBlur stdDeviation="10.000"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.28 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_575_1528"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="3.000"/>
+<feGaussianBlur stdDeviation="3.000"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.22 0"/>
+<feBlend mode="normal" in2="effect1_dropShadow_575_1528" result="effect2_dropShadow_575_1528"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_575_1528" result="shape"/>
+</filter>
+<filter id="filter1_dd_575_1528" x="111" y="331" width="2802" height="708" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="8.000"/>
+<feGaussianBlur stdDeviation="10.000"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.28 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_575_1528"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="3.000"/>
+<feGaussianBlur stdDeviation="3.000"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.22 0"/>
+<feBlend mode="normal" in2="effect1_dropShadow_575_1528" result="effect2_dropShadow_575_1528"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_575_1528" result="shape"/>
+</filter>
+<clipPath id="clip0_575_1528">
+<rect width="2304" height="1080" fill="white"/>
+</clipPath>
+</defs>
+</svg>
