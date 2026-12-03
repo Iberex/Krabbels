@@ -350,15 +350,11 @@ export class GameScene extends Phaser.Scene {
   }
 
   silhouetGrond() {
-    const onderweg = this.obstakels.find(
-      (o) =>
-        o.klaar &&
-        o.naar !== undefined &&
-        this.block.x > o.links - 60 &&
-        this.block.x < o.rechts,
+    const x = this.block.x - (this.level - 1) * SIZE.width;
+    const grond = LEVELS[this.level - 1].ground.find(
+      (g) => x >= g.x && x < g.x + g.w,
     );
-    if (onderweg) return onderweg.naar;
-    return this.block.body.blocked.down ? this.block.y : null;
+    return grond ? grond.top : null;
   }
 
   ladderOnderBlock() {
