@@ -21,6 +21,14 @@ GEWRICHTEN = {
     "schouder_rechts": pykinect.K4ABT_JOINT_SHOULDER_RIGHT,
     "pols_links": pykinect.K4ABT_JOINT_WRIST_LEFT,
     "pols_rechts": pykinect.K4ABT_JOINT_WRIST_RIGHT,
+    "elleboog_links": pykinect.K4ABT_JOINT_ELBOW_LEFT,
+    "elleboog_rechts": pykinect.K4ABT_JOINT_ELBOW_RIGHT,
+    "heup_links": pykinect.K4ABT_JOINT_HIP_LEFT,
+    "heup_rechts": pykinect.K4ABT_JOINT_HIP_RIGHT,
+    "knie_links": pykinect.K4ABT_JOINT_KNEE_LEFT,
+    "knie_rechts": pykinect.K4ABT_JOINT_KNEE_RIGHT,
+    "enkel_links": pykinect.K4ABT_JOINT_ANKLE_LEFT,
+    "enkel_rechts": pykinect.K4ABT_JOINT_ANKLE_RIGHT,
 }
 
 

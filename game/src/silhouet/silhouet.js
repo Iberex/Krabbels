@@ -1,7 +1,8 @@
 import { SIZE, RESOLUTION, SILHOUET_SCHAAL } from "../config.js";
 import { femto, schermX } from "../femto.js";
+import { gebaren } from "../gebaren.js";
 import { figuurKlaar, tekenFiguur } from "./figuur.js";
-import { STAND } from "./pose.js";
+import { STAND, uitLichaam, metHoogte } from "./pose.js";
 
 const BREED = 900;
 const HOOG = 1000;
@@ -15,7 +16,7 @@ export class Silhouet {
   constructor(scene) {
     this.scene = scene;
     this.px = SILHOUET_SCHAAL * RESOLUTION;
-    this.getekend = false;
+    this.getekend = null;
     this.voetY = null;
     this.doelY = null;
     this.vaart = 0;
@@ -40,7 +41,6 @@ export class Silhouet {
     ctx.clearRect(0, 0, this.doek.width, this.doek.height);
     tekenFiguur(ctx, pose, (BREED / 2) * this.px, VOET * this.px, this.px);
     this.doek.refresh();
-    this.getekend = true;
   }
 
   volgHoogte(grond) {
@@ -61,7 +61,11 @@ export class Silhouet {
     const zichtbaar = speler !== null && figuurKlaar();
     this.beeld.setVisible(zichtbaar);
     if (!zichtbaar) return;
-    if (!this.getekend) this.teken(STAND);
+    if (speler !== this.getekend) {
+      const houding = uitLichaam(speler.gewrichten) ?? STAND;
+      this.teken(metHoogte(houding, gebaren.hoogte, gebaren.ladder));
+      this.getekend = speler;
+    }
 
     const camera = this.scene.cameras.main;
     const links = camera.scrollX + camera.width / 2 - SIZE.width / 2;
