@@ -45,6 +45,19 @@ scene.add(wereld);
 
 const lader = new GLTFLoader();
 
+function verwijderStrook(geometry) {
+  geometry.computeBoundingBox();
+  const grens = geometry.boundingBox.min.y + 0.8;
+  const plek = geometry.attributes.position;
+  const index = Array.from(geometry.index.array);
+  const over = [];
+  for (let i = 0; i < index.length; i += 3) {
+    const hoeken = index.slice(i, i + 3);
+    if (hoeken.some((hoek) => plek.getY(hoek) > grens)) over.push(...hoeken);
+  }
+  geometry.setIndex(over);
+}
+
 async function laad(naam) {
   const gltf = await lader.loadAsync(`/prerender/models/${naam}_level1.glb`);
   const model = gltf.scene;
@@ -53,6 +66,10 @@ async function laad(naam) {
     if (!deel.isMesh) return;
     deel.castShadow = naam !== "decor";
     deel.receiveShadow = naam !== "decor";
+    if (deel.material.name === "krabbels_aarde_onder") deel.visible = false;
+    if (deel.material.name === "krabbels_aarde_band") {
+      verwijderStrook(deel.geometry);
+    }
   });
   wereld.add(model);
   return model;
