@@ -46,3 +46,18 @@ export function laadAchtergrond(scene) {
     }
   });
 }
+
+export function toonAchtergrond(scene) {
+  return ACHTERGROND.map((laag) => {
+    const container = scene.add
+      .container(-laag.extra * SCHAAL, 0)
+      .setScale(SCHAAL)
+      .setDepth(-10 - laag.stap);
+    for (let i = 0; i < aantalTegels(laag); i++) {
+      container.add(
+        scene.add.image(i * TEGEL, 0, sleutel(laag, i)).setOrigin(0),
+      );
+    }
+    return { laag, container };
+  });
+}

@@ -5,7 +5,7 @@ import { EndScene } from "./scenes/EndScene.js";
 import { maakSpel } from "./scherm.js";
 const config = {
   type: Phaser.AUTO,
-  backgroundColor: "#f4efe6",
+  backgroundColor: "#c1e3eb",
   physics: {
     default: "arcade",
     arcade: { gravity: { y: 900 } },

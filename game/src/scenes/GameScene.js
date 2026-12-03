@@ -18,6 +18,7 @@ import { femto, kalibreer, schermX } from "../femto.js";
 import { gebaren, GEBAAR } from "../gebaren.js";
 import { stuur } from "../ipad.js";
 import { volgScherm } from "../scherm.js";
+import { laadAchtergrond, toonAchtergrond } from "../achtergrond.js";
 
 const LOOP_SNELHEID = 200;
 const SPRONG_SPOOR = 100;
@@ -57,7 +58,7 @@ export class GameScene extends Phaser.Scene {
   preload() {
     this.load.svg("potloden", "potloden.svg", { scale: 2 });
     this.load.svg("bukpotlood", "bukpotlood.svg", { scale: 2 });
-    this.load.image("lucht", "lucht.png");
+    laadAchtergrond(this);
   }
 
   create() {
@@ -87,7 +88,7 @@ export class GameScene extends Phaser.Scene {
     this.bukTot = -Infinity;
     this.gate = null;
 
-    this.buildLucht();
+    this.achtergrond = toonAchtergrond(this);
     LEVELS.forEach((level, i) => this.buildLevel(level, i));
     this.obstakels.sort((a, b) => a.stop - b.stop);
 
@@ -239,20 +240,6 @@ export class GameScene extends Phaser.Scene {
       this.tekenKrabbel(krabbel, this.spoor[k], loopt);
     });
     this.spoor.length = Math.min(this.spoor.length, k + 2);
-  }
-
-  buildLucht() {
-    const { width, height } = SIZE;
-    for (let kolom = -1; kolom <= LEVELS.length; kolom++) {
-      for (let rij = -2; rij <= 2; rij++) {
-        this.add
-          .image(kolom * width, rij * height, "lucht")
-          .setOrigin(0)
-          .setDisplaySize(width, height)
-          .setFlip(kolom < 0 || kolom === LEVELS.length, rij % 2 !== 0)
-          .setDepth(-10);
-      }
-    }
   }
 
   buildLevel(level, i) {
