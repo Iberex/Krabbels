@@ -8,7 +8,6 @@ import {
   CAMERA_RIGHT,
   CAMERA_UP,
   GROUND_DEPTH,
-  OBSTACLE_DEPTH,
   SILHOUET_SCHAAL,
   KRABBEL_MAAT,
   VOLG_AFSTAND,
@@ -18,6 +17,7 @@ import { femto, kalibreer, schermX } from "../femto.js";
 import { gebaren, GEBAAR } from "../gebaren.js";
 import { stuur } from "../ipad.js";
 import { volgScherm } from "../scherm.js";
+import { laadPlatformen, toonPlatformen } from "../platformen.js";
 
 const LOOP_SNELHEID = 200;
 const SPRONG_SPOOR = 100;
@@ -29,13 +29,6 @@ const VASTHOUDEN = 200;
 const BIJ_AFSTAND = 150;
 const HOEK_MARGE = 25;
 const SPRONG_GELDIG = 900;
-const STREPEN = [
-  { x: 20, y: 50, w: 25 },
-  { x: 95, y: 42, w: 14 },
-  { x: 115, y: 75, w: 22 },
-  { x: 60, y: 100, w: 12 },
-];
-
 function project(x, y, z, vanish) {
   const scale = CAMERA_DISTANCE / (CAMERA_DISTANCE - z);
   return {
@@ -55,6 +48,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   preload() {
+    laadPlatformen(this);
     this.load.svg("potloden", "potloden.svg", { scale: 2 });
     this.load.svg("bukpotlood", "bukpotlood.svg", { scale: 2 });
     this.load.image("lucht", "lucht.png");
@@ -75,10 +69,6 @@ export class GameScene extends Phaser.Scene {
     this.block.setVisible(this.krabbels.length === 0);
     this.spoor = [];
 
-    this.grounds = [];
-    this.groundGraphics = this.add.graphics().setDepth(-2);
-    this.obstacles = [];
-    this.obstacleGraphics = this.add.graphics().setDepth(-1);
     this.pencils = [];
     this.solid = this.physics.add.staticGroup();
     this.physics.add.collider(this.block, this.solid);
@@ -88,6 +78,7 @@ export class GameScene extends Phaser.Scene {
     this.gate = null;
 
     this.buildLucht();
+    toonPlatformen(this);
     LEVELS.forEach((level, i) => this.buildLevel(level, i));
     this.obstakels.sort((a, b) => a.stop - b.stop);
 
@@ -261,7 +252,6 @@ export class GameScene extends Phaser.Scene {
 
     level.ground.forEach((ground, j) => {
       this.addSolid(x + ground.x, ground.top, ground.w, height - ground.top);
-      this.grounds.push(this.groundBox(x + ground.x, ground.top, ground.w));
 
       const volgende = level.ground[j + 1];
       if (volgende && volgende.x > ground.x + ground.w) {
@@ -356,168 +346,6 @@ export class GameScene extends Phaser.Scene {
     rect.setVisible(false);
     this.solid.add(rect);
   }
-  groundBox(left, top, w) {
-    const { width, height } = SIZE;
-    const right = left + w;
-    const worldRight = LEVELS.length * width;
-    return {
-      left: left === 0 ? left - width : left,
-      right: right === worldRight ? right + width : right,
-      top,
-      bottom: height * 3,
-    };
-  }
-
-  drawWorld() {
-    const camera = this.cameras.main;
-    const vanish = {
-      x: camera.scrollX + camera.width / 2 + CAMERA_RIGHT,
-      y: SIZE.height / 2 - CAMERA_UP,
-    };
-    this.drawBoxes(this.groundGraphics, this.grounds, GROUND_DEPTH, vanish);
-    this.drawBoxes(
-      this.obstacleGraphics,
-      this.obstacles,
-      OBSTACLE_DEPTH,
-      vanish,
-    );
-    this.pencils.forEach(({ image, x, top }) => {
-      const point = project(x, top, GROUND_DEPTH, vanish);
-      image.setPosition(point.x, point.y);
-    });
-  }
-
-  drawBoxes(graphics, boxes, depth, vanish) {
-    graphics.clear();
-    boxes.forEach((box) => this.drawSide(graphics, box, depth, vanish));
-    boxes.forEach((box) => this.drawTop(graphics, box, depth, vanish));
-    boxes.forEach((box) => this.drawFront(graphics, box, depth, vanish));
-  }
-
-  drawTop(graphics, box, depth, vanish) {
-    if (box.top < vanish.y) return;
-
-    graphics.fillStyle(0x86cc4e);
-    graphics.fillPoints(
-      [
-        project(box.left, box.top, depth, vanish),
-        project(box.left, box.top, -depth, vanish),
-        project(box.right, box.top, -depth, vanish),
-        project(box.right, box.top, depth, vanish),
-      ],
-      true,
-    );
-  }
-  drawSide(graphics, box, depth, vanish) {
-    let x = null;
-    if (box.right < vanish.x) x = box.right;
-    if (box.left > vanish.x) x = box.left;
-    if (x === null) return;
-
-    graphics.fillStyle(0x8f5f43);
-    graphics.fillPoints(
-      [
-        project(x, box.top, depth, vanish),
-        project(x, box.top, -depth, vanish),
-        project(x, box.bottom, -depth, vanish),
-        project(x, box.bottom, depth, vanish),
-      ],
-      true,
-    );
-    const aantal = Math.max(1, Math.round((2 * depth) / 25));
-    const stap = (2 * depth) / aantal;
-    const straal = stap / 2;
-    const boog = (i, y) => {
-      const midden = depth - straal - i * stap;
-      const punten = [];
-      for (let k = 0; k <= 12; k++) {
-        const hoek = (Math.PI * k) / 12;
-        punten.push(
-          project(
-            x,
-            y + Math.sin(hoek) * straal,
-            midden + Math.cos(hoek) * straal,
-            vanish,
-          ),
-        );
-      }
-      graphics.fillPoints(punten, true);
-    };
-
-    graphics.fillStyle(0x5c3d2c);
-    for (let i = 0; i < aantal; i++) boog(i, box.top + 29);
-
-    graphics.fillStyle(0x6fae3e);
-    graphics.fillPoints(
-      [
-        project(x, box.top, depth, vanish),
-        project(x, box.top, -depth, vanish),
-        project(x, box.top + 25, -depth, vanish),
-        project(x, box.top + 25, depth, vanish),
-      ],
-      true,
-    );
-    for (let i = 0; i < aantal; i++) boog(i, box.top + 25);
-
-    graphics.fillStyle(0x94cc5c);
-    graphics.fillPoints(
-      [
-        project(x, box.top, depth, vanish),
-        project(x, box.top, -depth, vanish),
-        project(x, box.top + 3, -depth, vanish),
-        project(x, box.top + 3, depth, vanish),
-      ],
-      true,
-    );
-  }
-
-  drawFront(graphics, box, depth, vanish) {
-    const scale = CAMERA_DISTANCE / (CAMERA_DISTANCE - depth);
-    const u = (n) => n * scale;
-    const a = project(box.left, box.top, depth, vanish);
-    const b = project(box.right, box.bottom, depth, vanish);
-    const w = b.x - a.x;
-    const h = b.y - a.y;
-
-    graphics.fillStyle(0xa9714f);
-    graphics.fillRect(a.x, a.y, w, h);
-    graphics.fillStyle(0x8f5f43);
-    graphics.fillRect(a.x, a.y + u(140), w, u(32));
-    graphics.fillStyle(0x82573d);
-    graphics.fillRect(a.x, a.y + u(172), w, h - u(172));
-
-    graphics.fillStyle(0x8f5f43);
-    const start = Math.floor(box.left / 160) * 160;
-    for (let x0 = start; x0 < box.right; x0 += 160) {
-      STREPEN.forEach((streep) => {
-        const left = Math.max(x0 + streep.x, box.left + 8);
-        const right = Math.min(x0 + streep.x + streep.w, box.right - 8);
-        if (right - left < 4) return;
-        const p = project(left, box.top + streep.y, depth, vanish);
-        graphics.fillRoundedRect(p.x, p.y, u(right - left), u(3), u(1.5));
-      });
-    }
-
-    const aantal = Math.max(1, Math.round((box.right - box.left) / 25));
-    const stap = (box.right - box.left) / aantal;
-    const straal = stap / 2;
-    const bogen = [];
-    for (let i = 0; i < aantal; i++) {
-      bogen.push(project(box.left + straal + i * stap, 0, depth, vanish).x);
-    }
-
-    graphics.fillStyle(0x6b4833);
-    graphics.fillRect(a.x, a.y + u(4), w, u(22));
-    bogen.forEach((x) => graphics.fillCircle(x, a.y + u(29), u(straal)));
-
-    graphics.fillStyle(0x86cc4e);
-    graphics.fillRect(a.x, a.y, w, u(25));
-    bogen.forEach((x) => graphics.fillCircle(x, a.y + u(25), u(straal)));
-
-    graphics.fillStyle(0xa7de63);
-    graphics.fillRect(a.x, a.y, w, u(3));
-  }
-
   toonStatus(obstakel) {
     let tekst = femto.verbonden
       ? `Femto: verbonden${femto.speler ? "" : ", niemand in beeld"}`
@@ -689,7 +517,6 @@ export class GameScene extends Phaser.Scene {
   }
 
   update() {
-    this.drawWorld();
     this.tekenSilhouet();
     const obstakel = this.volgendObstakel();
     const wacht = obstakel !== undefined && this.block.x >= obstakel.stop;
