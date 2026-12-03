@@ -114,6 +114,8 @@ function renderTile(i) {
 const [grond, gras, water, ravijn, decor] = await Promise.all(
   MODELLEN.map(laad),
 );
+water.getObjectByName("water_L1_01").visible = false;
+verleng(ravijn, "ravijn_L1_02", -6480);
 maakBodems(ravijn);
 [-540, -1080].forEach((dx) => {
   verleng(grond, "grond_L1_01", dx);
