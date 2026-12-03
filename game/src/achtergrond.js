@@ -208,7 +208,9 @@ export function toonAchtergrond(scene) {
       .setDepth(-parseInt(laag.bestand, 10));
     for (let i = 0; i < aantalTegels(laag); i++) {
       container.add(
-        scene.add.image(i * TEGEL, 0, sleutel(laag, i)).setOrigin(0),
+        scene.add
+          .image(i * TEGEL, 0, sleutel(laag, i), "__BASE")
+          .setOrigin(0),
       );
     }
     if (DOORTREKKEN.includes(laag.bestand)) {
