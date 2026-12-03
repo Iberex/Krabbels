@@ -31,7 +31,12 @@ const TEGEL = 1920;
 const RAND = { breedte: 300, aantal: 6 };
 const DOORTREKKEN = ["05-grond.svg", "04-gras.svg"];
 const LIJNLAAG = lagen.find((laag) => laag.bestand === "03-tekenlijnen.svg");
-const LIJNRUIMTE = 40;
+const LIJNRUIMTE = 70;
+const STUKKEN = 6;
+const STUK_DUUR = 120;
+const PAUZE = 30;
+const FADE = { stroken: 24, duur: 280, stap: 28 };
+const BOOG_BOVENOP = 12;
 const LIJNEN = geometrie.levels.tekenlijnen.map(lijnVak);
 const LAGEN = lagen.filter((laag) => laag.bestand in SVG);
 
@@ -93,19 +98,79 @@ export function laadAchtergrond(scene) {
   });
 }
 
-export function toonLijn(scene, links, rechts) {
-  const i = LIJNEN.findIndex((vak) => {
+function vindLijn(links, rechts) {
+  return LIJNEN.findIndex((vak) => {
     const midden = (vak.x + vak.breedte / 2) * SCHAAL;
     return midden > links && midden < rechts;
   });
-  if (i === -1) return;
-  const lijn = scene.add
-    .image(LIJNEN[i].x * SCHAAL, LIJNEN[i].y * SCHAAL, `lijn_${i}`)
-    .setOrigin(0)
-    .setScale(SCHAAL)
-    .setDepth(-parseInt(LIJNLAAG.bestand, 10))
-    .setAlpha(0);
-  scene.tweens.add({ targets: lijn, alpha: 1, duration: 300 });
+}
+
+export function boogHoogte(links, rechts) {
+  const boog = geometrie.levels.tekenlijnen[vindLijn(links, rechts)]?.boog;
+  return boog ? (boog + BOOG_BOVENOP) * SCHAAL : 0;
+}
+
+function stukkenHalen(vak) {
+  return Array.from({ length: STUKKEN }, (_, i) => ({
+    uitsnede: [
+      (i * vak.breedte) / STUKKEN,
+      0,
+      vak.breedte / STUKKEN,
+      vak.hoogte,
+    ],
+    wacht: i * (STUK_DUUR + PAUZE),
+    duur: STUK_DUUR,
+    teken: (beeld, [x, y, breedte, hoogte], deel) =>
+      beeld.setCrop(x, y, breedte * deel, hoogte),
+  }));
+}
+
+function fadeHalen(vak) {
+  return Array.from({ length: FADE.stroken }, (_, i) => ({
+    uitsnede: [
+      0,
+      vak.hoogte - ((i + 1) * vak.hoogte) / FADE.stroken,
+      vak.breedte,
+      vak.hoogte / FADE.stroken,
+    ],
+    wacht: i * FADE.stap,
+    duur: FADE.duur,
+    teken: (beeld, uitsnede, deel) => beeld.setCrop(...uitsnede).setAlpha(deel),
+  }));
+}
+
+export function toonLijn(scene, links, rechts, klaar) {
+  const i = vindLijn(links, rechts);
+  if (i === -1) return klaar();
+  const vak = LIJNEN[i];
+  const lijn = geometrie.levels.tekenlijnen[i];
+  const maakBeeld = () =>
+    scene.add
+      .image(vak.x * SCHAAL, vak.y * SCHAAL, `lijn_${i}`)
+      .setOrigin(0)
+      .setScale(SCHAAL)
+      .setDepth(-parseInt(LIJNLAAG.bestand, 10));
+  const halen = lijn.soort === "ladder" ? fadeHalen(vak) : stukkenHalen(vak);
+  const beelden = [];
+  halen.forEach((haal, nummer) => {
+    const beeld = maakBeeld().setVisible(false);
+    beelden.push(beeld);
+    scene.tweens.add({
+      targets: { deel: 0 },
+      deel: 1,
+      delay: haal.wacht,
+      duration: haal.duur,
+      onUpdate: (tween, doel) => {
+        haal.teken(beeld.setVisible(doel.deel > 0), haal.uitsnede, doel.deel);
+      },
+      onComplete: () => {
+        if (nummer < halen.length - 1) return;
+        maakBeeld();
+        beelden.forEach((stuk) => stuk.destroy());
+        klaar();
+      },
+    });
+  });
 }
 
 function verlengRanden(scene, laag, container) {

@@ -17,6 +17,7 @@ import {
   laadAchtergrond,
   toonAchtergrond,
   toonLijn,
+  boogHoogte,
 } from "../achtergrond.js";
 
 const LOOP_SNELHEID = 200;
@@ -65,6 +66,7 @@ export class GameScene extends Phaser.Scene {
 
     this.solid = this.physics.add.staticGroup();
     this.physics.add.collider(this.block, this.solid);
+    this.physics.world.on("worldstep", this.volgBoog, this);
     this.obstakels = [];
     this.bukTot = -Infinity;
     this.gate = null;
@@ -374,7 +376,10 @@ export class GameScene extends Phaser.Scene {
 
     obstakel.klaar = true;
     if (obstakel.soort === "gat" || obstakel.soort === "ladder") {
-      toonLijn(this, obstakel.links, obstakel.rechts);
+      obstakel.tekent = true;
+      toonLijn(this, obstakel.links, obstakel.rechts, () => {
+        obstakel.tekent = false;
+      });
     }
     if (obstakel.soort === "gat") this.maakBrug(obstakel);
     if (obstakel.soort === "muur") {
@@ -406,7 +411,24 @@ export class GameScene extends Phaser.Scene {
     );
   }
 
+  volgBoog() {
+    const { body } = this.block;
+    const midden = body.position.x + body.width / 2;
+    const brug = this.obstakels.find(
+      (o) => o.boog && midden > o.links && midden < o.rechts,
+    );
+    if (!brug) return;
+    const deel = (midden - brug.links) / (brug.rechts - brug.links);
+    const vlak = Phaser.Math.Linear(brug.van, brug.naar, deel);
+    body.position.y = vlak - brug.boog * 4 * deel * (1 - deel) - body.height;
+    body.velocity.y = 0;
+    body.blocked.down = true;
+  }
+
   maakBrug(gat) {
+    gat.boog = boogHoogte(gat.links, gat.rechts);
+    if (gat.boog) return;
+
     const stukken = Math.ceil((gat.rechts - gat.links) / 8);
     for (let i = 0; i < stukken; i++) {
       const x = gat.links + i * 8;
@@ -464,10 +486,12 @@ export class GameScene extends Phaser.Scene {
     const ladder = this.ladderOnderBlock();
     this.block.body.setAllowGravity(!ladder);
     if (ladder) {
-      this.block.body.setVelocityY(ladder.klaar ? -KLIM_SNELHEID : 0);
+      const klimt = ladder.klaar && !ladder.tekent;
+      this.block.body.setVelocityY(klimt ? -KLIM_SNELHEID : 0);
     }
 
-    const stilstaan = (wacht && !obstakel.klaar) || ladder?.klaar;
+    const tekenen = this.obstakels.some((o) => o.tekent);
+    const stilstaan = (wacht && !obstakel.klaar) || tekenen || ladder?.klaar;
     this.block.body.setVelocityX(stilstaan ? 0 : LOOP_SNELHEID);
     const roomToStand =
       this.physics.overlapRect(
