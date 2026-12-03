@@ -7,9 +7,10 @@ import { maakHud } from "./hud.js";
 import { maakKrabbelLokaal } from "./krabbel-lokaal.js";
 import { maakSpel } from "./spelregels.js";
 import { maakWachtscherm, maakLopers } from "./wachtscherm.js";
-import { maakVerhaal } from "./verhaal.js";
+import { maakVerhaal, OP_IPAD } from "./verhaal.js";
 import { maakAftellen } from "./aftellen.js";
 import { maakEindfeest } from "./eindfeest.js";
+import { maakLagenV2 } from "./lagen-v2.js";
 
 const $ = (id) => document.getElementById(id);
 const c2d = $("c2d"), ctx = c2d.getContext("2d");
@@ -44,7 +45,9 @@ const json = async (pad) => (await fetch(pad)).json();
 const reeks = (map, naam, n) => Promise.all(Array.from({ length: n }, (_, i) => loadImg(`${map}/${naam}_${i}.png`)));
 
 const reeks0 = (n) => Promise.all(Array.from({ length: n }, (_, i) => loadImg(`assets/achtergrond/scherm_${i}.jpg`)));
-const wereld = await json("wereld.json");
+// ?2p: de tweespelerversie (tutorial met de lange brug, levels met de brede kloof, twee hellingen en springen)
+const TWEE = new URLSearchParams(location.search).has("2p");
+const wereld = await json(TWEE ? "wereld2p.json" : "wereld.json");
 const W = wereld.breedte, RAND = wereld.rand, SCHERM = wereld.scherm;
 const gevraagd = Math.max(0, Math.min(wereld.levels.length, parseInt(new URLSearchParams(location.search).get("level")) || 0));
 
@@ -77,13 +80,16 @@ function tekenBukTutorial(g) {
 PLATEN.eind = await loadImg("assets/achtergrond/eind.jpg");           // 2D: het hele eindscherm als beeld
 PLATEN.eindAchter = await loadImg("assets/achtergrond/eind_achter.jpg"); // 3D: enkel de achtergrond ervan
 document.title = "Krabbels · de wereld";
+// de nieuwe levels (SVG-lagen achter het canvas, zie lagen-v2.js); zonder wereld.lagenV2 de oude beelden
+const LAGEN_V2 = wereld.lagenV2 ? await maakLagenV2({ stage: $("stage"), voor: c2d, map: wereld.lagenV2, vanaf: LEVELS_VANAF, schermen: AANTAL }) : null;
+const TUT_V2 = wereld.tutorialV2 ? await maakLagenV2({ stage: $("stage"), voor: c2d, map: wereld.tutorialV2, vanaf: 0, schermen: 4, tot: LEVELS_VANAF }) : null;
 
 // ---------------------------------------------------------------- waar je kan staan
 const maakVlakken = (w) => [
   ...w.vlakken.map((v) => ({ x0: v.x0, x1: v.x1, achterTot: v.achterTot, blok: true, y: () => v.y })),
   ...w.bruggen.map((b) => {
-    const p = lijnen.boog(b.x, b.y);
-    return { x0: b.x, x1: b.x + 300, y: (x) => {
+    const p = lijnen.boog(b.x, b.y, b.w, b.h);
+    return { x0: b.x, x1: b.x + (b.w || 300), y: (x) => {
       const i = Math.max(1, p.findIndex((q) => q[0] >= x)), [x0, y0] = p[i - 1], [x1, y1] = p[i];
       return y0 + (y1 - y0) * Math.max(0, Math.min(1, (x - x0) / ((x1 - x0) || 1)));
     } };
@@ -208,6 +214,8 @@ function toonDoek() {
   c2d.style.display = d3 ? "none" : "block";
   c3d.style.display = d3 ? "block" : "none";
   laag.style.display = d3 ? "block" : "none";
+  if (d3 && typeof LAGEN_V2 !== "undefined" && LAGEN_V2) LAGEN_V2.zet(0, 1, 0, false);
+  if (d3 && typeof TUT_V2 !== "undefined" && TUT_V2) TUT_V2.zet(0, 1, 0, false);
 }
 
 function respawn() {
@@ -330,6 +338,29 @@ function updateCamera(dt) {
 const LIJNEN = lijnen(wereld);
 const GIDSEN = LIJNEN.map((punten, i) => tekenGids(punten, 11 + i * 97, false));
 const KRIJT = LIJNEN.map((punten, i) => tekenKrijt(punten, 11 + i * 97));
+// nieuwe werelden: het sjabloon (papierstrook + stipjes uit Figma) is de SVG-laag 03a achter het canvas; het krijt
+// (03b, de borstel uit Figma) knippen we per lijn uit de SVG, zodat Puntje precies de Figma-lijn inkleurt
+const V2LIJN = new Set();
+async function krijtUitSvg(map, vanaf, welke) {
+  const info = (await (await fetch(`${map}/lagen.json`)).json()).find((l) => l.bestand === "03b-krijt.svg");
+  if (!info) return;
+  const s = info.vb[0] / info.breedte;
+  await Promise.all(LIJNEN.map(async (p, i) => {
+    const xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
+    if (!welke(Math.min(...xs))) return;
+    const x0 = Math.floor(Math.min(...xs)) - 40, y0 = Math.max(0, Math.floor(Math.min(...ys)) - 50);
+    const w = Math.ceil(Math.max(...xs)) + 40 - x0, h = Math.min(1080, Math.ceil(Math.max(...ys)) + 50) - y0;
+    const img = new Image(w, h);
+    img.src = `${map}/03b-krijt.svg#svgView(viewBox(${((x0 - vanaf) * s).toFixed(3)},${(y0 * s).toFixed(3)},${(w * s).toFixed(3)},${(h * s).toFixed(3)});preserveAspectRatio(none))`;
+    try { await img.decode(); } catch { return; }
+    const beeld = document.createElement("canvas"); beeld.width = w; beeld.height = h;
+    beeld.getContext("2d").drawImage(img, 0, 0, w, h);
+    KRIJT[i] = { x: x0, y: y0, beeld, v2: true };
+    V2LIJN.add(i);
+  }));
+}
+if (TUT_V2) await krijtUitSvg(wereld.tutorialV2, 0, (x) => x < LEVELS_VANAF);
+if (LAGEN_V2) await krijtUitSvg(wereld.lagenV2, LEVELS_VANAF, (x) => x >= LEVELS_VANAF);
 const ANKERS = wereld.ankers.map(([x, y]) => tekenAnker(...anker(wereld, x, y), x < RAND));
 
 // ---------------------------------------------------------------- gameplay van het Femto-spel
@@ -376,6 +407,8 @@ function tekenKrabbel(schaal) {
 }
 
 function draw2D() {
+  if (TUT_V2) TUT_V2.zet(S.cam.z === 1 ? Math.round(S.cam.x) : S.cam.x, S.cam.z, 540 - 540 / S.cam.z, !S.eind && S.mode === "2d", S.overview);
+  if (LAGEN_V2) LAGEN_V2.zet(S.cam.z === 1 ? Math.round(S.cam.x) : S.cam.x, S.cam.z, 540 - 540 / S.cam.z, !S.eind && S.mode === "2d", S.overview);
   if (S.eind) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(PLATEN.eind, 0, 0, 1920, 1080);
@@ -389,16 +422,17 @@ function draw2D() {
   const viewW = c2d.width / z, viewH = c2d.height / z;
   const inBeeld = (x, w) => x < cx + viewW && x + w > cx;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c2d.width, c2d.height);
+  if (LAGEN_V2 || TUT_V2) ctx.clearRect(0, 0, c2d.width, c2d.height); // levels en tutorial liggen erachter (HTML)
+  else { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c2d.width, c2d.height); }
   ctx.setTransform(z, 0, 0, z, -cx * z, -cy * z);
   // start en tutorial: grijs papier per scherm
-  PLATEN.achtergronden.forEach((img, i) => { if (inBeeld(i * SCHERM, SCHERM)) ctx.drawImage(img, i * SCHERM, 0, SCHERM + 1, 1080); });
-  BLOKKEN.forEach((b, i) => {
+  if (!TUT_V2) PLATEN.achtergronden.forEach((img, i) => { if (inBeeld(i * SCHERM, SCHERM)) ctx.drawImage(img, i * SCHERM, 0, SCHERM + 1, 1080); });
+  if (!TUT_V2) BLOKKEN.forEach((b, i) => {
     const x = S.overview ? b.x : blokX(b, cx), img = PLATEN.tut[i];
     if (inBeeld(x, img.width)) ctx.drawImage(img, x, b.y);
   });
   // levels: per scherm een lucht en drie lagen (zie wereld.js)
-  if (S.overview) {
+  if (LAGEN_V2) { /* levels: lagen-v2.js */ } else if (S.overview) {
     for (let k = 0; k < AANTAL; k++) for (const naam of ["lucht", ...LAGEN]) ctx.drawImage(PLATEN[naam][k], schermX(k), 0);
   } else if (cx + viewW > LEVELS_VANAF) {
     ctx.save(); ctx.beginPath(); ctx.rect(LEVELS_VANAF, cy, W, viewH); ctx.clip();
@@ -416,13 +450,13 @@ function draw2D() {
   // het silhouet van de speler, achter de voorgrond (zo staat het "in" de wereld)
   if (!S.overview) spel.tekenAchtergrond(ctx, cx + viewW / 2, 1.0);
   // voorgrond
-  blok.forEach((t, i) => { if (inBeeld(i * SCHERM, SCHERM)) ctx.drawImage(t, i * SCHERM, 0); });
+  if (!TUT_V2) blok.forEach((t, i) => { if (inBeeld(i * SCHERM, SCHERM)) ctx.drawImage(t, i * SCHERM, 0); });
   if (inBeeld(0, SCHERM)) ctx.drawImage(PLATEN.logo[wiggle()], PLATEN.logoPlek.x, PLATEN.logoPlek.y + verhaal.logoDy); // zelfde wiggle als de Krabbel
-  for (const soort of [achter, grond]) {
+  if (!LAGEN_V2) for (const soort of [achter, grond]) {
     soort.forEach((t, i) => { const x = wereld.start + i * level1.tegelBreedte; if (inBeeld(x, level1.tegelBreedte)) ctx.drawImage(B(t), x, 0); });
   }
-  if (inBeeld(BUK_TUTORIAL.x, 240)) tekenBukTutorial(ctx);
-  for (const s of GIDSEN) if (inBeeld(s.x, s.beeld.width)) ctx.drawImage(s.beeld, s.x, s.y);
+  if (!TUT_V2 && inBeeld(BUK_TUTORIAL.x, 240)) tekenBukTutorial(ctx); // nieuw: het blok zit in de SVG-laag
+  GIDSEN.forEach((s, i) => { if (!V2LIJN.has(i) && inBeeld(s.x, s.beeld.width)) ctx.drawImage(s.beeld, s.x, s.y); }); // V2: sjabloon zit in de SVG-laag
   spel.tekenLijnen(ctx, inBeeld);
   for (const s of ANKERS) if (inBeeld(s.x, s.beeld.width)) ctx.drawImage(s.beeld, s.x, s.y);
   if (spel.aan) spel.tekenObstakels(ctx, inBeeld);
@@ -503,7 +537,8 @@ function zetModus(m) {
 }
 // De iPad toont eerst hoe Puntje de Krabbel tot leven wekt en hoe ze samen wegvliegen (ipad/puntje-ipad.js,
 // samen ~3,7 s). Pas dan komen ze hier aan.
-const IPAD_ANIMATIE = 3.6;
+// Flow v2: daarna vertelt Puntje op de iPad eerst het verhaal (puntje-ipad.js, WEKKEN.vertrek = 13,8 s + 1,1 s wegvliegen)
+const IPAD_ANIMATIE = OP_IPAD ? 14.9 : 3.6;
 let aankomstOver = -1; // seconden tot het verhaal begint (-1 = niets onderweg)
 function komtEraan() {
   if (gevraagd || params.has("direct")) return;
@@ -538,7 +573,10 @@ const eindfeest = maakEindfeest({ lopers, getekend });
 let stilTijd = 0, verstX = 0; // spel verlaten? (geen vooruitgang): na STIL_MAX s terug naar het wachtscherm
 const STIL_MAX = 150;
 
-const naarLevel = (n) => { location.search = "?level=" + n + (S.mode === "3d" ? "&3d" : ""); };
+const naarLevel = (n) => { location.search = "?level=" + n + (S.mode === "3d" ? "&3d" : "") + (TWEE ? "&2p" : ""); };
+// 1 of 2 spelers: de pagina opnieuw laden met of zonder ?2p (de rest van de adresbalk blijft)
+$("b2p").textContent = TWEE ? "2 spelers" : "1 speler"; $("b2p").classList.toggle("aan", TWEE);
+$("b2p").onclick = () => { const q = new URLSearchParams(location.search); if (TWEE) q.delete("2p"); else q.set("2p", ""); location.search = q.toString().replace("2p=", "2p"); };
 
 $("b2d").onclick = () => setMode("2d");
 $("b3d").onclick = () => setMode("3d");
@@ -569,6 +607,20 @@ addEventListener("keydown", (e) => {
   if (/^Digit[0-9]$/.test(e.code) && +e.code.slice(5) <= wereld.levels.length) naarLevel(+e.code.slice(5));
 });
 addEventListener("keyup", (e) => { toetsen[e.code] = false; spel.toets(e.code, false); });
+// testmenu: elke knop doet hetzelfde als zijn toets (B / L / K: zolang je drukt)
+const toets = (code, neer) => dispatchEvent(new KeyboardEvent(neer ? "keydown" : "keyup", { code, key: code }));
+$("testknop").onclick = () => {
+  const p = $("testpaneel"); p.hidden = !p.hidden;
+  $("testknop").textContent = p.hidden ? "Test ▴" : "Test ▾"; $("testknop").setAttribute("aria-expanded", !p.hidden);
+};
+for (const b of document.querySelectorAll("#testpaneel [data-toets]")) {
+  const code = b.dataset.toets;
+  if ("houd" in b.dataset) {
+    let neer = false;
+    b.onpointerdown = (e) => { e.preventDefault(); neer = true; b.setPointerCapture(e.pointerId); b.classList.add("aan"); toets(code, true); };
+    b.onpointerup = b.onpointercancel = () => { if (!neer) return; neer = false; b.classList.remove("aan"); toets(code, false); };
+  } else b.onclick = () => { toets(code, true); toets(code, false); b.blur(); };
+}
 addEventListener("blur", () => { for (const k in toetsen) toetsen[k] = false; spel.toets("KeyB", false); spel.toets("KeyL", false); });
 
 // ---------------------------------------------------------------- hoofdlus

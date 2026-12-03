@@ -34,7 +34,16 @@ const T = {
   volg: [23.3, 25.0],          // wenken: kom mee
 };
 const TEKEN_FASE = { vlieg: 0.6, omtrek: 3.0, kleur: 0.6 }; // binnen T.teken; de rest is terugvliegen
-const SPRONGEN = [2.6, 8.3, 9.0, 9.7, 10.5, 23.9]; // de Krabbel springt (blij)
+let SPRONGEN = [2.6, 8.3, 9.0, 9.7, 10.5, 23.9]; // de Krabbel springt (blij)
+// Flow v2: de ballonnen (wereld, ik wil erheen) en het idee spelen nu op de iPad. Hier enkel: binnenkomen, zwaaien,
+// het silhouet tekenen, wijzen en wenken. ?verhaalscherm: het hele verhaal op het scherm (zoals op 29/11).
+export const OP_IPAD = !new URLSearchParams(location.search).has("verhaalscherm");
+if (OP_IPAD) {
+  const weg = T.teken[0] - (T.hallo[1] + 0.2); // zoveel s valt weg
+  T.wereld = [T.hallo[1] + 0.2, T.hallo[1] + 0.2]; T.wil = [...T.wereld]; T.idee = [...T.wereld];
+  for (const k of ["teken", "wijs", "volg"]) T[k] = T[k].map((v) => v - weg);
+  SPRONGEN = [2.6, T.volg[0] + 0.6];
+}
 
 // sleutelposes die niet in het lab staan
 const VLIEG = { ...BASE, lean: -18, aL: 30, aR: 30, eL: 40, eR: 40, mouth: 0.4, brow: 0.6, lookX: -0.8 };
@@ -123,7 +132,7 @@ export function maakVerhaal({ S, spel, getekend, lopers, ballonImg, eindImg, gro
       g.restore();
     } else if (t < T.hallo[0]) { naam = "binnenvliegen"; tt = 0.99 + (t - T.vlieg[1]); }
     else if (t < T.hallo[1]) { naam = "zwaaien"; tt = t - T.hallo[0]; flip = true; }
-    else if (t < T.wereld[0] + 2.6) { naam = "wijzen"; tt = Math.max(0, t - T.wereld[0]); flip = true; } // wijst naar zijn ballon (links boven hem)
+    else if (t < Math.min(T.wereld[0] + 2.6, T.wil[0])) { naam = "wijzen"; tt = Math.max(0, t - T.wereld[0]); flip = true; } // wijst naar zijn ballon (links boven hem)
     else if (t < T.wil[0]) { p = { ...pose("rust", t), lookX: 0.9, lookY: -0.6 }; flip = true; }
     else if (t < T.idee[0]) { naam = "knikken"; tt = t - T.wil[0]; flip = true; } // kijkt naar de Krabbel
     else if (t < T.idee[1]) { // idee! arm omhoog, grote ogen, een hupje
@@ -253,7 +262,7 @@ export function maakVerhaal({ S, spel, getekend, lopers, ballonImg, eindImg, gro
     // 3. de Krabbel: ik, in die wereld! (rechts boven de Krabbel)
     ballon(g, KX + 60, gy - 140, 1, GROOT, t - T.wil[0], T.wil[1] - T.wil[0], (g2, u) => eindWereld(g2, u, true));
     // 4. idee
-    if (t >= T.idee[0] && t < T.idee[1] + 0.2) lamp(g, PX + 4, gy - 290, t - T.idee[0]);
+    if (T.idee[1] > T.idee[0] && t >= T.idee[0] && t < T.idee[1] + 0.2) lamp(g, PX + 4, gy - 290, t - T.idee[0]);
     // 6. beweeg! het silhouet doet voor (brug, ladder, springen om de beurt); rechts, naast het silhouet
     ballon(g, PX + 30, gy - 135, 1, KLEIN, t - T.wijs[0] - 0.3, T.wijs[1] - T.wijs[0] - 0.3, (g2, u) => {
       const soorten = ["brug", "ladder", "springen"], soort = soorten[Math.floor(u / 2.2) % 3];

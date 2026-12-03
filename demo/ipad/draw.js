@@ -1042,17 +1042,19 @@
     const pose = { ink: DARK, x: cx, y: feetY, r: R, sprite, blink: anim.blink, phase: legT * 12, moving, wiggle: stickerWiggle };
     let vlieg = null; // tijdens het wegvliegen: waar de Krabbel is (voor Puntje)
 
-    if (mode === 'flying' && window.PuntjeIpad && now - flyStart < window.PuntjeIpad.WEKKEN.leven) {
+    if (mode === 'flying' && window.PuntjeIpad && now - flyStart < window.PuntjeIpad.WEKKEN.vertrek) {
       // Eerst wekt Puntje de Krabbel tot leven (puntje-ipad.js): ogen dicht en stil, tot Puntje hem aantikt;
       // dan gaan de ogen open en wiebelt hij blij. Daarna het wegvliegen hieronder.
       const e = now - flyStart, WK = window.PuntjeIpad.WEKKEN;
-      const levend = e > WK.tik, u = Math.max(0, (e - WK.tik) / (WK.leven - WK.tik));
-      const wiebel = levend ? Math.sin(u * Math.PI * 6) * 0.12 * (1 - u * 0.6) : 0;
-      const hup = levend ? Math.abs(Math.sin(u * Math.PI * 3)) * R * 0.25 : 0;
+      const levend = e > WK.tik, u = Math.min(1, Math.max(0, (e - WK.tik) / (WK.leven - WK.tik)));
+      const wiebel = levend && e < WK.leven ? Math.sin(u * Math.PI * 6) * 0.12 * (1 - u * 0.6) : 0;
+      // tijdens het verhaal: blij hupje als hij de wereld ziet (ballon 2), anders rustig
+      const blij = e > WK.b2[0] && e < WK.b2[1] ? Math.abs(Math.sin((e - WK.b2[0]) / 1000 * Math.PI * 2.2)) * R * 0.18 : 0;
+      const hup = levend && e < WK.leven ? Math.abs(Math.sin(u * Math.PI * 3)) * R * 0.25 : blij;
       Wobbel.draw(ctx, wobbel, Object.assign(pose, { y: feetY - hup, blink: levend ? anim.blink : 1, moving: levend ? 1 : 0, phase: e / 70, sx: 1 + wiebel, sy: 1 - wiebel }));
     } else if (mode === 'flying') {
       // The send moment: first squash down (0.3 s), then shoot up with a trail of little stars.
-      const elapsed = now - flyStart - (window.PuntjeIpad ? window.PuntjeIpad.WEKKEN.leven : 0);
+      const elapsed = now - flyStart - (window.PuntjeIpad ? window.PuntjeIpad.WEKKEN.vertrek : 0);
       vlieg = { y: feetY - Math.max(0, Math.min(1, (elapsed - SQUASH_MS) / FLY_MS)) ** 2 * (H + R * 2), s: 1 - 0.85 * Math.max(0, Math.min(1, (elapsed - SQUASH_MS) / FLY_MS)) };
       const squash = Math.sin(Math.min(1, elapsed / SQUASH_MS) * Math.PI); // 0 -> 1 -> 0
       const t = Math.max(0, Math.min(1, (elapsed - SQUASH_MS) / FLY_MS));
@@ -1086,6 +1088,8 @@
       window.PuntjeIpad.teken(ctx, {
         now, mode, sessie: startButton.hidden && mode !== 'sent', e: now - flyStart,
         cx, feetY, R, W, H, side, vliegY: vlieg ? vlieg.y : feetY, vliegS: vlieg ? vlieg.s : 1,
+        // de Krabbel klein ergens anders tekenen (in de ballonnen van het verhaal): voeten op (x, y), hoogte h
+        krabbel: (g, x, y, h) => { const k = h / (R * 2.1); g.save(); g.translate(x, y); g.scale(k, k); g.translate(-cx, -feetY); Wobbel.draw(g, wobbel, Object.assign({}, pose, { moving: 1, phase: now / 70 })); g.restore(); },
       });
     }
 

@@ -48,14 +48,43 @@
     <div id="melding" hidden></div>
   </div>
   <div id="hud">
-    <div class="knoppen">
-      <button id="b2d" class="aan">2D</button>
-      <button id="b3d">3D</button>
-      <button id="bwereld">Hele wereld</button>
-      <button id="bui" title="UI verbergen (H)">UI verbergen</button>
-      <button id="bvol" title="Volledig scherm (F)">Volledig scherm</button>
+    <!-- testmenu: dichtgeklapt één knop rechtsonder; open alle acties als knoppen (de toetsen werken ook nog) -->
+    <div class="knoppen" id="testmenu">
+      <div id="testpaneel" hidden>
+        <section><h4>Weergave</h4>
+          <button id="b2d" class="aan">2D</button>
+          <button id="b3d">3D</button>
+          <button id="b2p" title="1 of 2 spelers">1 speler</button>
+          <button id="bwereld">Hele wereld</button>
+          <button onclick="location.href='../bekijken/'" title="Enkel de wereld bekijken">Bekijken</button>
+          <button id="bui" title="UI verbergen (H)">UI verbergen</button>
+          <button id="bvol" title="Volledig scherm (F)">Volledig scherm</button>
+        </section>
+        <section><h4>Beweging <small>(ingedrukt houden)</small></h4>
+          <button data-toets="KeyB" data-houd title="B">Armen wijd</button>
+          <button data-toets="KeyL" data-houd title="L">Armen omhoog</button>
+          <button data-toets="KeyK" data-houd title="K">Bukken</button>
+          <button data-toets="KeyJ" title="J">Springen</button>
+          <button data-toets="Space" title="spatie">Obstakel overslaan</button>
+          <button data-toets="KeyM" title="M">Zelf lopen</button>
+        </section>
+        <section><h4>Level</h4>
+          <button data-toets="Digit0" title="0">Tutorial</button>
+          <button data-toets="Digit1" title="1">1</button>
+          <button data-toets="Digit2" title="2">2</button>
+          <button data-toets="Digit3" title="3">3</button>
+          <button data-toets="Digit4" title="4">4</button>
+          <button data-toets="Digit5" title="5">5</button>
+          <button data-toets="KeyR" title="R">Opnieuw</button>
+        </section>
+        <section><h4>Verhaal</h4>
+          <button data-toets="Enter" title="Enter">Verhaal zonder iPad</button>
+          <button data-toets="KeyS" title="S">Verhaal overslaan</button>
+          <button data-toets="Escape" title="Esc">Wachtscherm</button>
+        </section>
+      </div>
+      <button id="testknop" aria-expanded="false">Test ▴</button>
     </div>
-    <div id="hint">De Krabbel loopt vanzelf · doe de beweging: <b>B</b> armen wijd · <b>L</b> armen omhoog · <b>K</b> bukken (ingedrukt houden) · <b>J</b> springen · <b>spatie</b> obstakel overslaan · <b>M</b> zelf lopen · <b>V</b> 2D/3D · <b>0–5</b> level · <b>R</b> opnieuw · <b>Enter</b> verhaal zonder iPad · <b>S</b> verhaal overslaan · <b>Esc</b> wachtscherm · <b>H</b> UI · <b>F</b> volledig scherm</div>
     <div id="status" hidden></div>
   </div>
   <button id="uiterug" title="UI tonen (H)" aria-label="UI tonen">UI</button>

@@ -62,12 +62,15 @@ export function maakSpel({ wereld, L, krijt, spawnX, status }) {
   const obs = [];
   let i = 0;
   // soort + idx: welk model het is in 3D (gids_brug_1, gids_helling_2, ...), in de volgorde van wereld.json
-  wereld.bruggen.forEach((b, idx) => obs.push({ t: "verbinden", soort: "brug", idx, lijnen: [i++], x0: b.x, x1: b.x + 300, hoek: 0 }));
+  wereld.bruggen.forEach((b, idx) => obs.push({ t: "verbinden", soort: "brug", idx, lijnen: [i++], x0: b.x, x1: b.x + (b.w || 300), hoek: 0 }));
   wereld.hellingen.forEach(([ax, ay, bx, by], idx) => obs.push({ t: "verbinden", soort: "helling", idx, lijnen: [i++], x0: ax, x1: bx, hoek: deg(Math.atan2(ay - by, bx - ax)) }));
   wereld.ladders.forEach((l, idx) => { obs.push({ t: "ladder", soort: "ladder", idx, lijnen: [i, i + 1, i + 2, i + 3, i + 4, i + 5], x0: l.x - 70, x1: l.x + 70, ladder: l }); i += 6; });
   const grondOp = (x) => (wereld.vlakken.find((v) => x >= v.x0 && x <= v.x1) || { y: 735 }).y;
-  for (const [x0, x1] of SPRONGEN) { const x = (x0 + x1) / 2; obs.push({ t: "springen", x, y: grondOp(x), lijnen: [], x0, x1, stop: x0 - R.stopBlok, hoek: 0 }); }
-  for (const [x0, x1] of BUKKEN) { const x = (x0 + x1) / 2; obs.push({ t: "bukken", x, y: grondOp(x), lijnen: [], x0, x1, stop: x0 - 80, hoek: 0 }); }
+  // nieuwe wereld (geometrie.json): de obstakels van de levels staan in wereld.json; de tutorial houdt het hangende blok
+  const SPR = wereld.obstakels ? wereld.obstakels.filter((o) => o.soort === "springen").map((o) => [o.x0, o.x1]) : SPRONGEN;
+  const BUK = wereld.obstakels ? [BUKKEN[0], ...wereld.obstakels.filter((o) => o.soort === "bukken").map((o) => [o.x0, o.x1])] : BUKKEN;
+  for (const [x0, x1] of SPR) { const x = (x0 + x1) / 2; obs.push({ t: "springen", x, y: grondOp(x), lijnen: [], x0, x1, stop: x0 - R.stopBlok, hoek: 0 }); }
+  for (const [x0, x1] of BUK) { const x = (x0 + x1) / 2; obs.push({ t: "bukken", x, y: grondOp(x), lijnen: [], x0, x1, stop: x0 - 80, hoek: 0 }); }
   obs.sort((a, b) => a.x0 - b.x0);
   for (const o of obs) {
     o.lens = o.lijnen.map((k) => lengte(L[k]));
@@ -230,12 +233,13 @@ export function maakSpel({ wereld, L, krijt, spawnX, status }) {
     krijt.forEach((s, k) => {
       const f = voortgang[k];
       if (f <= 0 || !inBeeld(s.x, s.beeld.width)) return;
-      if (f >= 1) { ctx.drawImage(s.beeld, s.x, s.y); return; }
-      const p = stukTot(L[k], f * lengte(L[k]));
+      if (f >= 1 && !s.v2) { ctx.drawImage(s.beeld, s.x, s.y); return; }
+      // Figma-krijt (s.v2): altijd door het masker, want de uitsnede bevat soms een stukje van een buurlijn
+      const p = f >= 1 ? L[k] : stukTot(L[k], f * lengte(L[k]));
       if (tmp.width < s.beeld.width || tmp.height < s.beeld.height) { tmp.width = Math.max(tmp.width, s.beeld.width); tmp.height = Math.max(tmp.height, s.beeld.height); }
       tg.globalCompositeOperation = "source-over";
       tg.clearRect(0, 0, tmp.width, tmp.height);
-      tg.lineCap = tg.lineJoin = "round"; tg.lineWidth = 34; tg.strokeStyle = "#000";
+      tg.lineCap = tg.lineJoin = "round"; tg.lineWidth = s.v2 ? 64 : 34; tg.strokeStyle = "#000";
       tg.beginPath(); p.forEach(([x, y], j) => (j ? tg.lineTo(x - s.x, y - s.y) : tg.moveTo(x - s.x, y - s.y))); tg.stroke();
       tg.globalCompositeOperation = "source-in";
       tg.drawImage(s.beeld, 0, 0);

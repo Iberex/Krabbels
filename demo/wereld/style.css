@@ -14,10 +14,13 @@ button {
 }
 button.aan { background: #2b3f8f; color: #fffdf6; }
 button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(52,52,74,.35); }
-#hint {
-  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 14px; color: #34344a;
-  background: rgba(255,253,246,.92); padding: 8px 16px; border-radius: 999px; border: 2px solid #34344a; white-space: nowrap;
-}
+#testmenu { flex-direction: column; align-items: flex-end; }
+#testpaneel { background: rgba(255,253,246,.96); border: 2px solid #34344a; border-radius: 18px; padding: 10px 12px; box-shadow: 0 6px 0 rgba(52,52,74,.25); max-width: min(560px, 92vw); max-height: 75vh; overflow: auto; }
+#testpaneel section { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+#testpaneel section:last-child { margin-bottom: 0; }
+#testpaneel h4 { width: 100%; margin: 2px 0 0; font-size: 12px; color: #34344a; opacity: .7; font-weight: 600; }
+#testpaneel h4 small { font-weight: 500; }
+#testpaneel button { font-size: 13px; padding: 7px 12px; touch-action: none; }
 /* spel-HUD (hud.js): voortgang in het midden, tijd rechtsboven; schaalt mee met het beeld */
 #hud svg { position: absolute; overflow: visible; }
 /* maten uit het ontwerp van 1920 × 1080, geschaald met het scherm (vw of vh, wat kleiner is) */
@@ -67,9 +70,9 @@ button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(52,52,74,.3
 @keyframes krabbelen { 0% { stroke-dashoffset: 130; } 75%, 100% { stroke-dashoffset: 0; } }
 @keyframes potloodje { 0% { offset-distance: 0%; transform: rotate(20deg); } 75% { offset-distance: 100%; transform: rotate(20deg); } 100% { offset-distance: 100%; transform: rotate(20deg); } }
 /* tijdens het wachten: geen spel-HUD */
-body.wachten #hud-voortgang, body.wachten #hud-tijd, body.wachten #status, body.wachten #hint { display: none; }
+body.wachten #hud-voortgang, body.wachten #hud-tijd, body.wachten #status { display: none; }
 /* UI verbergen (knop of H): enkel het beeld en de spel-HUD; rechtsonder verschijnt een klein knopje als je erover gaat */
-body.ui-uit .knoppen, body.ui-uit #hint, body.ui-uit #status, body.ui-uit #spelcamera, body.ui-uit .krabbels-overzicht { display: none !important; }
+body.ui-uit .knoppen, body.ui-uit #status, body.ui-uit #spelcamera, body.ui-uit .krabbels-overzicht { display: none !important; }
 #uiterug { position: fixed; right: 10px; bottom: 10px; z-index: 6; display: none; opacity: 0; transition: opacity .2s; padding: 6px 10px; font-size: 12px; }
 body.ui-uit #uiterug { display: block; }
 #uiterug:hover { opacity: .85; }

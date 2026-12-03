@@ -22,3 +22,14 @@ Bestanden
 - `models/`: Blender-modellen; maken met de scripts in `3-design/assets/glb/` (`bouw_gidsen.py` leest `wereld.json`)
 
 Krabbel is een placeholder.
+
+## Update 3/12/2026 (nieuwe levels + verhaal op de iPad)
+- Levels: de SVG-lagen uit `3-design/export-wereld/levels` staan in `assets/v2/levels` en liggen als HTML achter het canvas (`lagen-v2.js`, met diepte). `wereld.json` heeft de nieuwe geometrie (voorgrond 150 px lager, obstakels in `obstakels`); de oude staat in `wereld-oud.json`. Tutorial en eindscherm zijn nog de oude. 3D gebruikt nog de oude beelden.
+- Verhaal (Flow v2): de ballonnen spelen nu op de iPad (`ipad/puntje-ipad.js`, ±14 s na versturen); het scherm toont enkel binnenkomen, silhouet tekenen, wijzen en wenken. `?verhaalscherm` (wereld) + `?kort` (iPad) = het oude verhaal.
+- iPad: knop volledig scherm linksboven (verdwijnt in volledig scherm of als web-app op het beginscherm).
+- Backup van voor deze update: `5-demos/krabbels-demo-sunday-backup-2026-12-03`.
+
+## Update 3/12 namiddag (1 of 2 spelers, nieuwe tutorial, bekijken)
+- Knop **1 speler / 2 spelers** (of `?2p`): `wereld.json` of `wereld2p.json`, beide gemaakt met `maak_wereld_v2.py` uit `3-design/export-wereld/geometrie.json`.
+- De tutorial is nu ook SVG-lagen (`assets/v2/tutorial`, `tutorial2p`), zonder hellingen; 2P met een lange brug. Bruggen hebben een breedte en hoogte (`w`, `h`).
+- **Bekijken** (`../bekijken/`): de wereldviewer (levels, tutorial, 1P en 2P, einde), met dezelfde lagen als het spel.

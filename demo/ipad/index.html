@@ -503,9 +503,19 @@
       [hidden] {
         display: none !important;
       }
+      /* volledig scherm (voor de begeleider): klein, linksboven, weg zodra het beeld vol is of als web-app */
+      #vol {
+        position: fixed; top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); z-index: 50;
+        width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--navy); background: rgba(253, 239, 212, 0.85);
+        color: var(--navy); display: grid; place-items: center; padding: 0; opacity: 0.55; touch-action: manipulation;
+      }
+      #vol:active { opacity: 1; }
+      #vol svg { width: 24px; height: 24px; }
+      body.vol #vol { display: none; }
     </style>
   </head>
   <body>
+    <button id="vol" aria-label="Volledig scherm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <!-- Pencil wobble for the icons (same noise as in the design). -->
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
       <filter id="krabbel" x="-10%" y="-10%" width="120%" height="120%">
@@ -561,6 +571,21 @@
           setTimeout(vraag, 1500);
         };
         vraag();
+      })();
+    </script>
+    <script>
+      // Volledig scherm op de iPad. iPadOS kent enkel webkitRequestFullscreen; als web-app (Deel > Zet op
+      // beginscherm) is het beeld al vol en verdwijnt de knop.
+      (() => {
+        const knop = document.getElementById('vol'), el = document.documentElement;
+        const isVol = () => !!(document.fullscreenElement || document.webkitFullscreenElement) || matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+        const kijk = () => document.body.classList.toggle('vol', isVol());
+        knop.addEventListener('click', () => {
+          const vraag = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (vraag) Promise.resolve(vraag.call(el)).catch(() => {});
+        });
+        document.addEventListener('fullscreenchange', kijk); document.addEventListener('webkitfullscreenchange', kijk);
+        kijk();
       })();
     </script>
   </body>

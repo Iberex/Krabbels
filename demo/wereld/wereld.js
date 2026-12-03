@@ -1,8 +1,10 @@
 // Hulpfuncties voor de wereld: de tekeningen (brug, helling, ladder) en de ankers.
 
 // Punten van de brugboog (300 breed, 60 hoog) vanaf het linkeranker, zoals in Figma.
-function boog(x0, y0) {
-  const stuk = [[[0, 0], [0, 0], [30, -60], [150, -60]], [[150, -60], [270, -60], [300, 0], [300, 0]]];
+// De lange brug (2 spelers) is dezelfde vorm, breder en hoger (w x h).
+function boog(x0, y0, w = 300, h = 60) {
+  const sx = w / 300, sy = h / 60;
+  const stuk = [[[0, 0], [0, 0], [30, -60], [150, -60]], [[150, -60], [270, -60], [300, 0], [300, 0]]].map((s) => s.map(([x, y]) => [x * sx, y * sy]));
   const uit = [];
   for (const [a, b, c, d] of stuk) {
     for (let i = uit.length ? 1 : 0; i <= 20; i++) {
@@ -18,7 +20,7 @@ export const anker = (wereld, x, y) => [x, x < wereld.rand ? y : y + 5];
 
 // alle getekende lijnen van de wereld, als reeksen punten
 export function lijnen(wereld) {
-  const uit = wereld.bruggen.map((b) => boog(...anker(wereld, b.x, b.y)));
+  const uit = wereld.bruggen.map((b) => boog(...anker(wereld, b.x, b.y), b.w, b.h));
   for (const [ax, ay, bx, by] of wereld.hellingen) uit.push([anker(wereld, ax, ay), anker(wereld, bx, by)]);
   for (const l of wereld.ladders) {
     // zelfde maten als de stippellijnen in Figma (de ladder van de tutorial steekt hoger uit)
