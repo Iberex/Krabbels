@@ -258,7 +258,11 @@ export class GameScene extends Phaser.Scene {
       const rect = this.add
         .rectangle(x + ladder.x, ladder.top, 40, ladder.bottom - ladder.top)
         .setOrigin(0);
-      this.addObstakel("ladder", x + ladder.x, x + ladder.x + 40, { rect });
+      const boven = level.ground.find((g) => g.x + g.w > ladder.x + 40);
+      this.addObstakel("ladder", x + ladder.x, x + ladder.x + 40, {
+        rect,
+        naar: boven.top,
+      });
     });
     if (level.gate) {
       this.gate = this.add
@@ -311,6 +315,18 @@ export class GameScene extends Phaser.Scene {
   zetTekst(id, tekst) {
     const element = document.getElementById(id);
     if (element.textContent !== tekst) element.textContent = tekst;
+  }
+
+  silhouetGrond() {
+    const onderweg = this.obstakels.find(
+      (o) =>
+        o.klaar &&
+        o.naar !== undefined &&
+        this.block.x > o.links - 60 &&
+        this.block.x < o.rechts,
+    );
+    if (onderweg) return onderweg.naar;
+    return this.block.body.blocked.down ? this.block.y : null;
   }
 
   ladderOnderBlock() {
@@ -448,7 +464,7 @@ export class GameScene extends Phaser.Scene {
 
   update() {
     this.beweegAchtergrond();
-    this.silhouet.update();
+    this.silhouet.update(this.silhouetGrond());
     const obstakel = this.volgendObstakel();
     const wacht = obstakel !== undefined && this.block.x >= obstakel.stop;
     if (wacht) this.probeer(obstakel);

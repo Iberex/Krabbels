@@ -8,12 +8,17 @@ const HOOG = 1000;
 const VOET = 940;
 const DEKKING = 0.75;
 const DIEPTE = -7.5;
+const ONDER_KRABBEL = 60;
+const VEER = 4;
 
 export class Silhouet {
   constructor(scene) {
     this.scene = scene;
     this.px = SILHOUET_SCHAAL * RESOLUTION;
     this.getekend = false;
+    this.voetY = null;
+    this.doelY = null;
+    this.vaart = 0;
     if (scene.textures.exists("pop")) scene.textures.remove("pop");
     this.doek = scene.textures.createCanvas(
       "pop",
@@ -38,7 +43,20 @@ export class Silhouet {
     this.getekend = true;
   }
 
-  update() {
+  volgHoogte(grond) {
+    if (grond !== null) {
+      this.doelY = Math.min(SIZE.height, grond + ONDER_KRABBEL);
+    }
+    if (this.doelY === null) return;
+    this.voetY ??= this.doelY;
+    const dt = Math.min(0.05, this.scene.game.loop.delta / 1000);
+    this.vaart +=
+      ((this.doelY - this.voetY) * VEER * VEER - this.vaart * 2 * VEER) * dt;
+    this.voetY += this.vaart * dt;
+  }
+
+  update(grond) {
+    this.volgHoogte(grond);
     const speler = femto.speler;
     const zichtbaar = speler !== null && figuurKlaar();
     this.beeld.setVisible(zichtbaar);
@@ -47,6 +65,9 @@ export class Silhouet {
 
     const camera = this.scene.cameras.main;
     const links = camera.scrollX + camera.width / 2 - SIZE.width / 2;
-    this.beeld.setPosition(links + schermX(speler.x), SIZE.height);
+    this.beeld.setPosition(
+      links + schermX(speler.x),
+      this.voetY ?? SIZE.height,
+    );
   }
 }
