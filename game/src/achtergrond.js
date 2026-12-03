@@ -1,6 +1,7 @@
 import { SIZE } from "./config.js";
 import { LEVELS } from "./levels.js";
 import lagen from "../wereld-export/levels/lagen.json";
+import geometrie from "../wereld-export/geometrie.json";
 import backdrop from "../wereld-export/levels/12-backdrop.svg?raw";
 import laag4 from "../wereld-export/levels/11-bg-layer-4.svg?raw";
 import laag3 from "../wereld-export/levels/10-bg-layer-3.svg?raw";
@@ -10,6 +11,8 @@ import overig from "../wereld-export/levels/07-overige-foreground.svg?raw";
 import obstakels from "../wereld-export/levels/06-obstakels.svg?raw";
 import grond from "../wereld-export/levels/05-grond.svg?raw";
 import gras from "../wereld-export/levels/04-gras.svg?raw";
+import lijnen from "../wereld-export/levels/03-tekenlijnen.svg?raw";
+import ankers from "../wereld-export/levels/02-anchors.svg?raw";
 
 const SVG = {
   "12-backdrop.svg": backdrop,
@@ -21,11 +24,15 @@ const SVG = {
   "06-obstakels.svg": obstakels,
   "05-grond.svg": grond,
   "04-gras.svg": gras,
+  "02-anchors.svg": ankers,
 };
 const SCHAAL = SIZE.height / 1080;
 const TEGEL = 1920;
 const RAND = { breedte: 300, aantal: 6 };
 const DOORTREKKEN = ["05-grond.svg", "04-gras.svg"];
+const LIJNLAAG = lagen.find((laag) => laag.bestand === "03-tekenlijnen.svg");
+const LIJNRUIMTE = 40;
+const LIJNEN = geometrie.levels.tekenlijnen.map(lijnVak);
 const LAGEN = lagen.filter((laag) => laag.bestand in SVG);
 
 function aantalTegels(laag) {
@@ -36,25 +43,69 @@ function sleutel(laag, i) {
   return `${laag.bestand}_${i}`;
 }
 
+function lijnVak(lijn) {
+  const xs = lijn.x ?? [lijn.van[0], lijn.tot[0]];
+  const ys =
+    lijn.soort === "ladder"
+      ? [lijn.boven, lijn.onder]
+      : [lijn.van[1] - (lijn.boog ?? 0), lijn.van[1], lijn.tot[1]];
+  const x = Math.min(...xs) - LIJNRUIMTE;
+  const y = Math.min(...ys) - LIJNRUIMTE;
+  return {
+    x,
+    y,
+    breedte: Math.max(...xs) + LIJNRUIMTE - x,
+    hoogte: Math.max(...ys) + LIJNRUIMTE - y,
+  };
+}
+
+function laadUitsnede(scene, naam, tekening, laag, vak) {
+  if (scene.textures.exists(naam)) return;
+  const kx = laag.vb[0] / laag.breedte;
+  const ky = laag.vb[1] / 1080;
+  const tekst = tekening
+    .replace(/width="[^"]*"/, `width="${vak.breedte}"`)
+    .replace(/height="[^"]*"/, `height="${vak.hoogte}"`)
+    .replace(
+      /viewBox="[^"]*"/,
+      `viewBox="${vak.x * kx} ${vak.y * ky} ${vak.breedte * kx} ${vak.hoogte * ky}"`,
+    );
+  const blob = new Blob([tekst], { type: "image/svg+xml" });
+  scene.load.svg(naam, URL.createObjectURL(blob), {
+    width: vak.breedte,
+    height: vak.hoogte,
+  });
+}
+
 export function laadAchtergrond(scene) {
   LAGEN.forEach((laag) => {
-    const k = laag.vb[0] / laag.breedte;
     for (let i = 0; i < aantalTegels(laag); i++) {
-      if (scene.textures.exists(sleutel(laag, i))) continue;
-      const breedte = Math.min(TEGEL, laag.breedte - i * TEGEL);
-      const tekst = SVG[laag.bestand]
-        .replace(/width="[^"]*"/, `width="${breedte}"`)
-        .replace(
-          /viewBox="[^"]*"/,
-          `viewBox="${i * TEGEL * k} 0 ${breedte * k} ${laag.vb[1]}"`,
-        );
-      const blob = new Blob([tekst], { type: "image/svg+xml" });
-      scene.load.svg(sleutel(laag, i), URL.createObjectURL(blob), {
-        width: breedte,
-        height: 1080,
+      laadUitsnede(scene, sleutel(laag, i), SVG[laag.bestand], laag, {
+        x: i * TEGEL,
+        y: 0,
+        breedte: Math.min(TEGEL, laag.breedte - i * TEGEL),
+        hoogte: 1080,
       });
     }
   });
+  LIJNEN.forEach((vak, i) => {
+    laadUitsnede(scene, `lijn_${i}`, lijnen, LIJNLAAG, vak);
+  });
+}
+
+export function toonLijn(scene, links, rechts) {
+  const i = LIJNEN.findIndex((vak) => {
+    const midden = (vak.x + vak.breedte / 2) * SCHAAL;
+    return midden > links && midden < rechts;
+  });
+  if (i === -1) return;
+  const lijn = scene.add
+    .image(LIJNEN[i].x * SCHAAL, LIJNEN[i].y * SCHAAL, `lijn_${i}`)
+    .setOrigin(0)
+    .setScale(SCHAAL)
+    .setDepth(-parseInt(LIJNLAAG.bestand, 10))
+    .setAlpha(0);
+  scene.tweens.add({ targets: lijn, alpha: 1, duration: 300 });
 }
 
 function verlengRanden(scene, laag, container) {

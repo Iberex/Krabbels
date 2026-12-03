@@ -13,7 +13,11 @@ import { femto, kalibreer, schermX } from "../femto.js";
 import { gebaren, GEBAAR } from "../gebaren.js";
 import { stuur } from "../ipad.js";
 import { volgScherm } from "../scherm.js";
-import { laadAchtergrond, toonAchtergrond } from "../achtergrond.js";
+import {
+  laadAchtergrond,
+  toonAchtergrond,
+  toonLijn,
+} from "../achtergrond.js";
 
 const LOOP_SNELHEID = 200;
 const SPRONG_SPOOR = 100;
@@ -62,7 +66,6 @@ export class GameScene extends Phaser.Scene {
     this.solid = this.physics.add.staticGroup();
     this.physics.add.collider(this.block, this.solid);
     this.obstakels = [];
-    this.brugGraphics = this.add.graphics().setDepth(0);
     this.bukTot = -Infinity;
     this.gate = null;
 
@@ -259,13 +262,7 @@ export class GameScene extends Phaser.Scene {
     });
     (level.ladders ?? []).forEach((ladder) => {
       const rect = this.add
-        .rectangle(
-          x + ladder.x,
-          ladder.top,
-          40,
-          ladder.bottom - ladder.top,
-          0x8d6e63,
-        )
+        .rectangle(x + ladder.x, ladder.top, 40, ladder.bottom - ladder.top)
         .setOrigin(0);
       this.addObstakel("ladder", x + ladder.x, x + ladder.x + 40, { rect });
     });
@@ -376,6 +373,9 @@ export class GameScene extends Phaser.Scene {
     if (!this.ingedrukt(toets) && !this.gebaarGelukt(obstakel, nu)) return;
 
     obstakel.klaar = true;
+    if (obstakel.soort === "gat" || obstakel.soort === "ladder") {
+      toonLijn(this, obstakel.links, obstakel.rechts);
+    }
     if (obstakel.soort === "gat") this.maakBrug(obstakel);
     if (obstakel.soort === "muur") {
       this.block.body.setVelocityY(-SPRONG_SNELHEID);
@@ -407,9 +407,6 @@ export class GameScene extends Phaser.Scene {
   }
 
   maakBrug(gat) {
-    this.brugGraphics.lineStyle(6, 0x8d6e63);
-    this.brugGraphics.lineBetween(gat.links, gat.van, gat.rechts, gat.naar);
-
     const stukken = Math.ceil((gat.rechts - gat.links) / 8);
     for (let i = 0; i < stukken; i++) {
       const x = gat.links + i * 8;
