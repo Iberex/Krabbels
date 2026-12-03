@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 const TEGEL = { begin: -810, breedte: 3760, onder: -360, boven: 1080, aantal: 3 };
+const SCHUIN = { x: 0.2, y: 0.25 };
+const DIKTE = 1.6;
 const MODELLEN = ["grond", "gras", "water", "ravijn", "decor"];
 
 const renderer = new THREE.WebGLRenderer({
@@ -17,13 +19,23 @@ const zon = new THREE.DirectionalLight(0xffffff, 1.1);
 zon.position.set(300, 800, 700);
 scene.add(zon);
 
+const wereld = new THREE.Group();
+wereld.matrixAutoUpdate = false;
+wereld.matrix.set(
+  1, 0, -SCHUIN.x * DIKTE, 0,
+  0, 1, -SCHUIN.y * DIKTE, 0,
+  0, 0, DIKTE, 0,
+  0, 0, 0, 1,
+);
+scene.add(wereld);
+
 const lader = new GLTFLoader();
 
 async function laad(naam) {
   const gltf = await lader.loadAsync(`/prerender/models/${naam}_level1.glb`);
   const model = gltf.scene;
   model.scale.setScalar(100);
-  scene.add(model);
+  wereld.add(model);
   return model;
 }
 
