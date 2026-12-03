@@ -21,6 +21,11 @@ import {
 } from "../achtergrond.js";
 
 const LOOP_SNELHEID = 200;
+const INTRO_START = -80;
+const INTRO_STOP = 150;
+const INTRO_SNELHEID = 120;
+const INTRO_WACHT = 1000;
+const INTRO_GROND = 400;
 const SPRONG_SPOOR = 100;
 const SPRONG_SNELHEID = 500;
 const KLIM_SNELHEID = 150;
@@ -95,6 +100,7 @@ export class GameScene extends Phaser.Scene {
     volgScherm(this, () => (this.level - 1) * SIZE.width + SIZE.width / 2);
 
     this.showPage();
+    this.startIntro();
 
     addLevelMenu(this);
     this.input.keyboard.on("keydown-W", () =>
@@ -102,7 +108,33 @@ export class GameScene extends Phaser.Scene {
     );
   }
 
+  startIntro() {
+    this.intro = this.level === 1;
+    this.aangekomenSinds = null;
+    if (!this.intro) return;
+    const { top } = LEVELS[0].ground[0];
+    this.addSolid(-INTRO_GROND, top, INTRO_GROND, SIZE.height - top);
+    this.block.body.setCollideWorldBounds(false);
+    this.block.body.reset(INTRO_START, top);
+  }
+
+  speelIntro() {
+    const aangekomen = this.block.x >= INTRO_STOP;
+    this.block.body.setVelocityX(aangekomen ? 0 : INTRO_SNELHEID);
+    this.volgKrabbels(false);
+    this.toonStatus(this.volgendObstakel());
+    if (!aangekomen) return;
+    this.aangekomenSinds ??= this.time.now;
+    if (this.time.now - this.aangekomenSinds > INTRO_WACHT) this.stopIntro();
+  }
+
+  stopIntro() {
+    this.intro = false;
+    this.block.body.setCollideWorldBounds(true);
+  }
+
   goToLevel(level) {
+    if (this.intro) this.stopIntro();
     this.level = level;
     const { width } = SIZE;
     const start = LEVELS[level - 1].ground[0];
@@ -187,9 +219,10 @@ export class GameScene extends Phaser.Scene {
         this.spoor = [];
         return;
       }
+      const rand = (this.level - 1) * SIZE.width + KRABBEL_MAAT / 2;
       const achteraan = Math.max(
         x - VOLG_AFSTAND * (this.krabbels.length - 1),
-        (this.level - 1) * SIZE.width + KRABBEL_MAAT / 2,
+        this.intro ? -Infinity : rand,
       );
       this.spoor = [
         { x, y, crouch },
@@ -450,6 +483,7 @@ export class GameScene extends Phaser.Scene {
   update() {
     this.beweegAchtergrond();
     this.silhouet.update(this.silhouetGrond());
+    if (this.intro) return this.speelIntro();
     const obstakel = this.volgendObstakel();
     const wacht = obstakel !== undefined && this.block.x >= obstakel.stop;
     if (wacht) this.probeer(obstakel);
