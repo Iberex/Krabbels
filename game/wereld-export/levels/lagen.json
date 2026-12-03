@@ -1,0 +1,112 @@
+[
+ {
+  "bestand": "12-backdrop.svg",
+  "breedte": 14400,
+  "extra": 2400,
+  "stap": 5,
+  "vb": [
+   4096.0,
+   307.2
+  ]
+ },
+ {
+  "bestand": "11-bg-layer-4.svg",
+  "breedte": 13440,
+  "extra": 1920,
+  "stap": 4,
+  "vb": [
+   4096.0,
+   329.143
+  ]
+ },
+ {
+  "bestand": "10-bg-layer-3.svg",
+  "breedte": 12480,
+  "extra": 1440,
+  "stap": 3,
+  "vb": [
+   4096.0,
+   354.462
+  ]
+ },
+ {
+  "bestand": "09-bg-layer-2.svg",
+  "breedte": 11520,
+  "extra": 960,
+  "stap": 2,
+  "vb": [
+   4096.0,
+   384.0
+  ]
+ },
+ {
+  "bestand": "08-bg-layer-1.svg",
+  "breedte": 10560,
+  "extra": 480,
+  "stap": 1,
+  "vb": [
+   4096.0,
+   418.909
+  ]
+ },
+ {
+  "bestand": "07-overige-foreground.svg",
+  "breedte": 9600,
+  "extra": 0,
+  "stap": 0,
+  "vb": [
+   4096.0,
+   460.8
+  ]
+ },
+ {
+  "bestand": "06-obstakels.svg",
+  "breedte": 9600,
+  "extra": 0,
+  "stap": 0,
+  "vb": [
+   4096.0,
+   460.8
+  ]
+ },
+ {
+  "bestand": "05-grond.svg",
+  "breedte": 9600,
+  "extra": 0,
+  "stap": 0,
+  "vb": [
+   4096.0,
+   460.8
+  ]
+ },
+ {
+  "bestand": "04-gras.svg",
+  "breedte": 9600,
+  "extra": 0,
+  "stap": 0,
+  "vb": [
+   4096.0,
+   460.8
+  ]
+ },
+ {
+  "bestand": "03-tekenlijnen.svg",
+  "breedte": 9600,
+  "extra": 0,
+  "stap": 0,
+  "vb": [
+   4096.0,
+   460.8
+  ]
+ },
+ {
+  "bestand": "02-anchors.svg",
+  "breedte": 9600,
+  "extra": 0,
+  "stap": 0,
+  "vb": [
+   4096.0,
+   460.8
+  ]
+ }
+]

@@ -1,6 +1,7 @@
 import * as Phaser from "phaser";
 import { ipads, stuur } from "../ipad.js";
 import { AFTELLEN } from "../config.js";
+import { laadAchtergrond } from "../achtergrond.js";
 
 function maakTemplate() {
   const doek = document.createElement("canvas");
@@ -30,6 +31,10 @@ function maakTemplate() {
 export class Waitscreen extends Phaser.Scene {
   constructor() {
     super("wait");
+  }
+
+  preload() {
+    laadAchtergrond(this);
   }
 
   create() {

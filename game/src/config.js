@@ -1,6 +1,6 @@
 export const SIZE = { width: 800, height: 450 };
 
-export const RESOLUTION = Math.max(
+export const RESOLUTION = Math.min(
   (window.innerWidth * window.devicePixelRatio) / SIZE.width,
   (window.innerHeight * window.devicePixelRatio) / SIZE.height,
 );

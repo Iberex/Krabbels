@@ -4,11 +4,6 @@ import { addLevelMenu } from "../levelMenu.js";
 import {
   SIZE,
   RESOLUTION,
-  CAMERA_DISTANCE,
-  CAMERA_RIGHT,
-  CAMERA_UP,
-  GROUND_DEPTH,
-  OBSTACLE_DEPTH,
   SILHOUET_SCHAAL,
   KRABBEL_MAAT,
   VOLG_AFSTAND,
@@ -17,6 +12,13 @@ import { BENEN, tekenBenen, EENHEID } from "../../Ipad/src/benen.js";
 import { femto, kalibreer, schermX } from "../femto.js";
 import { gebaren, GEBAAR } from "../gebaren.js";
 import { stuur } from "../ipad.js";
+import { volgScherm } from "../scherm.js";
+import {
+  laadAchtergrond,
+  toonAchtergrond,
+  toonLijn,
+  boogHoogte,
+} from "../achtergrond.js";
 
 const LOOP_SNELHEID = 200;
 const SPRONG_SPOOR = 100;
@@ -28,15 +30,11 @@ const VASTHOUDEN = 200;
 const BIJ_AFSTAND = 150;
 const HOEK_MARGE = 25;
 const SPRONG_GELDIG = 900;
-
-function project(x, y, z, vanish) {
-  const scale = CAMERA_DISTANCE / (CAMERA_DISTANCE - z);
-  return {
-    x: vanish.x + (x - vanish.x) * scale,
-    y: vanish.y + (y - vanish.y) * scale,
-  };
-}
-
+const POTLODEN = [
+  { van: 0, tot: 1 / 3, lager: 24 },
+  { van: 1 / 3, tot: 2 / 3, lager: 0 },
+  { van: 2 / 3, tot: 1, lager: 22 },
+];
 export class GameScene extends Phaser.Scene {
   constructor() {
     super("game");
@@ -48,8 +46,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   preload() {
-    this.load.svg("potloden", "potloden.svg", { scale: 2 });
-    this.load.svg("bukpotlood", "bukpotlood.svg", { scale: 2 });
+    laadAchtergrond(this);
   }
 
   create() {
@@ -67,18 +64,14 @@ export class GameScene extends Phaser.Scene {
     this.block.setVisible(this.krabbels.length === 0);
     this.spoor = [];
 
-    this.grounds = [];
-    this.groundGraphics = this.add.graphics().setDepth(-2);
-    this.obstacles = [];
-    this.obstacleGraphics = this.add.graphics().setDepth(-1);
-    this.pencils = [];
     this.solid = this.physics.add.staticGroup();
     this.physics.add.collider(this.block, this.solid);
+    this.physics.world.on("worldstep", this.volgBoog, this);
     this.obstakels = [];
-    this.brugGraphics = this.add.graphics().setDepth(0);
     this.bukTot = -Infinity;
     this.gate = null;
 
+    this.beweegAchtergrond = toonAchtergrond(this);
     LEVELS.forEach((level, i) => this.buildLevel(level, i));
     this.obstakels.sort((a, b) => a.stop - b.stop);
 
@@ -108,11 +101,7 @@ export class GameScene extends Phaser.Scene {
       .setAlpha(0.5)
       .setTint(0x3a6ea5);
 
-    this.cameras.main.setZoom(RESOLUTION);
-    this.cameras.main.centerOn(
-      (this.level - 1) * SIZE.width + SIZE.width / 2,
-      SIZE.height / 2,
-    );
+    volgScherm(this, () => (this.level - 1) * SIZE.width + SIZE.width / 2);
 
     this.showPage();
 
@@ -242,7 +231,6 @@ export class GameScene extends Phaser.Scene {
 
     level.ground.forEach((ground, j) => {
       this.addSolid(x + ground.x, ground.top, ground.w, height - ground.top);
-      this.grounds.push(this.groundBox(x + ground.x, ground.top, ground.w));
 
       const volgende = level.ground[j + 1];
       if (volgende && volgende.x > ground.x + ground.w) {
@@ -254,44 +242,14 @@ export class GameScene extends Phaser.Scene {
     });
 
     (level.walls ?? []).forEach((wall) => {
-      const scale = SIZE.height / 1080 / 2;
-      const image = this.add
-        .image(0, 0, "potloden")
-        .setOrigin(0.5, 0)
-        .setDepth(2);
-      image.setScale(
-        (scale * CAMERA_DISTANCE) / (CAMERA_DISTANCE - GROUND_DEPTH),
-      );
-      image.setCrop(0, 0, image.width, wall.h / scale);
-      this.pencils.push({
-        image,
-        x: x + wall.x + wall.w / 2,
-        top: wall.top - wall.h,
-      });
-
-      const vanish = {
-        x: x + width / 2 + CAMERA_RIGHT,
-        y: height / 2 - CAMERA_UP,
-      };
-      const point = project(
-        x + wall.x + wall.w / 2,
-        wall.top - wall.h,
-        GROUND_DEPTH,
-        vanish,
-      );
-      const left = point.x - image.displayWidth / 2;
-      const size = image.displayWidth / 221;
-      this.addObstakel("muur", left + 16 * size, left + 205 * size);
-      [
-        { left: 16, right: 78, top: 62 },
-        { left: 78, right: 143, top: 2 },
-        { left: 143, right: 205, top: 54 },
-      ].forEach((pencil) => {
-        const top = point.y + pencil.top * size;
+      const links = x + wall.x;
+      this.addObstakel("muur", links, links + wall.w);
+      POTLODEN.forEach((potlood) => {
+        const top = wall.top - wall.h + potlood.lager;
         this.addSolid(
-          left + pencil.left * size,
+          links + potlood.van * wall.w,
           top,
-          (pencil.right - pencil.left) * size,
+          (potlood.tot - potlood.van) * wall.w,
           wall.top - top,
         );
       });
@@ -300,29 +258,19 @@ export class GameScene extends Phaser.Scene {
       const scale = SIZE.height / 1080;
       const center = x + ceiling.x + ceiling.w / 2;
       const top = ceiling.bottom - 60 * scale;
-      this.add
-        .image(center, ceiling.bottom, "bukpotlood")
-        .setOrigin(0.5, 1)
-        .setScale(scale / 2);
       this.addSolid(center - 180 * scale, top, 360 * scale, 60 * scale);
       this.addObstakel("plafond", center - 180 * scale, center + 180 * scale);
       this.addSolid(center - 130 * scale, 0, 260 * scale, top);
     });
     (level.ladders ?? []).forEach((ladder) => {
       const rect = this.add
-        .rectangle(
-          x + ladder.x,
-          ladder.top,
-          40,
-          ladder.bottom - ladder.top,
-          0x8d6e63,
-        )
+        .rectangle(x + ladder.x, ladder.top, 40, ladder.bottom - ladder.top)
         .setOrigin(0);
       this.addObstakel("ladder", x + ladder.x, x + ladder.x + 40, { rect });
     });
     if (level.gate) {
       this.gate = this.add
-        .rectangle(x + level.gate.x, level.gate.top - 80, 40, 80, 0x2e86ab)
+        .rectangle(x + level.gate.x, level.gate.top - 80, 40, 80)
         .setOrigin(0);
     }
   }
@@ -337,89 +285,6 @@ export class GameScene extends Phaser.Scene {
     rect.setVisible(false);
     this.solid.add(rect);
   }
-  groundBox(left, top, w) {
-    const { width, height } = SIZE;
-    const right = left + w;
-    const worldRight = LEVELS.length * width;
-    return {
-      left: left === 0 ? left - 100 : left,
-      right: right === worldRight ? right + 100 : right,
-      top,
-      bottom: height + 100,
-    };
-  }
-
-  drawWorld() {
-    const camera = this.cameras.main;
-    const vanish = {
-      x: camera.scrollX + camera.width / 2 + CAMERA_RIGHT,
-      y: SIZE.height / 2 - CAMERA_UP,
-    };
-    this.drawBoxes(this.groundGraphics, this.grounds, GROUND_DEPTH, vanish);
-    this.drawBoxes(
-      this.obstacleGraphics,
-      this.obstacles,
-      OBSTACLE_DEPTH,
-      vanish,
-    );
-    this.pencils.forEach(({ image, x, top }) => {
-      const point = project(x, top, GROUND_DEPTH, vanish);
-      image.setPosition(point.x, point.y);
-    });
-  }
-
-  drawBoxes(graphics, boxes, depth, vanish) {
-    graphics.clear();
-    boxes.forEach((box) => this.drawSide(graphics, box, depth, vanish));
-    boxes.forEach((box) => this.drawTop(graphics, box, depth, vanish));
-    boxes.forEach((box) => this.drawFront(graphics, box, depth, vanish));
-  }
-
-  drawTop(graphics, box, depth, vanish) {
-    if (box.top < vanish.y) return;
-
-    graphics.fillStyle(0x6b6b6b);
-    graphics.fillPoints(
-      [
-        project(box.left, box.top, depth, vanish),
-        project(box.left, box.top, -depth, vanish),
-        project(box.right, box.top, -depth, vanish),
-        project(box.right, box.top, depth, vanish),
-      ],
-      true,
-    );
-  }
-  drawSide(graphics, box, depth, vanish) {
-    let x = null;
-    if (box.right < vanish.x) x = box.right;
-    if (box.left > vanish.x) x = box.left;
-    if (x === null) return;
-
-    graphics.fillStyle(0x1f1f1f);
-    graphics.fillPoints(
-      [
-        project(x, box.top, depth, vanish),
-        project(x, box.top, -depth, vanish),
-        project(x, box.bottom, -depth, vanish),
-        project(x, box.bottom, depth, vanish),
-      ],
-      true,
-    );
-  }
-
-  drawFront(graphics, box, depth, vanish) {
-    graphics.fillStyle(0x333333);
-    graphics.fillPoints(
-      [
-        project(box.left, box.top, depth, vanish),
-        project(box.right, box.top, depth, vanish),
-        project(box.right, box.bottom, depth, vanish),
-        project(box.left, box.bottom, depth, vanish),
-      ],
-      true,
-    );
-  }
-
   toonStatus(obstakel) {
     let tekst = femto.verbonden
       ? `Femto: verbonden${femto.speler ? "" : ", niemand in beeld"}`
@@ -510,6 +375,12 @@ export class GameScene extends Phaser.Scene {
     if (!this.ingedrukt(toets) && !this.gebaarGelukt(obstakel, nu)) return;
 
     obstakel.klaar = true;
+    if (obstakel.soort === "gat" || obstakel.soort === "ladder") {
+      obstakel.tekent = true;
+      toonLijn(this, obstakel.links, obstakel.rechts, () => {
+        obstakel.tekent = false;
+      });
+    }
     if (obstakel.soort === "gat") this.maakBrug(obstakel);
     if (obstakel.soort === "muur") {
       this.block.body.setVelocityY(-SPRONG_SNELHEID);
@@ -540,9 +411,23 @@ export class GameScene extends Phaser.Scene {
     );
   }
 
+  volgBoog() {
+    const { body } = this.block;
+    const midden = body.position.x + body.width / 2;
+    const brug = this.obstakels.find(
+      (o) => o.boog && midden > o.links && midden < o.rechts,
+    );
+    if (!brug) return;
+    const deel = (midden - brug.links) / (brug.rechts - brug.links);
+    const vlak = Phaser.Math.Linear(brug.van, brug.naar, deel);
+    body.position.y = vlak - brug.boog * 4 * deel * (1 - deel) - body.height;
+    body.velocity.y = 0;
+    body.blocked.down = true;
+  }
+
   maakBrug(gat) {
-    this.brugGraphics.lineStyle(6, 0x8d6e63);
-    this.brugGraphics.lineBetween(gat.links, gat.van, gat.rechts, gat.naar);
+    gat.boog = boogHoogte(gat.links, gat.rechts);
+    if (gat.boog) return;
 
     const stukken = Math.ceil((gat.rechts - gat.links) / 8);
     for (let i = 0; i < stukken; i++) {
@@ -591,7 +476,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   update() {
-    this.drawWorld();
+    this.beweegAchtergrond();
     this.tekenSilhouet();
     const obstakel = this.volgendObstakel();
     const wacht = obstakel !== undefined && this.block.x >= obstakel.stop;
@@ -601,10 +486,12 @@ export class GameScene extends Phaser.Scene {
     const ladder = this.ladderOnderBlock();
     this.block.body.setAllowGravity(!ladder);
     if (ladder) {
-      this.block.body.setVelocityY(ladder.klaar ? -KLIM_SNELHEID : 0);
+      const klimt = ladder.klaar && !ladder.tekent;
+      this.block.body.setVelocityY(klimt ? -KLIM_SNELHEID : 0);
     }
 
-    const stilstaan = (wacht && !obstakel.klaar) || ladder?.klaar;
+    const tekenen = this.obstakels.some((o) => o.tekent);
+    const stilstaan = (wacht && !obstakel.klaar) || tekenen || ladder?.klaar;
     this.block.body.setVelocityX(stilstaan ? 0 : LOOP_SNELHEID);
     const roomToStand =
       this.physics.overlapRect(
