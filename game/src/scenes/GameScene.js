@@ -35,6 +35,7 @@ const TOETS_GELDIG = 500;
 const VASTHOUDEN = 200;
 const HOEK_MARGE = 25;
 const SPRONG_GELDIG = 900;
+const MUZIEK_VOLUME = 0.4;
 const POTLODEN = [
   { van: 0, tot: 1 / 3, lager: 24 },
   { van: 1 / 3, tot: 2 / 3, lager: 0 },
@@ -52,6 +53,7 @@ export class GameScene extends Phaser.Scene {
 
   preload() {
     laadAchtergrond(this);
+    this.load.audio("muziek", "geluid/muziek-spel.mp3");
   }
 
   create() {
@@ -99,6 +101,10 @@ export class GameScene extends Phaser.Scene {
     this.silhouet = new Silhouet(this);
 
     volgScherm(this, () => (this.level - 1) * SIZE.width + SIZE.width / 2);
+
+    this.muziek = this.sound.add("muziek", { loop: true, volume: MUZIEK_VOLUME });
+    this.muziek.play();
+    this.events.once("shutdown", () => this.muziek.destroy());
 
     this.showPage();
     this.startIntro();
