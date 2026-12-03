@@ -58,6 +58,33 @@ async function laad(naam) {
   return model;
 }
 
+function verleng(model, deel, dx) {
+  const kopie = model.getObjectByName(deel).clone();
+  kopie.position.x += dx / 100;
+  model.add(kopie);
+}
+
+function maakBodems(ravijn) {
+  ravijn.updateMatrixWorld(true);
+  const dozen = ravijn.children.map((deel) =>
+    new THREE.Box3().setFromObject(deel),
+  );
+  dozen.forEach((doos) => {
+    const breedte = doos.max.x - doos.min.x - 4;
+    const hoogte = doos.max.y - 130 - TEGEL.onder;
+    const bodem = new THREE.Mesh(
+      new THREE.PlaneGeometry(breedte, hoogte),
+      new THREE.MeshBasicMaterial({ color: 0x362419 }),
+    );
+    bodem.position.set(
+      (doos.min.x + doos.max.x) / 2,
+      TEGEL.onder + hoogte / 2,
+      -60,
+    );
+    wereld.add(bodem);
+  });
+}
+
 function renderTile(i) {
   const links = TEGEL.begin + i * TEGEL.breedte;
   const camera = new THREE.OrthographicCamera(
@@ -87,6 +114,15 @@ function renderTile(i) {
 const [grond, gras, water, ravijn, decor] = await Promise.all(
   MODELLEN.map(laad),
 );
+maakBodems(ravijn);
+[-540, -1080].forEach((dx) => {
+  verleng(grond, "grond_L1_01", dx);
+  verleng(gras, "gras_L1_01", dx);
+});
+[600, 1200].forEach((dx) => {
+  verleng(grond, "grond_L1_07", dx);
+  verleng(gras, "gras_L1_07", dx);
+});
 ["L1_laag8", "L1_laag9", "L1_laag10"].forEach((naam) => {
   decor.getObjectByName(naam).visible = false;
 });
