@@ -17,6 +17,7 @@ import { BENEN, tekenBenen, EENHEID } from "../../Ipad/src/benen.js";
 import { femto, kalibreer, schermX } from "../femto.js";
 import { gebaren, GEBAAR } from "../gebaren.js";
 import { stuur } from "../ipad.js";
+import { volgScherm } from "../scherm.js";
 
 const LOOP_SNELHEID = 200;
 const SPRONG_SPOOR = 100;
@@ -86,6 +87,7 @@ export class GameScene extends Phaser.Scene {
     this.bukTot = -Infinity;
     this.gate = null;
 
+    this.buildLucht();
     LEVELS.forEach((level, i) => this.buildLevel(level, i));
     this.obstakels.sort((a, b) => a.stop - b.stop);
 
@@ -115,11 +117,7 @@ export class GameScene extends Phaser.Scene {
       .setAlpha(0.5)
       .setTint(0x3a6ea5);
 
-    this.cameras.main.setZoom(RESOLUTION);
-    this.cameras.main.centerOn(
-      (this.level - 1) * SIZE.width + SIZE.width / 2,
-      SIZE.height / 2,
-    );
+    volgScherm(this, () => (this.level - 1) * SIZE.width + SIZE.width / 2);
 
     this.showPage();
 
@@ -243,15 +241,23 @@ export class GameScene extends Phaser.Scene {
     this.spoor.length = Math.min(this.spoor.length, k + 2);
   }
 
+  buildLucht() {
+    const { width, height } = SIZE;
+    for (let kolom = -1; kolom <= LEVELS.length; kolom++) {
+      for (let rij = -2; rij <= 2; rij++) {
+        this.add
+          .image(kolom * width, rij * height, "lucht")
+          .setOrigin(0)
+          .setDisplaySize(width, height)
+          .setFlip(kolom < 0 || kolom === LEVELS.length, rij % 2 !== 0)
+          .setDepth(-10);
+      }
+    }
+  }
+
   buildLevel(level, i) {
     const { width, height } = SIZE;
     const x = i * width;
-
-    this.add
-      .image(x, 0, "lucht")
-      .setOrigin(0)
-      .setDisplaySize(width, height)
-      .setDepth(-10);
 
     level.ground.forEach((ground, j) => {
       this.addSolid(x + ground.x, ground.top, ground.w, height - ground.top);
@@ -355,10 +361,10 @@ export class GameScene extends Phaser.Scene {
     const right = left + w;
     const worldRight = LEVELS.length * width;
     return {
-      left: left === 0 ? left - 100 : left,
-      right: right === worldRight ? right + 100 : right,
+      left: left === 0 ? left - width : left,
+      right: right === worldRight ? right + width : right,
       top,
-      bottom: height + 100,
+      bottom: height * 3,
     };
   }
 

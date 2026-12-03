@@ -11,6 +11,7 @@ import {
 import { BENEN, tekenBenen, EENHEID } from "../../Ipad/src/benen.js";
 import { DOZEN, SCHUIN, BOOG, LADDER, DEUR, hoogte } from "./kaart.js";
 import { verbindWereld, stuurWereld } from "./verbinding.js";
+import { volgScherm } from "../scherm.js";
 
 const RAND = 40;
 const KEUZE_MIN = 2000;
@@ -35,8 +36,7 @@ export class WereldScene extends Phaser.Scene {
   }
 
   create() {
-    this.cameras.main.setZoom(RESOLUTION);
-    this.cameras.main.centerOn(SIZE.width / 2, SIZE.height / 2);
+    volgScherm(this, () => SIZE.width / 2);
     this.tekenKaart();
     this.krabbels = [];
     this.ids = new Set();
@@ -49,7 +49,12 @@ export class WereldScene extends Phaser.Scene {
       x: SIZE.width / 2 + CAMERA_RIGHT,
       y: SIZE.height / 2 - CAMERA_UP,
     };
-    const dozen = DOZEN.map((doos) => ({ ...doos, bottom: SIZE.height + 100 }));
+    const dozen = DOZEN.map((doos) => ({
+      ...doos,
+      left: doos.left < 0 ? -SIZE.width : doos.left,
+      right: doos.right > SIZE.width ? SIZE.width * 2 : doos.right,
+      bottom: SIZE.height * 3,
+    }));
     [dozen.slice(0, 2), dozen.slice(2)].forEach((laag, i) => {
       const graphics = this.add.graphics().setDepth(i - 3);
       this.drawBoxes(graphics, laag, GROUND_DEPTH, vanish);
