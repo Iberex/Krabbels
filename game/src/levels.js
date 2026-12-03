@@ -13,10 +13,10 @@ export const LEVELS = [
 
   {
     ground: [
-      { x: 0, w: 250, top: LOW },
-      { x: 250, w: 550, top: HIGH },
+      { x: 0, w: 316, top: LOW },
+      { x: 316, w: 484, top: HIGH },
     ],
-    ladders: [{ x: 210, top: HIGH - 45, bottom: LOW }],
+    ladders: [{ x: 276, top: HIGH - 45, bottom: LOW }],
     ceilings: [{ x: 560, w: 80, bottom: HIGH - 57 }],
   },
 
