@@ -46,7 +46,6 @@ const hoekVerschil = (a, b) => ((((a - b) % 360) + 540) % 360) - 180;
 const begrens = (v, min, max) => Math.max(min, Math.min(max, v));
 const armRechts = (a, b) => Math.atan2(-(b.y - a.y), b.x - a.x) * GRADEN;
 const armLinks = (a, b) => Math.atan2(b.y - a.y, -(b.x - a.x)) * GRADEN;
-const been = (a, b) => Math.atan2(b.x - a.x, b.y - a.y) * GRADEN;
 
 function lichaamsKant(gewrichten, kant) {
   return Object.fromEntries(
@@ -78,8 +77,6 @@ export function uitLichaam(gewrichten) {
 
   const sR = armRechts(rechts.schouder, rechts.elleboog);
   const sL = armLinks(links.schouder, links.elleboog);
-  const hR = been(rechts.heup, rechts.knie);
-  const hL = been(links.heup, links.knie);
 
   return maakPose({
     b: begrens(leun, -MAX_LEUN, MAX_LEUN),
@@ -87,16 +84,19 @@ export function uitLichaam(gewrichten) {
     eR: hoekVerschil(armRechts(rechts.elleboog, rechts.pols), sR),
     sL,
     eL: hoekVerschil(armLinks(links.elleboog, links.pols), sL),
-    hR,
-    kR: hoekVerschil(been(rechts.knie, rechts.enkel), hR),
-    hL,
-    kL: hoekVerschil(been(links.knie, links.enkel), hL),
+    hR: STAND.hR,
+    kR: STAND.kR,
+    hL: STAND.hL,
+    kL: STAND.kL,
   });
 }
 
-export function metHoogte(pose, hoogte, armenOmhoog) {
+export function metHoogte(pose, hoogte, armenOmhoog, bukt) {
   const omhoog = Math.max(0, hoogte - (armenOmhoog ? ZONE_ARMEN : DODE_ZONE));
-  const diep = begrens((-hoogte - ZONE_BUK) / VOL_BUKKEN, 0, 1);
+  const diep =
+    bukt && omhoog === 0
+      ? begrens((-hoogte - ZONE_BUK) / VOL_BUKKEN, 0, 1)
+      : 0;
   const gebukt = {
     ...pose,
     lift: Math.min(MAX_LIFT, omhoog * SPRING_KRACHT),

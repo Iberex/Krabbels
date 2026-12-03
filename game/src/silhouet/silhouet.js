@@ -1,5 +1,5 @@
 import { SIZE, RESOLUTION, SILHOUET_SCHAAL } from "../config.js";
-import { femto, schermX } from "../femto.js";
+import { femto } from "../femto.js";
 import { gebaren } from "../gebaren.js";
 import { figuurKlaar, tekenFiguur, figuurOmtrek } from "./figuur.js";
 import { tekenKrijtlijn } from "./krijtlijn.js";
@@ -13,7 +13,8 @@ const DIEPTE = -7.5;
 const ONDER_KRABBEL = 60;
 const VEER = 4;
 const BEELDEN_PER_SECONDE = 15;
-const X_SNELHEID = 12;
+const X_SNELHEID = 6;
+const ACHTER = 90;
 const OMTREK_DUUR = 3000;
 const KLEUR_DUUR = 600;
 
@@ -99,7 +100,7 @@ export class Silhouet {
       vulling,
       punten: figuurOmtrek(pose, ...this.maten()),
     };
-    this.x = speler.x;
+    this.x = this.doelX();
     this.fase = "tekent";
     this.beeld.setAlpha(1);
     this.tekenIn();
@@ -139,14 +140,14 @@ export class Silhouet {
     if (speler === this.bericht) return;
     this.bericht = speler;
     const houding = uitLichaam(speler.gewrichten) ?? STAND;
-    this.doel = metHoogte(houding, gebaren.hoogte, gebaren.ladder);
+    this.doel = metHoogte(houding, gebaren.hoogte, gebaren.ladder, gebaren.bukt);
   }
 
   beweeg(speler, dt) {
     this.leesBericht(speler);
     this.beweging.volg(this.doel, dt);
-    this.x ??= speler.x;
-    this.x += (speler.x - this.x) * (1 - Math.exp(-dt * X_SNELHEID));
+    this.x ??= this.doelX();
+    this.x += (this.doelX() - this.x) * (1 - Math.exp(-dt * X_SNELHEID));
 
     const stap = Math.floor((this.scene.time.now / 1000) * BEELDEN_PER_SECONDE);
     if (stap === this.stap) return;
@@ -160,11 +161,13 @@ export class Silhouet {
     this.x = null;
   }
 
+  doelX() {
+    return this.scene.block.x - ACHTER;
+  }
+
   zetPlek() {
-    const camera = this.scene.cameras.main;
-    const links = camera.scrollX + camera.width / 2 - SIZE.width / 2;
     this.beeld
-      .setPosition(links + schermX(this.x), this.voetY ?? SIZE.height)
+      .setPosition(this.x, this.voetY ?? SIZE.height)
       .setVisible(true);
   }
 
