@@ -6,6 +6,10 @@ import laag4 from "../wereld-export/levels/11-bg-layer-4.svg?raw";
 import laag3 from "../wereld-export/levels/10-bg-layer-3.svg?raw";
 import laag2 from "../wereld-export/levels/09-bg-layer-2.svg?raw";
 import laag1 from "../wereld-export/levels/08-bg-layer-1.svg?raw";
+import overig from "../wereld-export/levels/07-overige-foreground.svg?raw";
+import obstakels from "../wereld-export/levels/06-obstakels.svg?raw";
+import grond from "../wereld-export/levels/05-grond.svg?raw";
+import gras from "../wereld-export/levels/04-gras.svg?raw";
 
 const SVG = {
   "12-backdrop.svg": backdrop,
@@ -13,21 +17,25 @@ const SVG = {
   "10-bg-layer-3.svg": laag3,
   "09-bg-layer-2.svg": laag2,
   "08-bg-layer-1.svg": laag1,
+  "07-overige-foreground.svg": overig,
+  "06-obstakels.svg": obstakels,
+  "05-grond.svg": grond,
+  "04-gras.svg": gras,
 };
 const SCHAAL = SIZE.height / 1080;
 const TEGEL = 1920;
-const ACHTERGROND = lagen.filter((laag) => laag.stap > 0);
+const LAGEN = lagen.filter((laag) => laag.bestand in SVG);
 
 function aantalTegels(laag) {
   return Math.ceil(laag.breedte / TEGEL);
 }
 
 function sleutel(laag, i) {
-  return `laag_${laag.stap}_${i}`;
+  return `${laag.bestand}_${i}`;
 }
 
 export function laadAchtergrond(scene) {
-  ACHTERGROND.forEach((laag) => {
+  LAGEN.forEach((laag) => {
     const k = laag.vb[0] / laag.breedte;
     for (let i = 0; i < aantalTegels(laag); i++) {
       if (scene.textures.exists(sleutel(laag, i))) continue;
@@ -49,11 +57,11 @@ export function laadAchtergrond(scene) {
 
 export function toonAchtergrond(scene) {
   const midden = ((LEVELS.length - 1) * SIZE.width) / 2;
-  const lagenInBeeld = ACHTERGROND.map((laag) => {
+  const lagenInBeeld = LAGEN.map((laag) => {
     const container = scene.add
       .container(-laag.extra * SCHAAL, 0)
       .setScale(SCHAAL)
-      .setDepth(-10 - laag.stap);
+      .setDepth(-parseInt(laag.bestand, 10));
     for (let i = 0; i < aantalTegels(laag); i++) {
       container.add(
         scene.add.image(i * TEGEL, 0, sleutel(laag, i)).setOrigin(0),
