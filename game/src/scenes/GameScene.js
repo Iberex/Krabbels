@@ -88,7 +88,7 @@ export class GameScene extends Phaser.Scene {
     this.bukTot = -Infinity;
     this.gate = null;
 
-    this.achtergrond = toonAchtergrond(this);
+    this.beweegAchtergrond = toonAchtergrond(this);
     LEVELS.forEach((level, i) => this.buildLevel(level, i));
     this.obstakels.sort((a, b) => a.stop - b.stop);
 
@@ -676,6 +676,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   update() {
+    this.beweegAchtergrond();
     this.drawWorld();
     this.tekenSilhouet();
     const obstakel = this.volgendObstakel();

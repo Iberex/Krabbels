@@ -48,7 +48,8 @@ export function laadAchtergrond(scene) {
 }
 
 export function toonAchtergrond(scene) {
-  return ACHTERGROND.map((laag) => {
+  const midden = ((LEVELS.length - 1) * SIZE.width) / 2;
+  const lagenInBeeld = ACHTERGROND.map((laag) => {
     const container = scene.add
       .container(-laag.extra * SCHAAL, 0)
       .setScale(SCHAAL)
@@ -60,4 +61,13 @@ export function toonAchtergrond(scene) {
     }
     return { laag, container };
   });
+
+  return () => {
+    const camera = scene.cameras.main;
+    const links = camera.scrollX + camera.width / 2 - SIZE.width / 2;
+    lagenInBeeld.forEach(({ laag, container }) => {
+      const f = 1 - 0.08 * laag.stap;
+      container.x = -laag.extra * SCHAAL + (1 - f) * (links - midden);
+    });
+  };
 }
