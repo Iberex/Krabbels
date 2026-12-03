@@ -36,6 +36,13 @@ const VASTHOUDEN = 200;
 const HOEK_MARGE = 25;
 const SPRONG_GELDIG = 900;
 const MUZIEK_VOLUME = 0.4;
+const GELUIDEN = ["sprong", "buk", "vullen", "foutje", "deur"];
+const OBSTAKEL_GELUID = {
+  muur: "sprong",
+  plafond: "buk",
+  gat: "vullen",
+  ladder: "vullen",
+};
 const POTLODEN = [
   { van: 0, tot: 1 / 3, lager: 24 },
   { van: 1 / 3, tot: 2 / 3, lager: 0 },
@@ -54,6 +61,7 @@ export class GameScene extends Phaser.Scene {
   preload() {
     laadAchtergrond(this);
     this.load.audio("muziek", "geluid/muziek-spel.mp3");
+    GELUIDEN.forEach((naam) => this.load.audio(naam, `geluid/${naam}.mp3`));
   }
 
   create() {
@@ -390,6 +398,7 @@ export class GameScene extends Phaser.Scene {
     if (!this.ingedrukt(toets) && !this.gebaarGelukt(obstakel, nu)) return;
 
     obstakel.klaar = true;
+    this.sound.play(OBSTAKEL_GELUID[obstakel.soort]);
     if (obstakel.soort === "gat" || obstakel.soort === "ladder") {
       obstakel.tekent = true;
       toonLijn(this, obstakel.links, obstakel.rechts, () => {
@@ -528,8 +537,10 @@ export class GameScene extends Phaser.Scene {
     if (this.block.y > height + 50) {
       const start = LEVELS[this.level - 1].ground[0];
       this.block.body.reset(this.pageX + start.x + 40, start.top - 40);
+      this.sound.play("foutje");
     }
     if (this.gate && this.block.x > this.gate.x + 20) {
+      this.sound.play("deur");
       stuur({ type: "wereld", tekeningen: this.tekeningen });
       this.scene.start("end");
       return;
