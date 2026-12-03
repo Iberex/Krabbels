@@ -4,7 +4,7 @@ export const GEBAAR = {
   ladderHoek: 50,
   bukIn: 0.45,
   bukUit: 0.28,
-  bukTijd: 350,
+  bukTijd: 550,
   landTijd: 900,
   springIn: 0.14,
   springUit: 0.07,
@@ -21,6 +21,7 @@ export const gebaren = {
   bukt: false,
   springt: false,
   springAt: -Infinity,
+  luchtAt: -Infinity,
   hoogte: 0,
   normaal: null,
   gezienSinds: 0,
@@ -61,7 +62,8 @@ export function leesGebaren(speler, nu) {
   }
   gebaren.hoogte = (gebaren.normaal - schouders) / breedte;
 
-  const laag = gebaren.hoogte < -GEBAAR.bukIn && nu - gebaren.springAt > GEBAAR.landTijd;
+  const laag =
+    gebaren.hoogte < -GEBAAR.bukIn && nu - gebaren.luchtAt > GEBAAR.landTijd;
   gebaren.laagSinds = laag ? (gebaren.laagSinds ?? nu) : null;
 
   if (!gebaren.bukt && laag && nu - gebaren.laagSinds >= GEBAAR.bukTijd) {
@@ -79,6 +81,12 @@ export function leesGebaren(speler, nu) {
     gebaren.springt = false;
   }
 
+  if (gebaren.springt) {
+    gebaren.luchtAt = nu;
+    gebaren.bukt = false;
+    gebaren.laagSinds = null;
+  }
+
   if (gebaren.springt && nu - gebaren.springAt > GEBAAR.maxSprong) {
     gebaren.springt = false;
     gebaren.normaal = schouders;
@@ -89,7 +97,10 @@ export function leesGebaren(speler, nu) {
   }
 
   const gewoon = !gebaren.bukt && !gebaren.springt && Math.abs(gebaren.hoogte) < GEBAAR.springUit;
-  gebaren.normaal += (schouders - gebaren.normaal) * (gewoon ? GEBAAR.volgSnel : GEBAAR.volgTraag);
+  if (!gebaren.bukt && gebaren.laagSinds === null) {
+    const volg = gewoon ? GEBAAR.volgSnel : GEBAAR.volgTraag;
+    gebaren.normaal += (schouders - gebaren.normaal) * volg;
+  }
 
   gebaren.ladder = isLadder(hoofd, [schouderL, polsL], [schouderR, polsR]);
   gebaren.armen = gebaren.ladder ? null : armenHoek(breedte, [schouderL, polsL], [schouderR, polsR]);
