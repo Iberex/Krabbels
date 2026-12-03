@@ -20,6 +20,7 @@ PARTS = {
     "demo": "5-demos/krabbels-demo-sunday",  # de testdemo (Tjorven + wachtscherm, verhaal, Puntje); iPad -> laptop enkel lokaal met server.py
 }
 SKIP = shutil.ignore_patterns(".git", ".DS_Store", "v2", "*.zip", ".claude")
+SKIP_DEMO = shutil.ignore_patterns(".git", ".DS_Store", "*.zip", ".claude", "__pycache__")
 
 LINK = (
     '<a class="krabbels-overzicht" href="{up}" title="Terug naar het overzicht">← overzicht</a>'
@@ -36,7 +37,8 @@ for target, source in PARTS.items():
         continue
     if dst.exists():
         shutil.rmtree(dst)
-    shutil.copytree(src, dst, ignore=SKIP)
+    # de demo heeft zijn nieuwe levels in wereld/assets/v2: die map niet overslaan
+    shutil.copytree(src, dst, ignore=SKIP_DEMO if target == "demo" else SKIP)
     up = "../" * (target.count("/") + 1)
     for page in dst.glob("*.html"):
         html = page.read_text(encoding="utf-8")

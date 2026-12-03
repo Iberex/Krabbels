@@ -1,0 +1,72 @@
+[
+ {
+  "bestand": "12-backdrop.svg",
+  "breedte": 2880,
+  "extra": 480,
+  "stap": 5,
+  "vb": [
+   2880.0,
+   1080.0
+  ]
+ },
+ {
+  "bestand": "10-bg-layer-3.svg",
+  "breedte": 2496,
+  "extra": 288,
+  "stap": 3,
+  "vb": [
+   2496.0,
+   1080.0
+  ]
+ },
+ {
+  "bestand": "09-bg-layer-2.svg",
+  "breedte": 2304,
+  "extra": 192,
+  "stap": 2,
+  "vb": [
+   2304.0,
+   1080.0
+  ]
+ },
+ {
+  "bestand": "08-bg-layer-1.svg",
+  "breedte": 2112,
+  "extra": 96,
+  "stap": 1,
+  "vb": [
+   2112.0,
+   1080.0
+  ]
+ },
+ {
+  "bestand": "07-overige-foreground.svg",
+  "breedte": 1920,
+  "extra": 0,
+  "stap": 0,
+  "vb": [
+   1920.0,
+   1080.0
+  ]
+ },
+ {
+  "bestand": "05-wei.svg",
+  "breedte": 1920,
+  "extra": 0,
+  "stap": 0,
+  "vb": [
+   1920.0,
+   1080.0
+  ]
+ },
+ {
+  "bestand": "03-op-het-vlak.svg",
+  "breedte": 1920,
+  "extra": 0,
+  "stap": 0,
+  "vb": [
+   1920.0,
+   1080.0
+  ]
+ }
+]

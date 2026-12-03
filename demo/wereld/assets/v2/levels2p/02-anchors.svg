@@ -1,0 +1,58 @@
+<svg width="9600" height="1080" viewBox="0 0 4096 460.800" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="L2P 2. Anchors">
+<g id="2. Anchors" filter="url(#filter0_dd_611_2)">
+<g id="level 1 &#194;&#183; anchors">
+<circle id="Ellipse 102" cx="371.2" cy="378.453" r="5.97333" fill="#FFE482" stroke-width="3.41333" stroke="#FF821C"/>
+<circle id="Ellipse 103" cx="243.2" cy="378.453" r="5.97333" fill="#FFE482" stroke-width="3.41333" stroke="#FF821C"/>
+</g>
+<g id="level 1 &#194;&#183; anchors_2">
+<circle id="Ellipse 102_2" cx="678.4" cy="378.453" r="5.97333" fill="#FFE482" stroke-width="3.41333" stroke="#FF821C"/>
+<circle id="Ellipse 103_2" cx="550.4" cy="378.453" r="5.97333" fill="#FFE482" stroke-width="3.41333" stroke="#FF821C"/>
+</g>
+<g id="level 2 &#194;&#183; anchors">
+<circle id="Ellipse 102_3" cx="1147.73" cy="276.053" r="5.97333" fill="#FFE482" stroke-width="3.41333" stroke="#FF821C"/>
+<circle id="Ellipse 103_3" cx="1096.53" cy="378.453" r="5.97333" fill="#FFE482" stroke-width="3.41333" stroke="#FF821C"/>
+</g>
+<g id="level 2 &#194;&#183; anchors_2">
+<circle id="Ellipse 102_4" cx="1497.6" cy="276.053" r="5.97333" fill="#FFE482" stroke-width="3.41333" stroke="#FF821C"/>
+<circle id="Ellipse 103_4" cx="1369.6" cy="276.053" r="5.97333" fill="#FFE482" stroke-width="3.41333" stroke="#FF821C"/>
+</g>
+<g id="level 3 (2P) &#194;&#183; anchors lange brug">
+<circle id="Ellipse 105" cx="1881.6" cy="276.053" r="5.97333" fill="#FFE482" stroke-width="3.41333" stroke="#FF821C"/>
+<circle id="Ellipse 104" cx="2286.93" cy="276.053" r="5.97333" fill="#FFE482" stroke-width="3.41333" stroke="#FF821C"/>
+</g>
+<g id="level 4 (2P) &#194;&#183; anchors helling 1">
+<circle id="Ellipse 102_5" cx="2828.8" cy="327.253" r="5.97333" fill="#FFE482" stroke-width="3.41333" stroke="#FF821C"/>
+<circle id="Ellipse 103_5" cx="2700.8" cy="276.053" r="5.97333" fill="#FFE482" stroke-width="3.41333" stroke="#FF821C"/>
+</g>
+<g id="level 5 &#194;&#183; anchors">
+<circle id="Ellipse 102_6" cx="3648" cy="378.453" r="5.97333" fill="#FFE482" stroke-width="3.41333" stroke="#FF821C"/>
+<circle id="Ellipse 103_6" cx="3520" cy="378.453" r="5.97333" fill="#FFE482" stroke-width="3.41333" stroke="#FF821C"/>
+</g>
+<g id="level 5 &#194;&#183; anchors_2">
+<circle id="Ellipse 102_7" cx="3912.53" cy="276.053" r="5.97333" fill="#FFE482" stroke-width="3.41333" stroke="#FF821C"/>
+<circle id="Ellipse 103_7" cx="3861.33" cy="378.453" r="5.97333" fill="#FFE482" stroke-width="3.41333" stroke="#FF821C"/>
+</g>
+<g id="level 4 &#194;&#183; anchors">
+<circle id="Ellipse 102_8" cx="3008" cy="327.253" r="5.97333" fill="#FFE482" stroke-width="3.41333" stroke="#FF821C"/>
+<circle id="Ellipse 103_8" cx="3136" cy="378.453" r="5.97333" fill="#FFE482" stroke-width="3.41333" stroke="#FF821C"/>
+</g>
+</g>
+</g>
+<defs>
+<filter id="filter0_dd_611_2" x="226.987" y="263.253" width="3701.76" height="134.827" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="3.413"/>
+<feGaussianBlur stdDeviation="4.267"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.28 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_611_2"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="1.280"/>
+<feGaussianBlur stdDeviation="1.280"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.22 0"/>
+<feBlend mode="normal" in2="effect1_dropShadow_611_2" result="effect2_dropShadow_611_2"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_611_2" result="shape"/>
+</filter>
+</defs>
+</svg>
