@@ -27,7 +27,6 @@ const KLIM_SNELHEID = 150;
 const WACHT_AFSTAND = 10;
 const TOETS_GELDIG = 500;
 const VASTHOUDEN = 200;
-const BIJ_AFSTAND = 150;
 const HOEK_MARGE = 25;
 const SPRONG_GELDIG = 900;
 const POTLODEN = [
@@ -292,17 +291,10 @@ export class GameScene extends Phaser.Scene {
       const hoek = gebaren.armen === null ? "-" : gebaren.armen.toFixed(0);
       const nodig =
         obstakel?.soort === "gat" ? this.brugHoek(obstakel).toFixed(0) : "-";
-      const bijNodig =
-        obstakel?.soort === "gat" || obstakel?.soort === "ladder";
-      const midden = bijNodig
-        ? ((obstakel.links + obstakel.rechts) / 2 - this.pageX).toFixed(0)
-        : "-";
-      const bij = bijNodig ? (this.spelerBij(obstakel) ? "ja" : "nee") : "-";
       tekst += [
         "",
         `brug ${femto.fps} fps`,
         `x op scherm: ${femto.speler ? schermX(femto.speler.x).toFixed(0) : "-"}`,
-        `obstakel op: ${midden}, erbij: ${bij}`,
         `armen: ${hoek}° (nodig: ${nodig}°)`,
         `ladder: ${gebaren.ladder ? "ja" : "nee"}`,
         `hoogte: ${gebaren.hoogte.toFixed(2)} (spring > ${GEBAAR.springIn}, buk < -${GEBAAR.bukIn})`,
@@ -339,12 +331,6 @@ export class GameScene extends Phaser.Scene {
 
   volgendObstakel() {
     return this.obstakels.find((o) => !o.klaar && this.block.x < o.rechts);
-  }
-
-  spelerBij(obstakel) {
-    if (!femto.speler) return false;
-    const midden = (obstakel.links + obstakel.rechts) / 2 - this.pageX;
-    return Math.abs(schermX(femto.speler.x) - midden) < BIJ_AFSTAND;
   }
 
   ingedrukt(naam) {
@@ -387,9 +373,8 @@ export class GameScene extends Phaser.Scene {
         ? gebaren.ladder
         : gebaren.armen !== null &&
           Math.abs(gebaren.armen - this.brugHoek(obstakel)) < HOEK_MARGE;
-    const goed = houding && this.spelerBij(obstakel);
-    obstakel.vastSinds = goed ? (obstakel.vastSinds ?? nu) : null;
-    return goed && nu - obstakel.vastSinds >= VASTHOUDEN;
+    obstakel.vastSinds = houding ? (obstakel.vastSinds ?? nu) : null;
+    return houding && nu - obstakel.vastSinds >= VASTHOUDEN;
   }
 
   brugHoek(gat) {
