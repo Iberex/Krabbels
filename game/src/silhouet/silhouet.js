@@ -1,7 +1,8 @@
 import { SIZE, RESOLUTION, SILHOUET_SCHAAL } from "../config.js";
 import { femto, schermX } from "../femto.js";
 import { gebaren } from "../gebaren.js";
-import { figuurKlaar, tekenFiguur } from "./figuur.js";
+import { figuurKlaar, tekenFiguur, figuurOmtrek } from "./figuur.js";
+import { tekenKrijtlijn } from "./krijtlijn.js";
 import { STAND, uitLichaam, metHoogte, maakBeweging } from "./pose.js";
 
 const BREED = 900;
@@ -13,6 +14,8 @@ const ONDER_KRABBEL = 60;
 const VEER = 4;
 const BEELDEN_PER_SECONDE = 15;
 const X_SNELHEID = 12;
+const OMTREK_DUUR = 3000;
+const KLEUR_DUUR = 600;
 
 export class Silhouet {
   constructor(scene) {
@@ -23,6 +26,8 @@ export class Silhouet {
     this.beweging = maakBeweging();
     this.stap = null;
     this.x = null;
+    this.fase = "levend";
+    this.intekening = null;
     this.voetY = null;
     this.doelY = null;
     this.vaart = 0;
@@ -41,12 +46,82 @@ export class Silhouet {
       .setVisible(false);
   }
 
-  teken(pose) {
+  maten() {
+    return [(BREED / 2) * this.px, VOET * this.px, this.px];
+  }
+
+  wisDoek() {
     const ctx = this.doek.getContext();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.doek.width, this.doek.height);
-    tekenFiguur(ctx, pose, (BREED / 2) * this.px, VOET * this.px, this.px);
+    return ctx;
+  }
+
+  teken(pose) {
+    tekenFiguur(this.wisDoek(), pose, ...this.maten());
     this.doek.refresh();
+  }
+
+  verberg() {
+    this.fase = "verborgen";
+  }
+
+  magTekenen() {
+    if (this.fase === "verborgen") this.fase = "wacht";
+  }
+
+  toonDirect() {
+    this.fase = "levend";
+    this.intekening = null;
+    this.beeld.setAlpha(DEKKING);
+    this.stap = null;
+  }
+
+  get tekent() {
+    return this.fase === "tekent";
+  }
+
+  get af() {
+    return this.fase === "levend";
+  }
+
+  startIntekenen(speler, dt) {
+    this.leesBericht(speler);
+    this.beweging.volg(this.doel, dt);
+    const pose = this.beweging.pose();
+    const vulling = document.createElement("canvas");
+    vulling.width = this.doek.width;
+    vulling.height = this.doek.height;
+    tekenFiguur(vulling.getContext("2d"), pose, ...this.maten());
+    this.intekening = {
+      start: this.scene.time.now,
+      pose,
+      vulling,
+      punten: figuurOmtrek(pose, ...this.maten()),
+    };
+    this.x = speler.x;
+    this.fase = "tekent";
+    this.beeld.setAlpha(1);
+    this.tekenIn();
+  }
+
+  tekenIn() {
+    const { start, pose, vulling, punten } = this.intekening;
+    const tijd = this.scene.time.now - start;
+    const kleur = Math.max(0, Math.min(1, (tijd - OMTREK_DUUR) / KLEUR_DUUR));
+    if (kleur === 1) {
+      this.toonDirect();
+      this.teken(pose);
+    } else {
+      const ctx = this.wisDoek();
+      ctx.globalAlpha = DEKKING * kleur;
+      ctx.drawImage(vulling, 0, 0);
+      ctx.globalAlpha = 1;
+      const deel = Math.min(1, tijd / OMTREK_DUUR);
+      tekenKrijtlijn(ctx, punten, deel, 1 - kleur, this.px);
+      this.doek.refresh();
+    }
+    this.zetPlek();
   }
 
   volgHoogte(grond, dt) {
@@ -85,20 +160,27 @@ export class Silhouet {
     this.x = null;
   }
 
+  zetPlek() {
+    const camera = this.scene.cameras.main;
+    const links = camera.scrollX + camera.width / 2 - SIZE.width / 2;
+    this.beeld
+      .setPosition(links + schermX(this.x), this.voetY ?? SIZE.height)
+      .setVisible(true);
+  }
+
   update(grond) {
     const dt = Math.min(0.05, this.scene.game.loop.delta / 1000);
     this.volgHoogte(grond, dt);
-    const speler = femto.speler;
-    const zichtbaar = speler !== null && figuurKlaar();
-    this.beeld.setVisible(zichtbaar);
-    if (!zichtbaar) return this.vergeet();
-    this.beweeg(speler, dt);
+    if (this.tekent) return this.tekenIn();
 
-    const camera = this.scene.cameras.main;
-    const links = camera.scrollX + camera.width / 2 - SIZE.width / 2;
-    this.beeld.setPosition(
-      links + schermX(this.x),
-      this.voetY ?? SIZE.height,
-    );
+    const speler = femto.speler;
+    if (speler === null || !figuurKlaar() || this.fase === "verborgen") {
+      this.beeld.setVisible(false);
+      return this.vergeet();
+    }
+    if (this.fase === "wacht") return this.startIntekenen(speler, dt);
+
+    this.beweeg(speler, dt);
+    this.zetPlek();
   }
 }

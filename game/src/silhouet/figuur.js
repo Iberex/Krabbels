@@ -19,6 +19,8 @@ const ZACHT = 3;
 const MACHT = 4;
 const HOUD = 3;
 const STEMPEL_SCHERPTE = 0.16;
+const BOCHT_STAPPEN = 8;
+const PUNT_AFSTAND = 8;
 
 let figuur = null;
 
@@ -197,15 +199,19 @@ function tekenKrijtrand(g, plaats, B) {
   }
 }
 
-export function tekenFiguur(g, pose, cx, grond, k) {
-  const { M, laag } = solve(pose);
-  const B = botMatrices(M);
+function plaatsFiguur(pose, laag, cx, grond, k, basis) {
   const hoogte = 1 + (pose.stretch || 0);
-  const basis = g.getTransform();
-  const plaats = basis
+  return basis
     .translate(cx, grond)
     .scale(k / Math.sqrt(hoogte), k * hoogte)
     .translate(-J.hipC[0], -laag - (pose.lift || 0) * KR);
+}
+
+export function tekenFiguur(g, pose, cx, grond, k) {
+  const { M, laag } = solve(pose);
+  const B = botMatrices(M);
+  const basis = g.getTransform();
+  const plaats = plaatsFiguur(pose, laag, cx, grond, k, basis);
   const lijf = maakLijf(B);
 
   g.save();
@@ -215,4 +221,67 @@ export function tekenFiguur(g, pose, cx, grond, k) {
   tekenVulling(g, lijf, plaats);
   tekenKrijtrand(g, plaats, B);
   g.restore();
+}
+
+function bochtPunten(van, [a, b, c]) {
+  return Array.from({ length: BOCHT_STAPPEN }, (_, i) => {
+    const t = (i + 1) / BOCHT_STAPPEN;
+    const u = 1 - t;
+    return [0, 1].map(
+      (as) =>
+        u * u * u * van[as] +
+        3 * u * u * t * a[as] +
+        3 * u * t * t * b[as] +
+        t * t * t * c[as],
+    );
+  });
+}
+
+function maakPaden(B) {
+  const paden = [];
+  let pad = null;
+  for (const { soort, punten } of figuur.omtrek) {
+    const q = punten.map((p) => vervorm(p.x, p.y, p.gewichten, B));
+    if (soort === "M") paden.push((pad = [q[0]]));
+    else if (soort === "L") pad.push(q[0]);
+    else if (soort === "C") pad.push(...bochtPunten(pad.at(-1), q));
+    else pad.push(pad[0]);
+  }
+  return paden;
+}
+
+const afstand = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+const lengte = (pad) =>
+  pad.reduce((som, p, i) => (i ? som + afstand(pad[i - 1], p) : 0), 0);
+
+function verdeel(pad, stap) {
+  return pad.slice(1).reduce(
+    (uit, [x, y], i) => {
+      const [vx, vy] = pad[i];
+      const n = Math.max(1, Math.round(afstand(pad[i], [x, y]) / stap));
+      for (let j = 1; j <= n; j++) {
+        uit.push([vx + ((x - vx) * j) / n, vy + ((y - vy) * j) / n]);
+      }
+      return uit;
+    },
+    [pad[0]],
+  );
+}
+
+export function figuurOmtrek(pose, cx, grond, k) {
+  const { M, laag } = solve(pose);
+  const plaats = plaatsFiguur(pose, laag, cx, grond, k, new DOMMatrix());
+  const langste = maakPaden(botMatrices(M)).sort(
+    (a, b) => lengte(b) - lengte(a),
+  )[0];
+  const punten = langste.map(([x, y]) => {
+    const p = plaats.transformPoint(new DOMPoint(x, y));
+    return [p.x, p.y];
+  });
+  const top = punten.reduce(
+    (beste, p, i) => (p[1] < punten[beste][1] ? i : beste),
+    0,
+  );
+  const vanTop = [...punten.slice(top), ...punten.slice(0, top + 1)];
+  return verdeel(vanTop, PUNT_AFSTAND * k);
 }

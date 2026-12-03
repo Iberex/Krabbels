@@ -25,6 +25,7 @@ const INTRO_START = -80;
 const INTRO_STOP = 150;
 const INTRO_SNELHEID = 120;
 const INTRO_WACHT = 1000;
+const INTRO_MAX_WACHT = 5000;
 const INTRO_GROND = 400;
 const SPRONG_SPOOR = 100;
 const SPRONG_SNELHEID = 500;
@@ -112,6 +113,7 @@ export class GameScene extends Phaser.Scene {
     this.intro = this.level === 1;
     this.aangekomenSinds = null;
     if (!this.intro) return;
+    this.silhouet.verberg();
     const { top } = LEVELS[0].ground[0];
     this.addSolid(-INTRO_GROND, top, INTRO_GROND, SIZE.height - top);
     this.block.body.setCollideWorldBounds(false);
@@ -125,7 +127,11 @@ export class GameScene extends Phaser.Scene {
     this.toonStatus(this.volgendObstakel());
     if (!aangekomen) return;
     this.aangekomenSinds ??= this.time.now;
-    if (this.time.now - this.aangekomenSinds > INTRO_WACHT) this.stopIntro();
+    this.silhouet.magTekenen();
+    if (this.silhouet.tekent) return;
+    const wacht =
+      femto.verbonden && !this.silhouet.af ? INTRO_MAX_WACHT : INTRO_WACHT;
+    if (this.time.now - this.aangekomenSinds > wacht) this.stopIntro();
   }
 
   stopIntro() {
@@ -135,6 +141,7 @@ export class GameScene extends Phaser.Scene {
 
   goToLevel(level) {
     if (this.intro) this.stopIntro();
+    this.silhouet.toonDirect();
     this.level = level;
     const { width } = SIZE;
     const start = LEVELS[level - 1].ground[0];
