@@ -4,7 +4,6 @@ import { addLevelMenu } from "../levelMenu.js";
 import {
   SIZE,
   RESOLUTION,
-  SILHOUET_SCHAAL,
   KRABBEL_MAAT,
   VOLG_AFSTAND,
 } from "../config.js";
@@ -13,6 +12,7 @@ import { femto, kalibreer, schermX } from "../femto.js";
 import { gebaren, GEBAAR } from "../gebaren.js";
 import { stuur } from "../ipad.js";
 import { volgScherm } from "../scherm.js";
+import { Silhouet } from "../silhouet/silhouet.js";
 import {
   laadAchtergrond,
   toonAchtergrond,
@@ -91,15 +91,7 @@ export class GameScene extends Phaser.Scene {
     this.debug ??= true;
     this.toetsen.D.on("down", () => (this.debug = !this.debug));
 
-    if (!this.textures.exists("silhouet")) {
-      this.textures.createCanvas("silhouet", 320, 288);
-    }
-    this.silhouetTextuur = this.textures.get("silhouet");
-    this.silhouet = this.add
-      .image(0, 0, "silhouet")
-      .setDepth(0.5)
-      .setAlpha(0.5)
-      .setTint(0x3a6ea5);
+    this.silhouet = new Silhouet(this);
 
     volgScherm(this, () => (this.level - 1) * SIZE.width + SIZE.width / 2);
 
@@ -321,27 +313,6 @@ export class GameScene extends Phaser.Scene {
     if (element.textContent !== tekst) element.textContent = tekst;
   }
 
-  tekenSilhouet() {
-    const masker = femto.masker;
-    this.silhouet.setVisible(masker !== null);
-    if (!masker) return;
-
-    if (masker !== this.vorigMasker) {
-      const context = this.silhouetTextuur.getContext();
-      context.clearRect(0, 0, 320, 288);
-      context.drawImage(masker, 0, 0);
-      this.silhouetTextuur.refresh();
-      this.vorigMasker = masker;
-    }
-
-    const camera = this.cameras.main;
-    const schermLinks = camera.scrollX + camera.width / 2 - SIZE.width / 2;
-    this.silhouet
-      .setOrigin(femto.x, femto.voeten)
-      .setPosition(schermLinks + schermX(femto.x), SIZE.height)
-      .setScale(SILHOUET_SCHAAL);
-  }
-
   ladderOnderBlock() {
     const feet = this.block.getBottomCenter();
     return this.obstakels.find(
@@ -477,7 +448,7 @@ export class GameScene extends Phaser.Scene {
 
   update() {
     this.beweegAchtergrond();
-    this.tekenSilhouet();
+    this.silhouet.update();
     const obstakel = this.volgendObstakel();
     const wacht = obstakel !== undefined && this.block.x >= obstakel.stop;
     if (wacht) this.probeer(obstakel);
