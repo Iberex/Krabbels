@@ -55,10 +55,8 @@ export class GameScene extends Phaser.Scene {
   }
 
   create() {
-    const { height } = SIZE;
-
     this.block = this.add
-      .rectangle(40, height - 100, 40, 40, 0xe4572e)
+      .rectangle(40, LEVELS[0].ground[0].top, 40, 40, 0xe4572e)
       .setOrigin(0.5, 1);
     this.block.setDepth(1);
     this.physics.add.existing(this.block);
