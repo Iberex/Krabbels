@@ -33,6 +33,8 @@ const SPRONG_SNELHEID = 500;
 const KLIM_SNELHEID = 150;
 const WACHT_AFSTAND = 10;
 const TOETS_GELDIG = 500;
+const AFTEL_VAN = 3;
+const AFTEL_STAP = 800;
 const MUZIEK_VOLUME = 0.4;
 const GELUIDEN = ["sprong", "buk", "vullen", "foutje", "deur"];
 const POTLODEN = [
@@ -80,6 +82,7 @@ export class GameScene extends Phaser.Scene {
     this.obstakels = [];
     this.bukTot = -Infinity;
     this.gate = null;
+    this.startTijd = null;
 
     this.beweegAchtergrond = toonAchtergrond(this);
     LEVELS.forEach((level, i) => this.buildLevel(level, i));
@@ -118,6 +121,7 @@ export class GameScene extends Phaser.Scene {
   startIntro() {
     this.intro = this.level === 1;
     this.aangekomenSinds = null;
+    this.aftellen = null;
     if (!this.intro) return;
     this.silhouet.verberg();
     const { top } = LEVELS[0].ground[0];
@@ -137,16 +141,51 @@ export class GameScene extends Phaser.Scene {
     if (this.silhouet.tekent) return;
     const wacht =
       femto.verbonden && !this.silhouet.af ? INTRO_MAX_WACHT : INTRO_WACHT;
-    if (this.time.now - this.aangekomenSinds > wacht) this.stopIntro();
+    const klaar = this.time.now - this.aangekomenSinds > wacht;
+    if (klaar && this.aftellen === null) this.startAftellen();
   }
 
   stopIntro() {
     this.intro = false;
+    this.startTijd = this.time.now;
     this.block.body.setCollideWorldBounds(true);
+  }
+
+  startAftellen() {
+    this.aftellen = AFTEL_VAN;
+    this.toonAftellen();
+    this.aftelKlok = this.time.addEvent({
+      delay: AFTEL_STAP,
+      repeat: AFTEL_VAN,
+      callback: () => {
+        this.aftellen -= 1;
+        if (this.aftellen === 0) this.stopIntro();
+        this.toonAftellen();
+      },
+    });
+  }
+
+  stopAftellen() {
+    this.aftelKlok?.remove();
+    this.aftellen = -1;
+    this.toonAftellen();
+  }
+
+  toonAftellen() {
+    this.zetTekst("aftellen", this.aftellen < 0 ? "" : String(this.aftellen));
+  }
+
+  toonTijd() {
+    if (this.startTijd === null) return;
+    const seconden = Math.floor((this.time.now - this.startTijd) / 1000);
+    const minuten = Math.floor(seconden / 60);
+    const rest = String(seconden % 60).padStart(2, "0");
+    this.zetTekst("tijd", `${minuten}:${rest}`);
   }
 
   goToLevel(level) {
     if (this.intro) this.stopIntro();
+    this.stopAftellen();
     this.silhouet.toonDirect();
     this.level = level;
     const { width } = SIZE;
@@ -392,6 +431,7 @@ export class GameScene extends Phaser.Scene {
   update() {
     this.beweegAchtergrond();
     this.silhouet.update(this.silhouetGrond());
+    this.toonTijd();
     if (this.intro) return this.speelIntro();
     const obstakel = this.volgendObstakel();
     const wacht = obstakel !== undefined && this.block.x >= obstakel.stop;
