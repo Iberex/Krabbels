@@ -1,9 +1,9 @@
 import { zetOpScherm } from "./scherm.js";
 
 const GROOTTE = 0.17;
-const NAAST_KRABBEL = 55;
+const NAAST_KRABBEL = 85;
 const BOVEN_GROND = 15;
-const VOLG_SNELHEID = 4;
+const VOLG_SNELHEID = 9;
 const TEKEN_SNELHEID = 20;
 const VLIEG_AFSTAND = 4;
 const PUNT = {
