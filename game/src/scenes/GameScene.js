@@ -82,6 +82,7 @@ export class GameScene extends Phaser.Scene {
     this.obstakels = [];
     this.bukTot = -Infinity;
     this.gate = null;
+    this.startTijd = null;
 
     this.beweegAchtergrond = toonAchtergrond(this);
     LEVELS.forEach((level, i) => this.buildLevel(level, i));
@@ -146,6 +147,7 @@ export class GameScene extends Phaser.Scene {
 
   stopIntro() {
     this.intro = false;
+    this.startTijd = this.time.now;
     this.block.body.setCollideWorldBounds(true);
   }
 
@@ -171,6 +173,14 @@ export class GameScene extends Phaser.Scene {
 
   toonAftellen() {
     this.zetTekst("aftellen", this.aftellen < 0 ? "" : String(this.aftellen));
+  }
+
+  toonTijd() {
+    if (this.startTijd === null) return;
+    const seconden = Math.floor((this.time.now - this.startTijd) / 1000);
+    const minuten = Math.floor(seconden / 60);
+    const rest = String(seconden % 60).padStart(2, "0");
+    this.zetTekst("tijd", `${minuten}:${rest}`);
   }
 
   goToLevel(level) {
@@ -421,6 +431,7 @@ export class GameScene extends Phaser.Scene {
   update() {
     this.beweegAchtergrond();
     this.silhouet.update(this.silhouetGrond());
+    this.toonTijd();
     if (this.intro) return this.speelIntro();
     const obstakel = this.volgendObstakel();
     const wacht = obstakel !== undefined && this.block.x >= obstakel.stop;

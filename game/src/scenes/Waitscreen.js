@@ -42,6 +42,7 @@ export class Waitscreen extends Phaser.Scene {
     this.laden = false;
     if (TEST) this.input.keyboard.once("keydown-S", () => this.start([]));
     document.getElementById("title").classList.remove("end");
+    document.getElementById("tijd").textContent = "";
     const knop = document.getElementById("template");
     knop.hidden = false;
     knop.onclick = () => {
