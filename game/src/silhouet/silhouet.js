@@ -126,6 +126,17 @@ export class Silhouet {
     this.zetPlek();
   }
 
+  get tekenPunt() {
+    if (!this.tekent) return null;
+    const { start, punten } = this.intekening;
+    const deel = Math.min(1, (this.scene.time.now - start) / OMTREK_DUUR);
+    const [x, y] = punten[Math.floor(deel * (punten.length - 1))];
+    return {
+      x: this.x + (x - this.doek.width / 2) / RESOLUTION,
+      y: (this.voetY ?? SIZE.height) + (y - VOET * this.px) / RESOLUTION,
+    };
+  }
+
   volgHoogte(grond, dt) {
     if (grond !== null) {
       this.doelY = Math.min(SIZE.height, grond + ONDER_KRABBEL);

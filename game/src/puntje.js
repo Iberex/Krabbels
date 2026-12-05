@@ -4,6 +4,7 @@ const GROOTTE = 0.17;
 const NAAST_KRABBEL = 55;
 const BOVEN_GROND = 15;
 const VOLG_SNELHEID = 4;
+const TEKEN_SNELHEID = 20;
 const VLIEG_AFSTAND = 4;
 const PUNT = {
   rust: [50, 84],
@@ -40,14 +41,18 @@ export class Puntje {
     this.beeld.style.transform = `translate(-${x}%, -${y}%)`;
   }
 
-  update(doel = this.naastKrabbel()) {
+  update(tekenPunt) {
+    const doel = tekenPunt ?? this.naastKrabbel();
     const dt = Math.min(0.05, this.scene.game.loop.delta / 1000);
     this.x ??= doel.x;
     this.y ??= doel.y;
-    const deel = 1 - Math.exp(-dt * VOLG_SNELHEID);
+    const snelheid = tekenPunt ? TEKEN_SNELHEID : VOLG_SNELHEID;
+    const deel = 1 - Math.exp(-dt * snelheid);
     this.x += (doel.x - this.x) * deel;
     this.y += (doel.y - this.y) * deel;
-    const vliegt = Math.hypot(doel.x - this.x, doel.y - this.y) > VLIEG_AFSTAND;
+    const vliegt =
+      tekenPunt !== null ||
+      Math.hypot(doel.x - this.x, doel.y - this.y) > VLIEG_AFSTAND;
     this.zetAnimatie(vliegt ? "zweven" : "rust");
     zetOpScherm(this.scene, this.element, this.x, this.y);
     this.toon(true);

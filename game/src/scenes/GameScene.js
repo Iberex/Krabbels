@@ -139,7 +139,7 @@ export class GameScene extends Phaser.Scene {
     this.block.body.setVelocityX(aangekomen ? 0 : INTRO_SNELHEID);
     this.volgKrabbels(false);
     this.toonStatus(this.volgendObstakel());
-    this.puntje.update();
+    this.puntje.update(this.silhouet.tekenPunt);
     if (!aangekomen) return;
     this.aangekomenSinds ??= this.time.now;
     this.silhouet.magTekenen();
