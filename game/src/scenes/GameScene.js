@@ -459,17 +459,6 @@ export class GameScene extends Phaser.Scene {
     const { width, height } = SIZE;
     this.pageX = (this.level - 1) * width;
 
-    this.physics.world.setBounds(
-      this.pageX,
-      0,
-      width,
-      height,
-      this.level === 1,
-      this.level === LEVELS.length,
-      true,
-      true,
-    );
-
     this.cameras.main.pan(
       this.pageX + width / 2,
       height / 2,
