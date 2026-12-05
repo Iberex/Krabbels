@@ -30,6 +30,20 @@ body {
   opacity: 1;
 }
 
+#aftellen {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: "Schabo", sans-serif;
+  font-size: 160px;
+  color: #f4efe6;
+  -webkit-text-stroke: 12px #333333;
+  paint-order: stroke fill;
+  pointer-events: none;
+  z-index: 5;
+}
+
 #femto {
   position: fixed;
   right: 8px;
