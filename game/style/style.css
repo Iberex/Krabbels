@@ -139,6 +139,6 @@ body {
   box-shadow: 5em 13em 0 -2.5em #fffdf6;
 }
 
-#ballon img {
+#ballon canvas {
   display: block;
 }
