@@ -13,6 +13,8 @@ export const GEBAAR = {
   volgTraag: 0.004,
   maxSprong: 900,
   maxBuk: 6000,
+  stilMarge: 0.15,
+  stilTijd: 5500,
 };
 
 export const gebaren = {
@@ -27,6 +29,8 @@ export const gebaren = {
   gezienSinds: 0,
   buktSinds: 0,
   laagSinds: null,
+  anker: null,
+  stilSinds: null,
 };
 
 const graden = (radialen) => (radialen * 180) / Math.PI;
@@ -39,7 +43,7 @@ function hoekTussen(u, v) {
 
 export function leesGebaren(speler, nu) {
   if (!speler) {
-    Object.assign(gebaren, { armen: null, ladder: false, bukt: false, springt: false, normaal: null, laagSinds: null });
+    Object.assign(gebaren, { armen: null, ladder: false, bukt: false, springt: false, normaal: null, laagSinds: null, anker: null, stilSinds: null });
     return;
   }
 
@@ -52,6 +56,19 @@ export function leesGebaren(speler, nu) {
 
   const breedte = Math.max(1, afstand(schouderL, schouderR));
   const schouders = (schouderL.y + schouderR.y) / 2;
+
+  const gewrichten = Object.values(speler.gewrichten);
+  const beweegt =
+    gebaren.anker?.length !== gewrichten.length ||
+    gewrichten.some(
+      ([x, y], i) =>
+        Math.hypot(x - gebaren.anker[i][0], y - gebaren.anker[i][1]) >
+        GEBAAR.stilMarge * breedte,
+    );
+  if (beweegt) {
+    gebaren.anker = gewrichten;
+    gebaren.stilSinds = nu;
+  }
 
   if (gebaren.normaal === null) {
     gebaren.normaal = schouders;
