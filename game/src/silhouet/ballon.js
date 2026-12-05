@@ -1,7 +1,7 @@
 import { KRABBEL_MAAT } from "../config.js";
 
 const BOVEN_KRABBEL = 4;
-const TOON_AFSTAND = 250;
+const TOON_AFSTAND = 60;
 const PUNTJE = 0.12;
 const BEWEGING = {
   muur: "springen",
