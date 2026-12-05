@@ -8,6 +8,7 @@ import { gebaren, GEBAAR } from "../beweging/gebaren.js";
 import { stuur } from "../verbinding.js";
 import { volgScherm } from "../scherm.js";
 import { Silhouet } from "../silhouet/silhouet.js";
+import { Ballon } from "../silhouet/ballon.js";
 import {
   laadAchtergrond,
   toonAchtergrond,
@@ -100,6 +101,7 @@ export class GameScene extends Phaser.Scene {
     this.toetsen.D.on("down", () => (this.debug = !this.debug));
 
     this.silhouet = new Silhouet(this);
+    this.ballon = new Ballon(this);
 
     volgScherm(this, () => (this.level - 1) * SIZE.width + SIZE.width / 2);
 
@@ -437,6 +439,7 @@ export class GameScene extends Phaser.Scene {
     const wacht = obstakel !== undefined && this.block.x >= obstakel.stop;
     if (wacht) this.probeer(obstakel);
     this.toonStatus(obstakel);
+    this.ballon.update(obstakel);
 
     const ladder = this.ladderOnderBlock();
     this.block.body.setAllowGravity(!ladder);
