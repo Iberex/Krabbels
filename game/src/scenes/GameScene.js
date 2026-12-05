@@ -14,6 +14,12 @@ import {
   toonLijn,
   boogHoogte,
 } from "../levels/achtergrond.js";
+import {
+  OBSTAKEL_TOETS,
+  OBSTAKEL_GELUID,
+  brugHoek,
+  gebaarGelukt,
+} from "../levels/obstakels.js";
 
 const LOOP_SNELHEID = 200;
 const INTRO_START = -80;
@@ -27,17 +33,8 @@ const SPRONG_SNELHEID = 500;
 const KLIM_SNELHEID = 150;
 const WACHT_AFSTAND = 10;
 const TOETS_GELDIG = 500;
-const VASTHOUDEN = 200;
-const HOEK_MARGE = 25;
-const SPRONG_GELDIG = 900;
 const MUZIEK_VOLUME = 0.4;
 const GELUIDEN = ["sprong", "buk", "vullen", "foutje", "deur"];
-const OBSTAKEL_GELUID = {
-  muur: "sprong",
-  plafond: "buk",
-  gat: "vullen",
-  ladder: "vullen",
-};
 const POTLODEN = [
   { van: 0, tot: 1 / 3, lager: 24 },
   { van: 1 / 3, tot: 2 / 3, lager: 0 },
@@ -271,7 +268,7 @@ export class GameScene extends Phaser.Scene {
     if (this.debug) {
       const hoek = gebaren.armen === null ? "-" : gebaren.armen.toFixed(0);
       const nodig =
-        obstakel?.soort === "gat" ? this.brugHoek(obstakel).toFixed(0) : "-";
+        obstakel?.soort === "gat" ? brugHoek(obstakel).toFixed(0) : "-";
       tekst += [
         "",
         `brug ${femto.fps} fps`,
@@ -317,11 +314,9 @@ export class GameScene extends Phaser.Scene {
   }
 
   probeer(obstakel) {
-    const toets = { gat: "B", ladder: "L", muur: "UP", plafond: "DOWN" }[
-      obstakel.soort
-    ];
+    const toets = OBSTAKEL_TOETS[obstakel.soort];
     const nu = performance.now();
-    if (!this.ingedrukt(toets) && !this.gebaarGelukt(obstakel, nu)) return;
+    if (!this.ingedrukt(toets) && !gebaarGelukt(obstakel, nu)) return;
 
     obstakel.klaar = true;
     this.sound.play(OBSTAKEL_GELUID[obstakel.soort]);
@@ -339,25 +334,6 @@ export class GameScene extends Phaser.Scene {
     if (obstakel.soort === "plafond") {
       this.bukTot = obstakel.rechts + KRABBEL_MAAT / 2;
     }
-  }
-
-  gebaarGelukt(obstakel, nu) {
-    if (obstakel.soort === "muur") return nu - gebaren.springAt < SPRONG_GELDIG;
-    if (obstakel.soort === "plafond") return gebaren.bukt;
-
-    const houding =
-      obstakel.soort === "ladder"
-        ? gebaren.ladder
-        : gebaren.armen !== null &&
-          Math.abs(gebaren.armen - this.brugHoek(obstakel)) < HOEK_MARGE;
-    obstakel.vastSinds = houding ? (obstakel.vastSinds ?? nu) : null;
-    return houding && nu - obstakel.vastSinds >= VASTHOUDEN;
-  }
-
-  brugHoek(gat) {
-    return Phaser.Math.RadToDeg(
-      Math.atan2(gat.van - gat.naar, gat.rechts - gat.links),
-    );
   }
 
   volgBoog() {
