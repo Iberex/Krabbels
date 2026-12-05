@@ -1,4 +1,5 @@
 import { zetOpScherm } from "./scherm.js";
+import { GEBAAR } from "./beweging/gebaren.js";
 
 const GROOTTE = 0.17;
 const NAAST_KRABBEL = 85;
@@ -6,9 +7,21 @@ const BOVEN_GROND = 15;
 const VOLG_SNELHEID = 9;
 const TEKEN_SNELHEID = 20;
 const VLIEG_AFSTAND = 4;
+const OVERKANT = 40;
+const OVERKANT_AFSTAND = 150;
 const PUNT = {
   rust: [50, 84],
   zweven: [41, 80],
+  springen: [50, 90],
+  bukken: [50, 84],
+  "armen-wijd": [50, 84],
+  "armen-omhoog": [50, 85],
+};
+const VOORDOEN = {
+  muur: "springen",
+  plafond: "bukken",
+  gat: "armen-wijd",
+  ladder: "armen-omhoog",
 };
 
 export class Puntje {
@@ -41,8 +54,16 @@ export class Puntje {
     this.beeld.style.transform = `translate(-${x}%, -${y}%)`;
   }
 
-  update(tekenPunt) {
-    const doel = tekenPunt ?? this.naastKrabbel();
+  overkant(obstakel) {
+    if (obstakel === undefined) return null;
+    if (obstakel.stop - this.scene.block.x > OVERKANT_AFSTAND) return null;
+    const x = obstakel.rechts + OVERKANT;
+    const grond = this.scene.grondOp(x) ?? this.scene.block.y;
+    return { x, y: grond - BOVEN_GROND };
+  }
+
+  update(tekenPunt = null, obstakel = undefined, stil = 0) {
+    const doel = tekenPunt ?? this.overkant(obstakel) ?? this.naastKrabbel();
     const dt = Math.min(0.05, this.scene.game.loop.delta / 1000);
     this.x ??= doel.x;
     this.y ??= doel.y;
@@ -53,7 +74,9 @@ export class Puntje {
     const vliegt =
       tekenPunt !== null ||
       Math.hypot(doel.x - this.x, doel.y - this.y) > VLIEG_AFSTAND;
-    this.zetAnimatie(vliegt ? "zweven" : "rust");
+    const voordoen = !vliegt && stil >= GEBAAR.voordoenTijd;
+    if (voordoen) this.zetAnimatie(VOORDOEN[obstakel.soort]);
+    else this.zetAnimatie(vliegt ? "zweven" : "rust");
     zetOpScherm(this.scene, this.element, this.x, this.y);
     this.toon(true);
   }

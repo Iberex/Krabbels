@@ -152,7 +152,6 @@ export class GameScene extends Phaser.Scene {
 
   stopIntro() {
     this.intro = false;
-    this.puntje.toon(false);
     this.startTijd = this.time.now;
     this.block.body.setCollideWorldBounds(true);
   }
@@ -332,7 +331,11 @@ export class GameScene extends Phaser.Scene {
   }
 
   silhouetGrond() {
-    const x = this.block.x - (this.level - 1) * SIZE.width;
+    return this.grondOp(this.block.x);
+  }
+
+  grondOp(wereldX) {
+    const x = wereldX - (this.level - 1) * SIZE.width;
     const grond = LEVELS[this.level - 1].ground.find(
       (g) => x >= g.x && x < g.x + g.w,
     );
@@ -455,7 +458,9 @@ export class GameScene extends Phaser.Scene {
       this.probeer(obstakel);
     }
     this.toonStatus(obstakel);
-    this.ballon.update(obstakel, this.stilBij(obstakel));
+    const stil = this.stilBij(obstakel);
+    this.ballon.update(obstakel, stil);
+    this.puntje.update(this.silhouet.tekenPunt, obstakel, stil);
 
     const ladder = this.ladderOnderBlock();
     this.block.body.setAllowGravity(!ladder);
