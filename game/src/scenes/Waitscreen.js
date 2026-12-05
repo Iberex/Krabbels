@@ -33,11 +33,9 @@ export class Waitscreen extends Phaser.Scene {
     super("wait");
   }
 
-  preload() {
-    laadAchtergrond(this);
-  }
-
   create() {
+    laadAchtergrond(this);
+    this.load.start();
     ipads.tekeningen.clear();
     stuur({ type: "status", bezig: false });
     this.klaarSinds = null;
@@ -45,7 +43,7 @@ export class Waitscreen extends Phaser.Scene {
     if (TEST) this.input.keyboard.once("keydown-S", () => this.start([]));
     document.getElementById("title").classList.remove("end");
     const knop = document.getElementById("template");
-    knop.hidden = !TEST;
+    knop.hidden = false;
     knop.onclick = () => {
       if (this.laden) return;
       ipads.tekeningen.set(1, maakTemplate());
