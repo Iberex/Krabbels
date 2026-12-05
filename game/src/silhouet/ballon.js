@@ -1,4 +1,5 @@
 import { KRABBEL_MAAT } from "../config.js";
+import { gebaren, GEBAAR } from "../beweging/gebaren.js";
 import { brugHoek } from "../levels/obstakels.js";
 import { figuurKlaar, tekenFiguur } from "./figuur.js";
 import { STAND, metHoogte } from "./pose.js";
@@ -64,6 +65,8 @@ export class Ballon {
     const zien =
       obstakel !== undefined &&
       obstakel.stop - block.x < TOON_AFSTAND &&
+      gebaren.stilSinds !== null &&
+      performance.now() - gebaren.stilSinds >= GEBAAR.stilTijd &&
       figuurKlaar();
     this.toon(zien);
     if (!zien) return;

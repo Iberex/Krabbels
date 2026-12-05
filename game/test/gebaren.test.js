@@ -52,3 +52,14 @@ test("landen na een sprong is geen buk", () => {
   houd(200, 700);
   assert.equal(gebaren.bukt, false);
 });
+
+test("5,5 seconden stil staan telt als stil", () => {
+  houd(0, 5600);
+  assert.ok(nu - gebaren.stilSinds >= 5500);
+});
+
+test("bewegen zet stil staan terug op nul", () => {
+  houd(0, 5600);
+  houd(-80, 100);
+  assert.ok(nu - gebaren.stilSinds < 5500);
+});
