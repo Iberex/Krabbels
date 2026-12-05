@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
-import { readFile, writeFile } from "node:fs/promises";
-import { readFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { readFileSync, writeFileSync } from "node:fs";
 import { extname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { networkInterfaces } from "node:os";
@@ -69,9 +69,11 @@ function laadWereld() {
 }
 
 function bewaarWereld() {
-  writeFile(WERELD, JSON.stringify(bewoners)).catch(() =>
-    console.log("wereld.json kon niet opgeslagen worden"),
-  );
+  try {
+    writeFileSync(WERELD, JSON.stringify(bewoners));
+  } catch {
+    console.log("wereld.json kon niet opgeslagen worden");
+  }
 }
 
 function stuurNaar(rol, bericht) {
