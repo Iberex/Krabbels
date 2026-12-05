@@ -1,0 +1,54 @@
+import { test, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import { leesGebaren, gebaren } from "../src/gebaren.js";
+
+let nu = 0;
+
+function lichaam(schouders) {
+  return {
+    gewrichten: {
+      hoofd: [0, schouders - 250],
+      schouder_links: [-200, schouders],
+      schouder_rechts: [200, schouders],
+      pols_links: [-220, schouders + 300],
+      pols_rechts: [220, schouders + 300],
+    },
+  };
+}
+
+function houd(schouders, ms) {
+  const einde = nu + ms;
+  while (nu < einde) {
+    nu += 33;
+    leesGebaren(lichaam(schouders), nu);
+  }
+}
+
+beforeEach(() => {
+  leesGebaren(null);
+  nu += 10000;
+  houd(0, 1200);
+});
+
+test("rechtop staan is geen sprong en geen buk", () => {
+  assert.equal(gebaren.springt, false);
+  assert.equal(gebaren.bukt, false);
+});
+
+test("schouders omhoog is een sprong", () => {
+  houd(-80, 100);
+  assert.equal(gebaren.springt, true);
+  assert.equal(gebaren.bukt, false);
+});
+
+test("lang laag blijven is bukken", () => {
+  houd(200, 700);
+  assert.equal(gebaren.bukt, true);
+  assert.equal(gebaren.springt, false);
+});
+
+test("landen na een sprong is geen buk", () => {
+  houd(-80, 200);
+  houd(200, 700);
+  assert.equal(gebaren.bukt, false);
+});
