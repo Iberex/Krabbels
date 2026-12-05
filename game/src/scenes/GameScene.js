@@ -5,7 +5,7 @@ import { SIZE, KRABBEL_MAAT, VOLG_AFSTAND, TEST } from "../config.js";
 import { maakKrabbel, tekenKrabbel } from "../krabbel.js";
 import { femto } from "../femto.js";
 import { gebaren, GEBAAR } from "../gebaren.js";
-import { stuur } from "../ipad.js";
+import { stuur } from "../verbinding.js";
 import { volgScherm } from "../scherm.js";
 import { Silhouet } from "../silhouet/silhouet.js";
 import {

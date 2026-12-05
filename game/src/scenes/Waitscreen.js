@@ -1,5 +1,5 @@
 import * as Phaser from "phaser";
-import { ipads, stuur } from "../ipad.js";
+import { ipads, stuur } from "../verbinding.js";
 import { AFTELLEN, TEST } from "../config.js";
 import { laadAchtergrond } from "../achtergrond.js";
 
