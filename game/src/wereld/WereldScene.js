@@ -7,6 +7,7 @@ import {
   CAMERA_UP,
   GROUND_DEPTH,
   KRABBEL_MAAT,
+  TEST,
 } from "../config.js";
 import { BENEN, tekenBenen, EENHEID } from "../../Ipad/src/benen.js";
 import { DOZEN, SCHUIN, BOOG, LADDER, DEUR, hoogte } from "./kaart.js";
@@ -41,7 +42,11 @@ export class WereldScene extends Phaser.Scene {
     this.krabbels = [];
     this.ids = new Set();
     verbindWereld((bericht) => this.ontvang(bericht));
-    this.input.keyboard.on("keydown-R", () => stuurWereld({ type: "leegmaken" }));
+    if (TEST) {
+      this.input.keyboard.on("keydown-R", () =>
+        stuurWereld({ type: "leegmaken" }),
+      );
+    }
   }
 
   tekenKaart() {

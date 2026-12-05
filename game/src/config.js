@@ -15,3 +15,4 @@ export const AFTELLEN = 3000;
 export const SERVER = `ws://${location.hostname}:3000`;
 export const KRABBEL_MAAT = 70;
 export const VOLG_AFSTAND = 100;
+export const TEST = new URLSearchParams(location.search).has("test");

@@ -6,6 +6,7 @@ import {
   RESOLUTION,
   KRABBEL_MAAT,
   VOLG_AFSTAND,
+  TEST,
 } from "../config.js";
 import { BENEN, tekenBenen, EENHEID } from "../../Ipad/src/benen.js";
 import { femto } from "../femto.js";
@@ -112,10 +113,12 @@ export class GameScene extends Phaser.Scene {
     this.showPage();
     this.startIntro();
 
-    addLevelMenu(this);
-    this.input.keyboard.on("keydown-W", () =>
-      stuur({ type: "wereld", tekeningen: this.tekeningen }),
-    );
+    if (TEST) {
+      addLevelMenu(this);
+      this.input.keyboard.on("keydown-W", () =>
+        stuur({ type: "wereld", tekeningen: this.tekeningen }),
+      );
+    }
   }
 
   startIntro() {
@@ -330,6 +333,7 @@ export class GameScene extends Phaser.Scene {
     this.solid.add(rect);
   }
   toonStatus(obstakel) {
+    if (!TEST) return;
     let tekst = femto.verbonden
       ? `Femto: verbonden${femto.speler ? "" : ", niemand in beeld"}`
       : "Femto: niet verbonden, speel met de toetsen";
