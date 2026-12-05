@@ -118,7 +118,7 @@ function verwerk(socket, bericht) {
     stuurNaar("spel", { type: "gestopt", speler: socket.speler });
   }
 
-  if (bericht.type === "status") {
+  if (bericht.type === "status" && socket.rol === "spel") {
     bezig = bericht.bezig;
     stuurNaar("ipad", { type: "status", bezig });
   }
@@ -138,7 +138,7 @@ function verwerk(socket, bericht) {
     });
   }
 
-  if (bericht.type === "wereld") {
+  if (bericht.type === "wereld" && socket.rol === "spel") {
     bericht.tekeningen.forEach((tekening) => {
       const krabbel = {
         id: `${Date.now()}-${tekening.speler}`,
@@ -157,7 +157,7 @@ function verwerk(socket, bericht) {
     console.log(`${bewoners.length} Krabbels in de wereld`);
   }
 
-  if (bericht.type === "leegmaken") {
+  if (bericht.type === "leegmaken" && socket.rol === "wereld") {
     bewoners = [];
     bewaarWereld();
     stuurNaar("wereld", { type: "bewoners", lijst: bewoners });
