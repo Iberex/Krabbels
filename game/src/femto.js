@@ -1,8 +1,6 @@
-import { SIZE } from "./config.js";
 import { leesGebaren } from "./gebaren.js";
 
 const ADRES = "ws://localhost:8765";
-const KALIBRATIE = "krabbels-femto-kalibratie";
 
 export const femto = {
   verbonden: false,
@@ -11,8 +9,6 @@ export const femto = {
   masker: null,
   voeten: 1,
   x: 0.5,
-  links: 0.15,
-  rechts: 0.85,
 };
 
 function verbind() {
@@ -52,35 +48,3 @@ function verbind() {
 }
 
 verbind();
-
-const bewaard = JSON.parse(localStorage.getItem(KALIBRATIE) ?? "null");
-if (bewaard) {
-  femto.links = bewaard.links;
-  femto.rechts = bewaard.rechts;
-}
-
-let volgendeRand = "links";
-
-export function kalibreer() {
-  if (!femto.speler) return "Kalibratie: niemand gezien";
-
-  if (volgendeRand === "links") {
-    femto.links = femto.speler.x;
-    volgendeRand = "rechts";
-    return "Linkerrand bewaard. Ga naar de rechterrand en druk K.";
-  }
-
-  volgendeRand = "links";
-  if (femto.speler.x - femto.links < 0.1) {
-    femto.links = 0.15;
-    femto.rechts = 0.85;
-    return "Rechts moet rechts van links liggen. Begin opnieuw met K.";
-  }
-  femto.rechts = femto.speler.x;
-  localStorage.setItem(KALIBRATIE, JSON.stringify({ links: femto.links, rechts: femto.rechts }));
-  return "Kalibratie klaar.";
-}
-
-export function schermX(x) {
-  return ((x - femto.links) / (femto.rechts - femto.links)) * SIZE.width;
-}

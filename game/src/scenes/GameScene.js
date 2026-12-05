@@ -8,7 +8,7 @@ import {
   VOLG_AFSTAND,
 } from "../config.js";
 import { BENEN, tekenBenen, EENHEID } from "../../Ipad/src/benen.js";
-import { femto, kalibreer, schermX } from "../femto.js";
+import { femto } from "../femto.js";
 import { gebaren, GEBAAR } from "../gebaren.js";
 import { stuur } from "../ipad.js";
 import { volgScherm } from "../scherm.js";
@@ -90,7 +90,7 @@ export class GameScene extends Phaser.Scene {
     LEVELS.forEach((level, i) => this.buildLevel(level, i));
     this.obstakels.sort((a, b) => a.stop - b.stop);
 
-    this.toetsen = this.input.keyboard.addKeys("UP,DOWN,B,L,K,D");
+    this.toetsen = this.input.keyboard.addKeys("UP,DOWN,B,L,D");
     this.gedruktOp = {};
     ["UP", "DOWN", "B", "L"].forEach((naam) => {
       this.toetsen[naam].on("down", () => {
@@ -98,11 +98,6 @@ export class GameScene extends Phaser.Scene {
       });
     });
 
-    this.meldingTot = 0;
-    this.toetsen.K.on("down", () => {
-      this.melding = kalibreer();
-      this.meldingTot = performance.now() + 5000;
-    });
     this.debug ??= true;
     this.toetsen.D.on("down", () => (this.debug = !this.debug));
 
@@ -338,9 +333,6 @@ export class GameScene extends Phaser.Scene {
     let tekst = femto.verbonden
       ? `Femto: verbonden${femto.speler ? "" : ", niemand in beeld"}`
       : "Femto: niet verbonden, speel met de toetsen";
-    if (performance.now() < this.meldingTot) {
-      tekst = this.melding + "\n" + tekst;
-    }
     if (this.debug) {
       const hoek = gebaren.armen === null ? "-" : gebaren.armen.toFixed(0);
       const nodig =
@@ -348,7 +340,6 @@ export class GameScene extends Phaser.Scene {
       tekst += [
         "",
         `brug ${femto.fps} fps`,
-        `x op scherm: ${femto.speler ? schermX(femto.speler.x).toFixed(0) : "-"}`,
         `armen: ${hoek}° (nodig: ${nodig}°)`,
         `ladder: ${gebaren.ladder ? "ja" : "nee"}`,
         `hoogte: ${gebaren.hoogte.toFixed(2)} (spring > ${GEBAAR.springIn}, buk < -${GEBAAR.bukIn})`,
