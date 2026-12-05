@@ -167,13 +167,11 @@ function verwerk(socket, bericht) {
 
 wss.on("connection", (socket) => {
   socket.on("message", (data) => {
-    let bericht;
     try {
-      bericht = JSON.parse(data);
+      verwerk(socket, JSON.parse(data));
     } catch {
-      return;
+      console.log("Fout bericht genegeerd");
     }
-    verwerk(socket, bericht);
   });
 
   socket.on("close", () => {
