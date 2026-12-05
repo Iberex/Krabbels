@@ -127,7 +127,10 @@ function verwerk(socket, bericht) {
 
   if (bericht.type === "tekening") {
     socket.laatstePing = null;
-    if (bezig) return;
+    if (bezig) {
+      socket.send(JSON.stringify({ type: "bezig" }));
+      return;
+    }
     console.log(`Tekening van iPad ${socket.speler}`);
     stuurNaar("spel", {
       type: "tekening",
@@ -138,6 +141,7 @@ function verwerk(socket, bericht) {
       stickers: bericht.stickers,
       benen: bericht.benen,
     });
+    socket.send(JSON.stringify({ type: "ontvangen" }));
   }
 
   if (bericht.type === "wereld" && socket.rol === "spel") {
