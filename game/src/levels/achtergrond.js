@@ -1,18 +1,18 @@
-import { SIZE } from "./config.js";
+import { SIZE } from "../config.js";
 import { LEVELS } from "./levels.js";
-import lagen from "../wereld-export/levels/lagen.json";
-import geometrie from "../wereld-export/geometrie.json";
-import backdrop from "../wereld-export/levels/12-backdrop.svg?raw";
-import laag4 from "../wereld-export/levels/11-bg-layer-4.svg?raw";
-import laag3 from "../wereld-export/levels/10-bg-layer-3.svg?raw";
-import laag2 from "../wereld-export/levels/09-bg-layer-2.svg?raw";
-import laag1 from "../wereld-export/levels/08-bg-layer-1.svg?raw";
-import overig from "../wereld-export/levels/07-overige-foreground.svg?raw";
-import obstakels from "../wereld-export/levels/06-obstakels.svg?raw";
-import grond from "../wereld-export/levels/05-grond.svg?raw";
-import gras from "../wereld-export/levels/04-gras.svg?raw";
-import lijnen from "../wereld-export/levels/03-tekenlijnen.svg?raw";
-import ankers from "../wereld-export/levels/02-anchors.svg?raw";
+import lagen from "../../wereld-export/levels/lagen.json";
+import geometrie from "../../wereld-export/geometrie.json";
+import backdrop from "../../wereld-export/levels/12-backdrop.svg?raw";
+import laag4 from "../../wereld-export/levels/11-bg-layer-4.svg?raw";
+import laag3 from "../../wereld-export/levels/10-bg-layer-3.svg?raw";
+import laag2 from "../../wereld-export/levels/09-bg-layer-2.svg?raw";
+import laag1 from "../../wereld-export/levels/08-bg-layer-1.svg?raw";
+import overig from "../../wereld-export/levels/07-overige-foreground.svg?raw";
+import obstakels from "../../wereld-export/levels/06-obstakels.svg?raw";
+import grond from "../../wereld-export/levels/05-grond.svg?raw";
+import gras from "../../wereld-export/levels/04-gras.svg?raw";
+import lijnen from "../../wereld-export/levels/03-tekenlijnen.svg?raw";
+import ankers from "../../wereld-export/levels/02-anchors.svg?raw";
 
 const SVG = {
   "12-backdrop.svg": backdrop,

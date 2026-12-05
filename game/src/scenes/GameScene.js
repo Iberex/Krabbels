@@ -1,6 +1,6 @@
 import * as Phaser from "phaser";
-import { LEVELS } from "../levels.js";
-import { addLevelMenu } from "../levelMenu.js";
+import { LEVELS } from "../levels/levels.js";
+import { addLevelMenu } from "../levels/levelMenu.js";
 import { SIZE, KRABBEL_MAAT, VOLG_AFSTAND, TEST } from "../config.js";
 import { maakKrabbel, tekenKrabbel } from "../krabbel.js";
 import { femto } from "../beweging/femto.js";
@@ -13,7 +13,7 @@ import {
   toonAchtergrond,
   toonLijn,
   boogHoogte,
-} from "../achtergrond.js";
+} from "../levels/achtergrond.js";
 
 const LOOP_SNELHEID = 200;
 const INTRO_START = -80;
