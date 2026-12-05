@@ -1,6 +1,6 @@
 import { SIZE, RESOLUTION, SILHOUET_SCHAAL } from "../config.js";
-import { femto } from "../femto.js";
-import { gebaren, GEBAAR } from "../gebaren.js";
+import { femto } from "../beweging/femto.js";
+import { gebaren, GEBAAR } from "../beweging/gebaren.js";
 import { figuurKlaar, tekenFiguur, figuurOmtrek } from "./figuur.js";
 import { tekenKrijtlijn } from "./krijtlijn.js";
 import { STAND, uitLichaam, metHoogte, maakBeweging } from "./pose.js";

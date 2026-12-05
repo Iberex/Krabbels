@@ -1,6 +1,6 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { leesGebaren, gebaren } from "../src/gebaren.js";
+import { leesGebaren, gebaren } from "../src/beweging/gebaren.js";
 
 let nu = 0;
 
