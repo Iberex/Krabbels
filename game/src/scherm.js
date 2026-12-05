@@ -35,3 +35,12 @@ export function volgScherm(scene, middenX) {
   scene.scale.on("resize", pas);
   scene.events.once("shutdown", () => scene.scale.off("resize", pas));
 }
+
+export function zetOpScherm(scene, element, x, y) {
+  const camera = scene.cameras.main;
+  const doek = scene.game.canvas.getBoundingClientRect();
+  const schaal = (doek.width / scene.scale.width) * camera.zoom;
+  element.style.fontSize = `${schaal}px`;
+  element.style.left = `${doek.left + (x - camera.worldView.x) * schaal}px`;
+  element.style.top = `${doek.top + (y - camera.worldView.y) * schaal}px`;
+}

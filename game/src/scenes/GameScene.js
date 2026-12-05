@@ -9,6 +9,7 @@ import { stuur } from "../verbinding.js";
 import { volgScherm } from "../scherm.js";
 import { Silhouet } from "../silhouet/silhouet.js";
 import { Ballon } from "../silhouet/ballon.js";
+import { Puntje } from "../puntje.js";
 import {
   laadAchtergrond,
   toonAchtergrond,
@@ -102,6 +103,7 @@ export class GameScene extends Phaser.Scene {
 
     this.silhouet = new Silhouet(this);
     this.ballon = new Ballon(this);
+    this.puntje = new Puntje(this);
 
     volgScherm(this, () => (this.level - 1) * SIZE.width + SIZE.width / 2);
 
@@ -137,6 +139,7 @@ export class GameScene extends Phaser.Scene {
     this.block.body.setVelocityX(aangekomen ? 0 : INTRO_SNELHEID);
     this.volgKrabbels(false);
     this.toonStatus(this.volgendObstakel());
+    this.puntje.update();
     if (!aangekomen) return;
     this.aangekomenSinds ??= this.time.now;
     this.silhouet.magTekenen();
@@ -149,6 +152,7 @@ export class GameScene extends Phaser.Scene {
 
   stopIntro() {
     this.intro = false;
+    this.puntje.toon(false);
     this.startTijd = this.time.now;
     this.block.body.setCollideWorldBounds(true);
   }

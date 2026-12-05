@@ -1,5 +1,6 @@
 import { KRABBEL_MAAT } from "../config.js";
 import { gebaren, GEBAAR } from "../beweging/gebaren.js";
+import { zetOpScherm } from "../scherm.js";
 import { brugHoek } from "../levels/obstakels.js";
 import { figuurKlaar, tekenFiguur } from "./figuur.js";
 import { STAND, metHoogte } from "./pose.js";
@@ -71,14 +72,12 @@ export class Ballon {
     this.toon(zien);
     if (!zien) return;
 
-    const camera = this.scene.cameras.main;
-    const doek = this.scene.game.canvas.getBoundingClientRect();
-    const schaal = (doek.width / this.scene.scale.width) * camera.zoom;
-    const x = block.x - camera.worldView.x;
-    const y = block.y - KRABBEL_MAAT - BOVEN_KRABBEL - camera.worldView.y;
-    this.element.style.fontSize = `${schaal}px`;
-    this.element.style.left = `${doek.left + x * schaal}px`;
-    this.element.style.top = `${doek.top + y * schaal}px`;
+    zetOpScherm(
+      this.scene,
+      this.element,
+      block.x,
+      block.y - KRABBEL_MAAT - BOVEN_KRABBEL,
+    );
 
     const stap = Math.floor((this.scene.time.now / 1000) * BEELDEN_PER_SECONDE);
     if (stap === this.stap) return;
