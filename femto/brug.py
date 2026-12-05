@@ -1,10 +1,8 @@
-import base64
 import json
 import threading
 import time
 
 import cv2
-import numpy as np
 import pykinect_azure as pykinect
 from websockets.exceptions import ConnectionClosed
 from websockets.sync.server import serve
@@ -13,7 +11,6 @@ from gedeeld import maak_masker, speler_in_beeld, start_femto, werk_plaatsen_bij
 
 POORT = 8765
 SPIEGEL = True
-MASKER_GROOTTE = (320, 288)
 
 GEWRICHTEN = {
     "hoofd": pykinect.K4ABT_JOINT_HEAD,
@@ -64,16 +61,7 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 print(f"Brug klaar op ws://localhost:{POORT}")
 
 
-def maak_png(masker):
-    klein = cv2.resize(masker, MASKER_GROOTTE, interpolation=cv2.INTER_NEAREST)
-    beeld = np.zeros((klein.shape[0], klein.shape[1], 4), dtype=np.uint8)
-    beeld[:, :, :3] = 255
-    beeld[:, :, 3] = klein
-    _, png = cv2.imencode(".png", beeld)
-    return "data:image/png;base64," + base64.b64encode(png).decode()
-
-
-def maak_bericht(body_frame, body_map, mensen, fps):
+def maak_bericht(body_frame, mensen, fps):
     speler = speler_in_beeld(0, mensen)
     if speler is None:
         return {"fps": round(fps), "speler": None}
@@ -89,27 +77,15 @@ def maak_bericht(body_frame, body_map, mensen, fps):
         if gewricht.confidence_level < pykinect.K4ABT_JOINT_CONFIDENCE_MEDIUM:
             onzeker.append(naam)
 
-    bekken = body_frame.get_body2d(i).joints[pykinect.K4ABT_JOINT_PELVIS].position
-    x = bekken.x / body_map.shape[1]
-
-    masker = maak_masker(body_map, mensen, 0)
-    rijen = np.flatnonzero(masker.any(axis=1))
-    voeten = (rijen[-1] + 1) / masker.shape[0]
-
     if SPIEGEL:
-        masker = cv2.flip(masker, 1)
-        x = 1 - x
         for punt in gewrichten.values():
             punt[0] = -punt[0]
 
     return {
         "fps": round(fps),
         "speler": {
-            "x": round(x, 3),
-            "voeten": round(voeten, 3),
             "gewrichten": gewrichten,
             "onzeker": onzeker,
-            "masker": maak_png(masker),
         },
     }
 
@@ -135,7 +111,7 @@ while True:
         mensen = zoek_mensen(body_frame, diepte, body_map)
         werk_plaatsen_bij(mensen, nu)
 
-        bericht = maak_bericht(body_frame, body_map, mensen, fps)
+        bericht = maak_bericht(body_frame, mensen, fps)
         stuur_naar_iedereen(json.dumps(bericht))
 
         venster = maak_masker(body_map, mensen, 0)

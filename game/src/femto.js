@@ -6,9 +6,6 @@ export const femto = {
   verbonden: false,
   fps: 0,
   speler: null,
-  masker: null,
-  voeten: 1,
-  x: 0.5,
 };
 
 function verbind() {
@@ -21,7 +18,6 @@ function verbind() {
   socket.addEventListener("close", () => {
     femto.verbonden = false;
     femto.speler = null;
-    femto.masker = null;
     leesGebaren(null);
     setTimeout(verbind, 2000);
   });
@@ -31,19 +27,6 @@ function verbind() {
     femto.fps = bericht.fps;
     femto.speler = bericht.speler;
     leesGebaren(bericht.speler, performance.now());
-
-    if (!bericht.speler) {
-      femto.masker = null;
-      return;
-    }
-    const plaatje = new Image();
-    plaatje.addEventListener("load", () => {
-      if (!femto.speler) return;
-      femto.masker = plaatje;
-      femto.voeten = bericht.speler.voeten;
-      femto.x = bericht.speler.x;
-    });
-    plaatje.src = bericht.speler.masker;
   });
 }
 
