@@ -36,8 +36,15 @@ async function stuurBestand(antwoord, map, pad) {
 }
 
 const server = createServer((vraag, antwoord) => {
-  const url = new URL(vraag.url, "http://localhost");
-  const pad = decodeURIComponent(url.pathname);
+  let url;
+  let pad;
+  try {
+    url = new URL(vraag.url, "http://localhost");
+    pad = decodeURIComponent(url.pathname);
+  } catch {
+    antwoord.writeHead(400).end("Ongeldig adres");
+    return;
+  }
 
   if (pad === "/ipad") {
     antwoord.writeHead(301, { Location: "/ipad/" + url.search }).end();
