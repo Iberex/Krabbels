@@ -1,12 +1,11 @@
 import { KRABBEL_MAAT } from "../config.js";
-import { gebaren, GEBAAR } from "../beweging/gebaren.js";
+import { GEBAAR } from "../beweging/gebaren.js";
 import { zetOpScherm } from "../scherm.js";
 import { brugHoek } from "../levels/obstakels.js";
 import { figuurKlaar, tekenFiguur } from "./figuur.js";
 import { STAND, metHoogte } from "./pose.js";
 
 const BOVEN_KRABBEL = 4;
-const TOON_AFSTAND = 60;
 const BREED = 90;
 const HOOG = 84;
 const VOET_Y = 80;
@@ -61,14 +60,9 @@ export class Ballon {
     tekenFiguur(ctx, pose, BREED / 2, VOET_Y, FIGUUR);
   }
 
-  update(obstakel) {
+  update(obstakel, stil) {
     const { block } = this.scene;
-    const zien =
-      obstakel !== undefined &&
-      obstakel.stop - block.x < TOON_AFSTAND &&
-      gebaren.stilSinds !== null &&
-      performance.now() - gebaren.stilSinds >= GEBAAR.stilTijd &&
-      figuurKlaar();
+    const zien = stil >= GEBAAR.ballonTijd && figuurKlaar();
     this.toon(zien);
     if (!zien) return;
 

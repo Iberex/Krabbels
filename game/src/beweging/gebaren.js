@@ -13,8 +13,9 @@ export const GEBAAR = {
   volgTraag: 0.004,
   maxSprong: 900,
   maxBuk: 6000,
-  stilMarge: 0.15,
-  stilTijd: 5500,
+  stilMarge: 0.1,
+  voordoenTijd: 4000,
+  ballonTijd: 10000,
 };
 
 export const gebaren = {
@@ -60,11 +61,13 @@ export function leesGebaren(speler, nu) {
   const gewrichten = Object.values(speler.gewrichten);
   const beweegt =
     gebaren.anker?.length !== gewrichten.length ||
-    gewrichten.some(
-      ([x, y], i) =>
-        Math.hypot(x - gebaren.anker[i][0], y - gebaren.anker[i][1]) >
-        GEBAAR.stilMarge * breedte,
-    );
+    gewrichten.reduce(
+      (som, [x, y], i) =>
+        som + Math.hypot(x - gebaren.anker[i][0], y - gebaren.anker[i][1]),
+      0,
+    ) /
+      gewrichten.length >
+      GEBAAR.stilMarge * breedte;
   if (beweegt) {
     gebaren.anker = gewrichten;
     gebaren.stilSinds = nu;

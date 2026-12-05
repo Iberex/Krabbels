@@ -347,6 +347,15 @@ export class GameScene extends Phaser.Scene {
     );
   }
 
+  stilBij(obstakel) {
+    if (obstakel?.wachtSinds === undefined) return 0;
+    const nu = performance.now();
+    const stilSinds = femto.speler
+      ? Math.max(gebaren.stilSinds ?? nu, obstakel.wachtSinds)
+      : obstakel.wachtSinds;
+    return nu - stilSinds;
+  }
+
   volgendObstakel() {
     return this.obstakels.find((o) => !o.klaar && this.block.x < o.rechts);
   }
@@ -441,9 +450,12 @@ export class GameScene extends Phaser.Scene {
     if (this.intro) return this.speelIntro();
     const obstakel = this.volgendObstakel();
     const wacht = obstakel !== undefined && this.block.x >= obstakel.stop;
-    if (wacht) this.probeer(obstakel);
+    if (wacht) {
+      obstakel.wachtSinds ??= performance.now();
+      this.probeer(obstakel);
+    }
     this.toonStatus(obstakel);
-    this.ballon.update(obstakel);
+    this.ballon.update(obstakel, this.stilBij(obstakel));
 
     const ladder = this.ladderOnderBlock();
     this.block.body.setAllowGravity(!ladder);
