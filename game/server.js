@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
-import { readFile, writeFile } from "node:fs/promises";
-import { readFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { readFileSync, writeFileSync } from "node:fs";
 import { extname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { networkInterfaces } from "node:os";
@@ -36,8 +36,15 @@ async function stuurBestand(antwoord, map, pad) {
 }
 
 const server = createServer((vraag, antwoord) => {
-  const url = new URL(vraag.url, "http://localhost");
-  const pad = decodeURIComponent(url.pathname);
+  let url;
+  let pad;
+  try {
+    url = new URL(vraag.url, "http://localhost");
+    pad = decodeURIComponent(url.pathname);
+  } catch {
+    antwoord.writeHead(400).end("Ongeldig adres");
+    return;
+  }
 
   if (pad === "/ipad") {
     antwoord.writeHead(301, { Location: "/ipad/" + url.search }).end();
@@ -62,9 +69,11 @@ function laadWereld() {
 }
 
 function bewaarWereld() {
-  writeFile(WERELD, JSON.stringify(bewoners)).catch(() =>
-    console.log("wereld.json kon niet opgeslagen worden"),
-  );
+  try {
+    writeFileSync(WERELD, JSON.stringify(bewoners));
+  } catch {
+    console.log("wereld.json kon niet opgeslagen worden");
+  }
 }
 
 function stuurNaar(rol, bericht) {
@@ -111,14 +120,17 @@ function verwerk(socket, bericht) {
     stuurNaar("spel", { type: "gestopt", speler: socket.speler });
   }
 
-  if (bericht.type === "status") {
+  if (bericht.type === "status" && socket.rol === "spel") {
     bezig = bericht.bezig;
     stuurNaar("ipad", { type: "status", bezig });
   }
 
   if (bericht.type === "tekening") {
     socket.laatstePing = null;
-    if (bezig) return;
+    if (bezig) {
+      socket.send(JSON.stringify({ type: "bezig" }));
+      return;
+    }
     console.log(`Tekening van iPad ${socket.speler}`);
     stuurNaar("spel", {
       type: "tekening",
@@ -129,9 +141,10 @@ function verwerk(socket, bericht) {
       stickers: bericht.stickers,
       benen: bericht.benen,
     });
+    socket.send(JSON.stringify({ type: "ontvangen" }));
   }
 
-  if (bericht.type === "wereld") {
+  if (bericht.type === "wereld" && socket.rol === "spel") {
     bericht.tekeningen.forEach((tekening) => {
       const krabbel = {
         id: `${Date.now()}-${tekening.speler}`,
@@ -150,7 +163,7 @@ function verwerk(socket, bericht) {
     console.log(`${bewoners.length} Krabbels in de wereld`);
   }
 
-  if (bericht.type === "leegmaken") {
+  if (bericht.type === "leegmaken" && socket.rol === "wereld") {
     bewoners = [];
     bewaarWereld();
     stuurNaar("wereld", { type: "bewoners", lijst: bewoners });
@@ -160,13 +173,11 @@ function verwerk(socket, bericht) {
 
 wss.on("connection", (socket) => {
   socket.on("message", (data) => {
-    let bericht;
     try {
-      bericht = JSON.parse(data);
+      verwerk(socket, JSON.parse(data));
     } catch {
-      return;
+      console.log("Fout bericht genegeerd");
     }
-    verwerk(socket, bericht);
   });
 
   socket.on("close", () => {

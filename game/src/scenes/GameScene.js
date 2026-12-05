@@ -1,14 +1,9 @@
 import * as Phaser from "phaser";
 import { LEVELS } from "../levels.js";
 import { addLevelMenu } from "../levelMenu.js";
-import {
-  SIZE,
-  RESOLUTION,
-  KRABBEL_MAAT,
-  VOLG_AFSTAND,
-} from "../config.js";
-import { BENEN, tekenBenen, EENHEID } from "../../Ipad/src/benen.js";
-import { femto, kalibreer, schermX } from "../femto.js";
+import { SIZE, KRABBEL_MAAT, VOLG_AFSTAND, TEST } from "../config.js";
+import { maakKrabbel, tekenKrabbel } from "../krabbel.js";
+import { femto } from "../femto.js";
 import { gebaren, GEBAAR } from "../gebaren.js";
 import { stuur } from "../ipad.js";
 import { volgScherm } from "../scherm.js";
@@ -73,9 +68,12 @@ export class GameScene extends Phaser.Scene {
     this.block.setDepth(1);
     this.physics.add.existing(this.block);
     this.block.body.setCollideWorldBounds(true);
-    this.krabbels = this.tekeningen.map((tekening, i) =>
-      this.maakKrabbel(tekening, i),
-    );
+    this.krabbels = this.tekeningen.map((tekening, i) => {
+      const krabbel = maakKrabbel(this, tekening.speler, tekening);
+      krabbel.lijf.setDepth(1 - i * 0.1);
+      krabbel.benen.setDepth(1 - i * 0.1);
+      return krabbel;
+    });
     this.block.setVisible(this.krabbels.length === 0);
     this.spoor = [];
 
@@ -90,7 +88,7 @@ export class GameScene extends Phaser.Scene {
     LEVELS.forEach((level, i) => this.buildLevel(level, i));
     this.obstakels.sort((a, b) => a.stop - b.stop);
 
-    this.toetsen = this.input.keyboard.addKeys("UP,DOWN,B,L,K,D");
+    this.toetsen = this.input.keyboard.addKeys("UP,DOWN,B,L,D");
     this.gedruktOp = {};
     ["UP", "DOWN", "B", "L"].forEach((naam) => {
       this.toetsen[naam].on("down", () => {
@@ -98,11 +96,6 @@ export class GameScene extends Phaser.Scene {
       });
     });
 
-    this.meldingTot = 0;
-    this.toetsen.K.on("down", () => {
-      this.melding = kalibreer();
-      this.meldingTot = performance.now() + 5000;
-    });
     this.debug ??= true;
     this.toetsen.D.on("down", () => (this.debug = !this.debug));
 
@@ -117,10 +110,12 @@ export class GameScene extends Phaser.Scene {
     this.showPage();
     this.startIntro();
 
-    addLevelMenu(this);
-    this.input.keyboard.on("keydown-W", () =>
-      stuur({ type: "wereld", tekeningen: this.tekeningen }),
-    );
+    if (TEST) {
+      addLevelMenu(this);
+      this.input.keyboard.on("keydown-W", () =>
+        stuur({ type: "wereld", tekeningen: this.tekeningen }),
+      );
+    }
   }
 
   startIntro() {
@@ -162,72 +157,6 @@ export class GameScene extends Phaser.Scene {
     this.block.body.reset((level - 1) * width + start.x + 40, start.top - 40);
     this.showPage();
   }
-  maakKrabbel(tekening, i) {
-    const diepte = 1 - i * 0.1;
-    const lijf = this.add
-      .image(0, 0, `krabbel${tekening.speler}`)
-      .setDepth(diepte);
-    const soort = BENEN[tekening.benen] ? tekening.benen : "kort";
-    const been = BENEN[soort];
-    const [mx, my] = tekening.midden ?? [lijf.width / 2, lijf.height / 2];
-    lijf.setOrigin(mx / lijf.width, my / lijf.height);
-
-    const links = Math.min(-0.75, -mx / EENHEID);
-    const rechts = Math.max(0.75, (lijf.width - mx) / EENHEID);
-    const boven = Math.min(-1, -my / EENHEID);
-    const onder = Math.max(1 + been.hoogte, (lijf.height - my) / EENHEID);
-    const maat = Math.max(rechts - links, onder - boven);
-    const passen = Math.max(0.75, Math.min(1, 3 / maat));
-    const eenheid = (KRABBEL_MAAT * passen) / (2 + been.hoogte);
-
-    const pixels = eenheid * RESOLUTION * 1.2;
-    const sleutel = `benen${tekening.speler}`;
-    if (this.textures.exists(sleutel)) this.textures.remove(sleutel);
-    const doek = this.textures.createCanvas(
-      sleutel,
-      Math.ceil(2.4 * pixels),
-      Math.ceil((been.hoogte + 0.8) * pixels),
-    );
-    const benen = this.add
-      .image(0, 0, sleutel)
-      .setOrigin(0.5, 1 - (0.15 * pixels) / doek.height)
-      .setScale(1 / RESOLUTION)
-      .setDepth(diepte);
-    return { lijf, benen, doek, soort, eenheid };
-  }
-
-  tekenKrabbel(krabbel, plek, loopt) {
-    const { lijf, benen, doek, soort, eenheid } = krabbel;
-    const been = BENEN[soort];
-    const fase = loopt
-      ? (this.time.now / 1000) * been.stappen * Math.PI * 2
-      : 0;
-    const wip = loopt ? -Math.abs(Math.sin(fase)) * been.wip : 0;
-    const rek = loopt ? 1 + Math.cos(fase * 2) * been.plet : 1;
-    const rx = eenheid * (2 - rek);
-    const ry = eenheid * rek * (plek.crouch ? 0.65 : 1);
-
-    const ctx = doek.getContext();
-    const voetY = doek.height * (1 - benen.originY);
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, doek.width, doek.height);
-    ctx.setTransform(
-      rx * RESOLUTION,
-      0,
-      0,
-      ry * RESOLUTION,
-      doek.width / 2,
-      doek.height - voetY,
-    );
-    ctx.translate(0, -been.hoogte);
-    tekenBenen(ctx, soort, fase, loopt ? 1 : 0, wip);
-    doek.refresh();
-    benen.setPosition(plek.x, plek.y);
-
-    lijf.setPosition(plek.x, plek.y + (-been.hoogte - 1 + wip) * ry);
-    lijf.setScale(rx / EENHEID, ry / EENHEID);
-  }
-
   volgKrabbels(crouch) {
     const { x, y } = this.block;
     const kop = this.spoor[0];
@@ -235,7 +164,7 @@ export class GameScene extends Phaser.Scene {
     if (!kop || verspringt) {
       if (!this.block.body.blocked.down) {
         this.krabbels.forEach((krabbel) => {
-          this.tekenKrabbel(krabbel, { x, y, crouch }, false);
+          tekenKrabbel(krabbel, { x, y, crouch }, this.time.now / 1000, false);
         });
         this.spoor = [];
         return;
@@ -265,7 +194,7 @@ export class GameScene extends Phaser.Scene {
         weg += Math.hypot(b.x - a.x, b.y - a.y);
         k += 1;
       }
-      this.tekenKrabbel(krabbel, this.spoor[k], loopt);
+      tekenKrabbel(krabbel, this.spoor[k], this.time.now / 1000, loopt);
     });
     this.spoor.length = Math.min(this.spoor.length, k + 2);
   }
@@ -335,12 +264,10 @@ export class GameScene extends Phaser.Scene {
     this.solid.add(rect);
   }
   toonStatus(obstakel) {
+    if (!TEST) return;
     let tekst = femto.verbonden
       ? `Femto: verbonden${femto.speler ? "" : ", niemand in beeld"}`
       : "Femto: niet verbonden, speel met de toetsen";
-    if (performance.now() < this.meldingTot) {
-      tekst = this.melding + "\n" + tekst;
-    }
     if (this.debug) {
       const hoek = gebaren.armen === null ? "-" : gebaren.armen.toFixed(0);
       const nodig =
@@ -348,7 +275,6 @@ export class GameScene extends Phaser.Scene {
       tekst += [
         "",
         `brug ${femto.fps} fps`,
-        `x op scherm: ${femto.speler ? schermX(femto.speler.x).toFixed(0) : "-"}`,
         `armen: ${hoek}° (nodig: ${nodig}°)`,
         `ladder: ${gebaren.ladder ? "ja" : "nee"}`,
         `hoogte: ${gebaren.hoogte.toFixed(2)} (spring > ${GEBAAR.springIn}, buk < -${GEBAAR.bukIn})`,
@@ -463,17 +389,6 @@ export class GameScene extends Phaser.Scene {
   showPage() {
     const { width, height } = SIZE;
     this.pageX = (this.level - 1) * width;
-
-    this.physics.world.setBounds(
-      this.pageX,
-      0,
-      width,
-      height,
-      this.level === 1,
-      this.level === LEVELS.length,
-      true,
-      true,
-    );
 
     this.cameras.main.pan(
       this.pageX + width / 2,

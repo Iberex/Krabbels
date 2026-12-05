@@ -20,8 +20,10 @@ function verbind() {
     if (bericht.type === "status") {
       bezig = bericht.bezig;
       zetStatus();
-      if (!bezig && wachtend) verstuurWachtend();
+      if (!bezig && wachtend) stuur(wachtend);
     }
+    if (bericht.type === "bezig") laatWachten();
+    if (bericht.type === "ontvangen") verstuurd();
   });
 }
 
@@ -521,16 +523,15 @@ document.addEventListener("pointerdown", () => {
   if (pingTimer && !wachtend) wachtOpKind();
 });
 
-function laatWachten(tekening) {
-  wachtend = tekening;
+function laatWachten() {
   clearTimeout(stilTimer);
   document.querySelector("footer").hidden = true;
   document.getElementById("titel").textContent = "Je Krabbel wacht";
   melding("Het spel is nog bezig. Je Krabbel vertrekt vanzelf.");
 }
 
-function verstuurWachtend() {
-  if (!stuur(wachtend)) return;
+function verstuurd() {
+  if (!wachtend) return;
   wachtend = null;
   document.querySelector("footer").hidden = false;
   stopMelden();
@@ -551,15 +552,16 @@ document.getElementById("versturen").addEventListener("click", () => {
     benen,
   };
   if (bezig) {
-    laatWachten(tekening);
+    wachtend = tekening;
+    laatWachten();
     return;
   }
   if (!stuur(tekening)) {
     melding("Niet verbonden. Probeer opnieuw.");
     return;
   }
-  stopMelden();
-  naarStart("Verstuurd! Kijk naar het grote scherm.");
+  wachtend = tekening;
+  melding("Versturen...");
 });
 
 toonStap();

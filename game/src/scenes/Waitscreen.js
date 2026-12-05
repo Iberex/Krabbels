@@ -1,6 +1,6 @@
 import * as Phaser from "phaser";
 import { ipads, stuur } from "../ipad.js";
-import { AFTELLEN } from "../config.js";
+import { AFTELLEN, TEST } from "../config.js";
 import { laadAchtergrond } from "../achtergrond.js";
 
 function maakTemplate() {
@@ -33,16 +33,14 @@ export class Waitscreen extends Phaser.Scene {
     super("wait");
   }
 
-  preload() {
-    laadAchtergrond(this);
-  }
-
   create() {
+    laadAchtergrond(this);
+    this.load.start();
     ipads.tekeningen.clear();
     stuur({ type: "status", bezig: false });
     this.klaarSinds = null;
     this.laden = false;
-    this.input.keyboard.once("keydown-S", () => this.start([]));
+    if (TEST) this.input.keyboard.once("keydown-S", () => this.start([]));
     document.getElementById("title").classList.remove("end");
     const knop = document.getElementById("template");
     knop.hidden = false;
@@ -70,7 +68,11 @@ export class Waitscreen extends Phaser.Scene {
       ...new Set([...ipads.tekenaars, ...ipads.tekeningen.keys()]),
     ].sort();
     let tekst = "Teken je Krabbel op de iPad";
-    if (!ipads.verbonden) tekst = "Server niet verbonden, druk S om te testen";
+    if (!ipads.verbonden) {
+      tekst = TEST
+        ? "Server niet verbonden, druk S om te testen"
+        : "Server niet verbonden";
+    }
     if (spelers.length > 0) {
       tekst = spelers
         .map(
