@@ -118,10 +118,10 @@ function stukkenHalen(vak) {
       vak.breedte / STUKKEN,
       vak.hoogte,
     ],
-    wacht: i * (STUK_DUUR + PAUZE),
+    wacht: (STUKKEN - 1 - i) * (STUK_DUUR + PAUZE),
     duur: STUK_DUUR,
     teken: (beeld, [x, y, breedte, hoogte], deel) =>
-      beeld.setCrop(x, y, breedte * deel, hoogte),
+      beeld.setCrop(x + breedte * (1 - deel), y, breedte * deel, hoogte),
   }));
 }
 
@@ -133,7 +133,7 @@ function fadeHalen(vak) {
       vak.breedte,
       vak.hoogte / FADE.stroken,
     ],
-    wacht: i * FADE.stap,
+    wacht: (FADE.stroken - 1 - i) * FADE.stap,
     duur: FADE.duur,
     teken: (beeld, uitsnede, deel) => beeld.setCrop(...uitsnede).setAlpha(deel),
   }));
@@ -153,7 +153,7 @@ export function toonLijn(scene, links, rechts, klaar) {
   const halen = lijn.soort === "ladder" ? fadeHalen(vak) : stukkenHalen(vak);
   const beelden = [];
   const duur = Math.max(...halen.map((haal) => haal.wacht + haal.duur));
-  halen.forEach((haal, nummer) => {
+  halen.forEach((haal) => {
     const beeld = maakBeeld().setVisible(false);
     beelden.push(beeld);
     scene.tweens.add({
@@ -165,7 +165,7 @@ export function toonLijn(scene, links, rechts, klaar) {
         haal.teken(beeld.setVisible(doel.deel > 0), haal.uitsnede, doel.deel);
       },
       onComplete: () => {
-        if (nummer < halen.length - 1) return;
+        if (haal.wacht + haal.duur < duur) return;
         maakBeeld();
         beelden.forEach((stuk) => stuk.destroy());
         klaar();

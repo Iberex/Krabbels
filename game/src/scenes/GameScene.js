@@ -357,11 +357,11 @@ export class GameScene extends Phaser.Scene {
     const deel = Math.min(1, (this.time.now - o.tekenStart) / o.tekenDuur);
     if (o.soort === "ladder") {
       const { centerX, top, bottom } = o.rect.getBounds();
-      return { x: centerX, y: bottom - (bottom - top) * deel };
+      return { x: centerX, y: top + (bottom - top) * deel };
     }
     const grond = this.grondOp(o.links - 1) ?? this.block.y;
     const boog = boogHoogte(o.links, o.rechts) * Math.sin(Math.PI * deel);
-    return { x: o.links + (o.rechts - o.links) * deel, y: grond - boog };
+    return { x: o.rechts - (o.rechts - o.links) * deel, y: grond - boog };
   }
 
   stilBij(obstakel) {
