@@ -2,6 +2,7 @@ import * as Phaser from "phaser";
 import { LEVELS, TUTORIAL, EERSTE, pagina } from "../levels/levels.js";
 import { addLevelMenu } from "../levels/levelMenu.js";
 import { maakPapier } from "../levels/papier.js";
+import { maakScheur } from "../levels/scheur.js";
 import { SIZE, KRABBEL_MAAT, VOLG_AFSTAND, TEST } from "../config.js";
 import { maakKrabbel, tekenKrabbel } from "../krabbel.js";
 import { femto } from "../beweging/femto.js";
@@ -43,10 +44,14 @@ const AFTEL_VAN = 3;
 const AFTEL_STAP = 800;
 const MUZIEK_VOLUME = 0.4;
 const BLOK_DIEPTE = -5;
-const OVERGANG_X = 700;
-const OVERGANG_SPRONG = 1000;
-const OVERGANG_VAART = 160;
-const FLITS = 350;
+const OVERGANG_X = SIZE.width + KRABBEL_MAAT;
+const SCHEUR_WACHT = 300;
+const SCHEUR_KIER = 12;
+const SCHEUR_KIER_DUUR = 250;
+const SCHEUR_PAUZE = 350;
+const SCHEUR_DUUR = 1300;
+const SCHEUR_HOEK = 7;
+const SCHEUR_DIEPTE = 100;
 const GELUIDEN = ["sprong", "buk", "vullen", "foutje", "deur"];
 const POTLODEN = [
   { van: 0, tot: 1 / 3, lager: 24 },
@@ -163,37 +168,73 @@ export class GameScene extends Phaser.Scene {
     if (klaar) this.stopIntro();
   }
 
+  toonKrabbels(zien) {
+    this.krabbels.forEach((krabbel) => {
+      krabbel.lijf.setVisible(zien);
+      krabbel.benen.setVisible(zien);
+    });
+    this.block.setVisible(zien && this.krabbels.length === 0);
+  }
+
   startOvergang() {
-    this.overgang = "springen";
-    this.sound.play("sprong");
-    this.block.setScale(1);
-    this.block.body.setCollideWorldBounds(false);
-    this.block.body.setVelocity(OVERGANG_VAART, -OVERGANG_SPRONG);
-  }
-
-  speelOvergang() {
-    this.volgKrabbels(false);
+    this.overgang = "scheuren";
+    this.block.body.setVelocity(0, 0);
+    this.puntje.toon(false);
     this.ballon.update(undefined, 0);
-    if (this.overgang === "springen") {
-      this.puntje.update(null);
-      if (this.block.y > 0) return;
-      this.overgang = "flits";
-      this.puntje.toon(false);
-      this.cameras.main.fadeOut(FLITS, 255, 255, 255);
-      this.cameras.main.once("camerafadeoutcomplete", () => this.naarWereld());
-    }
+    this.toonKrabbels(false);
+    this.game.renderer.snapshot((beeld) => this.scheurOpen(beeld));
   }
 
-  naarWereld() {
+  scheurOpen(beeld) {
+    if (this.overgang !== "scheuren") return;
+    const camera = this.cameras.main;
+    const { width, height } = SIZE;
     this.level = 1;
     const start = pagina(1).ground[0];
     this.block.body.reset(start.x + 40, start.top);
-    this.block.body.setCollideWorldBounds(true);
+    this.spoor = [];
     this.puntje.vergeet();
     this.showPage(true);
-    this.overgang = null;
-    this.cameras.main.fadeIn(FLITS, 255, 255, 255);
-    this.startAftellen();
+    this.toonKrabbels(true);
+    this.volgKrabbels(false);
+
+    const midden = this.pageX + width / 2;
+    const schaal = 1 / camera.zoom;
+    const weg = camera.width * schaal;
+    this.sound.play("deur");
+    this.helften = maakScheur(this, beeld).map((sleutel, i) => {
+      const kant = i ? 1 : -1;
+      const helft = this.add
+        .image(midden, height / 2, sleutel)
+        .setScale(schaal)
+        .setDepth(SCHEUR_DIEPTE);
+      this.tweens.add({
+        targets: helft,
+        x: midden + kant * SCHEUR_KIER,
+        angle: kant,
+        delay: SCHEUR_WACHT,
+        duration: SCHEUR_KIER_DUUR,
+        ease: "Quad.easeOut",
+      });
+      this.tweens.add({
+        targets: helft,
+        x: midden + kant * weg,
+        angle: kant * SCHEUR_HOEK,
+        delay: SCHEUR_WACHT + SCHEUR_KIER_DUUR + SCHEUR_PAUZE,
+        duration: SCHEUR_DUUR,
+        ease: "Cubic.easeIn",
+        onComplete: () => helft.destroy(),
+      });
+      return helft;
+    });
+    this.time.delayedCall(
+      SCHEUR_WACHT + SCHEUR_KIER_DUUR + SCHEUR_PAUZE + SCHEUR_DUUR,
+      () => {
+        if (this.overgang !== "scheuren") return;
+        this.overgang = null;
+        this.startAftellen();
+      },
+    );
   }
 
   stopIntro() {
@@ -238,8 +279,8 @@ export class GameScene extends Phaser.Scene {
     this.puntje.vergeet();
     this.stopAftellen();
     this.overgang = null;
-    this.cameras.main.resetFX();
-    this.block.body.setCollideWorldBounds(true);
+    this.helften?.forEach((helft) => helft.destroy());
+    this.toonKrabbels(true);
     if (level >= 1) this.startTijd ??= this.time.now;
     this.silhouet.toonDirect();
     this.level = level;
@@ -569,7 +610,7 @@ export class GameScene extends Phaser.Scene {
     this.silhouet.update(this.silhouetGrond());
     this.toonTijd();
     if (this.intro) return this.speelIntro();
-    if (this.overgang) return this.speelOvergang();
+    if (this.overgang) return;
     if (this.level === 0 && this.block.x > this.pageX + OVERGANG_X) {
       return this.startOvergang();
     }
@@ -623,7 +664,7 @@ export class GameScene extends Phaser.Scene {
       return;
     }
 
-    if (this.block.x > this.pageX + width + 20) {
+    if (this.block.x > this.pageX + width + 20 && this.level !== 0) {
       this.level += 1;
       this.showPage();
     } else if (this.block.x < this.pageX - 20) {
