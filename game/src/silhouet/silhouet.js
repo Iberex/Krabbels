@@ -134,6 +134,7 @@ export class Silhouet {
     return {
       x: this.x + (x - this.doek.width / 2) / RESOLUTION,
       y: (this.voetY ?? SIZE.height) + (y - VOET * this.px) / RESOLUTION,
+      strak: true,
     };
   }
 

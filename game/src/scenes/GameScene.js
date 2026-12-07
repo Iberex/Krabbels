@@ -351,17 +351,38 @@ export class GameScene extends Phaser.Scene {
     );
   }
 
+  lijnBegin(o) {
+    if (o.soort === "ladder") {
+      const { centerX, bottom } = o.rect.getBounds();
+      return { x: centerX, y: bottom };
+    }
+    return { x: o.links, y: this.grondOp(o.links - 1) ?? this.block.y };
+  }
+
+  startLijn(o) {
+    o.wachtOpPuntje = false;
+    o.tekenStart = this.time.now;
+    o.tekenDuur = toonLijn(this, o.links, o.rechts, () => {
+      o.tekent = false;
+    });
+  }
+
   lijnPunt() {
-    const o = this.obstakels.find((o) => o.tekent && o.tekenDuur);
+    const o = this.obstakels.find((o) => o.tekent);
     if (o === undefined) return null;
+    const begin = this.lijnBegin(o);
+    if (o.wachtOpPuntje) {
+      if (this.puntje.isBij(begin)) this.startLijn(o);
+      return { ...begin, strak: false };
+    }
     const deel = Math.min(1, (this.time.now - o.tekenStart) / o.tekenDuur);
     if (o.soort === "ladder") {
-      const { centerX, top, bottom } = o.rect.getBounds();
-      return { x: centerX, y: top + (bottom - top) * deel };
+      const { top, bottom } = o.rect.getBounds();
+      return { x: begin.x, y: bottom - (bottom - top) * deel, strak: true };
     }
-    const grond = this.grondOp(o.links - 1) ?? this.block.y;
     const boog = boogHoogte(o.links, o.rechts) * Math.sin(Math.PI * deel);
-    return { x: o.rechts - (o.rechts - o.links) * deel, y: grond - boog };
+    const x = o.links + (o.rechts - o.links) * deel;
+    return { x, y: begin.y - boog, strak: true };
   }
 
   stilBij(obstakel) {
@@ -393,15 +414,7 @@ export class GameScene extends Phaser.Scene {
     this.sound.play(OBSTAKEL_GELUID[obstakel.soort]);
     if (obstakel.soort === "gat" || obstakel.soort === "ladder") {
       obstakel.tekent = true;
-      obstakel.tekenStart = this.time.now;
-      obstakel.tekenDuur = toonLijn(
-        this,
-        obstakel.links,
-        obstakel.rechts,
-        () => {
-          obstakel.tekent = false;
-        },
-      );
+      obstakel.wachtOpPuntje = true;
     }
     if (obstakel.soort === "gat") this.maakBrug(obstakel);
     if (obstakel.soort === "muur") {

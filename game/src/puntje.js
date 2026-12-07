@@ -10,6 +10,7 @@ const REMMEN = 3;
 const VERSNELLING = 5;
 const TEKEN_VOLGEN = 15;
 const VLIEG_AFSTAND = 4;
+const AANGEKOMEN = 10;
 const OVERKANT = 40;
 const VOORUIT = 250;
 const BOOG = 60;
@@ -48,7 +49,12 @@ export class Puntje {
 
   naastKrabbel() {
     const { block } = this.scene;
-    return { x: block.x + NAAST_KRABBEL, y: block.y - BOVEN_GROND };
+    const x = block.x + NAAST_KRABBEL;
+    return { x, y: (this.scene.grondOp(x) ?? block.y) - BOVEN_GROND };
+  }
+
+  isBij({ x, y }) {
+    return this.x !== null && Math.hypot(x - this.x, y - this.y) < AANGEKOMEN;
   }
 
   zetAnimatie(naam) {
@@ -75,6 +81,7 @@ export class Puntje {
   }
 
   update(tekenPunt = null, obstakel = undefined, stil = 0) {
+    const strak = tekenPunt?.strak === true;
     let doel = tekenPunt ?? this.naarOverkant(obstakel);
     if (tekenPunt === null && this.x !== null) {
       doel = { ...doel, x: Math.max(doel.x, this.x) };
@@ -83,16 +90,16 @@ export class Puntje {
     this.x ??= doel.x;
     this.y ??= doel.y;
     const dx = doel.x - this.x;
-    const boog = tekenPunt
+    const boog = strak
       ? 0
       : Math.min(BOOG, Math.max(0, Math.abs(dx) - BOOG_VANAF) * BOOG_STEIL);
     const dy = doel.y - boog - this.y;
     const afstand = Math.hypot(dx, dy);
-    const max = tekenPunt ? TEKEN_SNELHEID : VLIEG_SNELHEID;
-    const remmen = tekenPunt ? TEKEN_VOLGEN : REMMEN;
+    const max = strak ? TEKEN_SNELHEID : VLIEG_SNELHEID;
+    const remmen = strak ? TEKEN_VOLGEN : REMMEN;
     const snelheid = Math.min(max, afstand * remmen);
     const richting = afstand || 1;
-    const versnelling = tekenPunt ? TEKEN_VOLGEN : VERSNELLING;
+    const versnelling = strak ? TEKEN_VOLGEN : VERSNELLING;
     const deel = 1 - Math.exp(-dt * versnelling);
     this.vx += ((dx / richting) * snelheid - this.vx) * deel;
     this.vy += ((dy / richting) * snelheid - this.vy) * deel;
