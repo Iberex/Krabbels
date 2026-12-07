@@ -306,7 +306,6 @@ export class GameScene extends Phaser.Scene {
         this.addObstakel("gat", x + ground.x + ground.w, x + volgende.x, {
           van: ground.top,
           naar: volgende.top,
-          kromming: ground.boog ?? 0,
           tutorial,
         });
         if (tutorial) this.lijnBegin(this.obstakels.at(-1));
@@ -518,9 +517,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   maakBrug(gat) {
-    gat.boog = gat.tutorial
-      ? gat.kromming
-      : boogHoogte(gat.links, gat.rechts);
+    gat.boog = boogHoogte(gat.links, gat.rechts, gat.tutorial && gat);
     gat.volgt = gat.tutorial || gat.boog > 0;
     if (gat.volgt) return;
 

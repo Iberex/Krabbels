@@ -49,8 +49,8 @@ export const LEVELS = [
 export const TUTORIAL = [
   {
     ground: [
-      { x: 0, w: 250, top: LOW, boog: 25 },
-      { x: 387.5, w: 150, top: LOW },
+      { x: 0, w: 250, top: LOW },
+      { x: 375, w: 175, top: LOW },
       { x: 675, w: 125, top: MID },
     ],
   },
