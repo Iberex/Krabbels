@@ -1,3 +1,5 @@
+const MAX_REGELS = 2000;
+const FOUT = /error|fout|exception|traceback|in gebruik/i;
 const STAND_TEKST = {
   aan: "Draait",
   uit: "Uit",
@@ -8,12 +10,23 @@ const STAND_TEKST = {
 const processen = await window.launcher.processen();
 const standen = new Map(processen.map((proces) => [proces.id, "uit"]));
 const herstarten = new Set();
+const logs = new Map(processen.map((proces) => [proces.id, []]));
+const fouten = [];
+let gekozen = "server";
 
 function maak(tag, klasse, tekst = "") {
   const element = document.createElement(tag);
   element.className = klasse;
   element.textContent = tekst;
   return element;
+}
+
+function naam(id) {
+  return processen.find((proces) => proces.id === id)?.naam ?? id;
+}
+
+function tijdTekst(tijd) {
+  return new Date(tijd).toLocaleTimeString("nl-BE");
 }
 
 function tekenProcessen() {
@@ -60,13 +73,100 @@ function tekenSamenvatting() {
 
 function zetStand(id, stand, tijd) {
   standen.set(id, stand);
+  if (stand === "mislukt") {
+    voegFoutToe(naam(id), "Het proces stopte met een fout. Kijk in de log.", tijd);
+  }
   if (stand !== "aan" && herstarten.delete(id)) window.launcher.start(id);
   tekenProcessen();
   tekenSamenvatting();
 }
 
+function voegRegelToe(id, regel) {
+  const lijst = logs.get(id);
+  lijst.push(regel);
+  if (lijst.length > MAX_REGELS) lijst.shift();
+  if (id === gekozen) tekenLog();
+}
+
+function tekenLog() {
+  const log = document.getElementById("log");
+  const alleenFouten = document.getElementById("alleen-fouten").checked;
+  const onderaan = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+  const regels = logs
+    .get(gekozen)
+    .filter((regel) => !alleenFouten || regel.fout)
+    .map((regel) =>
+      maak(
+        "span",
+        regel.fout ? "regel regel-fout" : "regel",
+        `${tijdTekst(regel.tijd)}  ${regel.tekst}\n`,
+      ),
+    );
+  log.replaceChildren(...regels);
+  if (onderaan) log.scrollTop = log.scrollHeight;
+}
+
+function tekenTabs() {
+  const tabs = processen
+    .filter((proces) => proces.kan)
+    .map((proces) => {
+      const tab = maak("button", "tab", proces.naam);
+      tab.setAttribute("aria-selected", proces.id === gekozen);
+      tab.onclick = () => {
+        gekozen = proces.id;
+        tekenTabs();
+        tekenLog();
+      };
+      return tab;
+    });
+  document.getElementById("tabs").replaceChildren(...tabs);
+}
+
+function voegFoutToe(bron, bericht, tijd, plek = "") {
+  const zelfde = fouten.find((f) => f.bron === bron && f.bericht === bericht);
+  if (zelfde) {
+    zelfde.aantal += 1;
+    zelfde.tijd = tijd;
+  } else {
+    fouten.unshift({ bron, bericht, plek, tijd, aantal: 1 });
+  }
+  tekenFouten();
+}
+
+function tekenFouten() {
+  document.getElementById("fouten-aantal").textContent = fouten.length;
+  const lijst = document.getElementById("fouten");
+  if (fouten.length === 0) {
+    lijst.replaceChildren(maak("li", "leeg", "Geen fouten."));
+    return;
+  }
+  const items = fouten.map((fout) => {
+    const item = maak("li", "fout");
+    item.append(
+      maak("span", "fout-bron", fout.bron),
+      maak("span", "fout-tijd", tijdTekst(fout.tijd)),
+      maak("span", "fout-aantal", fout.aantal > 1 ? `${fout.aantal} keer` : ""),
+      maak("span", "fout-bericht", fout.bericht),
+    );
+    if (fout.plek) item.append(maak("span", "fout-plek", fout.plek));
+    return item;
+  });
+  lijst.replaceChildren(...items);
+}
+
 window.launcher.opMelding(({ id, soort, tekst, tijd }) => {
-  if (soort === "status") zetStand(id, tekst, tijd);
+  if (soort === "status") {
+    zetStand(id, tekst, tijd);
+    return;
+  }
+  tekst
+    .split(/\r?\n/)
+    .filter((regel) => regel.trim() !== "")
+    .forEach((regel) => {
+      const fout = soort === "fout" || FOUT.test(regel);
+      voegRegelToe(id, { tekst: regel, fout, tijd });
+      if (fout) voegFoutToe(naam(id), regel, tijd);
+    });
 });
 
 document.getElementById("alles-start").onclick = () => {
@@ -79,4 +179,26 @@ document.getElementById("alles-stop").onclick = () => {
   processen.forEach((proces) => window.launcher.stop(proces.id));
 };
 
+document.getElementById("spel-venster").onclick = () => {
+  window.launcher.spelVenster();
+};
+
+document.getElementById("alleen-fouten").onchange = tekenLog;
+
+document.getElementById("kopieer").onclick = () => {
+  const tekst = logs
+    .get(gekozen)
+    .map((regel) => `${tijdTekst(regel.tijd)}  ${regel.tekst}`)
+    .join("\n");
+  navigator.clipboard.writeText(tekst);
+};
+
+document.getElementById("fouten-wissen").onclick = () => {
+  fouten.length = 0;
+  tekenFouten();
+};
+
 tekenProcessen();
+tekenTabs();
+tekenLog();
+tekenFouten();
