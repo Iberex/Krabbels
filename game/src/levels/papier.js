@@ -1,6 +1,6 @@
 import { RESOLUTION } from "../config.js";
 
-export const MARGE = 6;
+const MARGE = 6;
 const STAP = 3;
 const RUW = 0.8;
 const RAND = 1.4;

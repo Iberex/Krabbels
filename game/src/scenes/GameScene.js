@@ -306,7 +306,10 @@ export class GameScene extends Phaser.Scene {
         this.addObstakel("gat", x + ground.x + ground.w, x + volgende.x, {
           van: ground.top,
           naar: volgende.top,
+          kromming: ground.boog ?? 0,
+          tutorial,
         });
+        if (tutorial) this.lijnBegin(this.obstakels.at(-1));
       }
     });
 
@@ -415,7 +418,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   lijnBegin(o) {
-    o.lijn ??= maakLijn(this, o.links, o.rechts, o.van);
+    o.lijn ??= maakLijn(this, o.links, o.rechts, o.tutorial && o);
     if (o.soort === "ladder") {
       const { centerX, bottom } = o.rect.getBounds();
       return { x: centerX, y: o.lijn.y ?? bottom };
@@ -493,19 +496,33 @@ export class GameScene extends Phaser.Scene {
     const { body } = this.block;
     const midden = body.position.x + body.width / 2;
     const brug = this.obstakels.find(
-      (o) => o.boog && midden > o.links && midden < o.rechts,
+      (o) => o.volgt && midden > o.links && midden < o.rechts,
     );
     if (!brug) return;
-    const deel = (midden - brug.links) / (brug.rechts - brug.links);
-    const vlak = Phaser.Math.Linear(brug.van, brug.naar, deel);
-    body.position.y = vlak - brug.boog * 4 * deel * (1 - deel) - body.height;
+    const hoogte = (x) => {
+      const deel = Phaser.Math.Clamp(
+        (x - brug.links) / (brug.rechts - brug.links),
+        0,
+        1,
+      );
+      const vlak = Phaser.Math.Linear(brug.van, brug.naar, deel);
+      return vlak - brug.boog * 4 * deel * (1 - deel);
+    };
+    const vlak = Math.min(
+      hoogte(body.position.x),
+      hoogte(body.position.x + body.width),
+    );
+    body.position.y = vlak - body.height;
     body.velocity.y = 0;
     body.blocked.down = true;
   }
 
   maakBrug(gat) {
-    gat.boog = boogHoogte(gat.links, gat.rechts);
-    if (gat.boog) return;
+    gat.boog = gat.tutorial
+      ? gat.kromming
+      : boogHoogte(gat.links, gat.rechts);
+    gat.volgt = gat.tutorial || gat.boog > 0;
+    if (gat.volgt) return;
 
     const stukken = Math.ceil((gat.rechts - gat.links) / 8);
     for (let i = 0; i < stukken; i++) {

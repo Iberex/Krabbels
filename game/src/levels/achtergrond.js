@@ -1,6 +1,6 @@
 import { SIZE, RESOLUTION } from "../config.js";
 import { LEVELS, TUTORIAL } from "./levels.js";
-import { maakPapier, MARGE } from "./papier.js";
+import { tekenKrijtlijn } from "../silhouet/krijtlijn.js";
 import lagen from "../../wereld-export/levels/lagen.json";
 import geometrie from "../../wereld-export/geometrie.json";
 import backdrop from "../../wereld-export/levels/12-backdrop.svg?raw";
@@ -47,7 +47,15 @@ const LIJNRUIMTE = 70;
 const BOOG_BOVENOP = 12;
 const PENSEEL_STAPPEN = 40;
 const PENSEEL_BREEDTE = 70;
-const STROOK_DIKTE = 16;
+const BRUG_STAPPEN = 40;
+const BRUG_BREEDTE = 9;
+const BRUG_RAND = 1.5;
+const BRUG_RUIMTE = 16;
+const BRUG_WIT = "#f4f3ef";
+const BRUG_INKT = "#333333";
+const SJABLOON = 0.45;
+const ANKER = 4.5;
+const KRIJT = 0.3;
 const LIJNEN = geometrie.levels.tekenlijnen.map(lijnVak);
 const TUTORIAL_X = -(TUTORIAL.length + 1) * SIZE.width;
 const TUTORIAL_DIEPTE = -7.6;
@@ -211,30 +219,92 @@ function maakBrug(scene, i, vak, { van, tot, boog = 0 }) {
   return lijn;
 }
 
-function maakStrook(scene, links, rechts, y) {
-  const strook = maakPapier(scene, links, y, rechts - links, STROOK_DIKTE)
+function maakTutorialBrug(scene, links, rechts, { van, naar, kromming }) {
+  const punt = (t) => [
+    links + (rechts - links) * t,
+    van + (naar - van) * t - kromming * 4 * t * (1 - t) + BRUG_BREEDTE / 2,
+  ];
+  const punten = Array.from({ length: BRUG_STAPPEN + 1 }, (_, i) =>
+    punt(i / BRUG_STAPPEN),
+  );
+  const x0 = links - BRUG_RUIMTE;
+  const y0 = Math.min(van, naar) - kromming - BRUG_RUIMTE;
+  const breedte = rechts - links + 2 * BRUG_RUIMTE;
+  const hoogte = Math.abs(naar - van) + kromming + 2 * BRUG_RUIMTE;
+  const k = RESOLUTION;
+  const sleutel = `tutorial_brug_${links}`;
+  if (scene.textures.exists(sleutel)) scene.textures.remove(sleutel);
+  const doek = scene.textures.createCanvas(
+    sleutel,
+    Math.ceil(breedte * k),
+    Math.ceil(hoogte * k),
+  );
+  const ctx = doek.getContext();
+  scene.add
+    .image(x0, y0, sleutel)
+    .setOrigin(0)
+    .setScale(1 / k)
     .setDepth(-parseInt(LIJNLAAG.bestand, 10));
+
+  const pad = (lijst) => {
+    ctx.beginPath();
+    lijst.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  };
+  const lint = (lijst) => {
+    pad(lijst);
+    ctx.strokeStyle = BRUG_INKT;
+    ctx.lineWidth = BRUG_BREEDTE + 2 * BRUG_RAND;
+    ctx.stroke();
+    ctx.strokeStyle = BRUG_WIT;
+    ctx.lineWidth = BRUG_BREEDTE;
+    ctx.stroke();
+  };
+  const anker = (x, y) => {
+    ctx.beginPath();
+    ctx.arc(x, y, ANKER, 0, Math.PI * 2);
+    ctx.fillStyle = BRUG_INKT;
+    ctx.fill();
+  };
+
   const lijn = {
     zet(deel) {
       const d = Math.min(1, Math.max(0, deel));
-      lijn.x = links + (rechts - links) * d;
-      lijn.y = y;
-      strook.setVisible(d > 0);
-      strook.setCrop(
-        0,
-        0,
-        (MARGE + lijn.x - links) * RESOLUTION,
-        strook.frame.height,
-      );
+      [lijn.x, lijn.y] = punt(d);
+      lijn.y -= BRUG_BREEDTE / 2;
+      ctx.setTransform(k, 0, 0, k, -x0 * k, -y0 * k);
+      ctx.clearRect(x0, y0, breedte, hoogte);
+      ctx.lineCap = ctx.lineJoin = "round";
+      if (d < 1) {
+        ctx.globalAlpha = SJABLOON;
+        pad(punten);
+        ctx.strokeStyle = BRUG_WIT;
+        ctx.lineWidth = BRUG_BREEDTE;
+        ctx.stroke();
+        ctx.setLineDash([0.5, 5]);
+        ctx.strokeStyle = BRUG_INKT;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
+      }
+      if (d > 0) {
+        const n = Math.floor(d * BRUG_STAPPEN);
+        const getekend = [...punten.slice(0, n + 1), punt(d)];
+        lint(getekend);
+        tekenKrijtlijn(ctx, getekend, 1, 1, KRIJT);
+      }
+      anker(links, van);
+      anker(rechts, naar);
+      doek.refresh();
     },
   };
   lijn.zet(0);
   return lijn;
 }
 
-export function maakLijn(scene, links, rechts, y) {
+export function maakLijn(scene, links, rechts, tutorial) {
+  if (tutorial) return maakTutorialBrug(scene, links, rechts, tutorial);
   const i = vindLijn(links, rechts);
-  if (i === -1 && y !== undefined) return maakStrook(scene, links, rechts, y);
   if (i === -1) return { x: links, y: null, zet() {} };
   const vorm = geometrie.levels.tekenlijnen[i];
   const lijn =
