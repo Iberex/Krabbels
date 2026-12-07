@@ -1,3 +1,4 @@
+const SERVER = "ws://localhost:3000";
 const MAX_REGELS = 2000;
 const FOUT = /error|fout|exception|traceback|in gebruik/i;
 const STAND_TEKST = {
@@ -13,6 +14,7 @@ const herstarten = new Set();
 const logs = new Map(processen.map((proces) => [proces.id, []]));
 const fouten = [];
 let gekozen = "server";
+let socket = null;
 
 function maak(tag, klasse, tekst = "") {
   const element = document.createElement(tag);
@@ -198,7 +200,26 @@ document.getElementById("fouten-wissen").onclick = () => {
   tekenFouten();
 };
 
+function verbind() {
+  socket = new WebSocket(SERVER);
+
+  socket.addEventListener("open", () => {
+    stuur({ type: "hallo", rol: "launcher" });
+  });
+
+  socket.addEventListener("close", () => {
+    setTimeout(verbind, 2000);
+  });
+}
+
+function stuur(bericht) {
+  if (socket?.readyState === WebSocket.OPEN) {
+    socket.send(JSON.stringify(bericht));
+  }
+}
+
 tekenProcessen();
 tekenTabs();
 tekenLog();
 tekenFouten();
+verbind();

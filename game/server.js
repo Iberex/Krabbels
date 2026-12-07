@@ -93,6 +93,7 @@ function verwerk(socket, bericht) {
       ipad: `iPad ${socket.speler}`,
       spel: "Spel",
       wereld: "Wereld",
+      launcher: "Launcher",
     };
     console.log(`${namen[socket.rol]} verbonden`);
     if (socket.rol === "wereld") {
@@ -186,6 +187,7 @@ wss.on("connection", (socket) => {
       stuurNaar("spel", { type: "weg", speler: socket.speler });
     }
     if (socket.rol === "spel") console.log("Spel weg");
+    if (socket.rol === "launcher") console.log("Launcher weg");
     if (socket.rol === "wereld") console.log("Wereld weg");
   });
 });
