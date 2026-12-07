@@ -355,26 +355,24 @@ export class GameScene extends Phaser.Scene {
   }
 
   lijnBegin(o) {
+    o.lijn ??= maakLijn(this, o.links, o.rechts);
     if (o.soort === "ladder") {
       const { centerX, bottom } = o.rect.getBounds();
-      return { x: centerX, y: bottom };
+      return { x: centerX, y: o.lijn.y ?? bottom };
     }
-    return { x: o.links, y: this.grondOp(o.links - 1) ?? this.block.y };
+    return { x: o.lijn.x, y: this.grondOp(o.links - 1) ?? this.block.y };
   }
 
   lijnPunt() {
     const o = this.obstakels.find((o) => o.begonnen && !o.klaar);
     if (o === undefined) return null;
-    const begin = this.lijnBegin(o);
-    if (!o.vast) return { ...begin, strak: this.puntje.isBij(begin) };
-    const deel = o.lijn.voor;
-    if (o.soort === "ladder") {
-      const { top, bottom } = o.rect.getBounds();
-      return { x: begin.x, y: bottom - (bottom - top) * deel, strak: true };
+    const punt = this.lijnBegin(o);
+    if (!o.vast) return { ...punt, strak: this.puntje.isBij(punt) };
+    if (o.soort === "gat") {
+      const deel = o.vast / LIJN_DUUR.gat;
+      punt.y -= boogHoogte(o.links, o.rechts) * Math.sin(Math.PI * deel);
     }
-    const boog = boogHoogte(o.links, o.rechts) * Math.sin(Math.PI * deel);
-    const x = o.links + (o.rechts - o.links) * deel;
-    return { x, y: begin.y - boog, strak: true };
+    return { ...punt, strak: true };
   }
 
   stilBij(obstakel) {
@@ -402,7 +400,6 @@ export class GameScene extends Phaser.Scene {
     const houdt = toets.isDown || houdtVast(o);
     o.begonnen ||= houdt;
     if (!o.begonnen) return;
-    o.lijn ??= maakLijn(this, o.links, o.rechts);
     const klaarOmTeTekenen =
       o.vast > 0 || this.puntje.isBij(this.lijnBegin(o));
     const tekent = houdt && klaarOmTeTekenen;

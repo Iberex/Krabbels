@@ -32,10 +32,6 @@ const RAND = { breedte: 300, aantal: 6 };
 const DOORTREKKEN = ["05-grond.svg", "04-gras.svg"];
 const LIJNLAAG = lagen.find((laag) => laag.bestand === "03-tekenlijnen.svg");
 const LIJNRUIMTE = 70;
-const STUKKEN = 6;
-const STUK_DUUR = 120;
-const PAUZE = 30;
-const FADE = { stroken: 24, duur: 280, stap: 45 };
 const BOOG_BOVENOP = 12;
 const LIJNEN = geometrie.levels.tekenlijnen.map(lijnVak);
 const LAGEN = lagen.filter((laag) => laag.bestand in SVG);
@@ -110,69 +106,35 @@ export function boogHoogte(links, rechts) {
   return boog ? (boog + BOOG_BOVENOP) * SCHAAL : 0;
 }
 
-function stukkenHalen(vak) {
-  return Array.from({ length: STUKKEN }, (_, i) => ({
-    uitsnede: [
-      (i * vak.breedte) / STUKKEN,
-      0,
-      vak.breedte / STUKKEN,
-      vak.hoogte,
-    ],
-    wacht: i * (STUK_DUUR + PAUZE),
-    duur: STUK_DUUR,
-    voor: STUK_DUUR,
-    teken: (beeld, [x, y, breedte, hoogte], deel) =>
-      beeld.setCrop(x, y, breedte * deel, hoogte),
-  }));
-}
-
-function fadeHalen(vak) {
-  return Array.from({ length: FADE.stroken }, (_, i) => ({
-    uitsnede: [
-      0,
-      vak.hoogte - ((i + 1) * vak.hoogte) / FADE.stroken,
-      vak.breedte,
-      vak.hoogte / FADE.stroken,
-    ],
-    wacht: i * FADE.stap,
-    duur: FADE.duur,
-    voor: FADE.stap,
-    teken: (beeld, uitsnede, deel) => beeld.setCrop(...uitsnede).setAlpha(deel),
-  }));
-}
-
 export function maakLijn(scene, links, rechts) {
   const i = vindLijn(links, rechts);
-  if (i === -1) return { voor: 1, zet() {} };
+  if (i === -1) return { x: links, y: null, zet() {} };
   const vak = LIJNEN[i];
-  const lijn = geometrie.levels.tekenlijnen[i];
-  const maakBeeld = () =>
-    scene.add
-      .image(vak.x * SCHAAL, vak.y * SCHAAL, `lijn_${i}`)
-      .setOrigin(0)
-      .setScale(SCHAAL)
-      .setDepth(-parseInt(LIJNLAAG.bestand, 10));
-  const halen = lijn.soort === "ladder" ? fadeHalen(vak) : stukkenHalen(vak);
-  const beelden = halen.map(() => maakBeeld().setVisible(false));
-  const einde = Math.max(...halen.map((haal) => haal.wacht + haal.duur));
-  const voorEinde = Math.max(...halen.map((haal) => haal.wacht + haal.voor));
-  let af = false;
-  return {
-    voor: 0,
+  const ladder = geometrie.levels.tekenlijnen[i].soort === "ladder";
+  const beeld = scene.add
+    .image(vak.x * SCHAAL, vak.y * SCHAAL, `lijn_${i}`)
+    .setOrigin(0)
+    .setScale(SCHAAL)
+    .setDepth(-parseInt(LIJNLAAG.bestand, 10));
+  const binnenB = vak.breedte - 2 * LIJNRUIMTE;
+  const binnenH = vak.hoogte - 2 * LIJNRUIMTE;
+  const lijn = {
     zet(deel) {
-      if (af) return;
-      const tijd = Math.min(1, deel) * einde;
-      this.voor = Math.min(1, tijd / voorEinde);
-      halen.forEach((haal, k) => {
-        const stuk = Math.min(1, Math.max(0, (tijd - haal.wacht) / haal.duur));
-        haal.teken(beelden[k].setVisible(stuk > 0), haal.uitsnede, stuk);
-      });
-      if (deel < 1) return;
-      af = true;
-      maakBeeld();
-      beelden.forEach((beeld) => beeld.destroy());
+      const d = Math.min(1, Math.max(0, deel));
+      beeld.setVisible(d > 0);
+      if (ladder) {
+        const rand = d < 1 ? vak.hoogte - LIJNRUIMTE - binnenH * d : 0;
+        beeld.setCrop(0, rand, vak.breedte, vak.hoogte - rand);
+        lijn.y = (vak.y + rand + (d < 1 ? 0 : LIJNRUIMTE)) * SCHAAL;
+      } else {
+        const rand = d < 1 ? LIJNRUIMTE + binnenB * d : vak.breedte;
+        beeld.setCrop(0, 0, rand, vak.hoogte);
+        lijn.x = (vak.x + Math.min(rand, vak.breedte - LIJNRUIMTE)) * SCHAAL;
+      }
     },
   };
+  lijn.zet(0);
+  return lijn;
 }
 
 function verlengRanden(scene, laag, container) {
