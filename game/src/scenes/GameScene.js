@@ -375,7 +375,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   lijnBegin(o) {
-    o.lijn ??= maakLijn(this, o.links, o.rechts);
+    o.lijn ??= maakLijn(this, o.links, o.rechts, o.van);
     if (o.soort === "ladder") {
       const { centerX, bottom } = o.rect.getBounds();
       return { x: centerX, y: o.lijn.y ?? bottom };

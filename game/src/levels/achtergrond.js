@@ -46,6 +46,9 @@ const LIJNRUIMTE = 70;
 const BOOG_BOVENOP = 12;
 const PENSEEL_STAPPEN = 40;
 const PENSEEL_BREEDTE = 70;
+const STROOK_DIKTE = 12;
+const STROOK_KLEUR = 0xf3f2ee;
+const STROOK_RAND = 0x333333;
 const LIJNEN = geometrie.levels.tekenlijnen.map(lijnVak);
 const TUTORIAL_X = -(TUTORIAL.length + 1) * SIZE.width;
 const TUTORIAL_DIEPTE = -7.6;
@@ -208,8 +211,30 @@ function maakBrug(scene, i, vak, { van, tot, boog = 0 }) {
   return lijn;
 }
 
-export function maakLijn(scene, links, rechts) {
+function maakStrook(scene, links, rechts, y) {
+  const strook = scene.add
+    .graphics()
+    .setDepth(-parseInt(LIJNLAAG.bestand, 10));
+  const lijn = {
+    zet(deel) {
+      const d = Math.min(1, Math.max(0, deel));
+      lijn.x = links + (rechts - links) * d;
+      lijn.y = y;
+      strook.clear();
+      if (d === 0) return;
+      strook.fillStyle(STROOK_KLEUR);
+      strook.lineStyle(2, STROOK_RAND);
+      strook.fillRect(links, y, lijn.x - links, STROOK_DIKTE);
+      strook.strokeRect(links, y, lijn.x - links, STROOK_DIKTE);
+    },
+  };
+  lijn.zet(0);
+  return lijn;
+}
+
+export function maakLijn(scene, links, rechts, y) {
   const i = vindLijn(links, rechts);
+  if (i === -1 && y !== undefined) return maakStrook(scene, links, rechts, y);
   if (i === -1) return { x: links, y: null, zet() {} };
   const vorm = geometrie.levels.tekenlijnen[i];
   const lijn =
