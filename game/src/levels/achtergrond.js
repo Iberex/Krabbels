@@ -268,7 +268,7 @@ export function maakLijn(scene, links, rechts, tutorial) {
   return lijn;
 }
 
-function verlengRanden(scene, laag, container) {
+function verlengRanden(scene, laag, container, links) {
   const laatste = aantalTegels(laag) - 1;
   const eindTegel = laag.breedte - laatste * TEGEL;
   [
@@ -284,17 +284,27 @@ function verlengRanden(scene, laag, container) {
       textuur.add("rand", 0, uitsnede, 0, RAND.breedte, 1080);
     }
     for (let k = 1; k <= RAND.aantal; k++) {
-      container.add(
-        scene.add
-          .image(plek(k), 0, sleutel(laag, i), "rand")
-          .setOrigin(0)
-          .setFlipX(k % 2 === 1),
-      );
+      const rand = scene.add
+        .image(plek(k), 0, sleutel(laag, i), "rand")
+        .setOrigin(0)
+        .setFlipX(k % 2 === 1);
+      container.add(rand);
+      if (i === 0) links.push(rand);
     }
   });
 }
 
+function knipAf(container) {
+  container.each((beeld) => {
+    const links = container.x + beeld.x * SCHAAL;
+    const breedte = Math.min(beeld.frame.width, -links / SCHAAL);
+    beeld.setVisible(breedte > 0);
+    beeld.setCrop(0, 0, Math.max(0, breedte), 1080);
+  });
+}
+
 export function toonAchtergrond(scene) {
+  const randLinks = [];
   const lagenInBeeld = LAGEN.map((laag) => {
     const container = scene.add
       .container(laag.x - laag.extra * SCHAAL, 0)
@@ -308,7 +318,7 @@ export function toonAchtergrond(scene) {
       );
     }
     if (DOORTREKKEN.includes(laag.bestand)) {
-      verlengRanden(scene, laag, container);
+      verlengRanden(scene, laag, container, randLinks);
     }
     return { laag, container };
   });
@@ -316,11 +326,15 @@ export function toonAchtergrond(scene) {
   return () => {
     const camera = scene.cameras.main;
     const links = camera.scrollX + camera.width / 2 - SIZE.width / 2;
+    const tutorial = scene.tutorialInBeeld();
+    const levels = scene.level >= 1;
     lagenInBeeld.forEach(({ laag, container }) => {
       const f = 1 - 0.08 * laag.stap;
       container.x =
         laag.x - laag.extra * SCHAAL + (1 - f) * (links - laag.midden);
-      container.setVisible(laag.tutorial === (scene.level < 1));
+      container.setVisible(laag.tutorial ? tutorial : levels);
+      if (laag.tutorial) knipAf(container);
     });
+    randLinks.forEach((rand) => rand.setVisible(!tutorial));
   };
 }
