@@ -13,7 +13,7 @@ import { Puntje } from "../puntje.js";
 import {
   laadAchtergrond,
   toonAchtergrond,
-  toonLijn,
+  maakLijn,
   boogHoogte,
 } from "../levels/achtergrond.js";
 import {
@@ -21,6 +21,9 @@ import {
   OBSTAKEL_GELUID,
   brugHoek,
   gebaarGelukt,
+  houdtVast,
+  vulLijn,
+  LIJN_DUUR,
 } from "../levels/obstakels.js";
 
 const LOOP_SNELHEID = 200;
@@ -359,23 +362,12 @@ export class GameScene extends Phaser.Scene {
     return { x: o.links, y: this.grondOp(o.links - 1) ?? this.block.y };
   }
 
-  startLijn(o) {
-    o.wachtOpPuntje = false;
-    o.tekenStart = this.time.now;
-    o.tekenDuur = toonLijn(this, o.links, o.rechts, () => {
-      o.tekent = false;
-    });
-  }
-
   lijnPunt() {
-    const o = this.obstakels.find((o) => o.tekent);
+    const o = this.obstakels.find((o) => o.begonnen && !o.klaar);
     if (o === undefined) return null;
     const begin = this.lijnBegin(o);
-    if (o.wachtOpPuntje) {
-      if (this.puntje.isBij(begin)) this.startLijn(o);
-      return { ...begin, strak: false };
-    }
-    const deel = Math.min(1, (this.time.now - o.tekenStart) / o.tekenDuur);
+    if (!o.vast) return { ...begin, strak: this.puntje.isBij(begin) };
+    const deel = o.lijn.voor;
     if (o.soort === "ladder") {
       const { top, bottom } = o.rect.getBounds();
       return { x: begin.x, y: bottom - (bottom - top) * deel, strak: true };
@@ -405,18 +397,36 @@ export class GameScene extends Phaser.Scene {
     );
   }
 
+  probeerLijn(o) {
+    const toets = this.toetsen[OBSTAKEL_TOETS[o.soort]];
+    const houdt = toets.isDown || houdtVast(o);
+    o.begonnen ||= houdt;
+    if (!o.begonnen) return;
+    o.lijn ??= maakLijn(this, o.links, o.rechts);
+    const klaarOmTeTekenen =
+      o.vast > 0 || this.puntje.isBij(this.lijnBegin(o));
+    const tekent = houdt && klaarOmTeTekenen;
+    if (tekent && !o.geluid) {
+      o.geluid = true;
+      this.sound.play(OBSTAKEL_GELUID[o.soort]);
+    }
+    o.vast = vulLijn(o.vast ?? 0, tekent, this.game.loop.delta);
+    o.lijn.zet(o.vast / LIJN_DUUR[o.soort]);
+    if (o.vast < LIJN_DUUR[o.soort]) return;
+    o.klaar = true;
+    if (o.soort === "gat") this.maakBrug(o);
+  }
+
   probeer(obstakel) {
+    if (obstakel.soort === "gat" || obstakel.soort === "ladder") {
+      return this.probeerLijn(obstakel);
+    }
     const toets = OBSTAKEL_TOETS[obstakel.soort];
     const nu = performance.now();
     if (!this.ingedrukt(toets) && !gebaarGelukt(obstakel, nu)) return;
 
     obstakel.klaar = true;
     this.sound.play(OBSTAKEL_GELUID[obstakel.soort]);
-    if (obstakel.soort === "gat" || obstakel.soort === "ladder") {
-      obstakel.tekent = true;
-      obstakel.wachtOpPuntje = true;
-    }
-    if (obstakel.soort === "gat") this.maakBrug(obstakel);
     if (obstakel.soort === "muur") {
       this.block.body.setVelocityY(-SPRONG_SNELHEID);
       gebaren.springAt = -Infinity;
@@ -498,12 +508,10 @@ export class GameScene extends Phaser.Scene {
     const ladder = this.ladderOnderBlock();
     this.block.body.setAllowGravity(!ladder);
     if (ladder) {
-      const klimt = ladder.klaar && !ladder.tekent;
-      this.block.body.setVelocityY(klimt ? -KLIM_SNELHEID : 0);
+      this.block.body.setVelocityY(ladder.klaar ? -KLIM_SNELHEID : 0);
     }
 
-    const tekenen = this.obstakels.some((o) => o.tekent);
-    const stilstaan = (wacht && !obstakel.klaar) || tekenen || ladder?.klaar;
+    const stilstaan = (wacht && !obstakel.klaar) || ladder?.klaar;
     this.block.body.setVelocityX(stilstaan ? 0 : LOOP_SNELHEID);
     const roomToStand =
       this.physics.overlapRect(

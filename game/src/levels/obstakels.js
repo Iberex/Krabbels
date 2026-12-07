@@ -1,8 +1,10 @@
 import { gebaren } from "../beweging/gebaren.js";
 
-const VASTHOUDEN = 200;
 const HOEK_MARGE = 25;
 const SPRONG_GELDIG = 900;
+const LOSLATEN = 0.6;
+
+export const LIJN_DUUR = { gat: 1400, ladder: 1800 };
 
 export const OBSTAKEL_TOETS = {
   gat: "B",
@@ -24,13 +26,17 @@ export function brugHoek(gat) {
 
 export function gebaarGelukt(obstakel, nu) {
   if (obstakel.soort === "muur") return nu - gebaren.springAt < SPRONG_GELDIG;
-  if (obstakel.soort === "plafond") return gebaren.bukt;
+  return gebaren.bukt;
+}
 
-  const houding =
-    obstakel.soort === "ladder"
-      ? gebaren.ladder
-      : gebaren.armen !== null &&
-        Math.abs(gebaren.armen - brugHoek(obstakel)) < HOEK_MARGE;
-  obstakel.vastSinds = houding ? (obstakel.vastSinds ?? nu) : null;
-  return houding && nu - obstakel.vastSinds >= VASTHOUDEN;
+export function houdtVast(obstakel) {
+  if (obstakel.soort === "ladder") return gebaren.ladder;
+  return (
+    gebaren.armen !== null &&
+    Math.abs(gebaren.armen - brugHoek(obstakel)) < HOEK_MARGE
+  );
+}
+
+export function vulLijn(vast, houdt, ms) {
+  return houdt ? vast + ms : Math.max(0, vast - ms * LOSLATEN);
 }

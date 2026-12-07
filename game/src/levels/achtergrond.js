@@ -141,9 +141,9 @@ function fadeHalen(vak) {
   }));
 }
 
-export function toonLijn(scene, links, rechts, klaar) {
+export function maakLijn(scene, links, rechts) {
   const i = vindLijn(links, rechts);
-  if (i === -1) return klaar();
+  if (i === -1) return { voor: 1, zet() {} };
   const vak = LIJNEN[i];
   const lijn = geometrie.levels.tekenlijnen[i];
   const maakBeeld = () =>
@@ -153,28 +153,26 @@ export function toonLijn(scene, links, rechts, klaar) {
       .setScale(SCHAAL)
       .setDepth(-parseInt(LIJNLAAG.bestand, 10));
   const halen = lijn.soort === "ladder" ? fadeHalen(vak) : stukkenHalen(vak);
-  const beelden = [];
+  const beelden = halen.map(() => maakBeeld().setVisible(false));
   const einde = Math.max(...halen.map((haal) => haal.wacht + haal.duur));
-  halen.forEach((haal) => {
-    const beeld = maakBeeld().setVisible(false);
-    beelden.push(beeld);
-    scene.tweens.add({
-      targets: { deel: 0 },
-      deel: 1,
-      delay: haal.wacht,
-      duration: haal.duur,
-      onUpdate: (tween, doel) => {
-        haal.teken(beeld.setVisible(doel.deel > 0), haal.uitsnede, doel.deel);
-      },
-      onComplete: () => {
-        if (haal.wacht + haal.duur < einde) return;
-        maakBeeld();
-        beelden.forEach((stuk) => stuk.destroy());
-        klaar();
-      },
-    });
-  });
-  return Math.max(...halen.map((haal) => haal.wacht + haal.voor));
+  const voorEinde = Math.max(...halen.map((haal) => haal.wacht + haal.voor));
+  let af = false;
+  return {
+    voor: 0,
+    zet(deel) {
+      if (af) return;
+      const tijd = Math.min(1, deel) * einde;
+      this.voor = Math.min(1, tijd / voorEinde);
+      halen.forEach((haal, k) => {
+        const stuk = Math.min(1, Math.max(0, (tijd - haal.wacht) / haal.duur));
+        haal.teken(beelden[k].setVisible(stuk > 0), haal.uitsnede, stuk);
+      });
+      if (deel < 1) return;
+      af = true;
+      maakBeeld();
+      beelden.forEach((beeld) => beeld.destroy());
+    },
+  };
 }
 
 function verlengRanden(scene, laag, container) {
