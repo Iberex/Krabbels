@@ -47,9 +47,6 @@ const OVERGANG_X = 700;
 const OVERGANG_SPRONG = 1000;
 const OVERGANG_VAART = 160;
 const FLITS = 350;
-const VAL_X = 120;
-const SCHOK_DUUR = 400;
-const SCHOK_KRACHT = 0.02;
 const GELUIDEN = ["sprong", "buk", "vullen", "foutje", "deur"];
 const POTLODEN = [
   { van: 0, tot: 1 / 3, lager: 24 },
@@ -183,27 +180,19 @@ export class GameScene extends Phaser.Scene {
       this.overgang = "flits";
       this.puntje.toon(false);
       this.cameras.main.fadeOut(FLITS, 255, 255, 255);
-      this.cameras.main.once("camerafadeoutcomplete", () => this.valInWereld());
-    }
-    if (this.overgang === "vallen" && this.block.body.blocked.down) {
-      this.landInWereld();
+      this.cameras.main.once("camerafadeoutcomplete", () => this.naarWereld());
     }
   }
 
-  valInWereld() {
+  naarWereld() {
     this.level = 1;
-    this.block.body.reset(VAL_X, -KRABBEL_MAAT);
+    const start = pagina(1).ground[0];
+    this.block.body.reset(start.x + 40, start.top);
+    this.block.body.setCollideWorldBounds(true);
     this.puntje.vergeet();
     this.showPage(true);
-    this.overgang = "vallen";
-    this.cameras.main.fadeIn(FLITS, 255, 255, 255);
-  }
-
-  landInWereld() {
     this.overgang = null;
-    this.block.body.setCollideWorldBounds(true);
-    this.cameras.main.shake(SCHOK_DUUR, SCHOK_KRACHT);
-    this.sound.play("buk");
+    this.cameras.main.fadeIn(FLITS, 255, 255, 255);
     this.startAftellen();
   }
 
