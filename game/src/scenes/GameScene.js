@@ -9,6 +9,7 @@ import { stuur } from "../verbinding.js";
 import { volgScherm } from "../scherm.js";
 import { Silhouet } from "../silhouet/silhouet.js";
 import { Ballon } from "../silhouet/ballon.js";
+import { Puntje } from "../puntje.js";
 import {
   laadAchtergrond,
   toonAchtergrond,
@@ -24,7 +25,7 @@ import {
 
 const LOOP_SNELHEID = 200;
 const INTRO_START = -80;
-const INTRO_STOP = 150;
+const INTRO_STOP = 90;
 const INTRO_SNELHEID = 120;
 const INTRO_WACHT = 1000;
 const INTRO_MAX_WACHT = 5000;
@@ -102,6 +103,7 @@ export class GameScene extends Phaser.Scene {
 
     this.silhouet = new Silhouet(this);
     this.ballon = new Ballon(this);
+    this.puntje = new Puntje(this);
 
     volgScherm(this, () => (this.level - 1) * SIZE.width + SIZE.width / 2);
 
@@ -137,6 +139,7 @@ export class GameScene extends Phaser.Scene {
     this.block.body.setVelocityX(aangekomen ? 0 : INTRO_SNELHEID);
     this.volgKrabbels(false);
     this.toonStatus(this.volgendObstakel());
+    this.puntje.update(this.silhouet.tekenPunt);
     if (!aangekomen) return;
     this.aangekomenSinds ??= this.time.now;
     this.silhouet.magTekenen();
@@ -187,6 +190,7 @@ export class GameScene extends Phaser.Scene {
 
   goToLevel(level) {
     if (this.intro) this.stopIntro();
+    this.puntje.vergeet();
     this.stopAftellen();
     this.silhouet.toonDirect();
     this.level = level;
@@ -328,7 +332,11 @@ export class GameScene extends Phaser.Scene {
   }
 
   silhouetGrond() {
-    const x = this.block.x - (this.level - 1) * SIZE.width;
+    return this.grondOp(this.block.x);
+  }
+
+  grondOp(wereldX) {
+    const x = wereldX - (this.level - 1) * SIZE.width;
     const grond = LEVELS[this.level - 1].ground.find(
       (g) => x >= g.x && x < g.x + g.w,
     );
@@ -341,6 +349,49 @@ export class GameScene extends Phaser.Scene {
       (o) =>
         o.soort === "ladder" && o.rect.getBounds().contains(feet.x, feet.y),
     );
+  }
+
+  lijnBegin(o) {
+    if (o.soort === "ladder") {
+      const { centerX, bottom } = o.rect.getBounds();
+      return { x: centerX, y: bottom };
+    }
+    return { x: o.links, y: this.grondOp(o.links - 1) ?? this.block.y };
+  }
+
+  startLijn(o) {
+    o.wachtOpPuntje = false;
+    o.tekenStart = this.time.now;
+    o.tekenDuur = toonLijn(this, o.links, o.rechts, () => {
+      o.tekent = false;
+    });
+  }
+
+  lijnPunt() {
+    const o = this.obstakels.find((o) => o.tekent);
+    if (o === undefined) return null;
+    const begin = this.lijnBegin(o);
+    if (o.wachtOpPuntje) {
+      if (this.puntje.isBij(begin)) this.startLijn(o);
+      return { ...begin, strak: false };
+    }
+    const deel = Math.min(1, (this.time.now - o.tekenStart) / o.tekenDuur);
+    if (o.soort === "ladder") {
+      const { top, bottom } = o.rect.getBounds();
+      return { x: begin.x, y: bottom - (bottom - top) * deel, strak: true };
+    }
+    const boog = boogHoogte(o.links, o.rechts) * Math.sin(Math.PI * deel);
+    const x = o.links + (o.rechts - o.links) * deel;
+    return { x, y: begin.y - boog, strak: true };
+  }
+
+  stilBij(obstakel) {
+    if (obstakel?.wachtSinds === undefined) return 0;
+    const nu = performance.now();
+    const stilSinds = femto.speler
+      ? Math.max(gebaren.stilSinds ?? nu, obstakel.wachtSinds)
+      : obstakel.wachtSinds;
+    return nu - stilSinds;
   }
 
   volgendObstakel() {
@@ -363,9 +414,7 @@ export class GameScene extends Phaser.Scene {
     this.sound.play(OBSTAKEL_GELUID[obstakel.soort]);
     if (obstakel.soort === "gat" || obstakel.soort === "ladder") {
       obstakel.tekent = true;
-      toonLijn(this, obstakel.links, obstakel.rechts, () => {
-        obstakel.tekent = false;
-      });
+      obstakel.wachtOpPuntje = true;
     }
     if (obstakel.soort === "gat") this.maakBrug(obstakel);
     if (obstakel.soort === "muur") {
@@ -437,9 +486,14 @@ export class GameScene extends Phaser.Scene {
     if (this.intro) return this.speelIntro();
     const obstakel = this.volgendObstakel();
     const wacht = obstakel !== undefined && this.block.x >= obstakel.stop;
-    if (wacht) this.probeer(obstakel);
+    if (wacht) {
+      obstakel.wachtSinds ??= performance.now();
+      this.probeer(obstakel);
+    }
     this.toonStatus(obstakel);
-    this.ballon.update(obstakel);
+    const stil = this.stilBij(obstakel);
+    this.ballon.update(obstakel, stil);
+    this.puntje.update(this.lijnPunt(), obstakel, stil);
 
     const ladder = this.ladderOnderBlock();
     this.block.body.setAllowGravity(!ladder);

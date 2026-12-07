@@ -1,11 +1,11 @@
 import { KRABBEL_MAAT } from "../config.js";
-import { gebaren, GEBAAR } from "../beweging/gebaren.js";
+import { GEBAAR } from "../beweging/gebaren.js";
+import { zetOpScherm } from "../scherm.js";
 import { brugHoek } from "../levels/obstakels.js";
 import { figuurKlaar, tekenFiguur } from "./figuur.js";
 import { STAND, metHoogte } from "./pose.js";
 
 const BOVEN_KRABBEL = 4;
-const TOON_AFSTAND = 60;
 const BREED = 90;
 const HOOG = 84;
 const VOET_Y = 80;
@@ -60,25 +60,18 @@ export class Ballon {
     tekenFiguur(ctx, pose, BREED / 2, VOET_Y, FIGUUR);
   }
 
-  update(obstakel) {
+  update(obstakel, stil) {
     const { block } = this.scene;
-    const zien =
-      obstakel !== undefined &&
-      obstakel.stop - block.x < TOON_AFSTAND &&
-      gebaren.stilSinds !== null &&
-      performance.now() - gebaren.stilSinds >= GEBAAR.stilTijd &&
-      figuurKlaar();
+    const zien = stil >= GEBAAR.ballonTijd && figuurKlaar();
     this.toon(zien);
     if (!zien) return;
 
-    const camera = this.scene.cameras.main;
-    const doek = this.scene.game.canvas.getBoundingClientRect();
-    const schaal = (doek.width / this.scene.scale.width) * camera.zoom;
-    const x = block.x - camera.worldView.x;
-    const y = block.y - KRABBEL_MAAT - BOVEN_KRABBEL - camera.worldView.y;
-    this.element.style.fontSize = `${schaal}px`;
-    this.element.style.left = `${doek.left + x * schaal}px`;
-    this.element.style.top = `${doek.top + y * schaal}px`;
+    zetOpScherm(
+      this.scene,
+      this.element,
+      block.x,
+      block.y - KRABBEL_MAAT - BOVEN_KRABBEL,
+    );
 
     const stap = Math.floor((this.scene.time.now / 1000) * BEELDEN_PER_SECONDE);
     if (stap === this.stap) return;
