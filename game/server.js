@@ -85,6 +85,10 @@ function stuurNaar(rol, bericht) {
   });
 }
 
+function stuurAantal() {
+  stuurNaar("launcher", { type: "aantal", bewoners: bewoners.length });
+}
+
 function verwerk(socket, bericht) {
   if (bericht.type === "hallo") {
     socket.rol = bericht.rol;
@@ -99,6 +103,7 @@ function verwerk(socket, bericht) {
     if (socket.rol === "wereld") {
       socket.send(JSON.stringify({ type: "bewoners", lijst: bewoners }));
     }
+    if (socket.rol === "launcher") stuurAantal();
     if (socket.rol === "ipad") {
       socket.send(JSON.stringify({ type: "status", bezig }));
     }
@@ -172,13 +177,18 @@ function verwerk(socket, bericht) {
       stuurNaar("wereld", { type: "vertrek", id: oudste.id });
     }
     bewaarWereld();
+    stuurAantal();
     console.log(`${bewoners.length} Krabbels in de wereld`);
   }
 
-  if (bericht.type === "leegmaken" && socket.rol === "wereld") {
+  if (
+    bericht.type === "leegmaken" &&
+    (socket.rol === "wereld" || socket.rol === "launcher")
+  ) {
     bewoners = [];
     bewaarWereld();
     stuurNaar("wereld", { type: "bewoners", lijst: bewoners });
+    stuurAantal();
     console.log("Wereld leeggemaakt");
   }
 }

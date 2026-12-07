@@ -228,6 +228,10 @@ function verbind() {
     if (bericht.type === "fout") {
       voegFoutToe("Spel", bericht.bericht, Date.now(), bericht.plek);
     }
+    if (bericht.type === "aantal") {
+      document.getElementById("bewoners").textContent =
+        `${bericht.bewoners} in de wereld`;
+    }
   });
 }
 
@@ -309,6 +313,22 @@ document.querySelectorAll("[data-bron]").forEach((knop) => {
   knop.onclick = () =>
     stuur({ type: "bestuur", actie: "invoer", bron: knop.dataset.bron });
 });
+
+const leegmaken = document.getElementById("leegmaken");
+leegmaken.onclick = () => {
+  if (leegmaken.dataset.zeker) {
+    stuur({ type: "leegmaken" });
+    delete leegmaken.dataset.zeker;
+    leegmaken.textContent = "Wereld leegmaken";
+    return;
+  }
+  leegmaken.dataset.zeker = "ja";
+  leegmaken.textContent = "Klik nog eens om te wissen";
+  setTimeout(() => {
+    delete leegmaken.dataset.zeker;
+    leegmaken.textContent = "Wereld leegmaken";
+  }, 3000);
+};
 
 tekenProcessen();
 tekenTabs();

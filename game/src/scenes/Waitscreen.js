@@ -47,11 +47,13 @@ export class Waitscreen extends Phaser.Scene {
     document.getElementById("tijd").textContent = "";
     const knop = document.getElementById("template");
     knop.hidden = false;
-    knop.onclick = () => {
-      if (this.laden) return;
-      ipads.tekeningen.set(1, maakTemplate());
-      this.laadTekeningen();
-    };
+    knop.onclick = () => this.laadTemplate();
+  }
+
+  laadTemplate() {
+    if (this.laden) return;
+    ipads.tekeningen.set(1, maakTemplate());
+    this.laadTekeningen();
   }
 
   update() {
@@ -71,6 +73,7 @@ export class Waitscreen extends Phaser.Scene {
     while (launcher.opdrachten.length > 0) {
       const opdracht = launcher.opdrachten.shift();
       if (opdracht.actie === "level") this.start([], opdracht.level);
+      if (opdracht.actie === "template") this.laadTemplate();
     }
   }
 
