@@ -11,6 +11,7 @@ import { volgScherm } from "../scherm.js";
 import { Silhouet } from "../silhouet/silhouet.js";
 import { Ballon } from "../silhouet/ballon.js";
 import { Puntje } from "../puntje.js";
+import { Regie } from "../onboarding/regie.js";
 import {
   laadAchtergrond,
   toonAchtergrond,
@@ -131,6 +132,7 @@ export class GameScene extends Phaser.Scene {
     this.muziek = this.sound.add("muziek", { loop: true, volume: MUZIEK_VOLUME });
     this.muziek.play();
     this.events.once("shutdown", () => this.muziek.destroy());
+    this.regie = new Regie(this);
 
     this.showPage();
     this.startIntro();
@@ -139,6 +141,9 @@ export class GameScene extends Phaser.Scene {
       addLevelMenu(this);
       this.input.keyboard.on("keydown-W", () =>
         stuur({ type: "wereld", tekeningen: this.tekeningen }),
+      );
+      this.input.keyboard.on("keydown-E", () =>
+        this.scene.start("end", { tekeningen: this.tekeningen }),
       );
     }
   }
@@ -163,6 +168,7 @@ export class GameScene extends Phaser.Scene {
     this.puntje.update(this.silhouet.tekenPunt);
     if (!aangekomen) return;
     this.aangekomenSinds ??= this.time.now;
+    if (!this.regie.intro()) return;
     this.silhouet.magTekenen();
     if (this.silhouet.tekent) return;
     const wacht =
@@ -191,7 +197,7 @@ export class GameScene extends Phaser.Scene {
       const dt = this.game.loop.delta / 1000;
       const { velocity } = this.block.body;
       this.block.body.setVelocityX(velocity.x * OVERGANG_REM ** dt);
-      if (nu > this.springOp) this.springNaarWereld();
+      if (nu > this.springOp && this.regie.overgang()) this.springNaarWereld();
     }
     const aanloop = this.overgang === "wachten" && nu > this.springOp - AANLOOP;
     this.volgKrabbels(aanloop || this.overgang === "landen");
@@ -249,6 +255,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   startAftellen() {
+    this.regie.aftellen();
     this.aftellen = AFTEL_VAN;
     this.toonAftellen();
     this.aftelKlok = this.time.addEvent({
@@ -653,6 +660,7 @@ export class GameScene extends Phaser.Scene {
       this.probeer(obstakel);
     }
     this.toonStatus(obstakel);
+    this.regie.update(obstakel, wacht);
     const stil = this.stilBij(obstakel);
     const uitleg = this.level < 1 && wacht && !obstakel.klaar;
     this.ballon.update(obstakel, uitleg ? Infinity : stil);
@@ -688,11 +696,12 @@ export class GameScene extends Phaser.Scene {
       const start = pagina(this.level).ground[0];
       this.block.body.reset(this.pageX + start.x + 40, start.top - 40);
       this.sound.play("foutje");
+      this.regie.gevallen();
     }
     if (this.gate && this.block.x > this.gate.x + 20) {
       this.sound.play("deur");
       stuur({ type: "wereld", tekeningen: this.tekeningen });
-      this.scene.start("end");
+      this.scene.start("end", { tekeningen: this.tekeningen });
       return;
     }
 

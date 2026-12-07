@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="270" height="620" viewBox="570 20 270 620">
+<defs>
+ <clipPath id="eyeL"><circle cx="676" cy="278" r="23"/></clipPath>
+ <clipPath id="eyeR"><circle cx="733" cy="280" r="23"/></clipPath>
+</defs>
+<g id="Arm_Links">
+ <path d="M636,358 L605,447 L600,497" fill="none" stroke="#fbf0de" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M636,358 L605,447 L600,497" fill="none" stroke="#3a3836" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+ <circle cx="601" cy="513" r="15" fill="#3a3836" stroke="#fbf0de" stroke-width="1.5"/>
+</g>
+<g id="Arm_Rechts">
+ <path d="M771,358 L802,447 L807,497" fill="none" stroke="#fbf0de" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M771,358 L802,447 L807,497" fill="none" stroke="#3a3836" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+ <circle cx="806" cy="513" r="15" fill="#3a3836" stroke="#fbf0de" stroke-width="1.5"/>
+</g>
+<g id="Lijf">
+ <rect x="636" y="200" width="44" height="332" fill="#f2c060"/>
+ <rect x="680" y="200" width="48" height="332" fill="#ecb143"/>
+ <rect x="728" y="200" width="43" height="332" fill="#d79c2d"/>
+ <rect x="638" y="200" width="10" height="332" fill="#f5c86e" opacity="0.6"/>
+</g>
+<g id="Punt">
+ <path d="M636,530 Q659,505 682,529 L694,592 L680,592 Z" fill="#f4d3a5"/>
+ <path d="M682,529 Q705,501 728,529 L719,592 L694,592 Z" fill="#ecc48e"/>
+ <path d="M728,529 Q750,505 771,530 L730,592 L719,592 Z" fill="#dcab75"/>
+ <path d="M680,592 C690,586 720,586 730,592 L723,604 C715,618 695,618 687,604 Z" fill="#575040"/>
+</g>
+<g id="Gom">
+ <path d="M636,124 L636,74 C636,56 652,45 672,43 L712,41 C713,52 720,61 729,63 C731,74 739,82 751,83 C754,92 760,97 769,98 C771,106 771,114 771,124 Z" fill="#ec97a0"/>
+</g>
+<g id="Ring">
+ <rect x="625" y="121" width="156" height="82" rx="6" fill="#afafad"/>
+ <rect x="634" y="136" width="139" height="10.5" rx="3" fill="#787974"/>
+ <rect x="634" y="157" width="139" height="11" rx="3" fill="#787974"/>
+ <rect x="634" y="178" width="139" height="11" rx="3" fill="#787974"/>
+</g>
+<g id="Gezicht">
+ <g id="Wenkbrauwen" fill="#423d39">
+  <path d="M651,240 Q651,238 655,238 L692,237 Q695,237 695,240 L695,246 Q695,249 692,249 L654,250 Q651,250 651,247 Z"/>
+  <path d="M716,227 Q716,225 719,225 L757,227 Q760,227 760,230 L760,235 Q760,238 757,237 L719,236 Q716,236 716,233 Z"/>
+ </g>
+ <g id="Oog_Links">
+  <circle cx="676" cy="278" r="23" fill="#fefffa"/>
+  <g clip-path="url(#eyeL)">
+   <circle cx="688" cy="283" r="9.5" fill="#020003"/><rect x="650" y="250" width="54" height="28.5" fill="#e8b234"/>
+   
+  </g>
+  <circle cx="676" cy="278" r="23" fill="none" stroke="#d2a24a" stroke-width="1"/>
+ </g>
+ <g id="Oog_Rechts">
+  <circle cx="733" cy="280" r="23" fill="#fefffa"/>
+  <g clip-path="url(#eyeR)">
+   <circle cx="745" cy="284" r="9.5" fill="#020003"/><rect x="705" y="252" width="56" height="27.5" fill="#f8c23e"/>
+   
+  </g>
+  <circle cx="733" cy="280" r="23" fill="none" stroke="#d2a24a" stroke-width="1"/>
+ </g>
+ <g id="Mond">
+  <path d="M692,309 C686,311 680,314 683,318 C695,325 711,324 723,321" fill="none" stroke="#3a3836" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+ </g>
+</g>
+</svg>

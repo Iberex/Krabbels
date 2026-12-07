@@ -195,3 +195,30 @@ body {
 #wachtlabel .potlood .gom { fill: #ec97a0; }
 @keyframes krabbelen { 0% { stroke-dashoffset: 130; } 75%, 100% { stroke-dashoffset: 0; } }
 @keyframes potloodje { 0% { offset-distance: 0%; transform: rotate(20deg); } 75%, 100% { offset-distance: 100%; transform: rotate(20deg); } }
+
+/* pratende Puntje op het startscherm en het eindscherm (zelfde rig als #puntje) */
+#startpuntje {
+  position: fixed;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+  z-index: 3;
+}
+#startpuntje.zichtbaar { opacity: 1; }
+
+/* ondertitels: enkel met ?test */
+#ondertitel {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  padding: 4px 14px;
+  font-family: "Schabo", sans-serif;
+  font-size: 26px;
+  letter-spacing: 2px;
+  color: #f4efe6;
+  background: rgba(51, 51, 51, 0.85);
+  pointer-events: none;
+  z-index: 6;
+}
+#ondertitel:empty { display: none; }

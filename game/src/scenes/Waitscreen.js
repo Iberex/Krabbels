@@ -3,10 +3,15 @@ import { ipads, stuur } from "../verbinding.js";
 import { AFTELLEN, TEST } from "../config.js";
 import { laadAchtergrond } from "../levels/achtergrond.js";
 import { SIZE } from "../config.js";
-import { volgScherm } from "../scherm.js";
+import { volgScherm, zetOpScherm } from "../scherm.js";
+import { femto } from "../beweging/femto.js";
+import { maakRig } from "../onboarding/rig.js";
+import { laadStem } from "../onboarding/stem.js";
+import { zeg, zwijg, zetRig, zetMuziek, verteller } from "../onboarding/verteller.js";
 
 const ONTWERP = SIZE.width / 1920;
 const LOGO = { x: 960, y: 310, frames: [0, 1, 2, 1], fps: 10, zweven: 8 };
+const PUNTJE = { grootte: 1.6, hallo: [560, 360], weg: [-90, 180], terug: 30000 };
 
 function maakTemplate() {
   const doek = document.createElement("canvas");
@@ -77,6 +82,62 @@ export class Waitscreen extends Phaser.Scene {
     this.label = document.getElementById("wachtlabel");
     this.label.hidden = false;
     this.events.once("shutdown", () => (this.label.hidden = true));
+    this.maakPuntje();
+  }
+
+  maakPuntje() {
+    laadStem();
+    this.puntjeVak = document.getElementById("startpuntje");
+    this.rig = maakRig(this.puntjeVak, { grootte: PUNTJE.grootte });
+    zetRig(this.rig);
+    zetMuziek(null);
+    this.puntjeStaat = "rond";
+    this.puntjePlek = { x: SIZE.width / 2, y: 330 };
+    this.niemandSinds = null;
+    this.kindTest = false;
+    if (TEST) {
+      this.input.keyboard.on("keydown-K", () => (this.kindTest = !this.kindTest));
+    }
+    this.events.once("shutdown", () => {
+      zwijg();
+      this.rig.weg();
+      this.puntjeVak.classList.remove("zichtbaar");
+    });
+  }
+
+  beweegPuntje(bezig) {
+    const nu = performance.now();
+    const kind = femto.speler !== null || this.kindTest;
+    if (bezig && this.puntjeStaat !== "weg") {
+      if (verteller.bezig) zwijg();
+      this.puntjeStaat = "weg";
+    }
+    if (this.puntjeStaat === "rond" && kind) {
+      this.puntjeStaat = "hallo";
+      zeg("hallo").then((klaar) => {
+        if (klaar && this.puntjeStaat === "hallo") this.puntjeStaat = "weg";
+      });
+    }
+    if (this.puntjeStaat === "weg" && !kind && !bezig) {
+      this.niemandSinds ??= nu;
+      if (nu - this.niemandSinds > PUNTJE.terug) this.puntjeStaat = "rond";
+    } else {
+      this.niemandSinds = null;
+    }
+
+    const t = nu / 1000;
+    let doel = {
+      x: SIZE.width / 2 + Math.sin(t * 0.42) * 260,
+      y: 330 + Math.sin(t * 0.97) * 12,
+    };
+    if (this.puntjeStaat === "hallo") doel = { x: PUNTJE.hallo[0], y: PUNTJE.hallo[1] };
+    if (this.puntjeStaat === "weg") doel = { x: PUNTJE.weg[0], y: PUNTJE.weg[1] };
+    const snel = this.puntjeStaat === "rond" ? 0.04 : 0.06;
+    this.puntjePlek.x += (doel.x - this.puntjePlek.x) * snel;
+    this.puntjePlek.y += (doel.y - this.puntjePlek.y) * snel;
+    if (!verteller.bezig) this.rig.houding(this.puntjeStaat === "rond" ? "rust" : "zweven");
+    zetOpScherm(this, this.puntjeVak, this.puntjePlek.x, this.puntjePlek.y);
+    this.puntjeVak.classList.toggle("zichtbaar", this.puntjePlek.x > -60);
   }
 
   beweegStartscherm(tekent) {
@@ -95,6 +156,7 @@ export class Waitscreen extends Phaser.Scene {
     else this.klaarSinds ??= performance.now();
 
     this.beweegStartscherm(klaar || ipads.tekenaars.size > 0);
+    this.beweegPuntje(klaar || ipads.tekenaars.size > 0);
     this.zetTitel(klaar);
     if (klaar && performance.now() - this.klaarSinds > AFTELLEN) {
       this.laadTekeningen();

@@ -1,7 +1,8 @@
 import { zetOpScherm } from "./scherm.js";
 import { GEBAAR } from "./beweging/gebaren.js";
+import { maakRig } from "./onboarding/rig.js";
+import { verteller } from "./onboarding/verteller.js";
 
-const GROOTTE = 0.17;
 const NAAST_KRABBEL = 85;
 const BOVEN_GROND = 15;
 const VLIEG_SNELHEID = 230;
@@ -16,14 +17,6 @@ const VOORUIT = 250;
 const BOOG = 60;
 const BOOG_VANAF = 40;
 const BOOG_STEIL = 0.4;
-const PUNT = {
-  rust: [50, 84],
-  zweven: [41, 80],
-  springen: [50, 90],
-  bukken: [50, 84],
-  "armen-wijd": [50, 84],
-  "armen-omhoog": [50, 85],
-};
 const VOORDOEN = {
   muur: "springen",
   plafond: "bukken",
@@ -35,12 +28,12 @@ export class Puntje {
   constructor(scene) {
     this.scene = scene;
     this.element = document.getElementById("puntje");
-    this.beeld = this.element.querySelector("img");
+    this.rig = maakRig(this.element);
     this.vergeet();
-    Object.keys(PUNT).forEach((naam) => {
-      new Image().src = `puntje/${naam}.gif`;
+    scene.events.once("shutdown", () => {
+      this.toon(false);
+      this.rig.weg();
     });
-    scene.events.once("shutdown", () => this.toon(false));
   }
 
   toon(zien) {
@@ -58,11 +51,7 @@ export class Puntje {
   }
 
   zetAnimatie(naam) {
-    const bron = `puntje/${naam}.gif`;
-    if (this.beeld.getAttribute("src") !== bron) this.beeld.src = bron;
-    this.beeld.style.width = `${this.beeld.naturalWidth * GROOTTE}em`;
-    const [x, y] = PUNT[naam];
-    this.beeld.style.transform = `translate(-${x}%, -${y}%)`;
+    if (!verteller.bezig) this.rig.houding(naam);
   }
 
   naarOverkant(obstakel) {
