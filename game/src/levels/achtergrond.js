@@ -1,5 +1,5 @@
 import { SIZE } from "../config.js";
-import { LEVELS } from "./levels.js";
+import { LEVELS, TUTORIAL } from "./levels.js";
 import lagen from "../../wereld-export/levels/lagen.json";
 import geometrie from "../../wereld-export/geometrie.json";
 import backdrop from "../../wereld-export/levels/12-backdrop.svg?raw";
@@ -13,6 +13,11 @@ import grond from "../../wereld-export/levels/05-grond.svg?raw";
 import gras from "../../wereld-export/levels/04-gras.svg?raw";
 import lijnen from "../../wereld-export/levels/03-tekenlijnen.svg?raw";
 import ankers from "../../wereld-export/levels/02-anchors.svg?raw";
+import tutorialLagen from "../../wereld-export/tutorial/lagen.json";
+import tutorialBackdrop from "../../wereld-export/tutorial/12-backdrop.svg?raw";
+import tutorialLaag3 from "../../wereld-export/tutorial/10-bg-layer-3.svg?raw";
+import tutorialLaag2 from "../../wereld-export/tutorial/09-bg-layer-2.svg?raw";
+import tutorialLaag1 from "../../wereld-export/tutorial/08-bg-layer-1.svg?raw";
 
 const SVG = {
   "12-backdrop.svg": backdrop,
@@ -26,6 +31,12 @@ const SVG = {
   "04-gras.svg": gras,
   "02-anchors.svg": ankers,
 };
+const TUTORIAL_SVG = {
+  "12-backdrop.svg": tutorialBackdrop,
+  "10-bg-layer-3.svg": tutorialLaag3,
+  "09-bg-layer-2.svg": tutorialLaag2,
+  "08-bg-layer-1.svg": tutorialLaag1,
+};
 const SCHAAL = SIZE.height / 1080;
 const TEGEL = 1920;
 const RAND = { breedte: 300, aantal: 6 };
@@ -36,14 +47,38 @@ const BOOG_BOVENOP = 12;
 const PENSEEL_STAPPEN = 40;
 const PENSEEL_BREEDTE = 70;
 const LIJNEN = geometrie.levels.tekenlijnen.map(lijnVak);
-const LAGEN = lagen.filter((laag) => laag.bestand in SVG);
+const TUTORIAL_X = -(TUTORIAL.length + 1) * SIZE.width;
+const TUTORIAL_DIEPTE = -7.6;
+const LAGEN = [
+  ...lagen
+    .filter((laag) => laag.bestand in SVG)
+    .map((laag) => ({
+      ...laag,
+      naam: laag.bestand,
+      svg: SVG[laag.bestand],
+      x: 0,
+      midden: ((LEVELS.length - 1) * SIZE.width) / 2,
+      diepte: -parseInt(laag.bestand, 10),
+    })),
+  ...tutorialLagen
+    .filter((laag) => laag.bestand in TUTORIAL_SVG)
+    .map((laag) => ({
+      ...laag,
+      naam: `tutorial_${laag.bestand}`,
+      svg: TUTORIAL_SVG[laag.bestand],
+      x: TUTORIAL_X,
+      midden: TUTORIAL_X / 2,
+      diepte: TUTORIAL_DIEPTE - laag.stap / 100,
+      tutorial: true,
+    })),
+];
 
 function aantalTegels(laag) {
   return Math.ceil(laag.breedte / TEGEL);
 }
 
 function sleutel(laag, i) {
-  return `${laag.bestand}_${i}`;
+  return `${laag.naam}_${i}`;
 }
 
 function lijnVak(lijn) {
@@ -83,7 +118,7 @@ function laadUitsnede(scene, naam, tekening, laag, vak) {
 export function laadAchtergrond(scene) {
   LAGEN.forEach((laag) => {
     for (let i = 0; i < aantalTegels(laag); i++) {
-      laadUitsnede(scene, sleutel(laag, i), SVG[laag.bestand], laag, {
+      laadUitsnede(scene, sleutel(laag, i), laag.svg, laag, {
         x: i * TEGEL,
         y: 0,
         breedte: Math.min(TEGEL, laag.breedte - i * TEGEL),
@@ -189,7 +224,6 @@ function verlengRanden(scene, laag, container) {
   const laatste = aantalTegels(laag) - 1;
   const eindTegel = laag.breedte - laatste * TEGEL;
   [
-    { i: 0, uitsnede: 0, plek: (k) => -k * RAND.breedte },
     {
       i: laatste,
       uitsnede: eindTegel - RAND.breedte,
@@ -211,13 +245,21 @@ function verlengRanden(scene, laag, container) {
   });
 }
 
+function knipAf(container) {
+  container.each((beeld) => {
+    const links = container.x + beeld.x * SCHAAL;
+    const breedte = Math.min(beeld.frame.width, -links / SCHAAL);
+    beeld.setVisible(breedte > 0);
+    beeld.setCrop(0, 0, Math.max(0, breedte), 1080);
+  });
+}
+
 export function toonAchtergrond(scene) {
-  const midden = ((LEVELS.length - 1) * SIZE.width) / 2;
   const lagenInBeeld = LAGEN.map((laag) => {
     const container = scene.add
-      .container(-laag.extra * SCHAAL, 0)
+      .container(laag.x - laag.extra * SCHAAL, 0)
       .setScale(SCHAAL)
-      .setDepth(-parseInt(laag.bestand, 10));
+      .setDepth(laag.diepte);
     for (let i = 0; i < aantalTegels(laag); i++) {
       container.add(
         scene.add
@@ -236,7 +278,9 @@ export function toonAchtergrond(scene) {
     const links = camera.scrollX + camera.width / 2 - SIZE.width / 2;
     lagenInBeeld.forEach(({ laag, container }) => {
       const f = 1 - 0.08 * laag.stap;
-      container.x = -laag.extra * SCHAAL + (1 - f) * (links - midden);
+      container.x =
+        laag.x - laag.extra * SCHAAL + (1 - f) * (links - laag.midden);
+      if (laag.tutorial) knipAf(container);
     });
   };
 }

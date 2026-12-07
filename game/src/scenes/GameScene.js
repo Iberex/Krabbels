@@ -41,6 +41,9 @@ const TOETS_GELDIG = 500;
 const AFTEL_VAN = 3;
 const AFTEL_STAP = 800;
 const MUZIEK_VOLUME = 0.4;
+const BLOK_KLEUR = 0xf3f2ee;
+const BLOK_RAND = 0x333333;
+const BLOK_DIEPTE = -5;
 const GELUIDEN = ["sprong", "buk", "vullen", "foutje", "deur"];
 const POTLODEN = [
   { van: 0, tot: 1 / 3, lager: 24 },
@@ -248,9 +251,13 @@ export class GameScene extends Phaser.Scene {
   buildLevel(level, i) {
     const { width, height } = SIZE;
     const x = i * width;
+    const tutorial = i < 0;
 
     level.ground.forEach((ground, j) => {
       this.addSolid(x + ground.x, ground.top, ground.w, height - ground.top);
+      if (tutorial) {
+        this.tekenBlok(x + ground.x, ground.top, ground.w, height - ground.top);
+      }
 
       const volgende = level.ground[j + 1];
       if (volgende && volgende.x > ground.x + ground.w) {
@@ -264,6 +271,7 @@ export class GameScene extends Phaser.Scene {
     (level.walls ?? []).forEach((wall) => {
       const links = x + wall.x;
       this.addObstakel("muur", links, links + wall.w);
+      if (tutorial) this.tekenBlok(links, wall.top - wall.h, wall.w, wall.h);
       POTLODEN.forEach((potlood) => {
         const top = wall.top - wall.h + potlood.lager;
         this.addSolid(
@@ -281,6 +289,9 @@ export class GameScene extends Phaser.Scene {
       this.addSolid(center - 180 * scale, top, 360 * scale, 60 * scale);
       this.addObstakel("plafond", center - 180 * scale, center + 180 * scale);
       this.addSolid(center - 130 * scale, 0, 260 * scale, top);
+      if (tutorial) {
+        this.tekenBlok(center - 130 * scale, -10, 260 * scale, ceiling.bottom + 10);
+      }
     });
     (level.ladders ?? []).forEach((ladder) => {
       const rect = this.add
@@ -302,6 +313,14 @@ export class GameScene extends Phaser.Scene {
   addObstakel(soort, links, rechts, extra = {}) {
     const stop = soort === "ladder" ? links + 15 : links - 20 - WACHT_AFSTAND;
     this.obstakels.push({ soort, links, rechts, stop, klaar: false, ...extra });
+  }
+
+  tekenBlok(x, y, w, h) {
+    this.add
+      .rectangle(x, y, w, h, BLOK_KLEUR)
+      .setOrigin(0)
+      .setStrokeStyle(2, BLOK_RAND)
+      .setDepth(BLOK_DIEPTE);
   }
 
   addSolid(x, y, w, h) {
