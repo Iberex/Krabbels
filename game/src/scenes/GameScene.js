@@ -154,12 +154,11 @@ export class GameScene extends Phaser.Scene {
     const wacht =
       femto.verbonden && !this.silhouet.af ? INTRO_MAX_WACHT : INTRO_WACHT;
     const klaar = this.time.now - this.aangekomenSinds > wacht;
-    if (klaar && this.aftellen === null) this.startAftellen();
+    if (klaar) this.stopIntro();
   }
 
   stopIntro() {
     this.intro = false;
-    this.startTijd = this.time.now;
     this.block.body.setCollideWorldBounds(true);
   }
 
@@ -171,7 +170,7 @@ export class GameScene extends Phaser.Scene {
       repeat: AFTEL_VAN,
       callback: () => {
         this.aftellen -= 1;
-        if (this.aftellen === 0) this.stopIntro();
+        if (this.aftellen === 0) this.startTijd = this.time.now;
         this.toonAftellen();
       },
     });
@@ -199,6 +198,7 @@ export class GameScene extends Phaser.Scene {
     if (this.intro) this.stopIntro();
     this.puntje.vergeet();
     this.stopAftellen();
+    if (level >= 1) this.startTijd ??= this.time.now;
     this.silhouet.toonDirect();
     this.level = level;
     const { width } = SIZE;
@@ -503,6 +503,7 @@ export class GameScene extends Phaser.Scene {
         ? `Tutorial ${this.level - EERSTE + 1}`
         : `Level ${this.level}`;
     title.classList.remove("end");
+    if (this.level === 1 && this.aftellen === null) this.startAftellen();
   }
 
   update() {
@@ -527,7 +528,8 @@ export class GameScene extends Phaser.Scene {
       this.block.body.setVelocityY(ladder.klaar ? -KLIM_SNELHEID : 0);
     }
 
-    const stilstaan = (wacht && !obstakel.klaar) || ladder?.klaar;
+    const stilstaan =
+      (wacht && !obstakel.klaar) || ladder?.klaar || this.aftellen > 0;
     this.block.body.setVelocityX(stilstaan ? 0 : LOOP_SNELHEID);
     const roomToStand =
       this.physics.overlapRect(
