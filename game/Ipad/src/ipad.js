@@ -6,8 +6,15 @@ const STAP_ZINNEN = [null, "ipadLijf", "ipadGezicht", "ipadKlaar"];
 let lijnen = 0;
 // 1D: de Krabbel komt tot leven. null = gewoon tekenen, anders het tijdstip waarop het begon.
 let leven = null;
+// Tijdens "één, twee, drie" slaapt de tekening (tel = tijdstip van de laatste tel),
+// bij "Hop!" wordt ze wakker (wakker = tijdstip).
+let tel = null;
+let wakker = null;
 const LEVEN = {
-  oogDicht: 0.7,
+  oogDicht: 0.12,
+  tik: 0.08,
+  sprong: 0.5,
+  ster: { aantal: 14, duur: 0.7, kleur: "#ff821c" },
   wiebel: 0.06,
   hop: 0.05,
   trappel: 12,
@@ -165,17 +172,63 @@ function tekenItems(ctx, oog = 1) {
   });
 }
 
-// De tekening wiebelt en hupt, de ogen gaan open en de benen trappelen.
+// Slapend: ogen dicht, bij elke tel een tikje (squash), en een ster die rond de voet draait.
+function tekenSlaap() {
+  const voet = [GROOTTE / 2, MIDDEN_Y + EENHEID];
+  const sinds = tel === null ? 9 : (performance.now() - tel) / 1000;
+  const tik = LEVEN.tik * Math.exp(-sinds * 9) * Math.cos(sinds * 30);
+  context.clearRect(0, 0, GROOTTE, GROOTTE);
+  context.save();
+  context.translate(voet[0], voet[1]);
+  context.scale(1 + tik, 1 - tik);
+  context.translate(-voet[0], -voet[1]);
+  tekenItems(context, 0.08);
+  context.translate(voet[0], voet[1]);
+  context.scale(EENHEID, EENHEID);
+  benenOpDoek(context, benen, 0, 0);
+  context.restore();
+}
+
+// Bij "Hop!": een ring van streepjes die naar buiten spat.
+function tekenSter(t) {
+  const { aantal, duur, kleur } = LEVEN.ster;
+  if (t > duur) return;
+  const k = t / duur;
+  const uit = 1 - (1 - k) ** 3;
+  const [mx, my] = [GROOTTE / 2, MIDDEN_Y];
+  context.save();
+  context.strokeStyle = kleur;
+  context.lineCap = "round";
+  context.lineWidth = 14 * (1 - k) + 2;
+  context.globalAlpha = 1 - k * k;
+  for (let i = 0; i < aantal; i += 1) {
+    const hoek = (i / aantal) * Math.PI * 2 + (i % 2) * 0.2;
+    const r1 = EENHEID * (1.05 + uit * 0.55);
+    const r2 = r1 + EENHEID * (0.18 + (i % 2) * 0.12) * (1 - k * 0.6);
+    context.beginPath();
+    context.moveTo(mx + Math.cos(hoek) * r1, my + Math.sin(hoek) * r1);
+    context.lineTo(mx + Math.cos(hoek) * r2, my + Math.sin(hoek) * r2);
+    context.stroke();
+  }
+  context.restore();
+}
+
+// Wakker: een grote sprong, daarna wiebelt en hupt de tekening, de ogen gaan open en de benen trappelen.
 function tekenLeven() {
-  const t = (performance.now() - leven) / 1000;
+  if (wakker === null) return tekenSlaap();
+  const t = (performance.now() - wakker) / 1000;
   const voet = [GROOTTE / 2, MIDDEN_Y + EENHEID];
   const open =
     t < LEVEN.oogDicht ? 0.08 : Math.min(1.15, 0.08 + (t - LEVEN.oogDicht) * 6);
   const oog = open > 1 ? 2.15 - open : open;
   const hop = Math.abs(Math.sin(t * 5)) * LEVEN.hop * Math.min(1, t);
+  // eerste halve seconde: één grote sprong (parabool), daarna gewoon huppen
+  const s = Math.min(1, t / 0.5);
+  const sprong = t < 0.5 ? 4 * s * (1 - s) * LEVEN.sprong : 0;
   context.clearRect(0, 0, GROOTTE, GROOTTE);
+  tekenSter(t);
   context.save();
-  context.translate(voet[0], voet[1] - hop * EENHEID);
+  context.translate(voet[0], voet[1] - (hop + sprong) * EENHEID);
   context.rotate(Math.sin(t * 7) * LEVEN.wiebel);
   context.scale(1 + hop, 1 - hop);
   context.translate(-voet[0], -voet[1]);
@@ -383,6 +436,8 @@ function verstuurd() {
 
 function stopLeven() {
   leven = null;
+  tel = null;
+  wakker = null;
   document.body.classList.remove("weg");
   document.querySelector("footer").hidden = false;
 }
@@ -400,8 +455,18 @@ async function wekTotLeven() {
   document.getElementById("titel").textContent = "";
   melding("");
   leven = performance.now();
+  tel = null;
+  wakker = null;
   speelLeven();
   kom();
+  await new Promise((r) => setTimeout(r, 700));
+  // "Eén... twee... drie... Hop!": bij elke tel een tikje, bij Hop wordt de Krabbel wakker
+  const geteld = await zeg("ipadHop", (id) => {
+    if (id === "l4") wakker = performance.now();
+    else tel = performance.now();
+  });
+  wakker ??= performance.now();
+  if (!geteld || leven === null) return;
   await zeg("ipadLeeft");
   if (leven === null) return;
   document.body.classList.add("weg");

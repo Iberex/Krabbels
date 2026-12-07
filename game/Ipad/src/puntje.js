@@ -44,15 +44,17 @@ export function zwijg() {
 }
 
 // Zegt de zinnen van een groep na elkaar. Een nieuwe zeg() onderbreekt de vorige.
-export async function zeg(groep) {
+// bijZin(id) wordt opgeroepen telkens een zin begint (bv. om iets mee te laten bewegen).
+export async function zeg(groep, bijZin) {
   if (!binnen) return false;
   const mijn = ++beurt;
   stopStem();
   for (const id of GROEPEN[groep]) {
     rig.houding(ZINNEN[id].houding);
+    bijZin?.(id);
     await speel(id);
     if (mijn !== beurt) return false;
-    await new Promise((r) => setTimeout(r, 250));
+    await new Promise((r) => setTimeout(r, ZINNEN[id].pauze ?? 250));
     if (mijn !== beurt) return false;
   }
   rig.houding("rust");

@@ -26,7 +26,7 @@ export class EndScene extends Phaser.Scene {
     this.add.rectangle(0, 0, width, height, 0xc1e3eb).setOrigin(0);
     this.add.rectangle(0, 330, width, height - 330, 0x9ccf6a).setOrigin(0);
     this.add
-      .text(width / 2, 70, "Krabbelwei (placeholder)", {
+      .text(width / 2, 70, "Kladland (placeholder)", {
         fontFamily: "Schabo, sans-serif",
         fontSize: "40px",
         color: "#3a3836",

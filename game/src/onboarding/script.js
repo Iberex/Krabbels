@@ -7,7 +7,8 @@ export const ZINNEN = {
   w1: { tekst: "Hé, hallo daar!", houding: "zwaaien" },
   w2: { tekst: "Wie ben jij?", houding: "rust" },
   w3: {
-    tekst: "Ik zal mezelf even voorstellen: ik ben Puntje Potlood, aangenaam!",
+    tekst:
+      "Ik zal mezelf even voorstellen: mijn naam is Puntje Potlood, aangenaam!",
     houding: "armen-wijd",
   },
   w4: { tekst: "Heb je zin om een spelletje te spelen?", houding: "rust" },
@@ -27,21 +28,32 @@ export const ZINNEN = {
   i8: { tekst: "Ooh!", houding: "juichen" },
   i9: { tekst: "Mooi zeg!", houding: "juichen" },
   i10: { tekst: "Nog wat kleur?", houding: "rust" },
-  l1: { tekst: "Kijk! Hij leeft!", houding: "juichen" },
-  l2: { tekst: "Hij wil op avontuur.", houding: "rust" },
-  l3: {
+  l1: { tekst: "Eén...", houding: "wijzen", pauze: 450 },
+  l2: { tekst: "twee...", houding: "wijzen", pauze: 450 },
+  l3: { tekst: "drie...", houding: "wijzen", pauze: 450 },
+  l4: { tekst: "Hop!", houding: "juichen" },
+  l5: {
+    tekst: "Dit is een Krabbel, die heb jij gemaakt!",
+    houding: "armen-wijd",
+  },
+  l6: {
     tekst: "Kom, we brengen hem naar het grote scherm!",
     houding: "wijzen",
   },
 
   // deel 2 · het verhaal
   a1: { tekst: "Dag lieve Krabbel!", houding: "zwaaien" },
-  a2: { tekst: "Weet je wat?", houding: "rust" },
+  a2: { tekst: "Heb je al eens gehoord van Kladland?", houding: "rust" },
   a3: {
-    tekst: "Ver weg ligt de Krabbelwei. Daar wonen alle krabbels!",
+    tekst: "Daar wonen allemaal Krabbels, net zoals jij!",
     houding: "wijzen",
   },
-  a4: { tekst: "Wil je er heen? Oké, komop!", houding: "juichen" },
+  a4: { tekst: "Laten we erheen gaan!", houding: "juichen" },
+
+  // deel 2A+ · Puntje tekent het silhouet van het kind
+  s1: { tekst: "Wacht, eerst teken ik jou erbij!", houding: "wijzen" },
+  s2: { tekst: "Kijk, dat ben jij!", houding: "armen-wijd" },
+  s3: { tekst: "Zwaai eens naar je Krabbel!", houding: "zwaaien" },
   o1: { tekst: "Oei, een obstakel, hoe raken we hier over?", houding: "rust" },
   o2: { tekst: "Ik heb een idee, jij moet helpen!", houding: "wijzen" },
   o3: {
@@ -57,7 +69,7 @@ export const ZINNEN = {
   c_ladder: { tekst: "Armen omhoog!", houding: "armen-omhoog" },
   r_gat: { tekst: "Yes! Het werkt!", houding: "juichen" },
   r_muur: { tekst: "Hop, erover!", houding: "juichen" },
-  r_plafond: { tekst: "Net niet je hoofd gestoten!", houding: "rust" },
+  r_plafond: { tekst: "Goed gebukt, je kan erdoor!", houding: "juichen" },
   r_ladder: { tekst: "Klimmen maar!", houding: "armen-omhoog" },
   t1: { tekst: "Goed zo!", houding: "juichen" },
   t2: { tekst: "Jij bent snel!", houding: "juichen" },
@@ -73,7 +85,7 @@ export const ZINNEN = {
   e4: { tekst: "3, 2, 1... start!", houding: "armen-omhoog" },
 
   // deel 4 · het einde
-  d1: { tekst: "Daar is de deur naar de Krabbelwei!", houding: "wijzen" },
+  d1: { tekst: "Daar is de deur naar Kladland!", houding: "wijzen" },
   d2: { tekst: "Komop, je bent er bijna!", houding: "juichen" },
   f1: { tekst: "Wauuuw!", houding: "juichen" },
   f2: { tekst: "Goed gedaan, het is je gelukt!", houding: "zwaaien" },
@@ -81,7 +93,10 @@ export const ZINNEN = {
 
 export const GROEPEN = {
   hallo: ["w1", "w2", "w3", "w4", "w5"],
-  aankomst: ["a1", "a2", "a3", "a4"],
+  aankomst: ["a1", "a2", "a3"],
+  silhouetVoor: ["s1"],
+  silhouetNa: ["s2", "s3", "a4"],
+  zonderSilhouet: ["a4"],
   eersteGat: ["o1", "o2", "o3", "o4", "c_gat"],
   muur: ["c_muur"],
   plafond: ["c_plafond"],
@@ -98,5 +113,6 @@ export const GROEPEN = {
   ipadKlaar: ["i7"],
   ipadMooi: ["i8", "i9"],
   ipadKleur: ["i10"],
-  ipadLeeft: ["l1", "l2", "l3"],
+  ipadHop: ["l1", "l2", "l3", "l4"],
+  ipadLeeft: ["l5", "l6"],
 };

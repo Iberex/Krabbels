@@ -20,6 +20,8 @@ const LOGO = { x: 960, y: 310, frames: [0, 1, 2, 1], fps: 10, zweven: 8 };
 const PUNTJE = {
   grootte: 1.6,
   hallo: [560, 360],
+  // tijdens "Hé, hallo daar!" vliegt hij dichter naar het scherm (groter)
+  dichtbij: { plek: [250, 425], zoom: 2.2 },
   weg: [-90, 180],
   terug: 30000,
 };
@@ -109,6 +111,7 @@ export class Waitscreen extends Phaser.Scene {
     zetMuziek(null);
     this.puntjeStaat = "rond";
     this.puntjePlek = { x: SIZE.width / 2, y: 330 };
+    this.puntjeZoom = 1;
     this.niemandSinds = null;
     this.kindTest = false;
     if (TEST) {
@@ -152,8 +155,12 @@ export class Waitscreen extends Phaser.Scene {
       x: SIZE.width / 2 + Math.sin(t * 0.42) * 260,
       y: 330 + Math.sin(t * 0.97) * 12,
     };
-    if (this.puntjeStaat === "hallo" || this.puntjeStaat === "wacht") {
+    if (this.puntjeStaat === "wacht") {
       doel = { x: PUNTJE.hallo[0], y: PUNTJE.hallo[1] };
+    }
+    if (this.puntjeStaat === "hallo") {
+      const [x, y] = PUNTJE.dichtbij.plek;
+      doel = { x: x + Math.sin(t * 0.9) * 8, y: y + Math.sin(t * 1.7) * 4 };
     }
     if (this.puntjeStaat === "weg")
       doel = { x: PUNTJE.weg[0], y: PUNTJE.weg[1] };
@@ -163,7 +170,10 @@ export class Waitscreen extends Phaser.Scene {
     const houding =
       { rond: "rust", wacht: "wijzen" }[this.puntjeStaat] ?? "zweven";
     if (!verteller.bezig) this.rig.houding(houding);
+    const zoom = this.puntjeStaat === "hallo" ? PUNTJE.dichtbij.zoom : 1;
+    this.puntjeZoom += (zoom - this.puntjeZoom) * snel;
     zetOpScherm(this, this.puntjeVak, this.puntjePlek.x, this.puntjePlek.y);
+    this.puntjeVak.style.fontSize = `${parseFloat(this.puntjeVak.style.fontSize) * this.puntjeZoom}px`;
     this.puntjeVak.classList.toggle("zichtbaar", this.puntjePlek.x > -60);
   }
 
@@ -174,6 +184,9 @@ export class Waitscreen extends Phaser.Scene {
     this.logo.y = (LOGO.y + Math.sin(t * 1.3) * LOGO.zweven) * ONTWERP;
     const staat = tekent ? "teken" : "tik";
     if (this.label.dataset.staat !== staat) this.label.dataset.staat = staat;
+    // Het tik-symbool verschijnt pas nadat Puntje "Tik op de iPad" gezegd heeft.
+    const toon = tekent || ["wacht", "weg"].includes(this.puntjeStaat);
+    if (this.label.hidden === toon) this.label.hidden = !toon;
   }
 
   update() {

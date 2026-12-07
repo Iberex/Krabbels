@@ -3,6 +3,7 @@
 import { zeg, zwijg, zetRig, zetMuziek, verteller } from "./verteller.js";
 import { LEVELS } from "../levels/levels.js";
 import { SIZE } from "../config.js";
+import { femto } from "../beweging/femto.js";
 
 const TUSSENDOOR_ELKE = 3;
 
@@ -32,10 +33,21 @@ export class Regie {
     return false;
   }
 
+  // 2A, en daarna (als er iemand voor de camera staat) 2A+: "Wacht, eerst teken ik jou erbij!".
+  // true = klaar, het silhouet mag getekend worden.
   intro() {
-    if (this.gezegd.has("aankomst")) return this.klaar.aankomst === true;
-    this.toonWei();
-    return this.eenmaal("aankomst", () => this.wei?.destroy());
+    if (!this.gezegd.has("aankomst")) this.toonWei();
+    if (!this.eenmaal("aankomst", () => this.wei?.destroy())) return false;
+    if (femto.speler === null && !this.gezegd.has("silhouetVoor")) return true;
+    return this.eenmaal("silhouetVoor");
+  }
+
+  // Na het silhouet: "Kijk, dat ben jij!", "Zwaai eens…", dan "Wil je er heen?".
+  // Zonder silhouet (niemand in beeld) enkel "Wil je er heen?". true = klaar, op weg.
+  naSilhouet(af) {
+    if (this.gezegd.has("zonderSilhouet"))
+      return this.klaar.zonderSilhouet === true;
+    return this.eenmaal(af ? "silhouetNa" : "zonderSilhouet");
   }
 
   toonWei() {
@@ -47,7 +59,7 @@ export class Regie {
     vorm.lineStyle(3, 0x3a3836).strokeRoundedRect(-110, -55, 220, 110, 24);
     vorm.fillStyle(0x9ccf6a).fillRoundedRect(-95, 5, 190, 38, 14);
     const tekst = scene.add
-      .text(0, -22, "Krabbelwei\n(placeholder)", {
+      .text(0, -22, "Kladland\n(placeholder)", {
         fontFamily: "Schabo, sans-serif",
         fontSize: "20px",
         color: "#3a3836",

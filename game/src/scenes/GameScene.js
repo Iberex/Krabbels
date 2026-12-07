@@ -189,7 +189,9 @@ export class GameScene extends Phaser.Scene {
     const wacht =
       femto.verbonden && !this.silhouet.af ? INTRO_MAX_WACHT : INTRO_WACHT;
     const klaar = this.time.now - this.aangekomenSinds > wacht;
-    if (klaar) this.stopIntro();
+    // Staat er iemand in beeld, dan wacht de intro tot het silhouet getekend is.
+    if (!this.silhouet.af && (!klaar || femto.speler !== null)) return;
+    if (this.regie.naSilhouet(this.silhouet.af)) this.stopIntro();
   }
 
   tutorialInBeeld() {
