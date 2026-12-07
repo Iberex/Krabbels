@@ -16,3 +16,9 @@ export const SERVER = `ws://${location.hostname}:3000`;
 export const KRABBEL_MAAT = 70;
 export const VOLG_AFSTAND = 100;
 export const TEST = new URLSearchParams(location.search).has("test");
+export const KAAL = !new URLSearchParams(location.search).has("wereld");
+export const KAAL_KLEUR = {
+  grond: 0xd9d4c7,
+  obstakel: 0x9a958a,
+  lijn: 0xff821c,
+};
