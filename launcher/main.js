@@ -1,8 +1,11 @@
-import { app, BrowserWindow, ipcMain } from "electron";
+import { app, BrowserWindow, ipcMain, screen } from "electron";
 import { fileURLToPath } from "node:url";
 import { PROCESSEN, start, stop, stopAlles } from "./processen.js";
 
+const SPEL = "http://localhost:5173";
+
 let venster = null;
+let spelVenster = null;
 
 function melding(id, soort, tekst) {
   venster?.webContents.send("melding", { id, soort, tekst, tijd: Date.now() });
@@ -22,6 +25,23 @@ function maakVenster() {
   venster.loadFile("index.html");
 }
 
+function openSpel() {
+  if (spelVenster && !spelVenster.isDestroyed()) {
+    spelVenster.focus();
+    return;
+  }
+  const hoofd = screen.getPrimaryDisplay();
+  const scherm =
+    screen.getAllDisplays().find((s) => s.id !== hoofd.id) ?? hoofd;
+  spelVenster = new BrowserWindow({
+    x: scherm.bounds.x,
+    y: scherm.bounds.y,
+    fullscreen: true,
+    backgroundColor: "#222222",
+  });
+  spelVenster.loadURL(SPEL);
+}
+
 ipcMain.handle("processen", () =>
   Object.entries(PROCESSEN).map(([id, proces]) => ({
     id,
@@ -32,6 +52,7 @@ ipcMain.handle("processen", () =>
 );
 ipcMain.on("start", (_, id) => start(id, melding));
 ipcMain.on("stop", (_, id) => stop(id));
+ipcMain.on("spel-venster", openSpel);
 
 app.whenReady().then(maakVenster);
 app.on("before-quit", stopAlles);
