@@ -74,8 +74,7 @@ body {
 #template {
   position: fixed;
   bottom: 56px;
-  left: 50%;
-  transform: translateX(-50%);
+  right: 56px;
   padding: 8px 32px;
   font-family: "Schabo", sans-serif;
   font-size: 28px;
@@ -159,3 +158,40 @@ body {
   position: absolute;
   display: block;
 }
+
+/* startscherm: iPad-label onderaan (uit de demo, enkel symbolen: tik op de iPad / er wordt getekend) */
+#wachtlabel {
+  --u: min(100vw / 1920, 100vh / 1080);
+  position: fixed;
+  z-index: 4;
+  left: 50%;
+  bottom: calc(36 * var(--u));
+  transform: translateX(-50%);
+  display: flex;
+  filter: drop-shadow(calc(7 * var(--u)) calc(10 * var(--u)) calc(2 * var(--u)) rgba(0, 0, 0, 0.4));
+  animation: wieg 3s ease-in-out infinite;
+  pointer-events: none;
+}
+#wachtlabel[hidden] { display: none; }
+@keyframes wieg {
+  0%, 100% { transform: translateX(-50%) rotate(-1.5deg); }
+  50% { transform: translateX(-50%) rotate(1.5deg) translateY(calc(-6 * var(--u))); }
+}
+#wachtlabel .ic { width: calc(420 * var(--u)); height: calc(315 * var(--u)); fill: none; stroke: #24367e; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+#wachtlabel .ipad { fill: #fffdf6; stroke-width: 4; }
+#wachtlabel .scherm { fill: #e8eefc; stroke-width: 2; }
+#wachtlabel[data-staat="tik"] .ic-teken, #wachtlabel[data-staat="teken"] .ic-tik { display: none; }
+#wachtlabel .hand path { fill: #fffdf6; stroke-width: 3.4; }
+#wachtlabel .hand { animation: tikhand 1.4s ease-in-out infinite; }
+#wachtlabel .ring { stroke: #ff821c; stroke-width: 3.5; transform-box: fill-box; transform-origin: center; animation: tikring 1.4s ease-out infinite; }
+#wachtlabel .ring.r2 { animation-delay: 0.25s; }
+@keyframes tikhand { 0%, 100% { transform: translate(6px, 8px) scale(1.03); } 30%, 40% { transform: translate(0, 0) scale(1); } }
+@keyframes tikring { 0%, 32% { transform: scale(0.3); opacity: 0; } 40% { opacity: 1; } 100% { transform: scale(3.2); opacity: 0; } }
+#wachtlabel .krabbel { stroke: #ff821c; stroke-width: 4.5; stroke-dasharray: 130; animation: krabbelen 2.4s linear infinite; }
+#wachtlabel .potlood { offset-path: path("M24 52 c6-18 12-18 15-5 s9 10 13-6 s10-10 14 4 s8 8 12-8"); offset-rotate: 0deg; animation: potloodje 2.4s linear infinite; }
+#wachtlabel .potlood path { stroke-width: 2.4; }
+#wachtlabel .potlood .lijf { fill: #ecb143; }
+#wachtlabel .potlood .hout { fill: #ecc48e; }
+#wachtlabel .potlood .gom { fill: #ec97a0; }
+@keyframes krabbelen { 0% { stroke-dashoffset: 130; } 75%, 100% { stroke-dashoffset: 0; } }
+@keyframes potloodje { 0% { offset-distance: 0%; transform: rotate(20deg); } 75%, 100% { offset-distance: 100%; transform: rotate(20deg); } }

@@ -2,6 +2,11 @@ import * as Phaser from "phaser";
 import { ipads, stuur } from "../verbinding.js";
 import { AFTELLEN, TEST } from "../config.js";
 import { laadAchtergrond } from "../levels/achtergrond.js";
+import { SIZE } from "../config.js";
+import { volgScherm } from "../scherm.js";
+
+const ONTWERP = SIZE.width / 1920;
+const LOGO = { x: 960, y: 310, frames: [0, 1, 2, 1], fps: 10, zweven: 8 };
 
 function maakTemplate() {
   const doek = document.createElement("canvas");
@@ -33,9 +38,17 @@ export class Waitscreen extends Phaser.Scene {
     super("wait");
   }
 
+  preload() {
+    this.load.image("start-achtergrond", "startscherm/achtergrond.jpg");
+    [0, 1, 2].forEach((i) =>
+      this.load.image(`start-logo${i}`, `startscherm/logo_${i}.png`),
+    );
+  }
+
   create() {
     laadAchtergrond(this);
     this.load.start();
+    this.maakStartscherm();
     ipads.tekeningen.clear();
     stuur({ type: "status", bezig: false });
     this.klaarSinds = null;
@@ -52,12 +65,36 @@ export class Waitscreen extends Phaser.Scene {
     };
   }
 
+  maakStartscherm() {
+    this.add
+      .image(0, 0, "start-achtergrond")
+      .setOrigin(0)
+      .setDisplaySize(SIZE.width, SIZE.height);
+    this.logo = this.add
+      .image(LOGO.x * ONTWERP, LOGO.y * ONTWERP, "start-logo0")
+      .setScale(ONTWERP);
+    volgScherm(this, () => SIZE.width / 2);
+    this.label = document.getElementById("wachtlabel");
+    this.label.hidden = false;
+    this.events.once("shutdown", () => (this.label.hidden = true));
+  }
+
+  beweegStartscherm(tekent) {
+    const t = this.time.now / 1000;
+    const frame = LOGO.frames[Math.floor(t * LOGO.fps) % LOGO.frames.length];
+    this.logo.setTexture(`start-logo${frame}`);
+    this.logo.y = (LOGO.y + Math.sin(t * 1.3) * LOGO.zweven) * ONTWERP;
+    const staat = tekent ? "teken" : "tik";
+    if (this.label.dataset.staat !== staat) this.label.dataset.staat = staat;
+  }
+
   update() {
     if (this.laden) return;
     const klaar = ipads.tekeningen.size > 0 && ipads.tekenaars.size === 0;
     if (!klaar) this.klaarSinds = null;
     else this.klaarSinds ??= performance.now();
 
+    this.beweegStartscherm(klaar || ipads.tekenaars.size > 0);
     this.zetTitel(klaar);
     if (klaar && performance.now() - this.klaarSinds > AFTELLEN) {
       this.laadTekeningen();
@@ -87,6 +124,7 @@ export class Waitscreen extends Phaser.Scene {
       );
       tekst += `   Start over ${seconden}`;
     }
+    if (!TEST && ipads.verbonden) tekst = "";
     const title = document.getElementById("title");
     if (title.textContent !== tekst) title.textContent = tekst;
   }
