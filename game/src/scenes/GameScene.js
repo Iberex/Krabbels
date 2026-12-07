@@ -43,6 +43,8 @@ const AFTEL_VAN = 3;
 const AFTEL_STAP = 800;
 const MUZIEK_VOLUME = 0.4;
 const BLOK_DIEPTE = -5;
+const PAPIERRAND = 14;
+const PAPIERRAND_DIEPTE = -2.5;
 const OVERGANG_X = 640;
 const OVERGANG_REM = 0.01;
 const OVERGANG_WACHT = 1000;
@@ -104,6 +106,7 @@ export class GameScene extends Phaser.Scene {
     this.beweegAchtergrond = toonAchtergrond(this);
     this.tutorialBlokken = [];
     TUTORIAL.forEach((level, i) => this.buildLevel(level, i + EERSTE - 1));
+    this.tekenTutorialGrond();
     LEVELS.forEach((level, i) => this.buildLevel(level, i));
     this.obstakels.sort((a, b) => a.stop - b.stop);
 
@@ -340,9 +343,6 @@ export class GameScene extends Phaser.Scene {
 
     level.ground.forEach((ground, j) => {
       this.addSolid(x + ground.x, ground.top, ground.w, height - ground.top);
-      if (tutorial) {
-        this.tekenBlok(x + ground.x, ground.top, ground.w, height + 20 - ground.top);
-      }
 
       const volgende = level.ground[j + 1];
       if (volgende && volgende.x > ground.x + ground.w) {
@@ -400,6 +400,34 @@ export class GameScene extends Phaser.Scene {
   addObstakel(soort, links, rechts, extra = {}) {
     const stop = soort === "ladder" ? links + 15 : links - 20 - WACHT_AFSTAND;
     this.obstakels.push({ soort, links, rechts, stop, klaar: false, ...extra });
+  }
+
+  tekenTutorialGrond() {
+    const { width, height } = SIZE;
+    const stukken = TUTORIAL.flatMap((level, i) =>
+      level.ground.map((ground) => ({
+        x: (i + EERSTE - 1) * width + ground.x,
+        w: ground.w,
+        top: ground.top,
+      })),
+    );
+    stukken[0].x -= INTRO_GROND;
+    stukken[0].w += INTRO_GROND;
+    const samen = [];
+    stukken.forEach((stuk) => {
+      const vorige = samen.at(-1);
+      const sluitAan = vorige && vorige.x + vorige.w === stuk.x;
+      if (sluitAan && vorige.top === stuk.top) vorige.w += stuk.w;
+      else samen.push(stuk);
+    });
+    samen.forEach(({ x, w, top }) => {
+      this.tekenBlok(x, top, w, height + 20 - top);
+    });
+    this.tutorialBlokken.push(
+      maakPapier(this, -PAPIERRAND, -20, PAPIERRAND + 3, height + 40).setDepth(
+        PAPIERRAND_DIEPTE,
+      ),
+    );
   }
 
   tekenBlok(x, y, w, h) {
