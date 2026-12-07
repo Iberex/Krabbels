@@ -4,12 +4,17 @@ import { GEBAAR } from "./beweging/gebaren.js";
 const GROOTTE = 0.17;
 const NAAST_KRABBEL = 85;
 const BOVEN_GROND = 15;
-const VOLG_SNELHEID = 9;
-const TEKEN_SNELHEID = 20;
+const VLIEG_SNELHEID = 230;
+const TEKEN_SNELHEID = 600;
+const REMMEN = 3;
+const VERSNELLING = 5;
+const TEKEN_VOLGEN = 15;
 const VLIEG_AFSTAND = 4;
 const OVERKANT = 40;
-const AANLOOP = 120;
+const VOORUIT = 250;
 const BOOG = 60;
+const BOOG_VANAF = 40;
+const BOOG_STEIL = 0.4;
 const PUNT = {
   rust: [50, 84],
   zweven: [41, 80],
@@ -30,8 +35,7 @@ export class Puntje {
     this.scene = scene;
     this.element = document.getElementById("puntje");
     this.beeld = this.element.querySelector("img");
-    this.x = null;
-    this.y = null;
+    this.vergeet();
     Object.keys(PUNT).forEach((naam) => {
       new Image().src = `puntje/${naam}.gif`;
     });
@@ -56,22 +60,18 @@ export class Puntje {
   }
 
   naarOverkant(obstakel) {
-    const naast = this.naastKrabbel();
-    if (obstakel === undefined) return naast;
-    const afstand = obstakel.stop - this.scene.block.x;
-    const deel = Math.min(1, Math.max(0, 1 - afstand / AANLOOP));
-    if (deel === 0) return naast;
+    if (obstakel === undefined) return this.naastKrabbel();
+    if (obstakel.stop - this.scene.block.x > VOORUIT) return this.naastKrabbel();
     const x = obstakel.rechts + OVERKANT;
     const y = (this.scene.grondOp(x) ?? this.scene.block.y) - BOVEN_GROND;
-    return {
-      x: naast.x + (x - naast.x) * deel,
-      y: naast.y + (y - naast.y) * deel - BOOG * Math.sin(Math.PI * deel),
-    };
+    return { x, y };
   }
 
   vergeet() {
     this.x = null;
     this.y = null;
+    this.vx = 0;
+    this.vy = 0;
   }
 
   update(tekenPunt = null, obstakel = undefined, stil = 0) {
@@ -82,13 +82,23 @@ export class Puntje {
     const dt = Math.min(0.05, this.scene.game.loop.delta / 1000);
     this.x ??= doel.x;
     this.y ??= doel.y;
-    const snelheid = tekenPunt ? TEKEN_SNELHEID : VOLG_SNELHEID;
-    const deel = 1 - Math.exp(-dt * snelheid);
-    this.x += (doel.x - this.x) * deel;
-    this.y += (doel.y - this.y) * deel;
-    const vliegt =
-      tekenPunt !== null ||
-      Math.hypot(doel.x - this.x, doel.y - this.y) > VLIEG_AFSTAND;
+    const dx = doel.x - this.x;
+    const boog = tekenPunt
+      ? 0
+      : Math.min(BOOG, Math.max(0, Math.abs(dx) - BOOG_VANAF) * BOOG_STEIL);
+    const dy = doel.y - boog - this.y;
+    const afstand = Math.hypot(dx, dy);
+    const max = tekenPunt ? TEKEN_SNELHEID : VLIEG_SNELHEID;
+    const remmen = tekenPunt ? TEKEN_VOLGEN : REMMEN;
+    const snelheid = Math.min(max, afstand * remmen);
+    const richting = afstand || 1;
+    const versnelling = tekenPunt ? TEKEN_VOLGEN : VERSNELLING;
+    const deel = 1 - Math.exp(-dt * versnelling);
+    this.vx += ((dx / richting) * snelheid - this.vx) * deel;
+    this.vy += ((dy / richting) * snelheid - this.vy) * deel;
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+    const vliegt = tekenPunt !== null || afstand > VLIEG_AFSTAND;
     const voordoen = !vliegt && stil >= GEBAAR.voordoenTijd;
     if (voordoen) this.zetAnimatie(VOORDOEN[obstakel.soort]);
     else this.zetAnimatie(vliegt ? "zweven" : "rust");
