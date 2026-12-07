@@ -1,4 +1,5 @@
-import { SERVER } from "./config.js";
+import { SERVER, BRON } from "./config.js";
+import { femto } from "./beweging/femto.js";
 import { LEVELS, TUTORIAL, EERSTE } from "./levels/levels.js";
 
 export const ipads = {
@@ -47,6 +48,10 @@ function verbind() {
 
 function voerUit(bericht) {
   if (bericht.actie === "herladen") location.reload();
+  if (bericht.actie === "invoer") {
+    localStorage.setItem("bron", bericht.bron);
+    location.reload();
+  }
   launcher.opdrachten.push(bericht);
 }
 
@@ -66,6 +71,10 @@ function stuurStand() {
     eerste: EERSTE,
     tutorial: TUTORIAL.length,
     levels: LEVELS.length,
+    bron: BRON,
+    camera: femto.verbonden,
+    inBeeld: femto.speler !== null,
+    fps: femto.fps,
   });
 }
 

@@ -7,6 +7,11 @@ const STAND_TEKST = {
   klaar: "Klaar",
   mislukt: "Gestopt met een fout",
 };
+const UITLEG = {
+  femto: "Het spel leest de Femto-brug op poort 8765.",
+  mediapipe: "Het spel leest de webcam van deze computer.",
+  toetsen: "Geen camera. B = brug, L = ladder, pijl omhoog = springen, pijl omlaag = bukken.",
+};
 
 const processen = await window.launcher.processen();
 const standen = new Map(processen.map((proces) => [proces.id, "uit"]));
@@ -245,6 +250,7 @@ function toonSpel(stand) {
     knop.disabled = spel === null;
   });
   tekenLevels();
+  tekenInvoer();
 }
 
 function tekenLevels() {
@@ -275,6 +281,30 @@ function tekenLevels() {
 
 document.querySelectorAll("[data-actie]").forEach((knop) => {
   knop.onclick = () => stuur({ type: "bestuur", actie: knop.dataset.actie });
+});
+
+function tekenInvoer() {
+  document.querySelectorAll("[data-bron]").forEach((knop) => {
+    knop.setAttribute("aria-pressed", knop.dataset.bron === spel?.bron);
+    knop.disabled = spel === null;
+  });
+  let tekst = "Open het spel om de invoer te kiezen.";
+  if (spel) tekst = UITLEG[spel.bron];
+  if (spel?.bron === "femto") {
+    tekst += spel.camera ? " Verbonden." : " Niet verbonden.";
+  }
+  if (spel?.bron === "mediapipe") {
+    tekst += spel.camera ? ` Aan, ${spel.fps} fps.` : " Start...";
+  }
+  if (spel?.camera && spel.bron !== "toetsen") {
+    tekst += spel.inBeeld ? " Speler in beeld." : " Niemand in beeld.";
+  }
+  document.getElementById("invoer-uitleg").textContent = tekst;
+}
+
+document.querySelectorAll("[data-bron]").forEach((knop) => {
+  knop.onclick = () =>
+    stuur({ type: "bestuur", actie: "invoer", bron: knop.dataset.bron });
 });
 
 tekenProcessen();
