@@ -8,7 +8,8 @@ const VOLG_SNELHEID = 9;
 const TEKEN_SNELHEID = 20;
 const VLIEG_AFSTAND = 4;
 const OVERKANT = 40;
-const OVERKANT_AFSTAND = 150;
+const AANLOOP = 120;
+const BOOG = 60;
 const PUNT = {
   rust: [50, 84],
   zweven: [41, 80],
@@ -54,16 +55,30 @@ export class Puntje {
     this.beeld.style.transform = `translate(-${x}%, -${y}%)`;
   }
 
-  overkant(obstakel) {
-    if (obstakel === undefined) return null;
-    if (obstakel.stop - this.scene.block.x > OVERKANT_AFSTAND) return null;
+  naarOverkant(obstakel) {
+    const naast = this.naastKrabbel();
+    if (obstakel === undefined) return naast;
+    const afstand = obstakel.stop - this.scene.block.x;
+    const deel = Math.min(1, Math.max(0, 1 - afstand / AANLOOP));
+    if (deel === 0) return naast;
     const x = obstakel.rechts + OVERKANT;
-    const grond = this.scene.grondOp(x) ?? this.scene.block.y;
-    return { x, y: grond - BOVEN_GROND };
+    const y = (this.scene.grondOp(x) ?? this.scene.block.y) - BOVEN_GROND;
+    return {
+      x: naast.x + (x - naast.x) * deel,
+      y: naast.y + (y - naast.y) * deel - BOOG * Math.sin(Math.PI * deel),
+    };
+  }
+
+  vergeet() {
+    this.x = null;
+    this.y = null;
   }
 
   update(tekenPunt = null, obstakel = undefined, stil = 0) {
-    const doel = tekenPunt ?? this.overkant(obstakel) ?? this.naastKrabbel();
+    let doel = tekenPunt ?? this.naarOverkant(obstakel);
+    if (tekenPunt === null && this.x !== null) {
+      doel = { ...doel, x: Math.max(doel.x, this.x) };
+    }
     const dt = Math.min(0.05, this.scene.game.loop.delta / 1000);
     this.x ??= doel.x;
     this.y ??= doel.y;
