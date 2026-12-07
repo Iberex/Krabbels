@@ -152,6 +152,7 @@ export function toonLijn(scene, links, rechts, klaar) {
       .setDepth(-parseInt(LIJNLAAG.bestand, 10));
   const halen = lijn.soort === "ladder" ? fadeHalen(vak) : stukkenHalen(vak);
   const beelden = [];
+  const duur = Math.max(...halen.map((haal) => haal.wacht + haal.duur));
   halen.forEach((haal, nummer) => {
     const beeld = maakBeeld().setVisible(false);
     beelden.push(beeld);
@@ -171,6 +172,7 @@ export function toonLijn(scene, links, rechts, klaar) {
       },
     });
   });
+  return duur;
 }
 
 function verlengRanden(scene, laag, container) {

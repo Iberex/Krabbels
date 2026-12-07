@@ -25,7 +25,7 @@ import {
 
 const LOOP_SNELHEID = 200;
 const INTRO_START = -80;
-const INTRO_STOP = 150;
+const INTRO_STOP = 90;
 const INTRO_SNELHEID = 120;
 const INTRO_WACHT = 1000;
 const INTRO_MAX_WACHT = 5000;
@@ -190,6 +190,7 @@ export class GameScene extends Phaser.Scene {
 
   goToLevel(level) {
     if (this.intro) this.stopIntro();
+    this.puntje.vergeet();
     this.stopAftellen();
     this.silhouet.toonDirect();
     this.level = level;
@@ -350,6 +351,19 @@ export class GameScene extends Phaser.Scene {
     );
   }
 
+  lijnPunt() {
+    const o = this.obstakels.find((o) => o.tekent && o.tekenDuur);
+    if (o === undefined) return null;
+    const deel = Math.min(1, (this.time.now - o.tekenStart) / o.tekenDuur);
+    if (o.soort === "ladder") {
+      const { centerX, top, bottom } = o.rect.getBounds();
+      return { x: centerX, y: bottom - (bottom - top) * deel };
+    }
+    const grond = this.grondOp(o.links - 1) ?? this.block.y;
+    const boog = boogHoogte(o.links, o.rechts) * Math.sin(Math.PI * deel);
+    return { x: o.links + (o.rechts - o.links) * deel, y: grond - boog };
+  }
+
   stilBij(obstakel) {
     if (obstakel?.wachtSinds === undefined) return 0;
     const nu = performance.now();
@@ -379,9 +393,15 @@ export class GameScene extends Phaser.Scene {
     this.sound.play(OBSTAKEL_GELUID[obstakel.soort]);
     if (obstakel.soort === "gat" || obstakel.soort === "ladder") {
       obstakel.tekent = true;
-      toonLijn(this, obstakel.links, obstakel.rechts, () => {
-        obstakel.tekent = false;
-      });
+      obstakel.tekenStart = this.time.now;
+      obstakel.tekenDuur = toonLijn(
+        this,
+        obstakel.links,
+        obstakel.rechts,
+        () => {
+          obstakel.tekent = false;
+        },
+      );
     }
     if (obstakel.soort === "gat") this.maakBrug(obstakel);
     if (obstakel.soort === "muur") {
@@ -460,7 +480,7 @@ export class GameScene extends Phaser.Scene {
     this.toonStatus(obstakel);
     const stil = this.stilBij(obstakel);
     this.ballon.update(obstakel, stil);
-    this.puntje.update(this.silhouet.tekenPunt, obstakel, stil);
+    this.puntje.update(this.lijnPunt(), obstakel, stil);
 
     const ladder = this.ladderOnderBlock();
     this.block.body.setAllowGravity(!ladder);
