@@ -1,5 +1,6 @@
-import { SIZE } from "../config.js";
+import { SIZE, RESOLUTION } from "../config.js";
 import { LEVELS, TUTORIAL } from "./levels.js";
+import { maakPapier, MARGE } from "./papier.js";
 import lagen from "../../wereld-export/levels/lagen.json";
 import geometrie from "../../wereld-export/geometrie.json";
 import backdrop from "../../wereld-export/levels/12-backdrop.svg?raw";
@@ -46,9 +47,7 @@ const LIJNRUIMTE = 70;
 const BOOG_BOVENOP = 12;
 const PENSEEL_STAPPEN = 40;
 const PENSEEL_BREEDTE = 70;
-const STROOK_DIKTE = 12;
-const STROOK_KLEUR = 0xf3f2ee;
-const STROOK_RAND = 0x333333;
+const STROOK_DIKTE = 16;
 const LIJNEN = geometrie.levels.tekenlijnen.map(lijnVak);
 const TUTORIAL_X = -(TUTORIAL.length + 1) * SIZE.width;
 const TUTORIAL_DIEPTE = -7.6;
@@ -212,20 +211,20 @@ function maakBrug(scene, i, vak, { van, tot, boog = 0 }) {
 }
 
 function maakStrook(scene, links, rechts, y) {
-  const strook = scene.add
-    .graphics()
+  const strook = maakPapier(scene, links, y, rechts - links, STROOK_DIKTE)
     .setDepth(-parseInt(LIJNLAAG.bestand, 10));
   const lijn = {
     zet(deel) {
       const d = Math.min(1, Math.max(0, deel));
       lijn.x = links + (rechts - links) * d;
       lijn.y = y;
-      strook.clear();
-      if (d === 0) return;
-      strook.fillStyle(STROOK_KLEUR);
-      strook.lineStyle(2, STROOK_RAND);
-      strook.fillRect(links, y, lijn.x - links, STROOK_DIKTE);
-      strook.strokeRect(links, y, lijn.x - links, STROOK_DIKTE);
+      strook.setVisible(d > 0);
+      strook.setCrop(
+        0,
+        0,
+        (MARGE + lijn.x - links) * RESOLUTION,
+        strook.frame.height,
+      );
     },
   };
   lijn.zet(0);

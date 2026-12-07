@@ -1,6 +1,7 @@
 import * as Phaser from "phaser";
 import { LEVELS, TUTORIAL, EERSTE, pagina } from "../levels/levels.js";
 import { addLevelMenu } from "../levels/levelMenu.js";
+import { maakPapier } from "../levels/papier.js";
 import { SIZE, KRABBEL_MAAT, VOLG_AFSTAND, TEST } from "../config.js";
 import { maakKrabbel, tekenKrabbel } from "../krabbel.js";
 import { femto } from "../beweging/femto.js";
@@ -41,8 +42,6 @@ const TOETS_GELDIG = 500;
 const AFTEL_VAN = 3;
 const AFTEL_STAP = 800;
 const MUZIEK_VOLUME = 0.4;
-const BLOK_KLEUR = 0xf3f2ee;
-const BLOK_RAND = 0x333333;
 const BLOK_DIEPTE = -5;
 const GELUIDEN = ["sprong", "buk", "vullen", "foutje", "deur"];
 const POTLODEN = [
@@ -62,6 +61,7 @@ export class GameScene extends Phaser.Scene {
 
   preload() {
     laadAchtergrond(this);
+    this.load.image("papier", "tutorial/papier.jpg");
     this.load.audio("muziek", "geluid/muziek-spel.mp3");
     GELUIDEN.forEach((naam) => this.load.audio(naam, `geluid/${naam}.mp3`));
   }
@@ -256,7 +256,7 @@ export class GameScene extends Phaser.Scene {
     level.ground.forEach((ground, j) => {
       this.addSolid(x + ground.x, ground.top, ground.w, height - ground.top);
       if (tutorial) {
-        this.tekenBlok(x + ground.x, ground.top, ground.w, height - ground.top);
+        this.tekenBlok(x + ground.x, ground.top, ground.w, height + 20 - ground.top);
       }
 
       const volgende = level.ground[j + 1];
@@ -316,11 +316,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   tekenBlok(x, y, w, h) {
-    this.add
-      .rectangle(x, y, w, h, BLOK_KLEUR)
-      .setOrigin(0)
-      .setStrokeStyle(2, BLOK_RAND)
-      .setDepth(BLOK_DIEPTE);
+    maakPapier(this, x, y, w, h).setDepth(BLOK_DIEPTE);
   }
 
   addSolid(x, y, w, h) {
