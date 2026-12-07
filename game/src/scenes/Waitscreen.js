@@ -56,6 +56,7 @@ export class Waitscreen extends Phaser.Scene {
 
   update() {
     if (this.laden) return;
+    this.voerOpdrachtenUit();
     const klaar = ipads.tekeningen.size > 0 && ipads.tekenaars.size === 0;
     if (!klaar) this.klaarSinds = null;
     else this.klaarSinds ??= performance.now();
@@ -63,6 +64,13 @@ export class Waitscreen extends Phaser.Scene {
     this.zetTitel(klaar);
     if (klaar && performance.now() - this.klaarSinds > AFTELLEN) {
       this.laadTekeningen();
+    }
+  }
+
+  voerOpdrachtenUit() {
+    while (launcher.opdrachten.length > 0) {
+      const opdracht = launcher.opdrachten.shift();
+      if (opdracht.actie === "level") this.start([], opdracht.level);
     }
   }
 
@@ -110,9 +118,9 @@ export class Waitscreen extends Phaser.Scene {
     });
   }
 
-  start(lijst) {
+  start(lijst, level) {
     document.getElementById("template").hidden = true;
     stuur({ type: "status", bezig: true });
-    this.scene.start("game", { tekeningen: lijst });
+    this.scene.start("game", { tekeningen: lijst, level });
   }
 }

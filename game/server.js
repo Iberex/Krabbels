@@ -126,6 +126,10 @@ function verwerk(socket, bericht) {
     stuurNaar("ipad", { type: "status", bezig });
   }
 
+  if (bericht.type === "bestuur" && socket.rol === "launcher") {
+    stuurNaar("spel", bericht);
+  }
+
   if (
     (bericht.type === "stand" || bericht.type === "fout") &&
     socket.rol === "spel"

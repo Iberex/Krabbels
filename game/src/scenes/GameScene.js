@@ -103,6 +103,7 @@ export class GameScene extends Phaser.Scene {
     this.gate = null;
     this.startTijd = null;
     this.overgang = null;
+    this.overslaan = false;
 
     this.beweegAchtergrond = toonAchtergrond(this);
     this.tutorialBlokken = [];
@@ -528,7 +529,7 @@ export class GameScene extends Phaser.Scene {
 
   probeerLijn(o) {
     const toets = this.toetsen[OBSTAKEL_TOETS[o.soort]];
-    const houdt = toets.isDown || houdtVast(o);
+    const houdt = toets.isDown || houdtVast(o) || this.overslaan;
     o.begonnen ||= houdt;
     if (!o.begonnen) return;
     const klaarOmTeTekenen =
@@ -542,6 +543,7 @@ export class GameScene extends Phaser.Scene {
     o.lijn.zet(o.vast / LIJN_DUUR[o.soort]);
     if (o.vast < LIJN_DUUR[o.soort]) return;
     o.klaar = true;
+    this.overslaan = false;
     if (o.soort === "gat") this.maakBrug(o);
   }
 
@@ -551,9 +553,11 @@ export class GameScene extends Phaser.Scene {
     }
     const toets = OBSTAKEL_TOETS[obstakel.soort];
     const nu = performance.now();
-    if (!this.ingedrukt(toets) && !gebaarGelukt(obstakel, nu)) return;
+    const gelukt = this.ingedrukt(toets) || gebaarGelukt(obstakel, nu);
+    if (!gelukt && !this.overslaan) return;
 
     obstakel.klaar = true;
+    this.overslaan = false;
     this.sound.play(OBSTAKEL_GELUID[obstakel.soort]);
     if (obstakel.soort === "muur") {
       this.block.body.setVelocityY(-SPRONG_SNELHEID);
@@ -639,7 +643,17 @@ export class GameScene extends Phaser.Scene {
     this.toonTutorial();
   }
 
+  voerOpdrachtenUit() {
+    while (launcher.opdrachten.length > 0) {
+      const opdracht = launcher.opdrachten.shift();
+      if (opdracht.actie === "level") this.goToLevel(opdracht.level);
+      if (opdracht.actie === "overslaan") this.overslaan = true;
+      if (opdracht.actie === "wachtscherm") this.scene.start("wait");
+    }
+  }
+
   update() {
+    this.voerOpdrachtenUit();
     this.beweegAchtergrond();
     this.silhouet.update(this.silhouetGrond());
     this.toonTijd();

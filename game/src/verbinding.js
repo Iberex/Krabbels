@@ -10,6 +10,7 @@ export const ipads = {
 export const launcher = {
   scene: null,
   level: null,
+  opdrachten: [],
 };
 
 let socket = null;
@@ -40,7 +41,13 @@ function verbind() {
       ipads.tekenaars.delete(bericht.speler);
       ipads.tekeningen.set(bericht.speler, bericht);
     }
+    if (bericht.type === "bestuur") voerUit(bericht);
   });
+}
+
+function voerUit(bericht) {
+  if (bericht.actie === "herladen") location.reload();
+  launcher.opdrachten.push(bericht);
 }
 
 export function stuur(bericht) {

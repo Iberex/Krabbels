@@ -244,7 +244,38 @@ function toonSpel(stand) {
   document.querySelectorAll("[data-actie]").forEach((knop) => {
     knop.disabled = spel === null;
   });
+  tekenLevels();
 }
+
+function tekenLevels() {
+  const lijst = document.getElementById("levels");
+  if (spel === null) {
+    lijst.replaceChildren(maak("span", "leeg", "Open het spel om een level te kiezen."));
+    return;
+  }
+  const levels = [];
+  for (let i = 0; i < spel.tutorial; i++) {
+    levels.push({ level: spel.eerste + i, tekst: `T${i + 1}` });
+  }
+  for (let i = 1; i <= spel.levels; i++) {
+    levels.push({ level: i, tekst: String(i) });
+  }
+  const knoppen = levels.map(({ level, tekst }) => {
+    const knop = maak("button", "knop", tekst);
+    knop.title = levelNaam(level);
+    knop.setAttribute(
+      "aria-pressed",
+      spel.scene === "game" && spel.level === level,
+    );
+    knop.onclick = () => stuur({ type: "bestuur", actie: "level", level });
+    return knop;
+  });
+  lijst.replaceChildren(...knoppen);
+}
+
+document.querySelectorAll("[data-actie]").forEach((knop) => {
+  knop.onclick = () => stuur({ type: "bestuur", actie: knop.dataset.actie });
+});
 
 tekenProcessen();
 tekenTabs();
