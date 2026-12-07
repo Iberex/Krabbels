@@ -38,6 +38,7 @@ const SPRONG_SPOOR = 100;
 const SPRONG_SNELHEID = 500;
 const KLIM_SNELHEID = 150;
 const WACHT_AFSTAND = 10;
+const MUUR_AFSTAND = 60;
 const TOETS_GELDIG = 500;
 const AFTEL_VAN = 3;
 const AFTEL_STAP = 800;
@@ -398,7 +399,8 @@ export class GameScene extends Phaser.Scene {
   }
 
   addObstakel(soort, links, rechts, extra = {}) {
-    const stop = soort === "ladder" ? links + 15 : links - 20 - WACHT_AFSTAND;
+    const afstand = soort === "muur" ? MUUR_AFSTAND : 20 + WACHT_AFSTAND;
+    const stop = soort === "ladder" ? links + 15 : links - afstand;
     this.obstakels.push({ soort, links, rechts, stop, klaar: false, ...extra });
   }
 

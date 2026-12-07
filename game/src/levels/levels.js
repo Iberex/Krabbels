@@ -55,20 +55,17 @@ export const TUTORIAL = [
     ],
   },
   {
-    ground: [
-      { x: 0, w: 150, top: MID },
-      { x: 150, w: 650, top: LOW },
-    ],
+    ground: [{ x: 0, w: 800, top: MID }],
     walls: [
-      { x: 250, w: 92, h: 69, top: LOW },
-      { x: 550, w: 92, h: 69, top: LOW },
+      { x: 250, w: 92, h: 69, top: MID },
+      { x: 550, w: 92, h: 69, top: MID },
     ],
   },
   {
-    ground: [{ x: 0, w: 800, top: LOW }],
+    ground: [{ x: 0, w: 800, top: MID }],
     ceilings: [
-      { x: 220, w: 80, bottom: LOW - 57 },
-      { x: 520, w: 80, bottom: LOW - 57 },
+      { x: 220, w: 80, bottom: MID - 57 },
+      { x: 520, w: 80, bottom: MID - 57 },
     ],
   },
 ];
