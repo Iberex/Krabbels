@@ -4,11 +4,16 @@
 
 export const ZINNEN = {
   // deel 1 · voor het spel (startscherm)
-  w1: { tekst: "Hé! Hallo daar!", houding: "zwaaien" },
+  w1: { tekst: "Hé, hallo daar!", houding: "zwaaien" },
   w2: { tekst: "Wie ben jij?", houding: "rust" },
-  w3: { tekst: "Wacht, ik kom naar jou!", houding: "wijzen" },
+  w3: {
+    tekst: "Ik zal mezelf even voorstellen: ik ben Puntje Potlood, aangenaam!",
+    houding: "armen-wijd",
+  },
+  w4: { tekst: "Heb je zin om een spelletje te spelen?", houding: "rust" },
+  w5: { tekst: "Tik op de iPad, dan kom ik naar daar!", houding: "wijzen" },
 
-  // deel 1 · op de iPad (nog niet ingebouwd)
+  // deel 1 · op de iPad
   i1: { tekst: "Hier ben ik weer!", houding: "zwaaien" },
   i2: { tekst: "Zullen we iets leuks doen?", houding: "rust" },
   i3: { tekst: "Teken jij een figuurtje voor mij?", houding: "wijzen" },
@@ -75,7 +80,7 @@ export const ZINNEN = {
 };
 
 export const GROEPEN = {
-  hallo: ["w1", "w2", "w3"],
+  hallo: ["w1", "w2", "w3", "w4", "w5"],
   aankomst: ["a1", "a2", "a3", "a4"],
   eersteGat: ["o1", "o2", "o3", "o4", "c_gat"],
   muur: ["c_muur"],
