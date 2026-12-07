@@ -195,6 +195,19 @@ document.getElementById("spel-venster").onclick = () => {
   window.launcher.spelVenster();
 };
 
+document.addEventListener("keydown", (event) => {
+  if (event.target.closest("input") || spel === null) return;
+  const cijfer = Number(event.key);
+  if (cijfer >= 1 && cijfer <= spel.levels) {
+    stuur({ type: "bestuur", actie: "level", level: cijfer });
+  }
+  if (event.key === "t") {
+    stuur({ type: "bestuur", actie: "level", level: spel.eerste });
+  }
+  if (event.key === "s") stuur({ type: "bestuur", actie: "overslaan" });
+  if (event.key === "Escape") stuur({ type: "bestuur", actie: "wachtscherm" });
+});
+
 document.getElementById("alleen-fouten").onchange = tekenLog;
 
 document.getElementById("kopieer").onclick = () => {
