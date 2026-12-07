@@ -43,12 +43,14 @@ const AFTEL_VAN = 3;
 const AFTEL_STAP = 800;
 const MUZIEK_VOLUME = 0.4;
 const BLOK_DIEPTE = -5;
-const OVERGANG_X = 700;
-const OVERGANG_WACHT = 1200;
-const SPRONG_OMHOOG = 560;
-const SPRONG_VOORUIT = 150;
-const SPRONG_PAN = 1200;
-const SPRONG_LANDT = 300;
+const OVERGANG_X = 640;
+const OVERGANG_REM = 0.01;
+const OVERGANG_WACHT = 1000;
+const AANLOOP = 250;
+const SPRONG_DUUR = 1500;
+const SPRONG_HOOGTE = 150;
+const SPRONG_LANDING = 80;
+const LANDING = 250;
 const GELUIDEN = ["sprong", "buk", "vullen", "foutje", "deur"];
 const POTLODEN = [
   { van: 0, tot: 1 / 3, lager: 24 },
@@ -180,32 +182,61 @@ export class GameScene extends Phaser.Scene {
   }
 
   speelOvergang() {
-    this.volgKrabbels(false);
+    const nu = this.time.now;
+    if (this.overgang === "wachten") {
+      const dt = this.game.loop.delta / 1000;
+      const { velocity } = this.block.body;
+      this.block.body.setVelocityX(velocity.x * OVERGANG_REM ** dt);
+      if (nu > this.springOp) this.springNaarWereld();
+    }
+    const aanloop = this.overgang === "wachten" && nu > this.springOp - AANLOOP;
+    this.volgKrabbels(aanloop || this.overgang === "landen");
     this.ballon.update(undefined, 0);
     this.puntje.update(null);
-    if (this.overgang === "wachten") {
-      this.block.body.setVelocityX(0);
-      if (this.time.now > this.springOp) this.springNaarWereld();
-      return;
-    }
-    const geland = this.time.now > this.springOp + SPRONG_LANDT;
-    if (geland && this.block.body.blocked.down) this.landInWereld();
   }
 
   springNaarWereld() {
     this.overgang = "springen";
     this.sound.play("sprong");
-    this.block.body.setCollideWorldBounds(false);
-    this.block.body.setVelocity(SPRONG_VOORUIT, -SPRONG_OMHOOG);
+    this.block.body.setAllowGravity(false);
+    this.block.body.setVelocity(0, 0);
     this.level = 1;
-    this.showPage(SPRONG_PAN);
+    const camera = this.cameras.main;
+    const start = pagina(1).ground[0];
+    const van = { x: this.block.x, y: this.block.y, camera: camera.midPoint.x };
+    const naar = {
+      x: start.x + SPRONG_LANDING,
+      y: start.top,
+      camera: SIZE.width / 2,
+    };
+    this.sprong = this.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration: SPRONG_DUUR,
+      ease: "Sine.easeInOut",
+      onUpdate: (tween) => {
+        const t = tween.getValue();
+        const boog = SPRONG_HOOGTE * 4 * t * (1 - t);
+        this.block.body.reset(
+          Phaser.Math.Linear(van.x, naar.x, t),
+          Phaser.Math.Linear(van.y, naar.y, t) - boog,
+        );
+        camera.centerOnX(Phaser.Math.Linear(van.camera, naar.camera, t));
+      },
+      onComplete: () => this.landInWereld(),
+    });
   }
 
   landInWereld() {
-    this.overgang = null;
-    this.block.body.setCollideWorldBounds(true);
-    this.toonTutorial();
-    this.startAftellen();
+    this.overgang = "landen";
+    this.block.body.setAllowGravity(true);
+    this.showPage(0);
+    this.time.delayedCall(LANDING, () => {
+      if (this.overgang !== "landen") return;
+      this.overgang = null;
+      this.toonTutorial();
+      this.startAftellen();
+    });
   }
 
   stopIntro() {
@@ -250,7 +281,8 @@ export class GameScene extends Phaser.Scene {
     this.puntje.vergeet();
     this.stopAftellen();
     this.overgang = null;
-    this.block.body.setCollideWorldBounds(true);
+    this.sprong?.remove();
+    this.block.body.setAllowGravity(true);
     if (level >= 1) this.startTijd ??= this.time.now;
     this.silhouet.toonDirect();
     this.level = level;
@@ -544,13 +576,17 @@ export class GameScene extends Phaser.Scene {
     const { width, height } = SIZE;
     this.pageX = (this.level - 1) * width;
 
-    this.cameras.main.pan(
-      this.pageX + width / 2,
-      height / 2,
-      duur,
-      "Sine.easeInOut",
-      true,
-    );
+    if (duur === 0) {
+      this.cameras.main.centerOn(this.pageX + width / 2, height / 2);
+    } else {
+      this.cameras.main.pan(
+        this.pageX + width / 2,
+        height / 2,
+        duur,
+        "Sine.easeInOut",
+        true,
+      );
+    }
     this.physics.world.setBounds(
       this.pageX,
       0,
