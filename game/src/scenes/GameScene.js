@@ -6,7 +6,7 @@ import { SIZE, KRABBEL_MAAT, VOLG_AFSTAND, TEST } from "../config.js";
 import { maakKrabbel, tekenKrabbel } from "../krabbel.js";
 import { femto } from "../beweging/femto.js";
 import { gebaren, GEBAAR } from "../beweging/gebaren.js";
-import { stuur } from "../verbinding.js";
+import { stuur, launcher } from "../verbinding.js";
 import { volgScherm } from "../scherm.js";
 import { Silhouet } from "../silhouet/silhouet.js";
 import { Ballon } from "../silhouet/ballon.js";
@@ -605,6 +605,8 @@ export class GameScene extends Phaser.Scene {
   showPage(duur = 600) {
     const { width, height } = SIZE;
     this.pageX = (this.level - 1) * width;
+    launcher.scene = "game";
+    launcher.level = this.level;
 
     if (duur === 0) {
       this.cameras.main.centerOn(this.pageX + width / 2, height / 2);

@@ -1,5 +1,5 @@
 import * as Phaser from "phaser";
-import { ipads, stuur } from "../verbinding.js";
+import { ipads, stuur, launcher } from "../verbinding.js";
 import { AFTELLEN, TEST } from "../config.js";
 import { laadAchtergrond } from "../levels/achtergrond.js";
 
@@ -34,6 +34,8 @@ export class Waitscreen extends Phaser.Scene {
   }
 
   create() {
+    launcher.scene = "wait";
+    launcher.level = null;
     laadAchtergrond(this);
     this.load.start();
     ipads.tekeningen.clear();

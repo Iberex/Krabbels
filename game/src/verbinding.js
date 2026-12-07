@@ -1,4 +1,5 @@
 import { SERVER } from "./config.js";
+import { LEVELS, TUTORIAL, EERSTE } from "./levels/levels.js";
 
 export const ipads = {
   verbonden: false,
@@ -6,7 +7,13 @@ export const ipads = {
   tekeningen: new Map(),
 };
 
+export const launcher = {
+  scene: null,
+  level: null,
+};
+
 let socket = null;
+const wachtrij = [];
 
 function verbind() {
   socket = new WebSocket(SERVER);
@@ -14,6 +21,7 @@ function verbind() {
   socket.addEventListener("open", () => {
     ipads.verbonden = true;
     stuur({ type: "hallo", rol: "spel" });
+    wachtrij.splice(0).forEach(stuur);
   });
 
   socket.addEventListener("close", () => {
@@ -38,7 +46,34 @@ function verbind() {
 export function stuur(bericht) {
   if (socket?.readyState === WebSocket.OPEN) {
     socket.send(JSON.stringify(bericht));
+  } else if (bericht.type === "fout") {
+    wachtrij.push(bericht);
   }
 }
+
+function stuurStand() {
+  stuur({
+    type: "stand",
+    scene: launcher.scene,
+    level: launcher.level,
+    eerste: EERSTE,
+    tutorial: TUTORIAL.length,
+    levels: LEVELS.length,
+  });
+}
+
+window.addEventListener("error", (event) => {
+  stuur({
+    type: "fout",
+    bericht: event.message,
+    plek: `${event.filename}:${event.lineno}`,
+  });
+});
+
+window.addEventListener("unhandledrejection", (event) => {
+  stuur({ type: "fout", bericht: String(event.reason), plek: "" });
+});
+
+setInterval(stuurStand, 1000);
 
 verbind();
