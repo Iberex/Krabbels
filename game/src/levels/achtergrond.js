@@ -1,5 +1,5 @@
-import { SIZE } from "../config.js";
-import { LEVELS } from "./levels.js";
+import { SIZE, RESOLUTION } from "../config.js";
+import { LEVELS, TUTORIAL } from "./levels.js";
 import lagen from "../../wereld-export/levels/lagen.json";
 import geometrie from "../../wereld-export/geometrie.json";
 import backdrop from "../../wereld-export/levels/12-backdrop.svg?raw";
@@ -13,6 +13,11 @@ import grond from "../../wereld-export/levels/05-grond.svg?raw";
 import gras from "../../wereld-export/levels/04-gras.svg?raw";
 import lijnen from "../../wereld-export/levels/03-tekenlijnen.svg?raw";
 import ankers from "../../wereld-export/levels/02-anchors.svg?raw";
+import tutorialLagen from "../../wereld-export/tutorial/lagen.json";
+import tutorialBackdrop from "../../wereld-export/tutorial/12-backdrop.svg?raw";
+import tutorialLaag3 from "../../wereld-export/tutorial/10-bg-layer-3.svg?raw";
+import tutorialLaag2 from "../../wereld-export/tutorial/09-bg-layer-2.svg?raw";
+import tutorialLaag1 from "../../wereld-export/tutorial/08-bg-layer-1.svg?raw";
 
 const SVG = {
   "12-backdrop.svg": backdrop,
@@ -26,6 +31,12 @@ const SVG = {
   "04-gras.svg": gras,
   "02-anchors.svg": ankers,
 };
+const TUTORIAL_SVG = {
+  "12-backdrop.svg": tutorialBackdrop,
+  "10-bg-layer-3.svg": tutorialLaag3,
+  "09-bg-layer-2.svg": tutorialLaag2,
+  "08-bg-layer-1.svg": tutorialLaag1,
+};
 const SCHAAL = SIZE.height / 1080;
 const TEGEL = 1920;
 const RAND = { breedte: 300, aantal: 6 };
@@ -35,15 +46,43 @@ const LIJNRUIMTE = 70;
 const BOOG_BOVENOP = 12;
 const PENSEEL_STAPPEN = 40;
 const PENSEEL_BREEDTE = 70;
+const GEEN_PLEK = { dx: 0, dy: 0, spiegel: false, naam: "" };
+const ANKER_ONDER = 5;
+const ANKER = { straal: 14, rand: 8, binnen: 0xffe482, buiten: 0xff821c };
 const LIJNEN = geometrie.levels.tekenlijnen.map(lijnVak);
-const LAGEN = lagen.filter((laag) => laag.bestand in SVG);
+const TUTORIAL_X = -(TUTORIAL.length + 1) * SIZE.width;
+const TUTORIAL_DIEPTE = -7.6;
+const LAGEN = [
+  ...lagen
+    .filter((laag) => laag.bestand in SVG)
+    .map((laag) => ({
+      ...laag,
+      naam: laag.bestand,
+      svg: SVG[laag.bestand],
+      x: 0,
+      midden: ((LEVELS.length - 1) * SIZE.width) / 2,
+      diepte: -parseInt(laag.bestand, 10),
+      tutorial: false,
+    })),
+  ...tutorialLagen
+    .filter((laag) => laag.bestand in TUTORIAL_SVG)
+    .map((laag) => ({
+      ...laag,
+      naam: `tutorial_${laag.bestand}`,
+      svg: TUTORIAL_SVG[laag.bestand],
+      x: TUTORIAL_X,
+      midden: TUTORIAL_X / 2,
+      diepte: TUTORIAL_DIEPTE - laag.stap / 100,
+      tutorial: true,
+    })),
+];
 
 function aantalTegels(laag) {
   return Math.ceil(laag.breedte / TEGEL);
 }
 
 function sleutel(laag, i) {
-  return `${laag.bestand}_${i}`;
+  return `${laag.naam}_${i}`;
 }
 
 function lijnVak(lijn) {
@@ -83,7 +122,7 @@ function laadUitsnede(scene, naam, tekening, laag, vak) {
 export function laadAchtergrond(scene) {
   LAGEN.forEach((laag) => {
     for (let i = 0; i < aantalTegels(laag); i++) {
-      laadUitsnede(scene, sleutel(laag, i), SVG[laag.bestand], laag, {
+      laadUitsnede(scene, sleutel(laag, i), laag.svg, laag, {
         x: i * TEGEL,
         y: 0,
         breedte: Math.min(TEGEL, laag.breedte - i * TEGEL),
@@ -103,8 +142,10 @@ function vindLijn(links, rechts) {
   });
 }
 
-export function boogHoogte(links, rechts) {
-  const boog = geometrie.levels.tekenlijnen[vindLijn(links, rechts)]?.boog;
+export function boogHoogte(links, rechts, tutorial) {
+  const boog = tutorial
+    ? tutorialVorm(tutorial).vorm.boog
+    : geometrie.levels.tekenlijnen[vindLijn(links, rechts)]?.boog;
   return boog ? (boog + BOOG_BOVENOP) * SCHAAL : 0;
 }
 
@@ -127,12 +168,17 @@ function maakLadder(scene, i, vak) {
   return lijn;
 }
 
-function maakBrug(scene, i, vak, { van, tot, boog = 0 }) {
+function maakBrug(scene, i, vak, { van, tot, boog = 0 }, plek = GEEN_PLEK) {
   const punt = (t) => [
     van[0] + (tot[0] - van[0]) * t,
     van[1] + (tot[1] - van[1]) * t - boog * Math.sin(Math.PI * t),
   ];
-  const sleutelDoek = `lijn_doek_${i}`;
+  const opScherm = ([x, y]) => [
+    plek.dx + SCHAAL * (plek.spiegel ? 2 * vak.x + vak.breedte - x : x),
+    plek.dy + SCHAAL * y,
+  ];
+  const vanaf = (t) => (plek.spiegel ? 1 - t : t);
+  const sleutelDoek = `lijn_doek_${i}${plek.naam}`;
   if (scene.textures.exists(sleutelDoek)) scene.textures.remove(sleutelDoek);
   const doek = scene.textures.createCanvas(
     sleutelDoek,
@@ -142,15 +188,16 @@ function maakBrug(scene, i, vak, { van, tot, boog = 0 }) {
   const ctx = doek.getContext();
   const svg = scene.textures.get(`lijn_${i}`).getSourceImage();
   const beeld = scene.add
-    .image(vak.x * SCHAAL, vak.y * SCHAAL, sleutelDoek)
+    .image(vak.x * SCHAAL + plek.dx, vak.y * SCHAAL + plek.dy, sleutelDoek)
     .setOrigin(0)
     .setScale(SCHAAL)
+    .setFlipX(plek.spiegel)
     .setDepth(-parseInt(LIJNLAAG.bestand, 10));
   const lijn = {
     zet(deel) {
       const d = Math.min(1, Math.max(0, deel));
       beeld.setVisible(d > 0);
-      [lijn.x, lijn.y] = punt(d).map((waarde) => waarde * SCHAAL);
+      [lijn.x, lijn.y] = opScherm(punt(vanaf(d)));
       ctx.clearRect(0, 0, vak.breedte, vak.hoogte);
       if (d < 1) {
         ctx.globalCompositeOperation = "source-over";
@@ -159,7 +206,7 @@ function maakBrug(scene, i, vak, { van, tot, boog = 0 }) {
         ctx.beginPath();
         const stappen = Math.max(1, Math.ceil(d * PENSEEL_STAPPEN));
         for (let k = 0; k <= stappen; k++) {
-          const [x, y] = punt((d * k) / stappen);
+          const [x, y] = punt(vanaf((d * k) / stappen));
           ctx.lineTo(x - vak.x, y - vak.y);
         }
         ctx.stroke();
@@ -173,7 +220,43 @@ function maakBrug(scene, i, vak, { van, tot, boog = 0 }) {
   return lijn;
 }
 
-export function maakLijn(scene, links, rechts) {
+function tutorialVorm({ van, naar }) {
+  const soort = van === naar ? "brug" : "helling";
+  const i = geometrie.levels.tekenlijnen.findIndex((l) => l.soort === soort);
+  const vorm = geometrie.levels.tekenlijnen[i];
+  return { i, vorm, spiegel: naar < van };
+}
+
+function tekenAnker(scene, x, y) {
+  scene.add
+    .graphics()
+    .fillStyle(ANKER.binnen)
+    .lineStyle(ANKER.rand * SCHAAL, ANKER.buiten)
+    .fillCircle(x, y, ANKER.straal * SCHAAL)
+    .strokeCircle(x, y, ANKER.straal * SCHAAL)
+    .setDepth(-parseInt(LIJNLAAG.bestand, 10) + 1);
+}
+
+function maakTutorialBrug(scene, links, rechts, gat) {
+  const { i, vorm, spiegel } = tutorialVorm(gat);
+  const vak = LIJNEN[i];
+  const begin = spiegel ? vorm.tot : vorm.van;
+  const onder = ANKER_ONDER * SCHAAL;
+  const plek = {
+    spiegel,
+    naam: `_tutorial_${links}`,
+    dx: links - SCHAAL * (spiegel ? 2 * vak.x + vak.breedte - begin[0] : begin[0]),
+    dy: gat.van + onder - SCHAAL * begin[1],
+  };
+  tekenAnker(scene, links, gat.van + onder);
+  tekenAnker(scene, rechts, gat.naar + onder);
+  const lijn = maakBrug(scene, i, vak, vorm, plek);
+  lijn.zet(0);
+  return lijn;
+}
+
+export function maakLijn(scene, links, rechts, tutorial) {
+  if (tutorial) return maakTutorialBrug(scene, links, rechts, tutorial);
   const i = vindLijn(links, rechts);
   if (i === -1) return { x: links, y: null, zet() {} };
   const vorm = geometrie.levels.tekenlijnen[i];
@@ -185,7 +268,7 @@ export function maakLijn(scene, links, rechts) {
   return lijn;
 }
 
-function verlengRanden(scene, laag, container) {
+function verlengRanden(scene, laag, container, links) {
   const laatste = aantalTegels(laag) - 1;
   const eindTegel = laag.breedte - laatste * TEGEL;
   [
@@ -201,23 +284,32 @@ function verlengRanden(scene, laag, container) {
       textuur.add("rand", 0, uitsnede, 0, RAND.breedte, 1080);
     }
     for (let k = 1; k <= RAND.aantal; k++) {
-      container.add(
-        scene.add
-          .image(plek(k), 0, sleutel(laag, i), "rand")
-          .setOrigin(0)
-          .setFlipX(k % 2 === 1),
-      );
+      const rand = scene.add
+        .image(plek(k), 0, sleutel(laag, i), "rand")
+        .setOrigin(0)
+        .setFlipX(k % 2 === 1);
+      container.add(rand);
+      if (i === 0) links.push(rand);
     }
   });
 }
 
+function knipAf(container) {
+  container.each((beeld) => {
+    const links = container.x + beeld.x * SCHAAL;
+    const breedte = Math.min(beeld.frame.width, -links / SCHAAL);
+    beeld.setVisible(breedte > 0);
+    beeld.setCrop(0, 0, Math.max(0, breedte), 1080);
+  });
+}
+
 export function toonAchtergrond(scene) {
-  const midden = ((LEVELS.length - 1) * SIZE.width) / 2;
+  const randLinks = [];
   const lagenInBeeld = LAGEN.map((laag) => {
     const container = scene.add
-      .container(-laag.extra * SCHAAL, 0)
+      .container(laag.x - laag.extra * SCHAAL, 0)
       .setScale(SCHAAL)
-      .setDepth(-parseInt(laag.bestand, 10));
+      .setDepth(laag.diepte);
     for (let i = 0; i < aantalTegels(laag); i++) {
       container.add(
         scene.add
@@ -226,7 +318,7 @@ export function toonAchtergrond(scene) {
       );
     }
     if (DOORTREKKEN.includes(laag.bestand)) {
-      verlengRanden(scene, laag, container);
+      verlengRanden(scene, laag, container, randLinks);
     }
     return { laag, container };
   });
@@ -234,9 +326,15 @@ export function toonAchtergrond(scene) {
   return () => {
     const camera = scene.cameras.main;
     const links = camera.scrollX + camera.width / 2 - SIZE.width / 2;
+    const tutorial = scene.tutorialInBeeld();
+    const levels = scene.level >= 1;
     lagenInBeeld.forEach(({ laag, container }) => {
       const f = 1 - 0.08 * laag.stap;
-      container.x = -laag.extra * SCHAAL + (1 - f) * (links - midden);
+      container.x =
+        laag.x - laag.extra * SCHAAL + (1 - f) * (links - laag.midden);
+      container.setVisible(laag.tutorial ? tutorial : levels);
+      if (laag.tutorial) knipAf(container);
     });
+    randLinks.forEach((rand) => rand.setVisible(!tutorial));
   };
 }

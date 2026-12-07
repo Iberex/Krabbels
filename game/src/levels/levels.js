@@ -45,3 +45,33 @@ export const LEVELS = [
     gate: { x: 718, top: HIGH },
   },
 ];
+
+export const TUTORIAL = [
+  {
+    ground: [
+      { x: 0, w: 250, top: LOW },
+      { x: 375, w: 175, top: LOW },
+      { x: 675, w: 125, top: MID },
+    ],
+  },
+  {
+    ground: [{ x: 0, w: 800, top: MID }],
+    walls: [
+      { x: 250, w: 92, h: 69, top: MID },
+      { x: 550, w: 92, h: 69, top: MID },
+    ],
+  },
+  {
+    ground: [{ x: 0, w: 800, top: MID }],
+    ceilings: [
+      { x: 220, w: 80, bottom: MID - 57 },
+      { x: 520, w: 80, bottom: MID - 57 },
+    ],
+  },
+];
+
+export const EERSTE = 1 - TUTORIAL.length;
+
+export function pagina(level) {
+  return level < 1 ? TUTORIAL[level - EERSTE] : LEVELS[level - 1];
+}
