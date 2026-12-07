@@ -1,4 +1,5 @@
 const SERVER = "ws://localhost:3000";
+const SPEL = "http://localhost:5173";
 const MAX_REGELS = 2000;
 const FOUT = /error|fout|exception|traceback|in gebruik/i;
 const STAND_TEKST = {
@@ -330,8 +331,34 @@ leegmaken.onclick = () => {
   }, 3000);
 };
 
+async function tekenLinks() {
+  const adressen = await window.launcher.adressen();
+  const lijst = [
+    { tekst: "Spel", url: SPEL },
+    { tekst: "Spel met testknoppen", url: `${SPEL}/?test` },
+    { tekst: "Gedeelde wereld", url: `${SPEL}/wereld.html` },
+    ...adressen.flatMap((adres) =>
+      [1, 2].map((speler) => ({
+        tekst: `iPad ${speler}`,
+        url: `http://${adres}:3000/ipad/?speler=${speler}`,
+      })),
+    ),
+    { tekst: "Demo van Senne", url: "https://senne-debacker.github.io/BAP-DEMO/" },
+  ];
+  const items = lijst.map(({ tekst, url }) => {
+    const item = maak("li", "");
+    const knop = maak("button", "");
+    knop.append(maak("span", "link-naam", tekst), maak("span", "link-url", url));
+    knop.onclick = () => window.launcher.open(url);
+    item.append(knop);
+    return item;
+  });
+  document.getElementById("links").replaceChildren(...items);
+}
+
 tekenProcessen();
 tekenTabs();
 tekenLog();
 tekenFouten();
+tekenLinks();
 verbind();

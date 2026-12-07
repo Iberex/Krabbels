@@ -1,4 +1,5 @@
-import { app, BrowserWindow, ipcMain, screen } from "electron";
+import { app, BrowserWindow, ipcMain, screen, shell } from "electron";
+import { networkInterfaces } from "node:os";
 import { fileURLToPath } from "node:url";
 import { PROCESSEN, start, stop, stopAlles } from "./processen.js";
 
@@ -42,6 +43,13 @@ function openSpel() {
   spelVenster.loadURL(SPEL);
 }
 
+function adressen() {
+  return Object.values(networkInterfaces())
+    .flat()
+    .filter((adres) => adres.family === "IPv4" && !adres.internal)
+    .map((adres) => adres.address);
+}
+
 ipcMain.handle("processen", () =>
   Object.entries(PROCESSEN).map(([id, proces]) => ({
     id,
@@ -52,6 +60,8 @@ ipcMain.handle("processen", () =>
 );
 ipcMain.on("start", (_, id) => start(id, melding));
 ipcMain.on("stop", (_, id) => stop(id));
+ipcMain.handle("adressen", adressen);
+ipcMain.on("open", (_, url) => shell.openExternal(url));
 ipcMain.on("spel-venster", openSpel);
 
 app.whenReady().then(maakVenster);
