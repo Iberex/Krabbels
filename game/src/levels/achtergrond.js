@@ -35,7 +35,7 @@ const LIJNRUIMTE = 70;
 const STUKKEN = 6;
 const STUK_DUUR = 120;
 const PAUZE = 30;
-const FADE = { stroken: 24, duur: 280, stap: 28 };
+const FADE = { stroken: 24, duur: 280, stap: 45 };
 const BOOG_BOVENOP = 12;
 const LIJNEN = geometrie.levels.tekenlijnen.map(lijnVak);
 const LAGEN = lagen.filter((laag) => laag.bestand in SVG);
@@ -118,10 +118,11 @@ function stukkenHalen(vak) {
       vak.breedte / STUKKEN,
       vak.hoogte,
     ],
-    wacht: (STUKKEN - 1 - i) * (STUK_DUUR + PAUZE),
+    wacht: i * (STUK_DUUR + PAUZE),
     duur: STUK_DUUR,
+    voor: STUK_DUUR,
     teken: (beeld, [x, y, breedte, hoogte], deel) =>
-      beeld.setCrop(x + breedte * (1 - deel), y, breedte * deel, hoogte),
+      beeld.setCrop(x, y, breedte * deel, hoogte),
   }));
 }
 
@@ -133,8 +134,9 @@ function fadeHalen(vak) {
       vak.breedte,
       vak.hoogte / FADE.stroken,
     ],
-    wacht: (FADE.stroken - 1 - i) * FADE.stap,
+    wacht: i * FADE.stap,
     duur: FADE.duur,
+    voor: FADE.stap,
     teken: (beeld, uitsnede, deel) => beeld.setCrop(...uitsnede).setAlpha(deel),
   }));
 }
@@ -152,7 +154,7 @@ export function toonLijn(scene, links, rechts, klaar) {
       .setDepth(-parseInt(LIJNLAAG.bestand, 10));
   const halen = lijn.soort === "ladder" ? fadeHalen(vak) : stukkenHalen(vak);
   const beelden = [];
-  const duur = Math.max(...halen.map((haal) => haal.wacht + haal.duur));
+  const einde = Math.max(...halen.map((haal) => haal.wacht + haal.duur));
   halen.forEach((haal) => {
     const beeld = maakBeeld().setVisible(false);
     beelden.push(beeld);
@@ -165,14 +167,14 @@ export function toonLijn(scene, links, rechts, klaar) {
         haal.teken(beeld.setVisible(doel.deel > 0), haal.uitsnede, doel.deel);
       },
       onComplete: () => {
-        if (haal.wacht + haal.duur < duur) return;
+        if (haal.wacht + haal.duur < einde) return;
         maakBeeld();
         beelden.forEach((stuk) => stuk.destroy());
         klaar();
       },
     });
   });
-  return duur;
+  return Math.max(...halen.map((haal) => haal.wacht + haal.voor));
 }
 
 function verlengRanden(scene, laag, container) {
