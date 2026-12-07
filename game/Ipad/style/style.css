@@ -74,3 +74,33 @@ button {
 button.gekozen {
   outline: 4px solid #000;
 }
+
+/* Puntje: het potloodpunt is het ankerpunt van de rig, 1em = 1/71 van zijn hoogte */
+#puntje {
+  position: fixed;
+  left: 11vw;
+  bottom: 18vh;
+  z-index: 2;
+  font-size: calc(48vh / 71);
+  pointer-events: none;
+  transform: translateX(-60vw) rotate(-20deg);
+  transition: transform 0.9s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+#puntje.binnen {
+  transform: none;
+}
+
+/* 1D: Puntje draagt de Krabbel weg, naar het grote scherm */
+#doek {
+  transition: transform 1.2s cubic-bezier(0.5, -0.3, 0.8, 0.6);
+}
+
+body.weg #doek {
+  transform: translate(40vw, -110vh) rotate(18deg) scale(0.6);
+}
+
+#puntje.weg {
+  transform: translate(70vw, -110vh) rotate(25deg);
+  transition: transform 1.2s cubic-bezier(0.5, -0.3, 0.8, 0.6);
+}

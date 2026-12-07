@@ -31,8 +31,20 @@ function geluid(id) {
   return audio;
 }
 
+// Laadt alles vooraf als blob: Safari speelt geen audio van een server zonder range requests
+// (de relay-server van de iPad), wel van een blob.
 export function laadStem() {
-  Object.keys(ZINNEN).forEach(geluid);
+  return Promise.all(
+    Object.keys(ZINNEN).map(async (id) => {
+      const audio = geluid(id);
+      try {
+        const blob = await fetch(`stem/${id}.m4a`).then((r) => r.blob());
+        audio.src = URL.createObjectURL(blob);
+      } catch {
+        // dan blijft het gewone adres staan
+      }
+    }),
+  );
 }
 
 export function speel(id) {

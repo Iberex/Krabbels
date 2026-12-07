@@ -1,7 +1,10 @@
 // De pratende Puntje: de SVG van Ibe (puntje.svg), met armen, ogen en mond die apart bewegen.
 // De mond gaat open op het volume van de stem (stem.js). De open mond is een placeholder tot de echte
 // mondstanden getekend zijn.
-import bron from "./puntje.svg?raw";
+// Gewone fetch i.p.v. Vite's ?raw, zodat de iPad-pagina (zonder Vite) dit bestand ook kan laden.
+const bron = await fetch(new URL("./puntje.svg", import.meta.url)).then((r) =>
+  r.text(),
+);
 import { niveau } from "./stem.js";
 
 const D = Math.PI / 180;
@@ -36,7 +39,9 @@ export function maakRig(houder, { grootte = 1 } = {}) {
 
   const ns = "http://www.w3.org/2000/svg";
   const geheel = document.createElementNS(ns, "g");
-  [...svg.children].filter((el) => el.tagName !== "defs").forEach((el) => geheel.appendChild(el));
+  [...svg.children]
+    .filter((el) => el.tagName !== "defs")
+    .forEach((el) => geheel.appendChild(el));
   svg.appendChild(geheel);
 
   const armen = {
@@ -58,7 +63,12 @@ export function maakRig(houder, { grootte = 1 } = {}) {
   mond.before(mondOpen);
   const wenkbrauwen = svg.querySelector("#Wenkbrauwen");
 
-  const huidig = { L: [...HOUDINGEN.rust.L], R: [...HOUDINGEN.rust.R], hop: 0, buk: 1 };
+  const huidig = {
+    L: [...HOUDINGEN.rust.L],
+    R: [...HOUDINGEN.rust.R],
+    hop: 0,
+    buk: 1,
+  };
   let doel = HOUDINGEN.rust;
   let volgendKnip = 2;
   let actief = true;

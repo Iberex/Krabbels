@@ -1,5 +1,18 @@
 import { tekenBenen as benenOpDoek, EENHEID, DIKTE } from "./benen.js";
 import { STICKERS } from "./stickers.js";
+import { kom, ga, zeg, draagWeg, zetTerug } from "./puntje.js";
+
+const STAP_ZINNEN = [null, "ipadLijf", "ipadGezicht", "ipadKlaar"];
+let lijnen = 0;
+// 1D: de Krabbel komt tot leven. null = gewoon tekenen, anders het tijdstip waarop het begon.
+let leven = null;
+const LEVEN = {
+  oogDicht: 0.7,
+  wiebel: 0.06,
+  hop: 0.05,
+  trappel: 12,
+  wegVliegen: 1200,
+};
 
 const speler = Number(new URLSearchParams(location.search).get("speler") ?? 1);
 let socket = null;
@@ -104,6 +117,7 @@ document.getElementById("terug").addEventListener("click", () => {
 document.getElementById("volgende").addEventListener("click", () => {
   stap += 1;
   toonStap();
+  if (STAP_ZINNEN[stap]) zeg(STAP_ZINNEN[stap]);
 });
 function punt(event) {
   const rand = doek.getBoundingClientRect();
@@ -131,11 +145,11 @@ function tekenLijn(ctx, lijn) {
   ctx.stroke();
   ctx.globalCompositeOperation = "source-over";
 }
-function tekenSticker(ctx, item) {
+function tekenSticker(ctx, item, oog = 1) {
   const [x, y] = item.punt;
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale(EENHEID, EENHEID);
+  ctx.scale(EENHEID, EENHEID * (item.sticker.startsWith("oog_") ? oog : 1));
   ctx.strokeStyle = "#222222";
   ctx.lineWidth = DIKTE / EENHEID;
   ctx.lineCap = "round";
@@ -144,11 +158,32 @@ function tekenSticker(ctx, item) {
   ctx.restore();
 }
 
-function tekenItems(ctx) {
+function tekenItems(ctx, oog = 1) {
   items.forEach((item) => {
     if (item.soort === "lijn") tekenLijn(ctx, item);
-    if (item.soort === "sticker") tekenSticker(ctx, item);
+    if (item.soort === "sticker") tekenSticker(ctx, item, oog);
   });
+}
+
+// De tekening wiebelt en hupt, de ogen gaan open en de benen trappelen.
+function tekenLeven() {
+  const t = (performance.now() - leven) / 1000;
+  const voet = [GROOTTE / 2, MIDDEN_Y + EENHEID];
+  const open =
+    t < LEVEN.oogDicht ? 0.08 : Math.min(1.15, 0.08 + (t - LEVEN.oogDicht) * 6);
+  const oog = open > 1 ? 2.15 - open : open;
+  const hop = Math.abs(Math.sin(t * 5)) * LEVEN.hop * Math.min(1, t);
+  context.clearRect(0, 0, GROOTTE, GROOTTE);
+  context.save();
+  context.translate(voet[0], voet[1] - hop * EENHEID);
+  context.rotate(Math.sin(t * 7) * LEVEN.wiebel);
+  context.scale(1 + hop, 1 - hop);
+  context.translate(-voet[0], -voet[1]);
+  tekenItems(context, oog);
+  context.translate(voet[0], voet[1]);
+  context.scale(EENHEID, EENHEID);
+  benenOpDoek(context, benen, t * LEVEN.trappel, Math.min(1, t));
+  context.restore();
 }
 
 function tekenBenen() {
@@ -168,6 +203,7 @@ function tekenBenen() {
 }
 
 function teken() {
+  if (leven !== null) return tekenLeven();
   context.clearRect(0, 0, GROOTTE, GROOTTE);
   tekenItems(context);
   tekenBenen();
@@ -242,7 +278,14 @@ doek.addEventListener("pointermove", (event) => {
 });
 
 function loslaten(event) {
-  if (event.pointerId === vinger) huidige = null;
+  if (event.pointerId !== vinger || !huidige) return;
+  if (huidige.kleur !== "gom") lijnen += 1;
+  huidige = null;
+  if (lijnen === 3) zeg("ipadMooi");
+  const kleuren = new Set(
+    items.filter((i) => i.soort === "lijn").map((i) => i.kleur),
+  );
+  if (lijnen === 6 && kleuren.size === 1) zeg("ipadKleur");
 }
 doek.addEventListener("pointerup", loslaten);
 doek.addEventListener("pointercancel", loslaten);
@@ -290,6 +333,9 @@ function melding(tekst) {
 
 function naarStart(tekst) {
   clearTimeout(stilTimer);
+  stopLeven();
+  zetTerug();
+  lijnen = 0;
   items = [];
   stap = 0;
   toonStap();
@@ -303,12 +349,15 @@ function wachtOpKind() {
   clearTimeout(stilTimer);
   stilTimer = setTimeout(() => {
     meldGestopt();
+    ga();
     naarStart("");
   }, STIL);
 }
 
 document.getElementById("start").addEventListener("click", () => {
   document.getElementById("startscherm").hidden = true;
+  kom();
+  zeg("ipadStart");
   meldTekenen();
   wachtOpKind();
 });
@@ -332,11 +381,46 @@ function verstuurd() {
   naarStart("Verstuurd! Kijk naar het grote scherm.");
 }
 
+function stopLeven() {
+  leven = null;
+  document.body.classList.remove("weg");
+  document.querySelector("footer").hidden = false;
+}
+
+function speelLeven() {
+  if (leven === null) return;
+  teken();
+  requestAnimationFrame(speelLeven);
+}
+
+// 1D: tekening komt tot leven, Puntje zegt zijn zinnen en draagt de Krabbel weg. Daarna versturen.
+async function wekTotLeven() {
+  clearTimeout(stilTimer);
+  document.querySelector("footer").hidden = true;
+  document.getElementById("titel").textContent = "";
+  melding("");
+  leven = performance.now();
+  speelLeven();
+  kom();
+  await zeg("ipadLeeft");
+  if (leven === null) return;
+  document.body.classList.add("weg");
+  draagWeg();
+  await new Promise((r) => setTimeout(r, LEVEN.wegVliegen));
+  if (leven === null) return;
+  verstuur();
+}
+
 document.getElementById("versturen").addEventListener("click", () => {
+  if (leven !== null) return;
   if (!items.some((item) => item.soort === "lijn" && item.kleur !== "gom")) {
     melding("Teken eerst je Krabbel.");
     return;
   }
+  wekTotLeven();
+});
+
+function verstuur() {
   const tekening = {
     type: "tekening",
     speler,
@@ -351,12 +435,17 @@ document.getElementById("versturen").addEventListener("click", () => {
     return;
   }
   if (!stuur(tekening)) {
+    stopLeven();
+    zetTerug();
+    kom();
+    toonStap();
+    teken();
     melding("Niet verbonden. Probeer opnieuw.");
     return;
   }
   wachtend = tekening;
   melding("Versturen...");
-});
+}
 
 toonStap();
 

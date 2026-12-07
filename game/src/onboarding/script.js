@@ -13,7 +13,10 @@ export const ZINNEN = {
   i2: { tekst: "Zullen we iets leuks doen?", houding: "rust" },
   i3: { tekst: "Teken jij een figuurtje voor mij?", houding: "wijzen" },
   i4: { tekst: "Kies eerst zijn benen.", houding: "wijzen" },
-  i5: { tekst: "Teken nu zijn lijf. Zo groot als je wil!", houding: "armen-wijd" },
+  i5: {
+    tekst: "Teken nu zijn lijf. Zo groot als je wil!",
+    houding: "armen-wijd",
+  },
   i6: { tekst: "En een gezichtje. Hoe kijkt hij?", houding: "rust" },
   i7: { tekst: "Klaar? Tik op de pijl!", houding: "wijzen" },
   i8: { tekst: "Ooh!", houding: "juichen" },
@@ -21,16 +24,25 @@ export const ZINNEN = {
   i10: { tekst: "Nog wat kleur?", houding: "rust" },
   l1: { tekst: "Kijk! Hij leeft!", houding: "juichen" },
   l2: { tekst: "Hij wil op avontuur.", houding: "rust" },
-  l3: { tekst: "Kom, we brengen hem naar het grote scherm!", houding: "wijzen" },
+  l3: {
+    tekst: "Kom, we brengen hem naar het grote scherm!",
+    houding: "wijzen",
+  },
 
   // deel 2 · het verhaal
   a1: { tekst: "Dag lieve Krabbel!", houding: "zwaaien" },
   a2: { tekst: "Weet je wat?", houding: "rust" },
-  a3: { tekst: "Ver weg ligt de Krabbelwei. Daar wonen alle krabbels!", houding: "wijzen" },
+  a3: {
+    tekst: "Ver weg ligt de Krabbelwei. Daar wonen alle krabbels!",
+    houding: "wijzen",
+  },
   a4: { tekst: "Wil je er heen? Oké, komop!", houding: "juichen" },
   o1: { tekst: "Oei, een obstakel, hoe raken we hier over?", houding: "rust" },
   o2: { tekst: "Ik heb een idee, jij moet helpen!", houding: "wijzen" },
-  o3: { tekst: "Als jij de juiste houding kan vasthouden, kan ik een brug tekenen!", houding: "rust" },
+  o3: {
+    tekst: "Als jij de juiste houding kan vasthouden, kan ik een brug tekenen!",
+    houding: "rust",
+  },
   o4: { tekst: "Kom, we gaan!", houding: "juichen" },
 
   // deel 3 · leren bewegen
@@ -49,7 +61,10 @@ export const ZINNEN = {
   t_fout: { tekst: "Oeps! Nog eens?", houding: "rust" },
   e1: { tekst: "We komen dichterbij, zie je het?", houding: "wijzen" },
   e2: { tekst: "Ik denk dat je het nu wel kan.", houding: "rust" },
-  e3: { tekst: "Weet je wat? Jij doet verder, en we kijken hoe snel je het kan!", houding: "juichen" },
+  e3: {
+    tekst: "Weet je wat? Jij doet verder, en we kijken hoe snel je het kan!",
+    houding: "juichen",
+  },
   e4: { tekst: "3, 2, 1... start!", houding: "armen-omhoog" },
 
   // deel 4 · het einde
@@ -71,4 +86,12 @@ export const GROEPEN = {
   deur: ["d1", "d2"],
   einde: ["f1", "f2"],
   tussendoor: ["t1", "t2", "t3"],
+  // iPad
+  ipadStart: ["i1", "i2", "i3", "i4"],
+  ipadLijf: ["i5"],
+  ipadGezicht: ["i6"],
+  ipadKlaar: ["i7"],
+  ipadMooi: ["i8", "i9"],
+  ipadKleur: ["i10"],
+  ipadLeeft: ["l1", "l2", "l3"],
 };
