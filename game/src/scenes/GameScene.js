@@ -360,7 +360,7 @@ export class GameScene extends Phaser.Scene {
       const { centerX, bottom } = o.rect.getBounds();
       return { x: centerX, y: o.lijn.y ?? bottom };
     }
-    return { x: o.lijn.x, y: this.grondOp(o.links - 1) ?? this.block.y };
+    return { x: o.lijn.x, y: o.lijn.y ?? this.grondOp(o.links - 1) };
   }
 
   lijnPunt() {
@@ -368,10 +368,6 @@ export class GameScene extends Phaser.Scene {
     if (o === undefined) return null;
     const punt = this.lijnBegin(o);
     if (!o.vast) return { ...punt, strak: this.puntje.isBij(punt) };
-    if (o.soort === "gat") {
-      const deel = o.vast / LIJN_DUUR.gat;
-      punt.y -= boogHoogte(o.links, o.rechts) * Math.sin(Math.PI * deel);
-    }
     return { ...punt, strak: true };
   }
 

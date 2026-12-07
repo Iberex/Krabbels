@@ -33,6 +33,8 @@ const DOORTREKKEN = ["05-grond.svg", "04-gras.svg"];
 const LIJNLAAG = lagen.find((laag) => laag.bestand === "03-tekenlijnen.svg");
 const LIJNRUIMTE = 70;
 const BOOG_BOVENOP = 12;
+const PENSEEL_STAPPEN = 40;
+const PENSEEL_BREEDTE = 70;
 const LIJNEN = geometrie.levels.tekenlijnen.map(lijnVak);
 const LAGEN = lagen.filter((laag) => laag.bestand in SVG);
 
@@ -106,33 +108,79 @@ export function boogHoogte(links, rechts) {
   return boog ? (boog + BOOG_BOVENOP) * SCHAAL : 0;
 }
 
-export function maakLijn(scene, links, rechts) {
-  const i = vindLijn(links, rechts);
-  if (i === -1) return { x: links, y: null, zet() {} };
-  const vak = LIJNEN[i];
-  const ladder = geometrie.levels.tekenlijnen[i].soort === "ladder";
+function maakLadder(scene, i, vak) {
   const beeld = scene.add
     .image(vak.x * SCHAAL, vak.y * SCHAAL, `lijn_${i}`)
     .setOrigin(0)
     .setScale(SCHAAL)
     .setDepth(-parseInt(LIJNLAAG.bestand, 10));
-  const binnenB = vak.breedte - 2 * LIJNRUIMTE;
   const binnenH = vak.hoogte - 2 * LIJNRUIMTE;
   const lijn = {
     zet(deel) {
       const d = Math.min(1, Math.max(0, deel));
       beeld.setVisible(d > 0);
-      if (ladder) {
-        const rand = d < 1 ? vak.hoogte - LIJNRUIMTE - binnenH * d : 0;
-        beeld.setCrop(0, rand, vak.breedte, vak.hoogte - rand);
-        lijn.y = (vak.y + rand + (d < 1 ? 0 : LIJNRUIMTE)) * SCHAAL;
-      } else {
-        const rand = d < 1 ? LIJNRUIMTE + binnenB * d : vak.breedte;
-        beeld.setCrop(0, 0, rand, vak.hoogte);
-        lijn.x = (vak.x + Math.min(rand, vak.breedte - LIJNRUIMTE)) * SCHAAL;
-      }
+      const rand = d < 1 ? vak.hoogte - LIJNRUIMTE - binnenH * d : 0;
+      beeld.setCrop(0, rand, vak.breedte, vak.hoogte - rand);
+      lijn.y = (vak.y + rand + (d < 1 ? 0 : LIJNRUIMTE)) * SCHAAL;
     },
   };
+  return lijn;
+}
+
+function maakBrug(scene, i, vak, { van, tot, boog = 0 }) {
+  const punt = (t) => [
+    van[0] + (tot[0] - van[0]) * t,
+    van[1] + (tot[1] - van[1]) * t - boog * Math.sin(Math.PI * t),
+  ];
+  const sleutelDoek = `lijn_doek_${i}`;
+  if (scene.textures.exists(sleutelDoek)) scene.textures.remove(sleutelDoek);
+  const doek = scene.textures.createCanvas(
+    sleutelDoek,
+    vak.breedte,
+    vak.hoogte,
+  );
+  const ctx = doek.getContext();
+  const svg = scene.textures.get(`lijn_${i}`).getSourceImage();
+  const beeld = scene.add
+    .image(vak.x * SCHAAL, vak.y * SCHAAL, sleutelDoek)
+    .setOrigin(0)
+    .setScale(SCHAAL)
+    .setDepth(-parseInt(LIJNLAAG.bestand, 10));
+  const lijn = {
+    zet(deel) {
+      const d = Math.min(1, Math.max(0, deel));
+      beeld.setVisible(d > 0);
+      [lijn.x, lijn.y] = punt(d).map((waarde) => waarde * SCHAAL);
+      ctx.clearRect(0, 0, vak.breedte, vak.hoogte);
+      if (d < 1) {
+        ctx.globalCompositeOperation = "source-over";
+        ctx.lineCap = ctx.lineJoin = "round";
+        ctx.lineWidth = PENSEEL_BREEDTE;
+        ctx.beginPath();
+        const stappen = Math.max(1, Math.ceil(d * PENSEEL_STAPPEN));
+        for (let k = 0; k <= stappen; k++) {
+          const [x, y] = punt((d * k) / stappen);
+          ctx.lineTo(x - vak.x, y - vak.y);
+        }
+        ctx.stroke();
+        ctx.globalCompositeOperation = "source-in";
+      }
+      ctx.drawImage(svg, 0, 0, vak.breedte, vak.hoogte);
+      ctx.globalCompositeOperation = "source-over";
+      doek.refresh();
+    },
+  };
+  return lijn;
+}
+
+export function maakLijn(scene, links, rechts) {
+  const i = vindLijn(links, rechts);
+  if (i === -1) return { x: links, y: null, zet() {} };
+  const vorm = geometrie.levels.tekenlijnen[i];
+  const lijn =
+    vorm.soort === "ladder"
+      ? maakLadder(scene, i, LIJNEN[i])
+      : maakBrug(scene, i, LIJNEN[i], vorm);
   lijn.zet(0);
   return lijn;
 }
