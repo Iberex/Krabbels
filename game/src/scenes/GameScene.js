@@ -43,6 +43,13 @@ const AFTEL_VAN = 3;
 const AFTEL_STAP = 800;
 const MUZIEK_VOLUME = 0.4;
 const BLOK_DIEPTE = -5;
+const OVERGANG_X = 700;
+const OVERGANG_SPRONG = 1000;
+const OVERGANG_VAART = 160;
+const FLITS = 350;
+const VAL_X = 120;
+const SCHOK_DUUR = 400;
+const SCHOK_KRACHT = 0.02;
 const GELUIDEN = ["sprong", "buk", "vullen", "foutje", "deur"];
 const POTLODEN = [
   { van: 0, tot: 1 / 3, lager: 24 },
@@ -91,6 +98,7 @@ export class GameScene extends Phaser.Scene {
     this.bukTot = -Infinity;
     this.gate = null;
     this.startTijd = null;
+    this.overgang = null;
 
     this.beweegAchtergrond = toonAchtergrond(this);
     this.tutorialBlokken = [];
@@ -158,6 +166,47 @@ export class GameScene extends Phaser.Scene {
     if (klaar) this.stopIntro();
   }
 
+  startOvergang() {
+    this.overgang = "springen";
+    this.sound.play("sprong");
+    this.block.setScale(1);
+    this.block.body.setCollideWorldBounds(false);
+    this.block.body.setVelocity(OVERGANG_VAART, -OVERGANG_SPRONG);
+  }
+
+  speelOvergang() {
+    this.volgKrabbels(false);
+    this.ballon.update(undefined, 0);
+    if (this.overgang === "springen") {
+      this.puntje.update(null);
+      if (this.block.y > 0) return;
+      this.overgang = "flits";
+      this.puntje.toon(false);
+      this.cameras.main.fadeOut(FLITS, 255, 255, 255);
+      this.cameras.main.once("camerafadeoutcomplete", () => this.valInWereld());
+    }
+    if (this.overgang === "vallen" && this.block.body.blocked.down) {
+      this.landInWereld();
+    }
+  }
+
+  valInWereld() {
+    this.level = 1;
+    this.block.body.reset(VAL_X, -KRABBEL_MAAT);
+    this.puntje.vergeet();
+    this.showPage(true);
+    this.overgang = "vallen";
+    this.cameras.main.fadeIn(FLITS, 255, 255, 255);
+  }
+
+  landInWereld() {
+    this.overgang = null;
+    this.block.body.setCollideWorldBounds(true);
+    this.cameras.main.shake(SCHOK_DUUR, SCHOK_KRACHT);
+    this.sound.play("buk");
+    this.startAftellen();
+  }
+
   stopIntro() {
     this.intro = false;
     this.block.body.setCollideWorldBounds(true);
@@ -199,6 +248,9 @@ export class GameScene extends Phaser.Scene {
     if (this.intro) this.stopIntro();
     this.puntje.vergeet();
     this.stopAftellen();
+    this.overgang = null;
+    this.cameras.main.resetFX();
+    this.block.body.setCollideWorldBounds(true);
     if (level >= 1) this.startTijd ??= this.time.now;
     this.silhouet.toonDirect();
     this.level = level;
@@ -474,17 +526,21 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  showPage() {
+  showPage(direct = false) {
     const { width, height } = SIZE;
     this.pageX = (this.level - 1) * width;
 
-    this.cameras.main.pan(
-      this.pageX + width / 2,
-      height / 2,
-      600,
-      "Sine.easeInOut",
-      true,
-    );
+    if (direct) {
+      this.cameras.main.centerOn(this.pageX + width / 2, height / 2);
+    } else {
+      this.cameras.main.pan(
+        this.pageX + width / 2,
+        height / 2,
+        600,
+        "Sine.easeInOut",
+        true,
+      );
+    }
     this.physics.world.setBounds(
       this.pageX,
       0,
@@ -503,7 +559,6 @@ export class GameScene extends Phaser.Scene {
         : `Level ${this.level}`;
     title.classList.remove("end");
     this.tutorialBlokken.forEach((blok) => blok.setVisible(this.level < 1));
-    if (this.level === 1 && this.aftellen === null) this.startAftellen();
   }
 
   update() {
@@ -511,6 +566,10 @@ export class GameScene extends Phaser.Scene {
     this.silhouet.update(this.silhouetGrond());
     this.toonTijd();
     if (this.intro) return this.speelIntro();
+    if (this.overgang) return this.speelOvergang();
+    if (this.level === 0 && this.block.x > this.pageX + OVERGANG_X) {
+      return this.startOvergang();
+    }
     const obstakel = this.volgendObstakel();
     const wacht = obstakel !== undefined && this.block.x >= obstakel.stop;
     if (wacht) {
