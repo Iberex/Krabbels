@@ -15,6 +15,7 @@ const logs = new Map(processen.map((proces) => [proces.id, []]));
 const fouten = [];
 let gekozen = "server";
 let socket = null;
+let spel = null;
 
 function maak(tag, klasse, tekst = "") {
   const element = document.createElement(tag);
@@ -205,10 +206,20 @@ function verbind() {
 
   socket.addEventListener("open", () => {
     stuur({ type: "hallo", rol: "launcher" });
+    toonSpel(null);
   });
 
   socket.addEventListener("close", () => {
+    toonSpel(null);
     setTimeout(verbind, 2000);
+  });
+
+  socket.addEventListener("message", (event) => {
+    const bericht = JSON.parse(event.data);
+    if (bericht.type === "stand") toonSpel(bericht.scene ? bericht : null);
+    if (bericht.type === "fout") {
+      voegFoutToe("Spel", bericht.bericht, Date.now(), bericht.plek);
+    }
   });
 }
 
@@ -216,6 +227,23 @@ function stuur(bericht) {
   if (socket?.readyState === WebSocket.OPEN) {
     socket.send(JSON.stringify(bericht));
   }
+}
+
+function levelNaam(level) {
+  return level < 1 ? `tutorial ${level - spel.eerste + 1}` : `level ${level}`;
+}
+
+function toonSpel(stand) {
+  spel = stand;
+  let tekst = "spel niet open";
+  if (socket?.readyState !== WebSocket.OPEN) tekst = "server niet verbonden";
+  if (spel?.scene === "wait") tekst = "wachtscherm";
+  if (spel?.scene === "end") tekst = "einde";
+  if (spel?.scene === "game") tekst = levelNaam(spel.level);
+  document.getElementById("spel-stand").textContent = tekst;
+  document.querySelectorAll("[data-actie]").forEach((knop) => {
+    knop.disabled = spel === null;
+  });
 }
 
 tekenProcessen();

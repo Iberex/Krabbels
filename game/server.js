@@ -126,6 +126,13 @@ function verwerk(socket, bericht) {
     stuurNaar("ipad", { type: "status", bezig });
   }
 
+  if (
+    (bericht.type === "stand" || bericht.type === "fout") &&
+    socket.rol === "spel"
+  ) {
+    stuurNaar("launcher", bericht);
+  }
+
   if (bericht.type === "tekening") {
     socket.laatstePing = null;
     if (bezig) {
@@ -186,7 +193,10 @@ wss.on("connection", (socket) => {
       console.log(`iPad ${socket.speler} weg`);
       stuurNaar("spel", { type: "weg", speler: socket.speler });
     }
-    if (socket.rol === "spel") console.log("Spel weg");
+    if (socket.rol === "spel") {
+      console.log("Spel weg");
+      stuurNaar("launcher", { type: "stand", scene: null });
+    }
     if (socket.rol === "launcher") console.log("Launcher weg");
     if (socket.rol === "wereld") console.log("Wereld weg");
   });
