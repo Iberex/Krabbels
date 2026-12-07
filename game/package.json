@@ -10,6 +10,7 @@
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "^1.3.0",
     "phaser": "^4.2.1",
     "ws": "^8.23.1"
   },

@@ -1,4 +1,5 @@
 import { leesGebaren } from "./gebaren.js";
+import { BRON } from "../config.js";
 
 const ADRES = "ws://localhost:8765";
 
@@ -30,4 +31,4 @@ function verbind() {
   });
 }
 
-verbind();
+if (BRON === "femto") verbind();
