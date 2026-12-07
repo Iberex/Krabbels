@@ -18,6 +18,7 @@ export const PROCESSEN = {
     poort: 8765,
     alleenWindows: true,
   },
+  tests: { naam: "Tests", map: GAME, commando: "npm", args: ["test"] },
 };
 
 const lopend = new Map();

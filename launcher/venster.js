@@ -41,7 +41,9 @@ function tekenProcessen() {
   const rijen = processen.map((proces) => {
     const stand = standen.get(proces.id);
     const rij = maak("li", `proces stand-${stand}`);
-    const tekst = proces.kan ? STAND_TEKST[stand] : "Alleen op Windows";
+    let tekst = STAND_TEKST[stand];
+    if (proces.id === "tests" && stand === "klaar") tekst = "Geslaagd";
+    if (!proces.kan) tekst = "Alleen op Windows";
     rij.append(
       maak("span", "lampje"),
       maak("span", "proces-naam", proces.naam),
@@ -59,7 +61,8 @@ function tekenProcessen() {
       stop.onclick = () => window.launcher.stop(proces.id);
       knoppen.append(herstart, stop);
     } else {
-      const start = maak("button", "knop knop-klein", "Start");
+      const label = proces.id === "tests" ? "Draaien" : "Start";
+      const start = maak("button", "knop knop-klein", label);
       start.disabled = !proces.kan;
       start.onclick = () => window.launcher.start(proces.id);
       knoppen.append(start);
@@ -179,7 +182,7 @@ window.launcher.opMelding(({ id, soort, tekst, tijd }) => {
 
 document.getElementById("alles-start").onclick = () => {
   processen
-    .filter((proces) => proces.kan)
+    .filter((proces) => proces.kan && proces.id !== "tests")
     .forEach((proces) => window.launcher.start(proces.id));
 };
 
