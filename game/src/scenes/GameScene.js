@@ -581,7 +581,8 @@ export class GameScene extends Phaser.Scene {
     }
     this.toonStatus(obstakel);
     const stil = this.stilBij(obstakel);
-    this.ballon.update(obstakel, stil);
+    const uitleg = this.level < 1 && wacht && !obstakel.klaar;
+    this.ballon.update(obstakel, uitleg ? Infinity : stil);
     this.puntje.update(this.lijnPunt(), obstakel, stil);
 
     const ladder = this.ladderOnderBlock();
