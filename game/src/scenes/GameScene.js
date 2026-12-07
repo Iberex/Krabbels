@@ -93,6 +93,7 @@ export class GameScene extends Phaser.Scene {
     this.startTijd = null;
 
     this.beweegAchtergrond = toonAchtergrond(this);
+    this.tutorialBlokken = [];
     TUTORIAL.forEach((level, i) => this.buildLevel(level, i + EERSTE - 1));
     LEVELS.forEach((level, i) => this.buildLevel(level, i));
     this.obstakels.sort((a, b) => a.stop - b.stop);
@@ -316,7 +317,9 @@ export class GameScene extends Phaser.Scene {
   }
 
   tekenBlok(x, y, w, h) {
-    maakPapier(this, x, y, w, h).setDepth(BLOK_DIEPTE);
+    this.tutorialBlokken.push(
+      maakPapier(this, x, y, w, h).setDepth(BLOK_DIEPTE),
+    );
   }
 
   addSolid(x, y, w, h) {
@@ -499,6 +502,7 @@ export class GameScene extends Phaser.Scene {
         ? `Tutorial ${this.level - EERSTE + 1}`
         : `Level ${this.level}`;
     title.classList.remove("end");
+    this.tutorialBlokken.forEach((blok) => blok.setVisible(this.level < 1));
     if (this.level === 1 && this.aftellen === null) this.startAftellen();
   }
 

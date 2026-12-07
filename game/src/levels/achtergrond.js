@@ -61,6 +61,7 @@ const LAGEN = [
       x: 0,
       midden: ((LEVELS.length - 1) * SIZE.width) / 2,
       diepte: -parseInt(laag.bestand, 10),
+      tutorial: false,
     })),
   ...tutorialLagen
     .filter((laag) => laag.bestand in TUTORIAL_SVG)
@@ -248,6 +249,7 @@ function verlengRanden(scene, laag, container) {
   const laatste = aantalTegels(laag) - 1;
   const eindTegel = laag.breedte - laatste * TEGEL;
   [
+    { i: 0, uitsnede: 0, plek: (k) => -k * RAND.breedte },
     {
       i: laatste,
       uitsnede: eindTegel - RAND.breedte,
@@ -266,15 +268,6 @@ function verlengRanden(scene, laag, container) {
           .setFlipX(k % 2 === 1),
       );
     }
-  });
-}
-
-function knipAf(container) {
-  container.each((beeld) => {
-    const links = container.x + beeld.x * SCHAAL;
-    const breedte = Math.min(beeld.frame.width, -links / SCHAAL);
-    beeld.setVisible(breedte > 0);
-    beeld.setCrop(0, 0, Math.max(0, breedte), 1080);
   });
 }
 
@@ -304,7 +297,7 @@ export function toonAchtergrond(scene) {
       const f = 1 - 0.08 * laag.stap;
       container.x =
         laag.x - laag.extra * SCHAAL + (1 - f) * (links - laag.midden);
-      if (laag.tutorial) knipAf(container);
+      container.setVisible(laag.tutorial === (scene.level < 1));
     });
   };
 }
