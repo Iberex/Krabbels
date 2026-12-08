@@ -509,11 +509,7 @@ export class GameScene extends Phaser.Scene {
 
   stilBij(obstakel) {
     if (obstakel?.wachtSinds === undefined) return 0;
-    const nu = performance.now();
-    const stilSinds = femto.speler
-      ? Math.max(gebaren.stilSinds ?? nu, obstakel.wachtSinds)
-      : obstakel.wachtSinds;
-    return nu - stilSinds;
+    return performance.now() - obstakel.wachtSinds;
   }
 
   volgendObstakel() {
@@ -530,7 +526,7 @@ export class GameScene extends Phaser.Scene {
   probeerLijn(o) {
     const toets = this.toetsen[OBSTAKEL_TOETS[o.soort]];
     const houdt = toets.isDown || houdtVast(o) || this.overslaan;
-    o.begonnen ||= houdt;
+    o.begonnen = houdt || o.vast > 0;
     if (!o.begonnen) return;
     const klaarOmTeTekenen =
       o.vast > 0 || this.puntje.isBij(this.lijnBegin(o));
