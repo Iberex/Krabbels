@@ -53,9 +53,16 @@ export function beenVormen(soort, fase = 0, loopt = 0, heupY = 0) {
   return { lijnen, poten, poot: 0.05 };
 }
 
-export function tekenBenen(ctx, soort, fase = 0, loopt = 0, heupY = 0) {
+export function tekenBenen(
+  ctx,
+  soort,
+  fase = 0,
+  loopt = 0,
+  heupY = 0,
+  kleur = "#222222",
+) {
   const vorm = beenVormen(soort, fase, loopt, heupY);
-  ctx.strokeStyle = "#222222";
+  ctx.strokeStyle = kleur;
   ctx.fillStyle = "#ffffff";
   ctx.lineWidth = DIKTE / EENHEID;
   ctx.lineCap = "round";

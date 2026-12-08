@@ -7,23 +7,27 @@ body {
   touch-action: none;
 }
 
+html {
+  background: #2b2e3f url("../assets/achtergrond.png") center / cover;
+}
+
 body {
   display: grid;
-  grid-template-columns: 150px 1fr 290px;
-  grid-template-rows: 80px 1fr 120px;
+  grid-template-columns: 180fr 680fr 60fr 260fr;
+  grid-template-rows: 115fr 540fr 45fr 120fr;
   grid-template-areas:
-    "kop kop kop"
-    "links doek rechts"
-    ". kleuren knop";
-  gap: 24px;
-  height: 100dvh;
-  box-sizing: border-box;
-  padding: calc(env(safe-area-inset-top) + 16px)
-    calc(env(safe-area-inset-right) + 24px)
-    calc(env(safe-area-inset-bottom) + 16px)
-    calc(env(safe-area-inset-left) + 24px);
+    "kop kop kop kop"
+    "links doek . rechts"
+    ". . . ."
+    ". kleuren . knop";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1180px;
+  height: 820px;
+  transform-origin: 0 0;
   background: #2b2e3f url("../assets/achtergrond.png") center / cover;
-  font-family: sans-serif;
+  font-family: ui-rounded, "Arial Rounded MT Bold", sans-serif;
   color: #24367e;
   text-align: center;
   user-select: none;
@@ -33,6 +37,7 @@ body {
 }
 
 button {
+  transition: transform 0.1s, filter 0.1s;
   margin: 0;
   padding: 0;
   border: none;
@@ -48,11 +53,40 @@ body[data-stap="wacht"] [data-stap] {
   display: none !important;
 }
 
+.paneel,
+.knop,
+.groot,
+#kleuren button {
+  position: relative;
+  isolation: isolate;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+
+.paneel::after,
+.knop::after,
+.groot::after,
+#kleuren button::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  z-index: -1;
+  border-style: solid;
+  border-color: transparent;
+  border-image-repeat: round;
+  pointer-events: none;
+}
+
 .paneel {
-  background: #fdefd4;
-  border: 4px solid #24367e;
-  border-radius: 20px;
-  box-shadow: 0 0 0 10px #ffffff;
+  background-color: #fdefd4;
+  border-radius: 28px;
+  box-shadow: 5px 6px 8px rgba(0, 0, 0, 0.45);
+}
+
+.paneel::after {
+  border-width: 40px;
+  border-image-source: url("../assets/rand-paneel.png");
+  border-image-slice: 80;
 }
 
 .knop {
@@ -60,18 +94,23 @@ body[data-stap="wacht"] [data-stap] {
   place-items: center;
   width: 64px;
   height: 64px;
-  background: #fdefd4;
-  border: 3.5px solid #24367e;
-  border-radius: 10px;
-  box-shadow: 0 0 0 6px #ffffff;
+  background-color: #fdefd4;
+  border-radius: 12px;
+  box-shadow: 3px 4px 5px rgba(0, 0, 0, 0.4);
+}
+
+.knop::after {
+  border-width: 22px;
+  border-image-source: url("../assets/rand-knop.png");
+  border-image-slice: 44;
 }
 
 .knop img {
-  width: 30px;
+  width: 34px;
 }
 
 .knop.gekozen {
-  background: #24367e;
+  background-color: #24367e;
 }
 
 .knop.gekozen img {
@@ -81,24 +120,48 @@ body[data-stap="wacht"] [data-stap] {
 header {
   grid-area: kop;
   display: flex;
-  align-items: center;
-  gap: 24px;
+  align-items: flex-start;
+  padding: 17px 34px 0 36px;
 }
 
 #logo {
   height: 53px;
+  margin-top: 11px;
 }
 
 #status {
-  margin: 0 auto 0 0;
-  font-size: 14px;
+  margin: 30px auto 0 20px;
+  font-size: 13px;
   color: #ffffff;
-  opacity: 0.7;
+  opacity: 0.5;
 }
 
 header nav {
   display: flex;
-  gap: 20px;
+  gap: 14px;
+}
+
+header .knop {
+  width: 80px;
+  height: 80px;
+}
+
+#wissen {
+  margin-left: 22px;
+}
+
+#wissen span {
+  display: none;
+  font-size: 40px;
+  font-weight: 800;
+}
+
+#wissen.telt img {
+  display: none;
+}
+
+#wissen.telt span {
+  display: block;
 }
 
 #opnieuw img {
@@ -111,66 +174,95 @@ header nav {
   justify-self: start;
   display: flex;
   flex-direction: column;
+  margin: 41px 0 0 -40px;
   gap: 20px;
-  padding: 24px;
+  padding: 36px 40px 36px 64px;
 }
 
 #vlak {
   grid-area: doek;
-  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 0;
-  overflow: hidden;
 }
 
 #doek {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   touch-action: none;
 }
 
 #melding {
   position: absolute;
-  top: 12px;
+  top: 14px;
   left: 0;
   right: 0;
   margin: 0;
-  font-size: 22px;
-  font-weight: bold;
+  font-size: 24px;
+  font-weight: 800;
 }
 
 #keuzes {
   grid-area: rechts;
-  align-self: center;
-  overflow: hidden;
+  align-self: start;
+  margin: 41px 24px 0 0;
+  padding: 20px 18px;
 }
 
 .rij {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 8px;
+  flex: 1;
+  padding: 0 10px;
 }
 
-.rij + .rij {
-  border-top: 3px solid #24367e;
+#keuzes {
+  display: flex;
+  flex-direction: column;
+  height: 405px;
+}
+
+.rij + .rij::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: -8px;
+  right: -8px;
+  height: 8px;
+  background: url("../assets/lijn.png") repeat-x 0 0 / 300px 8px;
 }
 
 .rij.gekozen {
-  background: rgba(36, 54, 126, 0.12);
+  background: #d4dfff;
+  border-radius: 16px;
 }
 
+.rij.gekozen::before,
+.rij.gekozen + .rij::before {
+  display: none;
+}
+
+
+
 .rij canvas {
-  width: 100px;
-  height: 100px;
+  width: 110px;
+  height: 110px;
 }
 
 [data-richting] {
-  padding: 16px;
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  min-height: 48px;
 }
 
 [data-richting] img {
-  width: 22px;
+  width: 28px;
 }
 
 [data-richting="1"] img {
@@ -180,69 +272,87 @@ header nav {
 #kleuren {
   grid-area: kleuren;
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: center;
   gap: 11px;
-  overflow: hidden;
+  margin: 0 -9px -60px;
+  padding-top: 68px;
 }
 
 #kleuren button {
   flex: none;
   width: 52px;
   height: 113px;
-  margin-bottom: -50px;
-  border: 2.5px solid #24367e;
   border-radius: 9px;
-  box-shadow: 0 0 0 5px #ffffff;
+  box-shadow: 3px 4px 5px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s;
+}
+
+#kleuren button::after {
+  border-width: 16px;
+  border-image-source: url("../assets/rand-potlood.png");
+  border-image-slice: 32;
 }
 
 #kleuren button.gekozen {
-  margin-bottom: -10px;
+  transform: translateY(-46px);
 }
 
 [data-kleur="regenboog"] {
   background: linear-gradient(
-    135deg,
-    #ffd54a 15%,
-    #2fbf8f 36%,
-    #ff6b5b 62%,
-    #2e2c99 93%
-  );
+      135deg,
+      #ffd54a 15%,
+      #2fbf8f 36%,
+      #ff6b5b 62%,
+      #2e2c99 93%
+    )
+    padding-box;
 }
 
 .groot {
   grid-area: knop;
-  place-self: center;
+  align-self: center;
+  justify-self: center;
   display: grid;
   place-items: center;
-  width: 140px;
-  height: 90px;
-  background: #24367e;
-  border-radius: 17px;
-  box-shadow: 0 0 0 8px #ffffff;
+  width: 167px;
+  height: 103px;
+  background-color: #24367e;
+  border-radius: 18px;
+  box-shadow: 5px 6px 8px rgba(0, 0, 0, 0.45);
+}
+
+.groot::after {
+  border-width: 28px;
+  border-image-source: url("../assets/rand-groot.png");
+  border-image-slice: 56;
 }
 
 .groot img {
-  width: 46px;
+  width: 52px;
+}
+
+#volgende img {
   filter: brightness(0) invert(1);
 }
 
 #volgende img {
+  width: 34px;
   transform: scaleX(-1);
 }
 
 #potlood {
   position: fixed;
   left: 16px;
-  bottom: 0;
-  height: 30vh;
+  bottom: -3px;
+  height: 274px;
   pointer-events: none;
 }
 
 #startscherm {
   position: fixed;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
   background: #979797 url("../assets/start-achtergrond.png") center / cover;
 }
 
@@ -290,4 +400,95 @@ header nav {
   margin: 0;
   font-size: 28px;
   font-weight: bold;
+}
+
+#zweef {
+  position: fixed;
+  z-index: 2;
+  width: 110px;
+  height: 110px;
+  margin: -55px 0 0 -55px;
+  pointer-events: none;
+}
+
+.knop:active,
+.groot:active,
+#start:active,
+[data-richting]:active {
+  transform: scale(0.92);
+}
+
+#kleuren button:active {
+  filter: brightness(0.85);
+}
+
+.lijf {
+  align-self: center;
+  justify-self: center;
+  z-index: 1;
+  padding: 18px;
+}
+
+#kies-lijf {
+  grid-area: rechts;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lijf .rij {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  justify-items: center;
+  row-gap: 8px;
+  padding: 0;
+}
+
+.lijf .rij canvas {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  width: 140px;
+  height: 140px;
+}
+
+#gereedschap,
+#keuzes,
+#kleuren,
+header nav,
+.lijf {
+  transition:
+    transform 0.45s ease,
+    opacity 0.45s ease;
+}
+
+body[data-stap="0"] #gereedschap {
+  transform: translateX(-140%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+body[data-stap="0"] #keuzes,
+body:not([data-stap="0"]) #kies-lijf {
+  transform: translateX(140%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+body[data-stap="0"] #kleuren {
+  transform: translateY(140%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+body[data-stap="0"] header nav {
+  opacity: 0;
+  pointer-events: none;
+}
+
+body[data-stap="wacht"] #gereedschap,
+body[data-stap="wacht"] #keuzes,
+body[data-stap="wacht"] #kleuren,
+body[data-stap="wacht"] header nav {
+  opacity: 0.35;
+  pointer-events: none;
 }
