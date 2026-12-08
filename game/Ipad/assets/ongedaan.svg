@@ -1,0 +1,17 @@
+<svg width="34.6673" height="34.6673" viewBox="0 0 34.6673 34.6673" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group" filter="url(#filter0_g_0_4)">
+<path id="Vector" d="M12.3335 20.667L4.00004 12.3335L12.3335 4.00004" stroke-width="4.00008" stroke-linecap="round" stroke-linejoin="round" stroke="#24367E"/>
+<path id="Vector_2" d="M4.00004 12.3335H21.5004C23.9316 12.3335 26.2632 13.2993 27.9823 15.0184C29.7015 16.7376 30.6672 19.0692 30.6672 21.5004C30.6672 23.9316 29.7015 26.2632 27.9823 27.9823C26.2632 29.7015 23.9316 30.6672 21.5004 30.6672H15.6669" stroke-width="4.00008" stroke-linecap="round" stroke-linejoin="round" stroke="#24367E"/>
+</g>
+<defs>
+<filter id="filter0_g_0_4" x="0" y="0" width="34.6673" height="34.6673" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.05000000074505806 0.05000000074505806" numOctaves="3" seed="5087" />
+<feDisplacementMap in="shape" scale="4" xChannelSelector="R" yChannelSelector="G" result="displacedImage" width="100%" height="100%" />
+<feMerge result="effect1_texture_0_4">
+<feMergeNode in="displacedImage"/>
+</feMerge>
+</filter>
+</defs>
+</svg>
