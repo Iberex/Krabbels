@@ -1,7 +1,24 @@
 import * as Phaser from "phaser";
 import { ipads, stuur, launcher } from "../verbinding.js";
-import { AFTELLEN, TEST } from "../config.js";
+import { AFTELLEN, TEST, SIZE } from "../config.js";
 import { laadAchtergrond } from "../levels/achtergrond.js";
+import { maakPapier } from "../levels/papier.js";
+import { maakKrabbel, tekenKrabbel } from "../krabbel.js";
+import { volgScherm } from "../scherm.js";
+
+const GRIJS = "#8f8f8f";
+const GEBOUWEN = [
+  { x: 60, y: 210, w: 140, h: 260 },
+  { x: 150, y: 60, w: 170, h: 420 },
+  { x: 290, y: 170, w: 110, h: 300 },
+  { x: 430, y: 120, w: 150, h: 360 },
+  { x: 560, y: 230, w: 130, h: 240 },
+  { x: 660, y: 90, w: 160, h: 380 },
+];
+const GROND = [
+  { x: -20, w: 340, top: 385 },
+  { x: 470, w: 350, top: 385 },
+];
 
 function maakTemplate() {
   const doek = document.createElement("canvas");
@@ -36,7 +53,14 @@ export class Waitscreen extends Phaser.Scene {
   create() {
     launcher.scene = "wait";
     launcher.level = null;
+    this.cameras.main.setBackgroundColor(GRIJS);
+    volgScherm(this, () => SIZE.width / 2);
     laadAchtergrond(this);
+    if (this.textures.exists("papier")) this.bouwWereld();
+    else {
+      this.load.image("papier", "tutorial/papier.jpg");
+      this.load.once("complete", () => this.bouwWereld());
+    }
     this.load.start();
     ipads.tekeningen.clear();
     stuur({ type: "status", bezig: false });
@@ -48,6 +72,15 @@ export class Waitscreen extends Phaser.Scene {
     const knop = document.getElementById("template");
     knop.hidden = false;
     knop.onclick = () => this.laadTemplate();
+  }
+
+  bouwWereld() {
+    GEBOUWEN.forEach(({ x, y, w, h }) => {
+      maakPapier(this, x, y, w, h).setDepth(-10).setTint(0xb0b0b0);
+    });
+    GROND.forEach(({ x, w, top }) => {
+      maakPapier(this, x, top, w, SIZE.height - top + 20).setDepth(-5);
+    });
   }
 
   laadTemplate() {
