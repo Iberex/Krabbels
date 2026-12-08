@@ -208,12 +208,14 @@ function tekenSticker(ctx, item, open = 1) {
   ctx.save();
   ctx.translate(x, y);
   const schaal = EENHEID * (item.schaal ?? 1);
-  ctx.scale(schaal, schaal * (item.sticker.startsWith("oog_") ? open : 1));
+  const sticker = STICKERS[item.sticker];
+  const plat = item.sticker.startsWith("oog_") && !sticker.knippert;
+  ctx.scale(schaal, schaal * (plat ? open : 1));
   ctx.strokeStyle = item.kleur ?? "#222222";
   ctx.lineWidth = DIKTE / schaal;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  STICKERS[item.sticker].teken(ctx, x < breedte / 2 ? -1 : 1);
+  sticker.teken(ctx, x < breedte / 2 ? -1 : 1, open);
   ctx.restore();
 }
 
@@ -522,9 +524,10 @@ function tekenVoorbeeld(rij) {
     );
     const schaal = (maat * 0.42) / grootste;
     ctx.translate(maat / 2, maat / 2);
-    ctx.scale(schaal, schaal * (rij === "ogen" ? oog : 1));
+    const plat = rij === "ogen" && !STICKERS[naam].knippert;
+    ctx.scale(schaal, schaal * (plat ? oog : 1));
     ctx.lineWidth = DIKTE / schaal;
-    STICKERS[naam].teken(ctx, 1);
+    STICKERS[naam].teken(ctx, 1, rij === "ogen" ? oog : 1);
   }
   ctx.restore();
 }
