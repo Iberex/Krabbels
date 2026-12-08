@@ -74,3 +74,9 @@ button {
 button.gekozen {
   outline: 4px solid #000;
 }
+
+body[data-stap="0"] [data-stap="1"],
+body[data-stap="1"] [data-stap="0"],
+body[data-stap="wacht"] [data-stap] {
+  display: none !important;
+}

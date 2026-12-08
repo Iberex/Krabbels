@@ -9,70 +9,81 @@
     <title>Krabbels iPad</title>
     <link rel="stylesheet" href="style/style.css" />
   </head>
-<body>
+<body data-stap="0">
   <div id="startscherm">
+    <img src="assets/logo.png" alt="Krabbels" />
     <p id="bedankt"></p>
     <button id="start">Start</button>
   </div>
 
   <header>
+    <img id="logo" src="assets/logo.png" alt="Krabbels" />
     <p id="status">iPad</p>
-    <h1 id="titel"></h1>
-    <p id="melding"></p>
+    <nav data-stap="1">
+      <button id="ongedaan" class="knop"><img src="assets/ongedaan.svg" alt="Ongedaan" /></button>
+      <button id="opnieuw" class="knop"><img src="assets/ongedaan.svg" alt="Opnieuw" /></button>
+      <button id="wissen" class="knop"><img src="assets/prullenbak.svg" alt="Wissen" /></button>
+    </nav>
   </header>
 
-  <main id="vlak">
+  <aside id="gereedschap" class="paneel" data-stap="1">
+    <button data-gereedschap="pen" class="knop gekozen"><img src="assets/pen.svg" alt="Pen" /></button>
+    <button data-gereedschap="gom" class="knop"><img src="assets/gom.svg" alt="Gom" /></button>
+  </aside>
+
+  <main id="vlak" class="paneel">
     <canvas id="doek" width="600" height="600"></canvas>
+    <p id="melding"></p>
   </main>
 
-  <footer>
-    <section data-stap="0">
-      <button data-benen="kort" class="gekozen">Korte benen</button>
-      <button data-benen="lang">Lange benen</button>
-      <button data-benen="poten">Pootjes</button>
-    </section>
-    <section data-stap="1">
-      <button data-kleur="#222222" class="gekozen">Zwart</button>
-      <button data-kleur="#e4572e">Rood</button>
-      <button data-kleur="#2e86ab">Blauw</button>
-      <button data-kleur="#3bb273">Groen</button>
-      <button data-kleur="gom">Gom</button>
-    </section>
-    <section data-stap="2">
-      <div>
-        <button data-sticker="oog_rond" class="gekozen">Oog rond</button>
-        <button data-sticker="oog_slaperig">Oog slaperig</button>
-        <button data-sticker="oog_boos">Oog boos</button>
-        <button data-sticker="oog_groot">Oog groot</button>
-        <button data-sticker="oog_cycloop">Cycloop</button>
+  <section id="keuzes" class="paneel">
+    <div data-stap="0">
+      <div class="rij" data-rij="benen">
+        <button data-richting="-1"><img src="assets/pijl.svg" alt="Vorige" /></button>
+        <canvas width="200" height="200"></canvas>
+        <button data-richting="1"><img src="assets/pijl.svg" alt="Volgende" /></button>
       </div>
-      <div>
-        <button data-sticker="mond_lach">Lach</button>
-        <button data-sticker="mond_tanden">Tanden</button>
-        <button data-sticker="mond_o">Oh!</button>
+      <div class="rij" data-rij="armen">
+        <button data-richting="-1"><img src="assets/pijl.svg" alt="Vorige" /></button>
+        <canvas width="200" height="200"></canvas>
+        <button data-richting="1"><img src="assets/pijl.svg" alt="Volgende" /></button>
       </div>
-      <div>
-        <button data-sticker="extra_hoed">Hoed</button>
-        <button data-sticker="extra_strik">Strik</button>
-        <button data-sticker="extra_antenne">Antenne</button>
-        <button data-sticker="extra_staart">Staart</button>
+    </div>
+    <div data-stap="1">
+      <div class="rij" data-rij="ogen">
+        <button data-richting="-1"><img src="assets/pijl.svg" alt="Vorige" /></button>
+        <canvas width="200" height="200"></canvas>
+        <button data-richting="1"><img src="assets/pijl.svg" alt="Volgende" /></button>
       </div>
-      <div>
-        <button data-sticker="armen_kort">Korte armen</button>
-        <button data-sticker="armen_lang">Lange armen</button>
+      <div class="rij" data-rij="monden">
+        <button data-richting="-1"><img src="assets/pijl.svg" alt="Vorige" /></button>
+        <canvas width="200" height="200"></canvas>
+        <button data-richting="1"><img src="assets/pijl.svg" alt="Volgende" /></button>
       </div>
-    </section>
-    <section data-stap="3">
-      <button id="versturen">Versturen</button>
-    </section>
+      <div class="rij" data-rij="extra">
+        <button data-richting="-1"><img src="assets/pijl.svg" alt="Vorige" /></button>
+        <canvas width="200" height="200"></canvas>
+        <button data-richting="1"><img src="assets/pijl.svg" alt="Volgende" /></button>
+      </div>
+    </div>
+  </section>
 
-    <nav>
-      <button id="terug">Terug</button>
-      <button id="ongedaan">Ongedaan</button>
-      <button id="wissen">Wissen</button>
-      <button id="volgende">Volgende</button>
-    </nav>
+  <footer id="kleuren" class="paneel" data-stap="1">
+    <button data-kleur="#3c6fd8"></button>
+    <button data-kleur="#2b2e3f" class="gekozen"></button>
+    <button data-kleur="#8b5e3c"></button>
+    <button data-kleur="#ff6b5b"></button>
+    <button data-kleur="#ff821c"></button>
+    <button data-kleur="#ffd54a"></button>
+    <button data-kleur="#2fbf8f"></button>
+    <button data-kleur="#cc5486"></button>
+    <button data-kleur="regenboog"></button>
   </footer>
+
+  <button id="volgende" class="groot" data-stap="0"><img src="assets/pijl.svg" alt="Verder" /></button>
+  <button id="versturen" class="groot" data-stap="1"><img src="assets/versturen.svg" alt="Versturen" /></button>
+
+  <img id="potlood" src="assets/potlood.png" alt="" />
   <script type="module" src="src/ipad.js"></script>
 </body>
 </html>

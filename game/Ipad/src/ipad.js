@@ -59,12 +59,7 @@ function zetStatus() {
 
 const doek = document.getElementById("doek");
 const context = doek.getContext("2d");
-const TITELS = [
-  "Kies je benen",
-  "Teken je Krabbel",
-  "Plak stickers",
-  "Versturen",
-];
+const TITELS = ["Kies je benen en armen", "Teken je Krabbel"];
 const GROOTTE = 600;
 const RUIMTE = 16;
 const MIDDEN_Y = 290;
@@ -72,7 +67,7 @@ const HANDPALM = 60;
 const STIL = 60000;
 
 let stap = 0;
-let kleur = "#222222";
+let kleur = "#2b2e3f";
 let benen = "kort";
 let sticker = "oog_rond";
 let items = [];
@@ -82,12 +77,8 @@ let pingTimer = null;
 let stilTimer = null;
 
 function toonStap() {
-  document.getElementById("titel").textContent = TITELS[stap];
-  document.querySelectorAll("section").forEach((sectie) => {
-    sectie.hidden = Number(sectie.dataset.stap) !== stap;
-  });
-  document.getElementById("terug").disabled = stap === 0;
-  document.getElementById("volgende").disabled = stap === TITELS.length - 1;
+  document.body.dataset.stap = stap;
+  melding(TITELS[stap]);
 }
 
 function markeer(knop) {
@@ -97,13 +88,10 @@ function markeer(knop) {
   knop.classList.add("gekozen");
 }
 
-document.getElementById("terug").addEventListener("click", () => {
-  stap -= 1;
-  toonStap();
-});
 document.getElementById("volgende").addEventListener("click", () => {
-  stap += 1;
+  stap = 1;
   toonStap();
+  teken();
 });
 function punt(event) {
   const rand = doek.getBoundingClientRect();
@@ -248,6 +236,9 @@ doek.addEventListener("pointerup", loslaten);
 doek.addEventListener("pointercancel", loslaten);
 
 document.querySelectorAll("[data-kleur]").forEach((knop) => {
+  if (knop.dataset.kleur !== "regenboog") {
+    knop.style.background = knop.dataset.kleur;
+  }
   knop.addEventListener("click", () => {
     kleur = knop.dataset.kleur;
     markeer(knop);
@@ -294,7 +285,6 @@ function naarStart(tekst) {
   stap = 0;
   toonStap();
   teken();
-  melding("");
   document.getElementById("bedankt").textContent = tekst;
   document.getElementById("startscherm").hidden = false;
 }
@@ -319,15 +309,13 @@ document.addEventListener("pointerdown", () => {
 
 function laatWachten() {
   clearTimeout(stilTimer);
-  document.querySelector("footer").hidden = true;
-  document.getElementById("titel").textContent = "Je Krabbel wacht";
+  document.body.dataset.stap = "wacht";
   melding("Het spel is nog bezig. Je Krabbel vertrekt vanzelf.");
 }
 
 function verstuurd() {
   if (!wachtend) return;
   wachtend = null;
-  document.querySelector("footer").hidden = false;
   stopMelden();
   naarStart("Verstuurd! Kijk naar het grote scherm.");
 }
