@@ -75,6 +75,7 @@ const STIL = 60000;
 
 let stap = 0;
 let kleur = "#2b2e3f";
+let gereedschap = "pen";
 const keuze = { benen: 0, armen: 0, ogen: 0, monden: 0, extra: 0 };
 let sticker = "oog_rond";
 let items = [];
@@ -97,6 +98,13 @@ function markeer(knop) {
     andere.classList.remove("gekozen");
   });
   knop.classList.add("gekozen");
+}
+
+function kiesGereedschap(element) {
+  document.querySelectorAll("#gereedschap .knop, .rij").forEach((ander) => {
+    ander.classList.remove("gekozen");
+  });
+  element.classList.add("gekozen");
 }
 
 document.getElementById("volgende").addEventListener("click", () => {
@@ -229,16 +237,19 @@ function pas() {
 new ResizeObserver(pas).observe(vlak);
 
 doek.addEventListener("pointerdown", (event) => {
-  if (huidige || wachtend) return;
+  if (stap !== 1 || huidige || wachtend) return;
   if (event.pointerType === "touch" && event.width > HANDPALM) return;
-  if (stap === 1) {
-    huidige = { soort: "lijn", kleur, punten: [punt(event)] };
+  if (gereedschap === "sticker") {
+    items.push({ soort: "sticker", sticker, punt: punt(event) });
+  } else {
+    huidige = {
+      soort: "lijn",
+      kleur: gereedschap === "gom" ? "gom" : kleur,
+      punten: [punt(event)],
+    };
     vinger = event.pointerId;
     doek.setPointerCapture(vinger);
     items.push(huidige);
-  }
-  if (stap === 2) {
-    items.push({ soort: "sticker", sticker, punt: punt(event) });
   }
 
   teken();
@@ -263,6 +274,15 @@ document.querySelectorAll("[data-kleur]").forEach((knop) => {
   knop.addEventListener("click", () => {
     kleur = knop.dataset.kleur;
     markeer(knop);
+    gereedschap = "pen";
+    kiesGereedschap(document.querySelector('[data-gereedschap="pen"]'));
+  });
+});
+
+document.querySelectorAll("[data-gereedschap]").forEach((knop) => {
+  knop.addEventListener("click", () => {
+    gereedschap = knop.dataset.gereedschap;
+    kiesGereedschap(knop);
   });
 });
 
@@ -306,7 +326,13 @@ function tekenVoorbeeld(rij) {
 }
 
 function kies(element) {
-  if (stap === 0) teken();
+  if (stap === 0) {
+    teken();
+    return;
+  }
+  gereedschap = "sticker";
+  sticker = gekozen(element.dataset.rij);
+  kiesGereedschap(element);
 }
 
 document.querySelectorAll(".rij").forEach((element) => {
@@ -322,15 +348,6 @@ document.querySelectorAll(".rij").forEach((element) => {
   });
   element.querySelector("canvas").addEventListener("click", () => kies(element));
 });
-document.querySelectorAll("[data-sticker]").forEach((knop) => {
-  knop.addEventListener("click", () => {
-    sticker = knop.dataset.sticker;
-    document.querySelectorAll("[data-sticker]").forEach((andere) => {
-      andere.classList.remove("gekozen");
-    });
-    knop.classList.add("gekozen");
-  });
-});
 function melding(tekst) {
   document.getElementById("melding").textContent = tekst;
 }
@@ -339,6 +356,8 @@ function naarStart(tekst) {
   clearTimeout(stilTimer);
   items = [];
   stap = 0;
+  gereedschap = "pen";
+  kiesGereedschap(document.querySelector('[data-gereedschap="pen"]'));
   toonStap();
   teken();
   document.getElementById("bedankt").textContent = tekst;
