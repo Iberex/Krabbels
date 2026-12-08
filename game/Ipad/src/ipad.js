@@ -710,6 +710,11 @@ function leef(nu) {
   requestAnimationFrame(leef);
 }
 
+const ruis = document.querySelector("#krabbel feTurbulence");
+setInterval(() => {
+  ruis.setAttribute("seed", Math.floor(Math.random() * 1000));
+}, 120);
+
 toonStap();
 
 verbind();

@@ -75,6 +75,7 @@ body[data-stap="wacht"] [data-stap] {
   border-color: transparent;
   border-image-repeat: round;
   pointer-events: none;
+  filter: url(#krabbel);
 }
 
 .paneel {
