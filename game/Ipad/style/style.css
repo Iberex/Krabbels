@@ -26,7 +26,6 @@ body {
   width: 1180px;
   height: 820px;
   transform-origin: 0 0;
-  background: #2b2e3f url("../assets/achtergrond.png") center / cover;
   font-family: ui-rounded, "Arial Rounded MT Bold", sans-serif;
   color: #24367e;
   text-align: center;

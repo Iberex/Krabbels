@@ -704,12 +704,18 @@ document.getElementById("versturen").addEventListener("click", () => {
 
 function pasScherm() {
   const schaal = Math.min(innerWidth / 1180, innerHeight / 820);
-  document.body.style.width = `${innerWidth / schaal}px`;
-  document.body.style.height = `${innerHeight / schaal}px`;
-  document.body.style.transform = `scale(${schaal})`;
+  const x = (innerWidth - 1180 * schaal) / 2;
+  const y = (innerHeight - 820 * schaal) / 2;
+  document.body.style.transform = `translate(${x}px, ${y}px) scale(${schaal})`;
 }
 
-addEventListener("resize", pasScherm);
+function pasLater() {
+  pasScherm();
+  setTimeout(pasScherm, 300);
+}
+
+addEventListener("resize", pasLater);
+visualViewport?.addEventListener("resize", pasLater);
 pasScherm();
 
 function knipper(nu) {
