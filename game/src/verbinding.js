@@ -6,6 +6,7 @@ export const ipads = {
   verbonden: false,
   tekenaars: new Set(),
   tekeningen: new Map(),
+  bewoners: [],
 };
 
 export const launcher = {
@@ -43,6 +44,7 @@ function verbind() {
       ipads.tekeningen.set(bericht.speler, bericht);
     }
     if (bericht.type === "bestuur") voerUit(bericht);
+    if (bericht.type === "bewoners") ipads.bewoners = bericht.lijst;
   });
 }
 

@@ -19,6 +19,9 @@ const GROND = [
   { x: -20, w: 340, top: 385 },
   { x: 470, w: 350, top: 385 },
 ];
+const BRUG = { links: 320, rechts: 470, boog: 30, duur: 1500, weg: 6000 };
+const RAND = 40;
+const SNELHEID = { min: 40, max: 70 };
 
 function maakTemplate() {
   const doek = document.createElement("canvas");
@@ -55,6 +58,10 @@ export class Waitscreen extends Phaser.Scene {
     launcher.level = null;
     this.cameras.main.setBackgroundColor(GRIJS);
     volgScherm(this, () => SIZE.width / 2);
+    this.krabbels = [];
+    this.bewoners = null;
+    this.brug = { deel: 0, nodig: false, leegSinds: 0 };
+    this.brugLijn = this.add.graphics().setDepth(1);
     laadAchtergrond(this);
     if (this.textures.exists("papier")) this.bouwWereld();
     else {
@@ -90,7 +97,15 @@ export class Waitscreen extends Phaser.Scene {
     this.laadTekeningen();
   }
 
-  update() {
+  update(time, delta) {
+    if (ipads.bewoners !== this.bewoners) this.zetBewoners();
+    const dt = delta / 1000;
+    this.krabbels.forEach((krabbel) => {
+      const loopt = this.beweeg(krabbel, dt);
+      krabbel.benen.setFlipX(krabbel.richting < 0);
+      tekenKrabbel(krabbel, krabbel, time / 1000, loopt);
+    });
+
     if (this.laden) return;
     this.voerOpdrachtenUit();
     const klaar = ipads.tekeningen.size > 0 && ipads.tekenaars.size === 0;
@@ -101,6 +116,58 @@ export class Waitscreen extends Phaser.Scene {
     if (klaar && performance.now() - this.klaarSinds > AFTELLEN) {
       this.laadTekeningen();
     }
+  }
+
+  zetBewoners() {
+    this.bewoners = ipads.bewoners;
+    this.krabbels.forEach((krabbel) => {
+      krabbel.lijf.destroy();
+      krabbel.benen.destroy();
+    });
+    this.krabbels = [];
+    this.bewoners.forEach((tekening, i) => {
+      const naam = `wacht${i}`;
+      const sleutel = `krabbel${naam}`;
+      if (this.textures.exists(sleutel)) this.textures.remove(sleutel);
+      this.textures.once(`addtexture-${sleutel}`, () => {
+        const krabbel = maakKrabbel(this, naam, tekening);
+        krabbel.lijf.setDepth(2);
+        krabbel.benen.setDepth(2);
+        krabbel.x = RAND + i * 250;
+        krabbel.y = this.hoogteOp(krabbel.x);
+        krabbel.richting = i % 2 ? -1 : 1;
+        krabbel.snelheid = Phaser.Math.Between(SNELHEID.min, SNELHEID.max);
+        krabbel.tempo = krabbel.snelheid / 140;
+        krabbel.verschuiving = Math.random() * Math.PI * 2;
+        this.krabbels.push(krabbel);
+      });
+      this.textures.addBase64(sleutel, tekening.png);
+    });
+  }
+
+  hoogteOp(x) {
+    const [links, rechts] = GROND;
+    if (x <= BRUG.links) return links.top;
+    if (x >= BRUG.rechts) return rechts.top;
+    const deel = (x - BRUG.links) / (BRUG.rechts - BRUG.links);
+    const vlak = Phaser.Math.Linear(links.top, rechts.top, deel);
+    return vlak - BRUG.boog * 4 * deel * (1 - deel);
+  }
+
+  beweeg(krabbel, dt) {
+    const volgende = krabbel.x + krabbel.richting * krabbel.snelheid * dt;
+    const inGat = volgende > BRUG.links && volgende < BRUG.rechts;
+    if (inGat && this.brug.deel < 1) {
+      this.brug.nodig = true;
+      return false;
+    }
+    krabbel.x = volgende;
+    if (krabbel.x < RAND || krabbel.x > SIZE.width - RAND) {
+      krabbel.x = Phaser.Math.Clamp(krabbel.x, RAND, SIZE.width - RAND);
+      krabbel.richting *= -1;
+    }
+    krabbel.y = this.hoogteOp(krabbel.x);
+    return true;
   }
 
   voerOpdrachtenUit() {

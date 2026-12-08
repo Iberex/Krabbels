@@ -11,6 +11,7 @@ const TIME_OUT = 20000;
 const IPAD = fileURLToPath(new URL("./Ipad", import.meta.url));
 const WERELD = fileURLToPath(new URL("./wereld.json", import.meta.url));
 const MAX_BEWONERS = 15;
+const LAATSTE = 3;
 const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript",
@@ -87,6 +88,10 @@ function stuurNaar(rol, bericht) {
   });
 }
 
+function stuurLaatste() {
+  stuurNaar("spel", { type: "bewoners", lijst: bewoners.slice(-LAATSTE) });
+}
+
 function stuurAantal() {
   stuurNaar("launcher", { type: "aantal", bewoners: bewoners.length });
 }
@@ -111,6 +116,7 @@ function verwerk(socket, bericht) {
     }
     if (socket.rol === "spel") {
       bezig = false;
+      stuurLaatste();
       stuurNaar("ipad", { type: "status", bezig });
       wss.clients.forEach((client) => {
         if (client.rol === "ipad" && client.laatstePing) {
@@ -180,6 +186,7 @@ function verwerk(socket, bericht) {
     }
     bewaarWereld();
     stuurAantal();
+    stuurLaatste();
     console.log(`${bewoners.length} Krabbels in de wereld`);
   }
 
@@ -191,6 +198,7 @@ function verwerk(socket, bericht) {
     bewaarWereld();
     stuurNaar("wereld", { type: "bewoners", lijst: bewoners });
     stuurAantal();
+    stuurLaatste();
     console.log("Wereld leeggemaakt");
   }
 }
