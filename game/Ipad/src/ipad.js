@@ -78,6 +78,7 @@ const LICHTBLAUW = "#8fa8ff";
 const HANDPALM = 60;
 const STIL = 60000;
 const KNIPPER = { min: 2000, max: 5000, duur: 160 };
+const LOOP_TEMPO = 0.5;
 
 let stap = 0;
 let kleur = "#2b2e3f";
@@ -98,6 +99,7 @@ const vingers = new Map();
 let knijp = null;
 let knipperOp = performance.now() + KNIPPER.min;
 let oog = 1;
+let fase = 0;
 
 function straal(item) {
   return STICKERS[item.sticker].maat * EENHEID * (item.schaal ?? 1);
@@ -245,7 +247,7 @@ function tekenFiguur(doel, opDoek) {
     doel.save();
     doel.translate(breedte / 2, MIDDEN_Y + EENHEID);
     doel.scale(EENHEID, EENHEID);
-    benenOpDoek(doel, gekozen("benen"), 0, 0, 0, BLAUW);
+    benenOpDoek(doel, gekozen("benen"), fase, 1, 0, BLAUW);
     doel.restore();
   }
   metArmen()
@@ -498,7 +500,7 @@ function tekenVoorbeeld(rij) {
     const schaal = maat * 0.8;
     ctx.translate(maat / 2, (maat - BENEN[naam].hoogte * schaal) / 2);
     ctx.scale(schaal, schaal);
-    benenOpDoek(ctx, naam, 0, 0, 0, BLAUW);
+    benenOpDoek(ctx, naam, fase, 1, 0, BLAUW);
   } else if (rij === "armen") {
     const schaal = maat * 0.32;
     const midden = naam === "armen_lang" ? 0.5 : 0.22;
@@ -701,7 +703,9 @@ function knipper(nu) {
 
 function leef(nu) {
   oog = knipper(nu);
+  fase = (nu / 1000) * BENEN[gekozen("benen")].stappen * LOOP_TEMPO * Math.PI * 2;
   teken();
+  tekenVoorbeeld("benen");
   tekenVoorbeeld("ogen");
   requestAnimationFrame(leef);
 }
