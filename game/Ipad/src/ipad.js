@@ -644,7 +644,16 @@ function wachtOpKind() {
   }, STIL);
 }
 
+function kiesWillekeurig() {
+  Object.keys(RIJEN).forEach((rij) => {
+    keuze[rij] = Math.floor(Math.random() * RIJEN[rij].length);
+    tekenVoorbeeld(rij);
+  });
+  teken();
+}
+
 document.getElementById("start").addEventListener("click", () => {
+  kiesWillekeurig();
   document.getElementById("startscherm").hidden = true;
   meldTekenen();
   wachtOpKind();
