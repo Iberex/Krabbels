@@ -105,6 +105,7 @@ export class Waitscreen extends Phaser.Scene {
       krabbel.benen.setFlipX(krabbel.richting < 0);
       tekenKrabbel(krabbel, krabbel, time / 1000, loopt);
     });
+    this.tekenBrug(dt);
 
     if (this.laden) return;
     this.voerOpdrachtenUit();
@@ -168,6 +169,28 @@ export class Waitscreen extends Phaser.Scene {
     }
     krabbel.y = this.hoogteOp(krabbel.x);
     return true;
+  }
+
+  tekenBrug(dt) {
+    const brug = this.brug;
+    if (brug.nodig) brug.deel = Math.min(1, brug.deel + (dt * 1000) / BRUG.duur);
+    brug.nodig = false;
+    const opBrug = this.krabbels.some(
+      (krabbel) => krabbel.x > BRUG.links - 20 && krabbel.x < BRUG.rechts + 20,
+    );
+    if (opBrug || brug.deel < 1) brug.leegSinds = this.time.now;
+    else if (this.time.now - brug.leegSinds > BRUG.weg) brug.deel = 0;
+
+    this.brugLijn.clear();
+    if (brug.deel === 0) return;
+    const punten = [];
+    const stappen = Math.ceil(30 * brug.deel);
+    for (let i = 0; i <= stappen; i++) {
+      const x = BRUG.links + (BRUG.rechts - BRUG.links) * brug.deel * (i / stappen);
+      punten.push({ x, y: this.hoogteOp(x) });
+    }
+    this.brugLijn.lineStyle(5, 0x2b2b2b);
+    this.brugLijn.strokePoints(punten);
   }
 
   voerOpdrachtenUit() {
