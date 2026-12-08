@@ -653,7 +653,7 @@ function verstuurd() {
   if (!wachtend) return;
   wachtend = null;
   stopMelden();
-  naarStart("Verstuurd! Kijk naar het grote scherm.");
+  naarStart("");
 }
 
 document.getElementById("versturen").addEventListener("click", () => {
