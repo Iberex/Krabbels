@@ -9,12 +9,22 @@ body {
 
 body {
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-columns: 150px 1fr 290px;
+  grid-template-rows: 80px 1fr 120px;
+  grid-template-areas:
+    "kop kop kop"
+    "links doek rechts"
+    ". kleuren knop";
+  gap: 24px;
   height: 100dvh;
   box-sizing: border-box;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right)
-    env(safe-area-inset-bottom) env(safe-area-inset-left);
+  padding: calc(env(safe-area-inset-top) + 16px)
+    calc(env(safe-area-inset-right) + 24px)
+    calc(env(safe-area-inset-bottom) + 16px)
+    calc(env(safe-area-inset-left) + 24px);
+  background: #2b2e3f url("../assets/achtergrond.png") center / cover;
   font-family: sans-serif;
+  color: #24367e;
   text-align: center;
   user-select: none;
   -webkit-user-select: none;
@@ -22,12 +32,92 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-header p,
-header h1 {
-  margin: 8px 0;
+button {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
 }
 
-main {
+body[data-stap="0"] [data-stap="1"],
+body[data-stap="1"] [data-stap="0"],
+body[data-stap="wacht"] [data-stap] {
+  display: none !important;
+}
+
+.paneel {
+  background: #fdefd4;
+  border: 4px solid #24367e;
+  border-radius: 20px;
+  box-shadow: 0 0 0 10px #ffffff;
+}
+
+.knop {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  background: #fdefd4;
+  border: 3.5px solid #24367e;
+  border-radius: 10px;
+  box-shadow: 0 0 0 6px #ffffff;
+}
+
+.knop img {
+  width: 30px;
+}
+
+.knop.gekozen {
+  background: #24367e;
+}
+
+.knop.gekozen img {
+  filter: brightness(0) invert(1);
+}
+
+header {
+  grid-area: kop;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+#logo {
+  height: 53px;
+}
+
+#status {
+  margin: 0 auto 0 0;
+  font-size: 14px;
+  color: #ffffff;
+  opacity: 0.7;
+}
+
+header nav {
+  display: flex;
+  gap: 20px;
+}
+
+#opnieuw img {
+  transform: scaleX(-1);
+}
+
+#gereedschap {
+  grid-area: links;
+  align-self: start;
+  justify-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+}
+
+#vlak {
+  grid-area: doek;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -35,20 +125,118 @@ main {
   overflow: hidden;
 }
 
-canvas {
-  outline: 2px solid #000;
+#doek {
   touch-action: none;
 }
 
-footer {
-  padding: 8px 0 16px;
+#melding {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  font-size: 22px;
+  font-weight: bold;
 }
 
-button {
-  margin: 4px;
-  padding: 10px 16px;
-  font-size: 20px;
-  touch-action: manipulation;
+#keuzes {
+  grid-area: rechts;
+  align-self: center;
+  overflow: hidden;
+}
+
+.rij {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 8px;
+}
+
+.rij + .rij {
+  border-top: 3px solid #24367e;
+}
+
+.rij.gekozen {
+  background: rgba(36, 54, 126, 0.12);
+}
+
+.rij canvas {
+  width: 100px;
+  height: 100px;
+}
+
+[data-richting] {
+  padding: 16px;
+}
+
+[data-richting] img {
+  width: 22px;
+}
+
+[data-richting="1"] img {
+  transform: scaleX(-1);
+}
+
+#kleuren {
+  grid-area: kleuren;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 11px;
+  overflow: hidden;
+}
+
+#kleuren button {
+  flex: none;
+  width: 52px;
+  height: 113px;
+  margin-bottom: -50px;
+  border: 2.5px solid #24367e;
+  border-radius: 9px;
+  box-shadow: 0 0 0 5px #ffffff;
+}
+
+#kleuren button.gekozen {
+  margin-bottom: -10px;
+}
+
+[data-kleur="regenboog"] {
+  background: linear-gradient(
+    135deg,
+    #ffd54a 15%,
+    #2fbf8f 36%,
+    #ff6b5b 62%,
+    #2e2c99 93%
+  );
+}
+
+.groot {
+  grid-area: knop;
+  place-self: center;
+  display: grid;
+  place-items: center;
+  width: 140px;
+  height: 90px;
+  background: #24367e;
+  border-radius: 17px;
+  box-shadow: 0 0 0 8px #ffffff;
+}
+
+.groot img {
+  width: 46px;
+  filter: brightness(0) invert(1);
+}
+
+#volgende img {
+  transform: scaleX(-1);
+}
+
+#potlood {
+  position: fixed;
+  left: 16px;
+  bottom: 0;
+  height: 30vh;
+  pointer-events: none;
 }
 
 #startscherm {
@@ -59,24 +247,32 @@ button {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: #fff;
+  gap: 32px;
+  background: #2b2e3f url("../assets/achtergrond.png") center / cover;
+  color: #ffffff;
 }
 
 #startscherm[hidden] {
   display: none;
 }
 
+#startscherm img {
+  width: 60vw;
+  max-width: 560px;
+}
+
+#bedankt {
+  margin: 0;
+  font-size: 28px;
+  font-weight: bold;
+}
+
 #start {
-  font-size: 40px;
   padding: 24px 64px;
-}
-
-button.gekozen {
-  outline: 4px solid #000;
-}
-
-body[data-stap="0"] [data-stap="1"],
-body[data-stap="1"] [data-stap="0"],
-body[data-stap="wacht"] [data-stap] {
-  display: none !important;
+  font-size: 40px;
+  font-weight: bold;
+  color: #ffffff;
+  background: #24367e;
+  border-radius: 17px;
+  box-shadow: 0 0 0 8px #ffffff;
 }
