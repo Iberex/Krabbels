@@ -1,7 +1,11 @@
 import * as Phaser from "phaser";
 import { ipads, stuur, launcher } from "../verbinding.js";
 import { AFTELLEN, TEST, SIZE } from "../config.js";
-import { laadAchtergrond } from "../levels/achtergrond.js";
+import {
+  laadAchtergrond,
+  maakLijn,
+  boogHoogte,
+} from "../levels/achtergrond.js";
 import { maakPapier } from "../levels/papier.js";
 import { maakKrabbel, tekenKrabbel } from "../krabbel.js";
 import { volgScherm } from "../scherm.js";
@@ -17,9 +21,11 @@ const GEBOUWEN = [
 ];
 const GROND = [
   { x: -20, w: 340, top: 385 },
-  { x: 470, w: 350, top: 385 },
+  { x: 445, w: 375, top: 385 },
 ];
-const BRUG = { links: 320, rechts: 470, boog: 30, duur: 1500, weg: 6000 };
+const BRUG = { links: 320, rechts: 445, duur: 1500, weg: 6000 };
+const GAT = { van: GROND[0].top, naar: GROND[1].top };
+const BOOG = boogHoogte(BRUG.links, BRUG.rechts, GAT);
 const RAND = 40;
 const SNELHEID = { min: 40, max: 70 };
 
@@ -61,7 +67,7 @@ export class Waitscreen extends Phaser.Scene {
     this.krabbels = [];
     this.bewoners = null;
     this.brug = { deel: 0, nodig: false, leegSinds: 0 };
-    this.brugLijn = this.add.graphics().setDepth(1);
+    this.brugLijn = null;
     laadAchtergrond(this);
     if (this.textures.exists("papier")) this.bouwWereld();
     else {
@@ -89,6 +95,7 @@ export class Waitscreen extends Phaser.Scene {
     GROND.forEach(({ x, w, top }) => {
       maakPapier(this, x, top, w, SIZE.height - top + 20).setDepth(-5);
     });
+    this.brugLijn = maakLijn(this, BRUG.links, BRUG.rechts, GAT);
   }
 
   laadTemplate() {
@@ -152,7 +159,7 @@ export class Waitscreen extends Phaser.Scene {
     if (x >= BRUG.rechts) return rechts.top;
     const deel = (x - BRUG.links) / (BRUG.rechts - BRUG.links);
     const vlak = Phaser.Math.Linear(links.top, rechts.top, deel);
-    return vlak - BRUG.boog * 4 * deel * (1 - deel);
+    return vlak - BOOG * 4 * deel * (1 - deel);
   }
 
   beweeg(krabbel, dt) {
@@ -181,16 +188,10 @@ export class Waitscreen extends Phaser.Scene {
     if (opBrug || brug.deel < 1) brug.leegSinds = this.time.now;
     else if (this.time.now - brug.leegSinds > BRUG.weg) brug.deel = 0;
 
-    this.brugLijn.clear();
-    if (brug.deel === 0) return;
-    const punten = [];
-    const stappen = Math.ceil(30 * brug.deel);
-    for (let i = 0; i <= stappen; i++) {
-      const x = BRUG.links + (BRUG.rechts - BRUG.links) * brug.deel * (i / stappen);
-      punten.push({ x, y: this.hoogteOp(x) });
+    if (this.brugLijn && brug.deel !== brug.getekend) {
+      this.brugLijn.zet(brug.deel);
+      brug.getekend = brug.deel;
     }
-    this.brugLijn.lineStyle(5, 0x2b2b2b);
-    this.brugLijn.strokePoints(punten);
   }
 
   voerOpdrachtenUit() {
