@@ -6,7 +6,7 @@ import { SIZE, KRABBEL_MAAT, VOLG_AFSTAND, TEST } from "../config.js";
 import { maakKrabbel, tekenKrabbel } from "../krabbel.js";
 import { femto } from "../beweging/femto.js";
 import { gebaren, GEBAAR } from "../beweging/gebaren.js";
-import { stuur } from "../verbinding.js";
+import { stuur, launcher } from "../verbinding.js";
 import { volgScherm } from "../scherm.js";
 import { Silhouet } from "../silhouet/silhouet.js";
 import { Ballon } from "../silhouet/ballon.js";
@@ -103,6 +103,7 @@ export class GameScene extends Phaser.Scene {
     this.gate = null;
     this.startTijd = null;
     this.overgang = null;
+    this.overslaan = false;
 
     this.beweegAchtergrond = toonAchtergrond(this);
     this.tutorialBlokken = [];
@@ -508,11 +509,7 @@ export class GameScene extends Phaser.Scene {
 
   stilBij(obstakel) {
     if (obstakel?.wachtSinds === undefined) return 0;
-    const nu = performance.now();
-    const stilSinds = femto.speler
-      ? Math.max(gebaren.stilSinds ?? nu, obstakel.wachtSinds)
-      : obstakel.wachtSinds;
-    return nu - stilSinds;
+    return performance.now() - obstakel.wachtSinds;
   }
 
   volgendObstakel() {
@@ -528,8 +525,8 @@ export class GameScene extends Phaser.Scene {
 
   probeerLijn(o) {
     const toets = this.toetsen[OBSTAKEL_TOETS[o.soort]];
-    const houdt = toets.isDown || houdtVast(o);
-    o.begonnen ||= houdt;
+    const houdt = toets.isDown || houdtVast(o) || this.overslaan;
+    o.begonnen = houdt || o.vast > 0;
     if (!o.begonnen) return;
     const klaarOmTeTekenen =
       o.vast > 0 || this.puntje.isBij(this.lijnBegin(o));
@@ -542,6 +539,7 @@ export class GameScene extends Phaser.Scene {
     o.lijn.zet(o.vast / LIJN_DUUR[o.soort]);
     if (o.vast < LIJN_DUUR[o.soort]) return;
     o.klaar = true;
+    this.overslaan = false;
     if (o.soort === "gat") this.maakBrug(o);
   }
 
@@ -551,9 +549,11 @@ export class GameScene extends Phaser.Scene {
     }
     const toets = OBSTAKEL_TOETS[obstakel.soort];
     const nu = performance.now();
-    if (!this.ingedrukt(toets) && !gebaarGelukt(obstakel, nu)) return;
+    const gelukt = this.ingedrukt(toets) || gebaarGelukt(obstakel, nu);
+    if (!gelukt && !this.overslaan) return;
 
     obstakel.klaar = true;
+    this.overslaan = false;
     this.sound.play(OBSTAKEL_GELUID[obstakel.soort]);
     if (obstakel.soort === "muur") {
       this.block.body.setVelocityY(-SPRONG_SNELHEID);
@@ -605,6 +605,8 @@ export class GameScene extends Phaser.Scene {
   showPage(duur = 600) {
     const { width, height } = SIZE;
     this.pageX = (this.level - 1) * width;
+    launcher.scene = "game";
+    launcher.level = this.level;
 
     if (duur === 0) {
       this.cameras.main.centerOn(this.pageX + width / 2, height / 2);
@@ -637,7 +639,17 @@ export class GameScene extends Phaser.Scene {
     this.toonTutorial();
   }
 
+  voerOpdrachtenUit() {
+    while (launcher.opdrachten.length > 0) {
+      const opdracht = launcher.opdrachten.shift();
+      if (opdracht.actie === "level") this.goToLevel(opdracht.level);
+      if (opdracht.actie === "overslaan") this.overslaan = true;
+      if (opdracht.actie === "wachtscherm") this.scene.start("wait");
+    }
+  }
+
   update() {
+    this.voerOpdrachtenUit();
     this.beweegAchtergrond();
     this.silhouet.update(this.silhouetGrond());
     this.toonTijd();

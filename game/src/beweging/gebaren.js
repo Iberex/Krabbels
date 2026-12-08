@@ -14,8 +14,8 @@ export const GEBAAR = {
   maxSprong: 900,
   maxBuk: 6000,
   stilMarge: 0.1,
-  voordoenTijd: 4000,
-  ballonTijd: 10000,
+  voordoenTijd: 3000,
+  ballonTijd: 6000,
 };
 
 export const gebaren = {

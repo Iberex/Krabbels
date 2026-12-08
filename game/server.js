@@ -85,6 +85,10 @@ function stuurNaar(rol, bericht) {
   });
 }
 
+function stuurAantal() {
+  stuurNaar("launcher", { type: "aantal", bewoners: bewoners.length });
+}
+
 function verwerk(socket, bericht) {
   if (bericht.type === "hallo") {
     socket.rol = bericht.rol;
@@ -93,11 +97,13 @@ function verwerk(socket, bericht) {
       ipad: `iPad ${socket.speler}`,
       spel: "Spel",
       wereld: "Wereld",
+      launcher: "Launcher",
     };
     console.log(`${namen[socket.rol]} verbonden`);
     if (socket.rol === "wereld") {
       socket.send(JSON.stringify({ type: "bewoners", lijst: bewoners }));
     }
+    if (socket.rol === "launcher") stuurAantal();
     if (socket.rol === "ipad") {
       socket.send(JSON.stringify({ type: "status", bezig }));
     }
@@ -123,6 +129,17 @@ function verwerk(socket, bericht) {
   if (bericht.type === "status" && socket.rol === "spel") {
     bezig = bericht.bezig;
     stuurNaar("ipad", { type: "status", bezig });
+  }
+
+  if (bericht.type === "bestuur" && socket.rol === "launcher") {
+    stuurNaar("spel", bericht);
+  }
+
+  if (
+    (bericht.type === "stand" || bericht.type === "fout") &&
+    socket.rol === "spel"
+  ) {
+    stuurNaar("launcher", bericht);
   }
 
   if (bericht.type === "tekening") {
@@ -160,13 +177,18 @@ function verwerk(socket, bericht) {
       stuurNaar("wereld", { type: "vertrek", id: oudste.id });
     }
     bewaarWereld();
+    stuurAantal();
     console.log(`${bewoners.length} Krabbels in de wereld`);
   }
 
-  if (bericht.type === "leegmaken" && socket.rol === "wereld") {
+  if (
+    bericht.type === "leegmaken" &&
+    (socket.rol === "wereld" || socket.rol === "launcher")
+  ) {
     bewoners = [];
     bewaarWereld();
     stuurNaar("wereld", { type: "bewoners", lijst: bewoners });
+    stuurAantal();
     console.log("Wereld leeggemaakt");
   }
 }
@@ -185,7 +207,11 @@ wss.on("connection", (socket) => {
       console.log(`iPad ${socket.speler} weg`);
       stuurNaar("spel", { type: "weg", speler: socket.speler });
     }
-    if (socket.rol === "spel") console.log("Spel weg");
+    if (socket.rol === "spel") {
+      console.log("Spel weg");
+      stuurNaar("launcher", { type: "stand", scene: null });
+    }
+    if (socket.rol === "launcher") console.log("Launcher weg");
     if (socket.rol === "wereld") console.log("Wereld weg");
   });
 });

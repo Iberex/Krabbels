@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self'" />
+    <title>Krabbels Console</title>
+    <link rel="stylesheet" href="launcher.css" />
+  </head>
+  <body>
+    <header class="balk">
+      <h1 class="merk">Krabbels <span>Console</span></h1>
+      <p id="samenvatting" class="samenvatting">Niets gestart</p>
+      <div class="rij">
+        <button id="spel-venster" class="knop">Spel op scherm</button>
+        <button id="alles-stop" class="knop">Alles stoppen</button>
+        <button id="alles-start" class="knop knop-hoofd">Alles starten</button>
+      </div>
+    </header>
+
+    <main class="indeling">
+      <div class="kolom">
+        <section class="blok">
+          <h2>Processen</h2>
+          <ul id="processen" class="processen"></ul>
+        </section>
+
+        <section class="blok">
+          <h2>Invoer</h2>
+          <div class="schakelaar">
+            <button data-bron="femto">Femto</button>
+            <button data-bron="mediapipe">MediaPipe</button>
+            <button data-bron="toetsen">Toetsen</button>
+          </div>
+          <p id="invoer-uitleg" class="uitleg">Open het spel om de invoer te kiezen.</p>
+        </section>
+
+        <section class="blok">
+          <h2>Spel <span id="spel-stand" class="label">server niet verbonden</span></h2>
+          <div id="levels" class="levels"></div>
+          <div class="rij">
+            <button class="knop" data-actie="overslaan">Obstakel overslaan</button>
+            <button class="knop" data-actie="wachtscherm">Naar wachtscherm</button>
+            <button class="knop" data-actie="herladen">Herladen</button>
+          </div>
+        </section>
+
+        <section class="blok">
+          <h2>Krabbels <span id="bewoners" class="label"></span></h2>
+          <div class="rij">
+            <button class="knop" data-actie="template">Testkrabbel sturen</button>
+            <button id="leegmaken" class="knop knop-gevaar">Wereld leegmaken</button>
+          </div>
+        </section>
+
+        <section class="blok">
+          <h2>Openen</h2>
+          <ul id="links" class="links"></ul>
+        </section>
+      </div>
+
+      <div class="kolom kolom-breed">
+        <section class="blok blok-fouten">
+          <h2>
+            Fouten <span id="fouten-aantal" class="label">0</span>
+            <button id="fouten-wissen" class="knop knop-klein">Wissen</button>
+          </h2>
+          <ol id="fouten" class="fouten"></ol>
+        </section>
+
+        <section class="blok blok-log">
+          <div class="log-kop">
+            <div id="tabs" class="tabs"></div>
+            <label class="vink">
+              <input id="alleen-fouten" type="checkbox" /> Alleen fouten
+            </label>
+            <button id="kopieer" class="knop knop-klein">Kopieer</button>
+          </div>
+          <pre id="log" class="log" tabindex="0"></pre>
+        </section>
+      </div>
+    </main>
+
+    <script type="module" src="venster.js"></script>
+  </body>
+</html>

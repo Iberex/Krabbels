@@ -1,5 +1,5 @@
 import * as Phaser from "phaser";
-import { ipads, stuur } from "../verbinding.js";
+import { ipads, stuur, launcher } from "../verbinding.js";
 import { AFTELLEN, TEST } from "../config.js";
 import { laadAchtergrond } from "../levels/achtergrond.js";
 
@@ -34,6 +34,8 @@ export class Waitscreen extends Phaser.Scene {
   }
 
   create() {
+    launcher.scene = "wait";
+    launcher.level = null;
     laadAchtergrond(this);
     this.load.start();
     ipads.tekeningen.clear();
@@ -45,15 +47,18 @@ export class Waitscreen extends Phaser.Scene {
     document.getElementById("tijd").textContent = "";
     const knop = document.getElementById("template");
     knop.hidden = false;
-    knop.onclick = () => {
-      if (this.laden) return;
-      ipads.tekeningen.set(1, maakTemplate());
-      this.laadTekeningen();
-    };
+    knop.onclick = () => this.laadTemplate();
+  }
+
+  laadTemplate() {
+    if (this.laden) return;
+    ipads.tekeningen.set(1, maakTemplate());
+    this.laadTekeningen();
   }
 
   update() {
     if (this.laden) return;
+    this.voerOpdrachtenUit();
     const klaar = ipads.tekeningen.size > 0 && ipads.tekenaars.size === 0;
     if (!klaar) this.klaarSinds = null;
     else this.klaarSinds ??= performance.now();
@@ -61,6 +66,14 @@ export class Waitscreen extends Phaser.Scene {
     this.zetTitel(klaar);
     if (klaar && performance.now() - this.klaarSinds > AFTELLEN) {
       this.laadTekeningen();
+    }
+  }
+
+  voerOpdrachtenUit() {
+    while (launcher.opdrachten.length > 0) {
+      const opdracht = launcher.opdrachten.shift();
+      if (opdracht.actie === "level") this.start([], opdracht.level);
+      if (opdracht.actie === "template") this.laadTemplate();
     }
   }
 
@@ -108,9 +121,9 @@ export class Waitscreen extends Phaser.Scene {
     });
   }
 
-  start(lijst) {
+  start(lijst, level) {
     document.getElementById("template").hidden = true;
     stuur({ type: "status", bezig: true });
-    this.scene.start("game", { tekeningen: lijst });
+    this.scene.start("game", { tekeningen: lijst, level });
   }
 }
