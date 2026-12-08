@@ -66,8 +66,8 @@ const doek = document.getElementById("doek");
 const context = doek.getContext("2d");
 const RIJEN = {
   benen: ["kort", "lang", "poten"],
-  armen: ["armen_kort", "armen_lang", "geen"],
-  ogen: ["oog_rond", "oog_slaperig", "oog_boos", "oog_groot", "oog_cycloop"],
+  armen: ["armen_kort", "armen_lang"],
+  ogen: ["oog_cartoon", "oog_rond", "oog_slaperig", "oog_boos", "oog_groot", "oog_cycloop"],
   monden: ["mond_lach", "mond_tanden", "mond_o"],
   extra: ["extra_hoed", "extra_strik", "extra_antenne", "extra_staart"],
 };
@@ -77,6 +77,8 @@ const BLAUW = "#24367e";
 const LICHTBLAUW = "#8fa8ff";
 const HANDPALM = 60;
 const STIL = 60000;
+const KNIPPER = { min: 2000, max: 5000, duur: 160 };
+const LOOP_TEMPO = 0.5;
 
 let stap = 0;
 let kleur = "#2b2e3f";
@@ -95,6 +97,9 @@ let tik = null;
 let sleep = null;
 const vingers = new Map();
 let knijp = null;
+let knipperOp = performance.now() + KNIPPER.min;
+let oog = 1;
+let fase = 0;
 
 function straal(item) {
   return STICKERS[item.sticker].maat * EENHEID * (item.schaal ?? 1);
@@ -198,17 +203,19 @@ function tekenRegenboog(ctx, punten) {
     ctx.stroke();
   });
 }
-function tekenSticker(ctx, item) {
+function tekenSticker(ctx, item, open = 1) {
   const [x, y] = item.punt;
   ctx.save();
   ctx.translate(x, y);
   const schaal = EENHEID * (item.schaal ?? 1);
-  ctx.scale(schaal, schaal);
+  const sticker = STICKERS[item.sticker];
+  const plat = item.sticker.startsWith("oog_") && !sticker.knippert;
+  ctx.scale(schaal, schaal * (plat ? open : 1));
   ctx.strokeStyle = item.kleur ?? "#222222";
   ctx.lineWidth = DIKTE / schaal;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  STICKERS[item.sticker].teken(ctx, x < breedte / 2 ? -1 : 1);
+  sticker.teken(ctx, x < breedte / 2 ? -1 : 1, open);
   ctx.restore();
 }
 
@@ -223,15 +230,22 @@ function metArmen() {
 }
 
 const lijnenLaag = document.createElement("canvas");
+let lijnenVuil = true;
 
 function tekenFiguur(doel, opDoek) {
-  lijnenLaag.width = doel.canvas.width;
-  lijnenLaag.height = doel.canvas.height;
-  const lijnen = lijnenLaag.getContext("2d");
-  lijnen.setTransform(doel.getTransform());
-  items
-    .filter((item) => item.soort === "lijn")
-    .forEach((lijn) => tekenLijn(lijnen, lijn));
+  const andereMaat =
+    lijnenLaag.width !== doel.canvas.width ||
+    lijnenLaag.height !== doel.canvas.height;
+  if (!opDoek || lijnenVuil || andereMaat) {
+    lijnenLaag.width = doel.canvas.width;
+    lijnenLaag.height = doel.canvas.height;
+    const lijnen = lijnenLaag.getContext("2d");
+    lijnen.setTransform(doel.getTransform());
+    items
+      .filter((item) => item.soort === "lijn")
+      .forEach((lijn) => tekenLijn(lijnen, lijn));
+    lijnenVuil = !opDoek;
+  }
 
   doel.save();
   doel.setTransform(1, 0, 0, 1, 0, 0);
@@ -242,17 +256,20 @@ function tekenFiguur(doel, opDoek) {
     doel.save();
     doel.translate(breedte / 2, MIDDEN_Y + EENHEID);
     doel.scale(EENHEID, EENHEID);
-    benenOpDoek(doel, gekozen("benen"), 0, 0, 0, BLAUW);
+    benenOpDoek(doel, gekozen("benen"), fase, 1, 0, BLAUW);
     doel.restore();
   }
   metArmen()
     .filter((item) => item.soort === "sticker")
     .forEach((item) =>
-      tekenSticker(doel, opDoek ? { ...item, kleur: BLAUW } : item),
+      opDoek
+        ? tekenSticker(doel, { ...item, kleur: BLAUW }, oog)
+        : tekenSticker(doel, item),
     );
 }
 
-function teken() {
+function teken(nieuweLijnen = true) {
+  if (nieuweLijnen) lijnenVuil = true;
   context.save();
   context.setTransform(1, 0, 0, 1, 0, 0);
   context.clearRect(0, 0, doek.width, doek.height);
@@ -507,9 +524,10 @@ function tekenVoorbeeld(rij) {
     );
     const schaal = (maat * 0.42) / grootste;
     ctx.translate(maat / 2, maat / 2);
-    ctx.scale(schaal, schaal);
+    const plat = rij === "ogen" && !STICKERS[naam].knippert;
+    ctx.scale(schaal, schaal * (plat ? oog : 1));
     ctx.lineWidth = DIKTE / schaal;
-    STICKERS[naam].teken(ctx, 1);
+    STICKERS[naam].teken(ctx, 1, rij === "ogen" ? oog : 1);
   }
   ctx.restore();
 }
@@ -547,7 +565,7 @@ function standaardPlek(rij, naam) {
   if (naam === "extra_staart") return [breedte / 2 + EENHEID, MIDDEN_Y + 60];
   if (rij === "monden") return [breedte / 2, MIDDEN_Y + 55];
   if (rij === "extra") return [breedte / 2, MIDDEN_Y - EENHEID + 35];
-  if (naam === "oog_cycloop") return [breedte / 2, MIDDEN_Y - 35];
+  if (naam === "oog_cycloop" || naam === "oog_cartoon") return [breedte / 2, MIDDEN_Y - 35];
   const ogen = items.filter(
     (item) => item.soort === "sticker" && item.sticker.startsWith("oog"),
   ).length;
@@ -626,7 +644,16 @@ function wachtOpKind() {
   }, STIL);
 }
 
+function kiesWillekeurig() {
+  Object.keys(RIJEN).forEach((rij) => {
+    keuze[rij] = Math.floor(Math.random() * RIJEN[rij].length);
+    tekenVoorbeeld(rij);
+  });
+  teken();
+}
+
 document.getElementById("start").addEventListener("click", () => {
+  kiesWillekeurig();
   document.getElementById("startscherm").hidden = true;
   meldTekenen();
   wachtOpKind();
@@ -646,7 +673,7 @@ function verstuurd() {
   if (!wachtend) return;
   wachtend = null;
   stopMelden();
-  naarStart("Verstuurd! Kijk naar het grote scherm.");
+  naarStart("");
 }
 
 document.getElementById("versturen").addEventListener("click", () => {
@@ -677,14 +704,44 @@ document.getElementById("versturen").addEventListener("click", () => {
 
 function pasScherm() {
   const schaal = Math.min(innerWidth / 1180, innerHeight / 820);
-  document.body.style.width = `${innerWidth / schaal}px`;
-  document.body.style.height = `${innerHeight / schaal}px`;
-  document.body.style.transform = `scale(${schaal})`;
+  const x = (innerWidth - 1180 * schaal) / 2;
+  const y = (innerHeight - 820 * schaal) / 2;
+  document.body.style.transform = `translate(${x}px, ${y}px) scale(${schaal})`;
 }
 
-addEventListener("resize", pasScherm);
+function pasLater() {
+  pasScherm();
+  setTimeout(pasScherm, 300);
+}
+
+addEventListener("resize", pasLater);
+visualViewport?.addEventListener("resize", pasLater);
 pasScherm();
+
+function knipper(nu) {
+  if (nu > knipperOp + KNIPPER.duur) {
+    knipperOp = nu + KNIPPER.min + Math.random() * (KNIPPER.max - KNIPPER.min);
+  }
+  const t = (nu - knipperOp) / KNIPPER.duur;
+  if (t < 0 || t > 1) return 1;
+  return Math.max(0.08, Math.abs(1 - 2 * t));
+}
+
+function leef(nu) {
+  oog = knipper(nu);
+  fase = (nu / 1000) * BENEN[gekozen("benen")].stappen * LOOP_TEMPO * Math.PI * 2;
+  teken(false);
+  tekenVoorbeeld("ogen");
+  requestAnimationFrame(leef);
+}
+
+let rand = 1;
+setInterval(() => {
+  rand = (rand % 3) + 1;
+  document.body.dataset.rand = rand;
+}, 120);
 
 toonStap();
 
 verbind();
+requestAnimationFrame(leef);

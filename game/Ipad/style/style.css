@@ -13,20 +13,19 @@ html {
 
 body {
   display: grid;
-  grid-template-columns: 180fr 680fr 60fr 260fr;
+  grid-template-columns: 174fr 40fr 634fr 40fr 292fr;
   grid-template-rows: 115fr 540fr 45fr 120fr;
   grid-template-areas:
-    "kop kop kop kop"
-    "links doek . rechts"
-    ". . . ."
-    ". kleuren . knop";
+    "kop kop kop kop kop"
+    "links . doek . rechts"
+    ". . . . ."
+    ". . kleuren . knop";
   position: fixed;
   top: 0;
   left: 0;
   width: 1180px;
   height: 820px;
   transform-origin: 0 0;
-  background: #2b2e3f url("../assets/achtergrond.png") center / cover;
   font-family: ui-rounded, "Arial Rounded MT Bold", sans-serif;
   color: #24367e;
   text-align: center;
@@ -171,12 +170,12 @@ header .knop {
 #gereedschap {
   grid-area: links;
   align-self: start;
-  justify-self: start;
+  justify-self: end;
   display: flex;
   flex-direction: column;
-  margin: 41px 0 0 -40px;
+  margin: 41px 0 0;
   gap: 20px;
-  padding: 36px 40px 36px 64px;
+  padding: 36px 40px;
 }
 
 #vlak {
@@ -353,7 +352,14 @@ header .knop {
   position: fixed;
   inset: 0;
   z-index: 2;
+}
+
+html:has(#startscherm:not([hidden])) {
   background: #979797 url("../assets/start-achtergrond.png") center / cover;
+}
+
+body:has(#startscherm:not([hidden])) > :not(#startscherm) {
+  visibility: hidden;
 }
 
 #startscherm[hidden] {
@@ -491,4 +497,36 @@ body[data-stap="wacht"] #kleuren,
 body[data-stap="wacht"] header nav {
   opacity: 0.35;
   pointer-events: none;
+}
+
+body[data-rand="2"] .paneel::after {
+  border-image-source: url("../assets/rand-paneel-2.png");
+}
+
+body[data-rand="2"] .knop::after {
+  border-image-source: url("../assets/rand-knop-2.png");
+}
+
+body[data-rand="2"] .groot::after {
+  border-image-source: url("../assets/rand-groot-2.png");
+}
+
+body[data-rand="2"] #kleuren button::after {
+  border-image-source: url("../assets/rand-potlood-2.png");
+}
+
+body[data-rand="3"] .paneel::after {
+  border-image-source: url("../assets/rand-paneel-3.png");
+}
+
+body[data-rand="3"] .knop::after {
+  border-image-source: url("../assets/rand-knop-3.png");
+}
+
+body[data-rand="3"] .groot::after {
+  border-image-source: url("../assets/rand-groot-3.png");
+}
+
+body[data-rand="3"] #kleuren button::after {
+  border-image-source: url("../assets/rand-potlood-3.png");
 }

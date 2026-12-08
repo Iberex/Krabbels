@@ -151,3 +151,42 @@ body {
   position: absolute;
   display: block;
 }
+
+#wacht {
+  display: none;
+}
+
+body.wacht #wacht {
+  display: block;
+}
+
+#wacht-logo {
+  position: fixed;
+  top: 6vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 55vw;
+  aspect-ratio: 724 / 207;
+  background: url("/wacht/logo.png") center / contain no-repeat;
+  animation: logo 0.36s steps(1) infinite;
+  pointer-events: none;
+}
+
+@keyframes logo {
+  0% {
+    background-image: url("/wacht/logo.png");
+  }
+  33% {
+    background-image: url("/wacht/logo-2.png");
+  }
+  66% {
+    background-image: url("/wacht/logo-3.png");
+  }
+}
+
+body.wacht #title {
+  top: auto;
+  bottom: 24px;
+  font-size: 22px;
+  color: #ffffff;
+}

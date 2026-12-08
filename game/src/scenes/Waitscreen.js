@@ -1,7 +1,33 @@
 import * as Phaser from "phaser";
 import { ipads, stuur, launcher } from "../verbinding.js";
-import { AFTELLEN, TEST } from "../config.js";
-import { laadAchtergrond } from "../levels/achtergrond.js";
+import { AFTELLEN, TEST, SIZE } from "../config.js";
+import {
+  laadAchtergrond,
+  maakLijn,
+  boogHoogte,
+} from "../levels/achtergrond.js";
+import { maakPapier } from "../levels/papier.js";
+import { maakKrabbel, tekenKrabbel } from "../krabbel.js";
+import { volgScherm } from "../scherm.js";
+
+const GRIJS = "#8f8f8f";
+const GEBOUWEN = [
+  { x: 60, y: 210, w: 140, h: 260 },
+  { x: 150, y: 60, w: 170, h: 420 },
+  { x: 290, y: 170, w: 110, h: 300 },
+  { x: 430, y: 120, w: 150, h: 360 },
+  { x: 560, y: 230, w: 130, h: 240 },
+  { x: 660, y: 90, w: 160, h: 380 },
+];
+const GROND = [
+  { x: -20, w: 340, top: 385 },
+  { x: 445, w: 375, top: 385 },
+];
+const BRUG = { links: 320, rechts: 445, duur: 1500, weg: 6000 };
+const GAT = { van: GROND[0].top, naar: GROND[1].top };
+const BOOG = boogHoogte(BRUG.links, BRUG.rechts, GAT);
+const RAND = 40;
+const SNELHEID = { min: 40, max: 70 };
 
 function maakTemplate() {
   const doek = document.createElement("canvas");
@@ -36,7 +62,18 @@ export class Waitscreen extends Phaser.Scene {
   create() {
     launcher.scene = "wait";
     launcher.level = null;
+    this.cameras.main.setBackgroundColor(GRIJS);
+    volgScherm(this, () => SIZE.width / 2);
+    this.krabbels = [];
+    this.bewoners = null;
+    this.brug = { deel: 0, nodig: false, leegSinds: 0 };
+    this.brugLijn = null;
     laadAchtergrond(this);
+    if (this.textures.exists("papier")) this.bouwWereld();
+    else {
+      this.load.image("papier", "tutorial/papier.jpg");
+      this.load.once("complete", () => this.bouwWereld());
+    }
     this.load.start();
     ipads.tekeningen.clear();
     stuur({ type: "status", bezig: false });
@@ -45,9 +82,20 @@ export class Waitscreen extends Phaser.Scene {
     if (TEST) this.input.keyboard.once("keydown-S", () => this.start([]));
     document.getElementById("title").classList.remove("end");
     document.getElementById("tijd").textContent = "";
+    document.body.classList.add("wacht");
     const knop = document.getElementById("template");
-    knop.hidden = false;
+    knop.hidden = !TEST;
     knop.onclick = () => this.laadTemplate();
+  }
+
+  bouwWereld() {
+    GEBOUWEN.forEach(({ x, y, w, h }) => {
+      maakPapier(this, x, y, w, h).setDepth(-10).setTint(0xb0b0b0);
+    });
+    GROND.forEach(({ x, w, top }) => {
+      maakPapier(this, x, top, w, SIZE.height - top + 20).setDepth(-5);
+    });
+    this.brugLijn = maakLijn(this, BRUG.links, BRUG.rechts, GAT);
   }
 
   laadTemplate() {
@@ -56,7 +104,16 @@ export class Waitscreen extends Phaser.Scene {
     this.laadTekeningen();
   }
 
-  update() {
+  update(time, delta) {
+    if (ipads.bewoners !== this.bewoners) this.zetBewoners();
+    const dt = delta / 1000;
+    this.krabbels.forEach((krabbel) => {
+      const loopt = this.beweeg(krabbel, dt);
+      krabbel.benen.setFlipX(krabbel.richting < 0);
+      tekenKrabbel(krabbel, krabbel, time / 1000, loopt);
+    });
+    this.tekenBrug(dt);
+
     if (this.laden) return;
     this.voerOpdrachtenUit();
     const klaar = ipads.tekeningen.size > 0 && ipads.tekenaars.size === 0;
@@ -66,6 +123,74 @@ export class Waitscreen extends Phaser.Scene {
     this.zetTitel(klaar);
     if (klaar && performance.now() - this.klaarSinds > AFTELLEN) {
       this.laadTekeningen();
+    }
+  }
+
+  zetBewoners() {
+    this.bewoners = ipads.bewoners;
+    this.krabbels.forEach((krabbel) => {
+      krabbel.lijf.destroy();
+      krabbel.benen.destroy();
+    });
+    this.krabbels = [];
+    this.bewoners.forEach((tekening, i) => {
+      const naam = `wacht${i}`;
+      const sleutel = `krabbel${naam}`;
+      if (this.textures.exists(sleutel)) this.textures.remove(sleutel);
+      this.textures.once(`addtexture-${sleutel}`, () => {
+        const krabbel = maakKrabbel(this, naam, tekening);
+        krabbel.lijf.setDepth(2);
+        krabbel.benen.setDepth(2);
+        krabbel.x = RAND + i * 250;
+        krabbel.y = this.hoogteOp(krabbel.x);
+        krabbel.richting = i % 2 ? -1 : 1;
+        krabbel.snelheid = Phaser.Math.Between(SNELHEID.min, SNELHEID.max);
+        krabbel.tempo = krabbel.snelheid / 140;
+        krabbel.verschuiving = Math.random() * Math.PI * 2;
+        this.krabbels.push(krabbel);
+      });
+      this.textures.addBase64(sleutel, tekening.png);
+    });
+  }
+
+  hoogteOp(x) {
+    const [links, rechts] = GROND;
+    if (x <= BRUG.links) return links.top;
+    if (x >= BRUG.rechts) return rechts.top;
+    const deel = (x - BRUG.links) / (BRUG.rechts - BRUG.links);
+    const vlak = Phaser.Math.Linear(links.top, rechts.top, deel);
+    return vlak - BOOG * 4 * deel * (1 - deel);
+  }
+
+  beweeg(krabbel, dt) {
+    const volgende = krabbel.x + krabbel.richting * krabbel.snelheid * dt;
+    const inGat = volgende > BRUG.links && volgende < BRUG.rechts;
+    if (inGat && this.brug.deel < 1) {
+      this.brug.nodig = true;
+      return false;
+    }
+    krabbel.x = volgende;
+    if (krabbel.x < RAND || krabbel.x > SIZE.width - RAND) {
+      krabbel.x = Phaser.Math.Clamp(krabbel.x, RAND, SIZE.width - RAND);
+      krabbel.richting *= -1;
+    }
+    krabbel.y = this.hoogteOp(krabbel.x);
+    return true;
+  }
+
+  tekenBrug(dt) {
+    const brug = this.brug;
+    if (brug.nodig) brug.deel = Math.min(1, brug.deel + (dt * 1000) / BRUG.duur);
+    brug.nodig = false;
+    const opBrug = this.krabbels.some(
+      (krabbel) => krabbel.x > BRUG.links - 20 && krabbel.x < BRUG.rechts + 20,
+    );
+    if (opBrug || brug.deel < 1) brug.leegSinds = this.time.now;
+    else if (this.time.now - brug.leegSinds > BRUG.weg) brug.deel = 0;
+
+    if (this.brugLijn && brug.deel !== brug.getekend) {
+      this.brugLijn.zet(brug.deel);
+      brug.getekend = brug.deel;
     }
   }
 
@@ -81,7 +206,7 @@ export class Waitscreen extends Phaser.Scene {
     const spelers = [
       ...new Set([...ipads.tekenaars, ...ipads.tekeningen.keys()]),
     ].sort();
-    let tekst = "Teken je Krabbel op de iPad";
+    let tekst = "";
     if (!ipads.verbonden) {
       tekst = TEST
         ? "Server niet verbonden, druk S om te testen"
@@ -123,6 +248,7 @@ export class Waitscreen extends Phaser.Scene {
 
   start(lijst, level) {
     document.getElementById("template").hidden = true;
+    document.body.classList.remove("wacht");
     stuur({ type: "status", bezig: true });
     this.scene.start("game", { tekeningen: lijst, level });
   }

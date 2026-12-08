@@ -63,6 +63,52 @@ export const STICKERS = {
       ctx.stroke();
     },
   },
+  oog_cartoon: {
+    maat: 0.3,
+    knippert: true,
+    teken: (ctx, zijde, open = 1) => {
+      ctx.lineWidth *= 1.6;
+      const dicht = 1 - open;
+      const lid = -0.17 + 0.26 * dicht;
+      [-0.12, 0.12].forEach((x) => {
+        ctx.save();
+        ctx.translate(x, 0);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 0.12, 0.17, 0, 0, ROND);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.save();
+        ctx.clip();
+        ctx.beginPath();
+        ctx.ellipse(-0.03, 0.04, 0.06, 0.075, 0, 0, ROND);
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(-0.005, 0.005, 0.022, 0, ROND);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        if (dicht > 0) {
+          ctx.beginPath();
+          ctx.moveTo(-0.13, -0.18);
+          ctx.lineTo(0.13, -0.18);
+          ctx.lineTo(0.13, lid);
+          ctx.quadraticCurveTo(0, lid + 0.06 * dicht, -0.13, lid);
+          ctx.closePath();
+          ctx.fillStyle = "#ffffff";
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(-0.13, lid);
+          ctx.quadraticCurveTo(0, lid + 0.06 * dicht, 0.13, lid);
+          ctx.stroke();
+        }
+        ctx.restore();
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 0.12, 0.17, 0, 0, ROND);
+        ctx.stroke();
+        ctx.restore();
+      });
+    },
+  },
   mond_lach: {
     maat: 0.3,
     teken: (ctx) => {
