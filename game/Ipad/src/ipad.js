@@ -77,6 +77,7 @@ const BLAUW = "#24367e";
 const LICHTBLAUW = "#8fa8ff";
 const HANDPALM = 60;
 const STIL = 60000;
+const KNIPPER = { min: 2000, max: 5000, duur: 160 };
 
 let stap = 0;
 let kleur = "#2b2e3f";
@@ -95,6 +96,8 @@ let tik = null;
 let sleep = null;
 const vingers = new Map();
 let knijp = null;
+let knipperOp = performance.now() + KNIPPER.min;
+let oog = 1;
 
 function straal(item) {
   return STICKERS[item.sticker].maat * EENHEID * (item.schaal ?? 1);
@@ -198,12 +201,12 @@ function tekenRegenboog(ctx, punten) {
     ctx.stroke();
   });
 }
-function tekenSticker(ctx, item) {
+function tekenSticker(ctx, item, open = 1) {
   const [x, y] = item.punt;
   ctx.save();
   ctx.translate(x, y);
   const schaal = EENHEID * (item.schaal ?? 1);
-  ctx.scale(schaal, schaal);
+  ctx.scale(schaal, schaal * (item.sticker.startsWith("oog_") ? open : 1));
   ctx.strokeStyle = item.kleur ?? "#222222";
   ctx.lineWidth = DIKTE / schaal;
   ctx.lineCap = "round";
@@ -248,7 +251,9 @@ function tekenFiguur(doel, opDoek) {
   metArmen()
     .filter((item) => item.soort === "sticker")
     .forEach((item) =>
-      tekenSticker(doel, opDoek ? { ...item, kleur: BLAUW } : item),
+      opDoek
+        ? tekenSticker(doel, { ...item, kleur: BLAUW }, oog)
+        : tekenSticker(doel, item),
     );
 }
 
@@ -507,7 +512,7 @@ function tekenVoorbeeld(rij) {
     );
     const schaal = (maat * 0.42) / grootste;
     ctx.translate(maat / 2, maat / 2);
-    ctx.scale(schaal, schaal);
+    ctx.scale(schaal, schaal * (rij === "ogen" ? oog : 1));
     ctx.lineWidth = DIKTE / schaal;
     STICKERS[naam].teken(ctx, 1);
   }
@@ -685,8 +690,19 @@ function pasScherm() {
 addEventListener("resize", pasScherm);
 pasScherm();
 
+function knipper(nu) {
+  if (nu > knipperOp + KNIPPER.duur) {
+    knipperOp = nu + KNIPPER.min + Math.random() * (KNIPPER.max - KNIPPER.min);
+  }
+  const t = (nu - knipperOp) / KNIPPER.duur;
+  if (t < 0 || t > 1) return 1;
+  return Math.max(0.08, Math.abs(1 - 2 * t));
+}
+
 function leef(nu) {
+  oog = knipper(nu);
   teken();
+  tekenVoorbeeld("ogen");
   requestAnimationFrame(leef);
 }
 
