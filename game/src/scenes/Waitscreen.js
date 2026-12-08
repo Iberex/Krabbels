@@ -69,8 +69,9 @@ export class Waitscreen extends Phaser.Scene {
     if (TEST) this.input.keyboard.once("keydown-S", () => this.start([]));
     document.getElementById("title").classList.remove("end");
     document.getElementById("tijd").textContent = "";
+    document.body.classList.add("wacht");
     const knop = document.getElementById("template");
-    knop.hidden = false;
+    knop.hidden = !TEST;
     knop.onclick = () => this.laadTemplate();
   }
 
@@ -114,7 +115,7 @@ export class Waitscreen extends Phaser.Scene {
     const spelers = [
       ...new Set([...ipads.tekenaars, ...ipads.tekeningen.keys()]),
     ].sort();
-    let tekst = "Teken je Krabbel op de iPad";
+    let tekst = "";
     if (!ipads.verbonden) {
       tekst = TEST
         ? "Server niet verbonden, druk S om te testen"
@@ -156,6 +157,7 @@ export class Waitscreen extends Phaser.Scene {
 
   start(lijst, level) {
     document.getElementById("template").hidden = true;
+    document.body.classList.remove("wacht");
     stuur({ type: "status", bezig: true });
     this.scene.start("game", { tekeningen: lijst, level });
   }
