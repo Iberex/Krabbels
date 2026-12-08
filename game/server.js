@@ -29,7 +29,9 @@ async function stuurBestand(antwoord, map, pad) {
   try {
     const inhoud = await readFile(bestand);
     const type = TYPES[extname(bestand)] ?? "application/octet-stream";
-    antwoord.writeHead(200, { "Content-Type": type }).end(inhoud);
+    antwoord
+      .writeHead(200, { "Content-Type": type, "Cache-Control": "no-cache" })
+      .end(inhoud);
   } catch {
     antwoord.writeHead(404).end("Niet gevonden");
   }
