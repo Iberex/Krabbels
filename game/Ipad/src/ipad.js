@@ -685,6 +685,12 @@ function pasScherm() {
 addEventListener("resize", pasScherm);
 pasScherm();
 
+function leef(nu) {
+  teken();
+  requestAnimationFrame(leef);
+}
+
 toonStap();
 
 verbind();
+requestAnimationFrame(leef);
