@@ -63,6 +63,30 @@ export const STICKERS = {
       ctx.stroke();
     },
   },
+  oog_cartoon: {
+    maat: 0.3,
+    teken: (ctx) => {
+      ctx.lineWidth *= 1.6;
+      [-0.12, 0.12].forEach((x) => {
+        ctx.save();
+        ctx.translate(x, 0);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 0.12, 0.17, 0, 0, ROND);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(-0.03, 0.04, 0.06, 0.075, 0, 0, ROND);
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(-0.005, 0.005, 0.022, 0, ROND);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.restore();
+      });
+    },
+  },
   mond_lach: {
     maat: 0.3,
     teken: (ctx) => {

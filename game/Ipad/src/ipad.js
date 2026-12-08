@@ -67,7 +67,7 @@ const context = doek.getContext("2d");
 const RIJEN = {
   benen: ["kort", "lang", "poten"],
   armen: ["armen_kort", "armen_lang", "geen"],
-  ogen: ["oog_rond", "oog_slaperig", "oog_boos", "oog_groot", "oog_cycloop"],
+  ogen: ["oog_cartoon", "oog_rond", "oog_slaperig", "oog_boos", "oog_groot", "oog_cycloop"],
   monden: ["mond_lach", "mond_tanden", "mond_o"],
   extra: ["extra_hoed", "extra_strik", "extra_antenne", "extra_staart"],
 };
@@ -547,7 +547,7 @@ function standaardPlek(rij, naam) {
   if (naam === "extra_staart") return [breedte / 2 + EENHEID, MIDDEN_Y + 60];
   if (rij === "monden") return [breedte / 2, MIDDEN_Y + 55];
   if (rij === "extra") return [breedte / 2, MIDDEN_Y - EENHEID + 35];
-  if (naam === "oog_cycloop") return [breedte / 2, MIDDEN_Y - 35];
+  if (naam === "oog_cycloop" || naam === "oog_cartoon") return [breedte / 2, MIDDEN_Y - 35];
   const ogen = items.filter(
     (item) => item.soort === "sticker" && item.sticker.startsWith("oog"),
   ).length;
