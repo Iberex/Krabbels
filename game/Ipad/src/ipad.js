@@ -228,15 +228,22 @@ function metArmen() {
 }
 
 const lijnenLaag = document.createElement("canvas");
+let lijnenVuil = true;
 
 function tekenFiguur(doel, opDoek) {
-  lijnenLaag.width = doel.canvas.width;
-  lijnenLaag.height = doel.canvas.height;
-  const lijnen = lijnenLaag.getContext("2d");
-  lijnen.setTransform(doel.getTransform());
-  items
-    .filter((item) => item.soort === "lijn")
-    .forEach((lijn) => tekenLijn(lijnen, lijn));
+  const andereMaat =
+    lijnenLaag.width !== doel.canvas.width ||
+    lijnenLaag.height !== doel.canvas.height;
+  if (!opDoek || lijnenVuil || andereMaat) {
+    lijnenLaag.width = doel.canvas.width;
+    lijnenLaag.height = doel.canvas.height;
+    const lijnen = lijnenLaag.getContext("2d");
+    lijnen.setTransform(doel.getTransform());
+    items
+      .filter((item) => item.soort === "lijn")
+      .forEach((lijn) => tekenLijn(lijnen, lijn));
+    lijnenVuil = !opDoek;
+  }
 
   doel.save();
   doel.setTransform(1, 0, 0, 1, 0, 0);
@@ -259,7 +266,8 @@ function tekenFiguur(doel, opDoek) {
     );
 }
 
-function teken() {
+function teken(nieuweLijnen = true) {
+  if (nieuweLijnen) lijnenVuil = true;
   context.save();
   context.setTransform(1, 0, 0, 1, 0, 0);
   context.clearRect(0, 0, doek.width, doek.height);
@@ -704,7 +712,7 @@ function knipper(nu) {
 function leef(nu) {
   oog = knipper(nu);
   fase = (nu / 1000) * BENEN[gekozen("benen")].stappen * LOOP_TEMPO * Math.PI * 2;
-  teken();
+  teken(false);
   tekenVoorbeeld("benen");
   tekenVoorbeeld("ogen");
   requestAnimationFrame(leef);
