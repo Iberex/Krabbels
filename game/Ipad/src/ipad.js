@@ -508,7 +508,7 @@ function tekenVoorbeeld(rij) {
     const schaal = maat * 0.8;
     ctx.translate(maat / 2, (maat - BENEN[naam].hoogte * schaal) / 2);
     ctx.scale(schaal, schaal);
-    benenOpDoek(ctx, naam, fase, 1, 0, BLAUW);
+    benenOpDoek(ctx, naam, 0, 0, 0, BLAUW);
   } else if (rij === "armen") {
     const schaal = maat * 0.32;
     const midden = naam === "armen_lang" ? 0.5 : 0.22;
@@ -713,7 +713,6 @@ function leef(nu) {
   oog = knipper(nu);
   fase = (nu / 1000) * BENEN[gekozen("benen")].stappen * LOOP_TEMPO * Math.PI * 2;
   teken(false);
-  tekenVoorbeeld("benen");
   tekenVoorbeeld("ogen");
   requestAnimationFrame(leef);
 }
