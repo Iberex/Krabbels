@@ -127,6 +127,10 @@ function tekenLijn(ctx, lijn) {
   ctx.lineWidth = gom ? DIKTE * 3 : DIKTE;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
+  if (lijn.kleur === "regenboog") {
+    tekenRegenboog(ctx, lijn.punten);
+    return;
+  }
   ctx.beginPath();
   lijn.punten.forEach(([x, y], i) => {
     if (i === 0) ctx.moveTo(x, y);
@@ -137,6 +141,16 @@ function tekenLijn(ctx, lijn) {
   }
   ctx.stroke();
   ctx.globalCompositeOperation = "source-over";
+}
+function tekenRegenboog(ctx, punten) {
+  punten.forEach(([x, y], i) => {
+    const [vorigeX, vorigeY] = punten[Math.max(i - 1, 0)];
+    ctx.strokeStyle = `hsl(${i * 6}, 90%, 55%)`;
+    ctx.beginPath();
+    ctx.moveTo(vorigeX, vorigeY);
+    ctx.lineTo(x + 0.1, y);
+    ctx.stroke();
+  });
 }
 function tekenSticker(ctx, item) {
   const [x, y] = item.punt;
