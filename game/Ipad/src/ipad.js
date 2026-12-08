@@ -66,7 +66,7 @@ const doek = document.getElementById("doek");
 const context = doek.getContext("2d");
 const RIJEN = {
   benen: ["kort", "lang", "poten"],
-  armen: ["armen_kort", "armen_lang", "geen"],
+  armen: ["armen_kort", "armen_lang"],
   ogen: ["oog_cartoon", "oog_rond", "oog_slaperig", "oog_boos", "oog_groot", "oog_cycloop"],
   monden: ["mond_lach", "mond_tanden", "mond_o"],
   extra: ["extra_hoed", "extra_strik", "extra_antenne", "extra_staart"],
