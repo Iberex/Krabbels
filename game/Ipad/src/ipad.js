@@ -718,6 +718,12 @@ function leef(nu) {
   requestAnimationFrame(leef);
 }
 
+let rand = 1;
+setInterval(() => {
+  rand = (rand % 3) + 1;
+  document.body.dataset.rand = rand;
+}, 120);
+
 toonStap();
 
 verbind();

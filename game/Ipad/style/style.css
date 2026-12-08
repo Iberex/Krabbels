@@ -75,19 +75,6 @@ body[data-stap="wacht"] [data-stap] {
   border-color: transparent;
   border-image-repeat: round;
   pointer-events: none;
-  animation: krabbel 0.36s steps(1) infinite;
-}
-
-@keyframes krabbel {
-  0% {
-    transform: translate(0, 0) rotate(0deg);
-  }
-  33% {
-    transform: translate(0.6px, -0.5px) rotate(0.25deg);
-  }
-  66% {
-    transform: translate(-0.5px, 0.6px) rotate(-0.2deg);
-  }
 }
 
 .paneel {
@@ -504,4 +491,36 @@ body[data-stap="wacht"] #kleuren,
 body[data-stap="wacht"] header nav {
   opacity: 0.35;
   pointer-events: none;
+}
+
+body[data-rand="2"] .paneel::after {
+  border-image-source: url("../assets/rand-paneel-2.png");
+}
+
+body[data-rand="2"] .knop::after {
+  border-image-source: url("../assets/rand-knop-2.png");
+}
+
+body[data-rand="2"] .groot::after {
+  border-image-source: url("../assets/rand-groot-2.png");
+}
+
+body[data-rand="2"] #kleuren button::after {
+  border-image-source: url("../assets/rand-potlood-2.png");
+}
+
+body[data-rand="3"] .paneel::after {
+  border-image-source: url("../assets/rand-paneel-3.png");
+}
+
+body[data-rand="3"] .knop::after {
+  border-image-source: url("../assets/rand-knop-3.png");
+}
+
+body[data-rand="3"] .groot::after {
+  border-image-source: url("../assets/rand-groot-3.png");
+}
+
+body[data-rand="3"] #kleuren button::after {
+  border-image-source: url("../assets/rand-potlood-3.png");
 }
