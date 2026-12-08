@@ -60,6 +60,13 @@ function zetStatus() {
 const doek = document.getElementById("doek");
 const context = doek.getContext("2d");
 const TITELS = ["Kies je benen en armen", "Teken je Krabbel"];
+const RIJEN = {
+  benen: ["kort", "lang", "poten"],
+  armen: ["armen_kort", "armen_lang", "geen"],
+  ogen: ["oog_rond", "oog_slaperig", "oog_boos", "oog_groot", "oog_cycloop"],
+  monden: ["mond_lach", "mond_tanden", "mond_o"],
+  extra: ["extra_hoed", "extra_strik", "extra_antenne", "extra_staart"],
+};
 const GROOTTE = 600;
 const RUIMTE = 16;
 const MIDDEN_Y = 290;
@@ -68,13 +75,17 @@ const STIL = 60000;
 
 let stap = 0;
 let kleur = "#2b2e3f";
-let benen = "kort";
+const keuze = { benen: 0, armen: 0, ogen: 0, monden: 0, extra: 0 };
 let sticker = "oog_rond";
 let items = [];
 let huidige = null;
 let vinger = null;
 let pingTimer = null;
 let stilTimer = null;
+
+function gekozen(rij) {
+  return RIJEN[rij][keuze[rij]];
+}
 
 function toonStap() {
   document.body.dataset.stap = stap;
@@ -132,17 +143,27 @@ function tekenSticker(ctx, item) {
   ctx.restore();
 }
 
+function metArmen() {
+  if (gekozen("armen") === "geen") return items;
+  const armen = {
+    soort: "sticker",
+    sticker: gekozen("armen"),
+    punt: [GROOTTE / 2, MIDDEN_Y],
+  };
+  return [armen, ...items];
+}
+
 function tekenItems(ctx) {
-  items.forEach((item) => {
+  metArmen().forEach((item) => {
     if (item.soort === "lijn") tekenLijn(ctx, item);
     if (item.soort === "sticker") tekenSticker(ctx, item);
   });
 }
 
 function tekenBenen() {
-  context.strokeStyle = "#999999";
-  context.lineWidth = 6;
-  context.setLineDash([12, 10]);
+  context.strokeStyle = "#24367e";
+  context.lineWidth = 4;
+  context.setLineDash([10, 10]);
   context.beginPath();
   context.arc(GROOTTE / 2, MIDDEN_Y, EENHEID, 0, Math.PI * 2);
   context.stroke();
@@ -151,7 +172,7 @@ function tekenBenen() {
   context.save();
   context.translate(GROOTTE / 2, MIDDEN_Y + EENHEID);
   context.scale(EENHEID, EENHEID);
-  benenOpDoek(context, benen);
+  benenOpDoek(context, gekozen("benen"));
   context.restore();
 }
 
@@ -165,7 +186,7 @@ function maakPng() {
   let boven = Infinity;
   let rechts = -Infinity;
   let onder = -Infinity;
-  items.forEach((item) => {
+  metArmen().forEach((item) => {
     const punten = item.soort === "lijn" ? item.punten : [item.punt];
     const marge =
       item.soort === "lijn"
@@ -259,12 +280,47 @@ document.getElementById("wissen").addEventListener("click", () => {
 ["gesturestart", "dblclick", "contextmenu"].forEach((soort) => {
   document.addEventListener(soort, (event) => event.preventDefault());
 });
-document.querySelectorAll("[data-benen]").forEach((knop) => {
-  knop.addEventListener("click", () => {
-    benen = knop.dataset.benen;
-    markeer(knop);
-    teken();
+function tekenVoorbeeld(rij) {
+  const voorbeeld = document.querySelector(`[data-rij="${rij}"] canvas`);
+  const ctx = voorbeeld.getContext("2d");
+  const naam = gekozen(rij);
+  const maat = voorbeeld.width;
+  ctx.clearRect(0, 0, maat, maat);
+  if (naam === "geen") return;
+  ctx.save();
+  if (rij === "benen") {
+    ctx.translate(maat / 2, maat * 0.2);
+    ctx.scale(maat * 0.7, maat * 0.7);
+    benenOpDoek(ctx, naam);
+  } else {
+    const schaal = (maat / 2 - DIKTE) / STICKERS[naam].maat;
+    ctx.translate(maat / 2, maat / 2);
+    ctx.scale(schaal, schaal);
+    ctx.strokeStyle = "#222222";
+    ctx.lineWidth = DIKTE / schaal;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    STICKERS[naam].teken(ctx, 1);
+  }
+  ctx.restore();
+}
+
+function kies(element) {
+  if (stap === 0) teken();
+}
+
+document.querySelectorAll(".rij").forEach((element) => {
+  const rij = element.dataset.rij;
+  tekenVoorbeeld(rij);
+  element.querySelectorAll("[data-richting]").forEach((pijl) => {
+    pijl.addEventListener("click", () => {
+      const aantal = RIJEN[rij].length;
+      keuze[rij] = (keuze[rij] + Number(pijl.dataset.richting) + aantal) % aantal;
+      tekenVoorbeeld(rij);
+      kies(element);
+    });
   });
+  element.querySelector("canvas").addEventListener("click", () => kies(element));
 });
 document.querySelectorAll("[data-sticker]").forEach((knop) => {
   knop.addEventListener("click", () => {
@@ -330,8 +386,8 @@ document.getElementById("versturen").addEventListener("click", () => {
     speler,
     ...maakPng(),
     lijnen: items.filter((item) => item.soort === "lijn"),
-    stickers: items.filter((item) => item.soort === "sticker"),
-    benen,
+    stickers: metArmen().filter((item) => item.soort === "sticker"),
+    benen: gekozen("benen"),
   };
   if (bezig) {
     wachtend = tekening;
