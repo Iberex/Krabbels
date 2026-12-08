@@ -8,7 +8,7 @@ function oogbol(ctx, rx, ry, pupil, kijkY = 0) {
   ctx.stroke();
   ctx.beginPath();
   ctx.arc(0, kijkY, pupil, 0, ROND);
-  ctx.fillStyle = "#222222";
+  ctx.fillStyle = ctx.strokeStyle;
   ctx.fill();
 }
 
@@ -79,7 +79,7 @@ export const STICKERS = {
       ctx.lineTo(0.34, -0.12);
       ctx.ellipse(0, -0.12, 0.34, 0.34, 0, 0, Math.PI);
       ctx.closePath();
-      ctx.fillStyle = "#222222";
+      ctx.fillStyle = ctx.strokeStyle;
       ctx.fill();
       ctx.stroke();
       ctx.beginPath();
@@ -105,7 +105,7 @@ export const STICKERS = {
       ctx.stroke();
       ctx.beginPath();
       ctx.ellipse(0, 0.01, 0.1, 0.13, 0, 0, ROND);
-      ctx.fillStyle = "#222222";
+      ctx.fillStyle = ctx.strokeStyle;
       ctx.fill();
     },
   },
@@ -140,7 +140,7 @@ export const STICKERS = {
       });
       ctx.beginPath();
       ctx.arc(0, 0, 0.07, 0, ROND);
-      ctx.fillStyle = "#222222";
+      ctx.fillStyle = ctx.strokeStyle;
       ctx.fill();
     },
   },
@@ -154,7 +154,7 @@ export const STICKERS = {
         ctx.stroke();
         ctx.beginPath();
         ctx.arc(kant * 0.3, -0.25, 0.07, 0, ROND);
-        ctx.fillStyle = "#222222";
+        ctx.fillStyle = ctx.strokeStyle;
         ctx.fill();
       });
     },
