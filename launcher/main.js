@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { PROCESSEN, start, stop, stopAlles } from "./processen.js";
 
 const SPEL = "http://localhost:5173";
+const ICOON = fileURLToPath(new URL("./icon.png", import.meta.url));
 
 let venster = null;
 let spelVenster = null;
@@ -19,6 +20,7 @@ function maakVenster() {
     minWidth: 1000,
     minHeight: 640,
     backgroundColor: "#f4efe6",
+    icon: ICOON,
     webPreferences: {
       preload: fileURLToPath(new URL("./preload.cjs", import.meta.url)),
     },
@@ -64,6 +66,9 @@ ipcMain.handle("adressen", adressen);
 ipcMain.on("open", (_, url) => shell.openExternal(url));
 ipcMain.on("spel-venster", openSpel);
 
-app.whenReady().then(maakVenster);
+app.whenReady().then(() => {
+  app.dock?.setIcon(ICOON);
+  maakVenster();
+});
 app.on("before-quit", stopAlles);
 app.on("window-all-closed", () => app.quit());
