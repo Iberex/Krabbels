@@ -243,13 +243,7 @@ header nav {
   position: fixed;
   inset: 0;
   z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 32px;
-  background: #2b2e3f url("../assets/achtergrond.png") center / cover;
-  color: #ffffff;
+  background: #979797 url("../assets/start-achtergrond.png") center / cover;
 }
 
 #startscherm[hidden] {
@@ -257,22 +251,43 @@ header nav {
 }
 
 #startscherm img {
-  width: 60vw;
-  max-width: 560px;
+  display: block;
+  width: 100%;
 }
 
-#bedankt {
-  margin: 0;
-  font-size: 28px;
-  font-weight: bold;
+#startscherm > * {
+  position: absolute;
+}
+
+#startscherm > #start-logo {
+  left: 19.6%;
+  top: 10%;
+  width: 61.4%;
 }
 
 #start {
-  padding: 24px 64px;
-  font-size: 40px;
+  left: 38.4%;
+  top: 41.5%;
+  width: 23.6%;
+}
+
+#startscherm > #start-krabbel {
+  left: 1.9%;
+  top: 61.6%;
+  width: 22.3%;
+}
+
+#startscherm > #start-potlood {
+  left: 83.9%;
+  top: 44.1%;
+  width: 15%;
+}
+
+#bedankt {
+  left: 0;
+  right: 0;
+  top: 78%;
+  margin: 0;
+  font-size: 28px;
   font-weight: bold;
-  color: #ffffff;
-  background: #24367e;
-  border-radius: 17px;
-  box-shadow: 0 0 0 8px #ffffff;
 }
