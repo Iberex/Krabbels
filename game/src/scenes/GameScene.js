@@ -24,6 +24,8 @@ import {
   gebaarGelukt,
   houdtVast,
   vulLijn,
+  verdeelBeurten,
+  spelersVan,
   LIJN_DUUR,
 } from "../levels/obstakels.js";
 
@@ -111,6 +113,7 @@ export class GameScene extends Phaser.Scene {
     this.tekenTutorialGrond();
     LEVELS.forEach((level, i) => this.buildLevel(level, i));
     this.obstakels.sort((a, b) => a.stop - b.stop);
+    verdeelBeurten(this.obstakels);
 
     this.toetsen = this.input.keyboard.addKeys("UP,DOWN,B,L,D");
     this.gedruktOp = {};
@@ -342,6 +345,7 @@ export class GameScene extends Phaser.Scene {
     const { width, height } = SIZE;
     const x = i * width;
     const tutorial = i < 0;
+    const eerste = this.obstakels.length;
 
     level.ground.forEach((ground, j) => {
       this.addSolid(x + ground.x, ground.top, ground.w, height - ground.top);
@@ -397,6 +401,7 @@ export class GameScene extends Phaser.Scene {
         .rectangle(x + level.gate.x, level.gate.top - 80, 40, 80)
         .setOrigin(0);
     }
+    this.obstakels.slice(eerste).forEach((o) => (o.level = i + 1));
   }
 
   addObstakel(soort, links, rechts, extra = {}) {
@@ -446,22 +451,22 @@ export class GameScene extends Phaser.Scene {
   }
   toonStatus(obstakel) {
     if (!TEST) return;
+    const inBeeld = femto.spelers.map((speler) => (speler ? "ja" : "nee"));
     let tekst = femto.verbonden
-      ? `Femto: verbonden${femto.spelers[0] ? "" : ", niemand in beeld"}`
+      ? `Femto: verbonden, in beeld: ${inBeeld.join(" / ")}`
       : "Femto: niet verbonden, speel met de toetsen";
     if (this.debug) {
-      const staat = gebaren[0];
-      const hoek = staat.armen === null ? "-" : staat.armen.toFixed(0);
       const nodig =
         obstakel?.soort === "gat" ? brugHoek(obstakel).toFixed(0) : "-";
-      tekst += [
-        "",
-        `brug ${femto.fps} fps`,
-        `armen: ${hoek}° (nodig: ${nodig}°)`,
-        `ladder: ${staat.ladder ? "ja" : "nee"}`,
-        `hoogte: ${staat.hoogte.toFixed(2)} (spring > ${GEBAAR.springIn}, buk < -${GEBAAR.bukIn})`,
-        `bukt: ${staat.bukt ? "ja" : "nee"}`,
-      ].join("\n");
+      tekst += `\n\nbrug ${femto.fps} fps, beurt: ${obstakel?.speler ?? "-"}, nodig: ${nodig}°`;
+      gebaren.forEach((staat, s) => {
+        const hoek = staat.armen === null ? "-" : staat.armen.toFixed(0);
+        tekst += [
+          "",
+          `speler ${s + 1}: armen ${hoek}°, ladder ${staat.ladder ? "ja" : "nee"}`,
+          `hoogte ${staat.hoogte.toFixed(2)} (spring > ${GEBAAR.springIn}, buk < -${GEBAAR.bukIn}), bukt ${staat.bukt ? "ja" : "nee"}`,
+        ].join("\n");
+      });
     }
     this.zetTekst("femto", tekst);
   }
@@ -558,7 +563,7 @@ export class GameScene extends Phaser.Scene {
     this.sound.play(OBSTAKEL_GELUID[obstakel.soort]);
     if (obstakel.soort === "muur") {
       this.block.body.setVelocityY(-SPRONG_SNELHEID);
-      gebaren[0].springAt = -Infinity;
+      spelersVan(obstakel).forEach((s) => (gebaren[s].springAt = -Infinity));
     }
     if (obstakel.soort === "plafond") {
       this.bukTot = obstakel.rechts + KRABBEL_MAAT / 2;
@@ -689,7 +694,10 @@ export class GameScene extends Phaser.Scene {
         false,
         true,
       ).length === 0;
-    const bukken = this.toetsen.DOWN.isDown || gebaren[0].bukt;
+    const bukken =
+      this.toetsen.DOWN.isDown ||
+      (obstakel !== undefined &&
+        spelersVan(obstakel).some((s) => gebaren[s].bukt));
     const crouch =
       (bukken && !ladder) || !roomToStand || this.block.x < this.bukTot;
     this.block.setScale(1, crouch ? 0.5 : 1);

@@ -1,6 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { brugHoek, houdtVast, vulLijn } from "../src/levels/obstakels.js";
+import {
+  brugHoek,
+  houdtVast,
+  vulLijn,
+  verdeelBeurten,
+} from "../src/levels/obstakels.js";
 import { gebaren } from "../src/beweging/gebaren.js";
 
 test("een vlakke brug heeft een hoek van 0°", () => {
@@ -13,9 +18,9 @@ test("een brug die stijgt, heeft een positieve hoek", () => {
 
 test("de ladderhouding telt als vasthouden", () => {
   gebaren[0].ladder = true;
-  assert.equal(houdtVast({ soort: "ladder" }), true);
+  assert.equal(houdtVast({ soort: "ladder", speler: 0 }), true);
   gebaren[0].ladder = false;
-  assert.equal(houdtVast({ soort: "ladder" }), false);
+  assert.equal(houdtVast({ soort: "ladder", speler: 0 }), false);
 });
 
 test("vasthouden vult de lijn", () => {
@@ -25,4 +30,17 @@ test("vasthouden vult de lijn", () => {
 test("loslaten maakt de lijn trager weer leeg, tot nul", () => {
   assert.equal(vulLijn(100, false, 100), 40);
   assert.equal(vulLijn(40, false, 100), 0);
+});
+
+test("deel 1 is voor speler 1, deel 2 voor speler 2", () => {
+  const obstakels = [{ level: 1 }, { level: 1 }, { level: 2 }, { level: 2 }];
+  verdeelBeurten(obstakels);
+  assert.deepEqual(obstakels.map((o) => o.speler), [0, 1, 0, 1]);
+});
+
+test("de ladder van speler 2 telt niet voor speler 1", () => {
+  gebaren[1].ladder = true;
+  assert.equal(houdtVast({ soort: "ladder", speler: 0 }), false);
+  assert.equal(houdtVast({ soort: "ladder", speler: 1 }), true);
+  gebaren[1].ladder = false;
 });
