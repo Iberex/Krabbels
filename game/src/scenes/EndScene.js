@@ -2,7 +2,8 @@ import * as Phaser from "phaser";
 import { SIZE } from "../config.js";
 import { volgScherm, zetOpScherm } from "../scherm.js";
 import { maakRig } from "../onboarding/rig.js";
-import { zeg, zwijg, zetRig, zetMuziek } from "../onboarding/verteller.js";
+import { zeg, zwijg, zetRig, zetMuziek, zetAntwoorder } from "../onboarding/verteller.js";
+import { brabbel, toonVoor } from "../onboarding/krabbelstem.js";
 
 const NA_EINDE = 2500;
 const VEILIG = 15000;
@@ -33,11 +34,13 @@ export class EndScene extends Phaser.Scene {
       })
       .setOrigin(0.5)
       .setAlpha(0.6);
+    this.krabbels = [];
     this.tekeningen.forEach((tekening, i) => {
       const sleutel = `krabbel${tekening.speler}`;
       if (!this.textures.exists(sleutel)) return;
       const krabbel = this.add.image(300 + i * 90, 335, sleutel).setOrigin(0.5, 1);
       krabbel.setScale(80 / Math.max(krabbel.width, krabbel.height));
+      this.krabbels.push({ beeld: krabbel, schaal: krabbel.scaleX, tekening, puls: null });
       this.tweens.add({
         targets: krabbel,
         y: 315,
@@ -54,6 +57,18 @@ export class EndScene extends Phaser.Scene {
     const rig = maakRig(vak, { grootte: PUNTJE.grootte });
     zetRig(rig);
     zetMuziek(null);
+    // de Krabbels brabbelen terug op Puntje ("Wauw!"), en rekken zich daarbij uit
+    zetAntwoorder(({ tekst, stemming }) =>
+      Promise.all(
+        this.krabbels.map(async (k, i) => {
+          await new Promise((r) => setTimeout(r, i * 180));
+          const stem = brabbel(tekst, { toon: toonVoor(k.tekening.benen, k.tekening.speler), stemming });
+          k.puls = stem.puls;
+          await stem.klaar;
+          k.puls = null;
+        }),
+      ),
+    );
     const plaats = () => zetOpScherm(this, vak, PUNTJE.x, PUNTJE.y);
     plaats();
     vak.classList.add("zichtbaar");
@@ -66,10 +81,18 @@ export class EndScene extends Phaser.Scene {
     this.time.delayedCall(VEILIG, terug);
 
     this.events.once("shutdown", () => {
+      zetAntwoorder(null);
       zwijg();
       rig.weg();
       vak.classList.remove("zichtbaar");
       this.scale.off("resize", plaats);
     });
+  }
+
+  update() {
+    for (const k of this.krabbels ?? []) {
+      const praat = k.puls?.() ?? 0;
+      k.beeld.setScale(k.schaal * (1 - praat * 0.08), k.schaal * (1 + praat * 0.14));
+    }
   }
 }

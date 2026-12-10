@@ -1,6 +1,7 @@
 import { tekenBenen as benenOpDoek, EENHEID, DIKTE } from "./benen.js";
 import { STICKERS } from "./stickers.js";
-import { kom, ga, zeg, draagWeg, zetTerug } from "./puntje.js";
+import { kom, ga, zeg, draagWeg, zetTerug, zetAntwoorder } from "./puntje.js";
+import { brabbel, toonVoor } from "../onboarding/krabbelstem.js";
 
 const STAP_ZINNEN = [null, "ipadLijf", "ipadGezicht", "ipadKlaar"];
 let lijnen = 0;
@@ -10,6 +11,8 @@ let leven = null;
 // bij "Hop!" wordt ze wakker (wakker = tijdstip).
 let tel = null;
 let wakker = null;
+// als de Krabbel brabbelt: 0..1 op het ritme van zijn lettergrepen (zie krabbelstem.js)
+let praatPuls = null;
 const LEVEN = {
   oogDicht: 0.12,
   tik: 0.08,
@@ -17,6 +20,7 @@ const LEVEN = {
   ster: { aantal: 14, duur: 0.7, kleur: "#ff821c" },
   wiebel: 0.06,
   hop: 0.05,
+  praat: 0.12, // hoeveel hij zich uitrekt per lettergreep
   trappel: 12,
   wegVliegen: 1200,
 };
@@ -221,6 +225,7 @@ function tekenLeven() {
   const open =
     t < LEVEN.oogDicht ? 0.08 : Math.min(1.15, 0.08 + (t - LEVEN.oogDicht) * 6);
   const oog = open > 1 ? 2.15 - open : open;
+  const praat = (praatPuls?.() ?? 0) * LEVEN.praat;
   const hop = Math.abs(Math.sin(t * 5)) * LEVEN.hop * Math.min(1, t);
   // eerste halve seconde: één grote sprong (parabool), daarna gewoon huppen
   const s = Math.min(1, t / 0.5);
@@ -228,9 +233,9 @@ function tekenLeven() {
   context.clearRect(0, 0, GROOTTE, GROOTTE);
   tekenSter(t);
   context.save();
-  context.translate(voet[0], voet[1] - (hop + sprong) * EENHEID);
+  context.translate(voet[0], voet[1] - (hop + sprong + praat * 0.6) * EENHEID);
   context.rotate(Math.sin(t * 7) * LEVEN.wiebel);
-  context.scale(1 + hop, 1 - hop);
+  context.scale(1 + hop - praat * 0.5, 1 - hop + praat);
   context.translate(-voet[0], -voet[1]);
   tekenItems(context, oog);
   context.translate(voet[0], voet[1]);
@@ -436,6 +441,8 @@ function verstuurd() {
 
 function stopLeven() {
   leven = null;
+  praatPuls = null;
+  zetAntwoorder(null);
   tel = null;
   wakker = null;
   document.body.classList.remove("weg");
@@ -467,6 +474,13 @@ async function wekTotLeven() {
   });
   wakker ??= performance.now();
   if (!geteld || leven === null) return;
+  // vanaf nu is de Krabbel wakker en antwoordt hij Puntje met gebrabbel
+  zetAntwoorder(async ({ tekst, stemming }) => {
+    const stem = brabbel(tekst, { toon: toonVoor(benen, speler), stemming });
+    praatPuls = stem.puls;
+    await stem.klaar;
+    if (praatPuls === stem.puls) praatPuls = null;
+  });
   await zeg("ipadLeeft");
   if (leven === null) return;
   document.body.classList.add("weg");

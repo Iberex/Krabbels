@@ -7,6 +7,8 @@ const PAUZE = 250;
 let beurt = 0;
 let rig = null;
 let muziek = null;
+// wie er op een zin van Puntje antwoordt (GameScene zet dit), of null
+let antwoorder = null;
 export const verteller = { bezig: false };
 
 const wacht = (ms) => new Promise((klaar) => setTimeout(klaar, ms));
@@ -19,6 +21,11 @@ function ondertitel(tekst) {
 
 export function zetRig(nieuw) {
   rig = nieuw;
+}
+
+// antwoord(krabbel) => Promise: laat de Krabbel(s) iets terugbrabbelen. null = niemand luistert.
+export function zetAntwoorder(nieuw) {
+  antwoorder = nieuw;
 }
 
 export function zetMuziek(nieuw) {
@@ -41,6 +48,12 @@ export async function zeg(groep) {
     ondertitel(zin.tekst);
     await speel(id);
     if (mijn !== beurt) return false;
+    if (zin.krabbel && antwoorder) {
+      rig?.houding("rust");
+      await wacht(120);
+      await antwoorder(zin.krabbel);
+      if (mijn !== beurt) return false;
+    }
     await wacht(PAUZE);
   }
   if (mijn !== beurt) return false;

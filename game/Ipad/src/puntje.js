@@ -3,10 +3,18 @@
 import { maakRig } from "../onboarding/rig.js";
 import { laadStem, speel, stopStem } from "../onboarding/stem.js";
 import { ZINNEN, GROEPEN } from "../onboarding/script.js";
+import { laadKrabbelStem } from "../onboarding/krabbelstem.js";
 
 const houder = document.getElementById("puntje");
 const rig = maakRig(houder);
 laadStem();
+laadKrabbelStem();
+
+// wie er op een zin van Puntje antwoordt (de levende Krabbel, zie ipad.js), of null
+let antwoorder = null;
+export function zetAntwoorder(nieuw) {
+  antwoorder = nieuw;
+}
 
 let beurt = 0;
 let binnen = false;
@@ -54,6 +62,12 @@ export async function zeg(groep, bijZin) {
     bijZin?.(id);
     await speel(id);
     if (mijn !== beurt) return false;
+    if (ZINNEN[id].krabbel && antwoorder) {
+      rig.houding("rust");
+      await new Promise((r) => setTimeout(r, 120));
+      await antwoorder(ZINNEN[id].krabbel);
+      if (mijn !== beurt) return false;
+    }
     await new Promise((r) => setTimeout(r, ZINNEN[id].pauze ?? 250));
     if (mijn !== beurt) return false;
   }

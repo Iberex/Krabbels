@@ -1,6 +1,14 @@
 // Wanneer Puntje wat zegt tijdens het spel (deel 2 tot 4 van het script).
 // GameScene roept enkel deze functies op; de zinnen zelf staan in script.js.
-import { zeg, zwijg, zetRig, zetMuziek, verteller } from "./verteller.js";
+import {
+  zeg,
+  zwijg,
+  zetRig,
+  zetMuziek,
+  zetAntwoorder,
+  verteller,
+} from "./verteller.js";
+import { brabbel, laadKrabbelStem, toonVoor } from "./krabbelstem.js";
 import { LEVELS } from "../levels/levels.js";
 import { SIZE } from "../config.js";
 import { femto } from "../beweging/femto.js";
@@ -17,10 +25,30 @@ export class Regie {
     this.klaar = {};
     zetRig(scene.puntje.rig);
     zetMuziek(scene.muziek);
+    laadKrabbelStem();
+    zetAntwoorder((antwoord) => this.antwoord(antwoord));
     scene.events.once("shutdown", () => {
+      zetAntwoorder(null);
       zetMuziek(null);
       zwijg();
     });
+  }
+
+  // De Krabbel(s) antwoorden Puntje met gebrabbel, elk met een eigen stemhoogte; bij twee spelers net na elkaar.
+  async antwoord({ tekst, stemming }) {
+    const krabbels = this.scene.krabbels ?? [];
+    await Promise.all(
+      krabbels.map(async (krabbel, i) => {
+        await new Promise((r) => setTimeout(r, i * 180));
+        const stem = brabbel(tekst, {
+          toon: toonVoor(krabbel.soort, krabbel.speler),
+          stemming,
+        });
+        krabbel.puls = stem.puls;
+        await stem.klaar;
+        if (krabbel.puls === stem.puls) krabbel.puls = null;
+      }),
+    );
   }
 
   eenmaal(naam, na) {

@@ -81,7 +81,8 @@ export class GameScene extends Phaser.Scene {
   preload() {
     laadAchtergrond(this);
     this.load.image("papier", "tutorial/papier.jpg");
-    this.load.audio("muziek", "geluid/muziek-spel.mp3");
+    // Krabbel-Theme (lus van 32 s); bron: src/Krabbel-Theme.aif, omgezet met afconvert naar AAC
+    this.load.audio("muziek", "geluid/krabbel-theme.m4a");
     GELUIDEN.forEach((naam) => this.load.audio(naam, `geluid/${naam}.mp3`));
   }
 

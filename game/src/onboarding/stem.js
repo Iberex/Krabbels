@@ -65,6 +65,12 @@ export function speel(id) {
   });
 }
 
+// De gedeelde AudioContext (ook voor het gebrabbel van de Krabbel, zie krabbelstem.js).
+export function audioContext() {
+  maakContext();
+  return context;
+}
+
 export function stopStem() {
   if (huidig && !huidig.paused) huidig.pause();
   huidig = null;

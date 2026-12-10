@@ -1,6 +1,8 @@
 // Het script van de onboarding (bron: Claude Doc "Krabbels · script onboarding").
 // Elke zin heeft een id: dat is ook de naam van het geluid in public/stem/<id>.m4a.
 // houding = wat de pratende Puntje doet terwijl hij de zin zegt (zie rig.js).
+// krabbel = wat de Krabbel daarna terugbrabbelt (gebrabbel, zie krabbelstem.js); de tekst hoor je niet
+// letterlijk, maar bepaalt de lengte en klank. stemming: blij, vraag, oei, wow of gewoon.
 
 export const ZINNEN = {
   // deel 1 · voor het spel (startscherm)
@@ -35,47 +37,98 @@ export const ZINNEN = {
   l5: {
     tekst: "Dit is een Krabbel, die heb jij gemaakt!",
     houding: "armen-wijd",
+    krabbel: { tekst: "Hallo hallo!", stemming: "blij" },
   },
   l6: {
     tekst: "Kom, we brengen hem naar het grote scherm!",
     houding: "wijzen",
+    krabbel: { tekst: "Jaaa, joepie!", stemming: "wow" },
   },
 
   // deel 2 · het verhaal
-  a1: { tekst: "Dag lieve Krabbel!", houding: "zwaaien" },
-  a2: { tekst: "Heb je al eens gehoord van Kladland?", houding: "rust" },
+  a1: {
+    tekst: "Dag lieve Krabbel!",
+    houding: "zwaaien",
+    krabbel: { tekst: "Dag Puntje!", stemming: "blij" },
+  },
+  a2: {
+    tekst: "Heb je al eens gehoord van Kladland?",
+    houding: "rust",
+    krabbel: { tekst: "Kladland? Wat is dat?", stemming: "vraag" },
+  },
   a3: {
     tekst: "Daar wonen allemaal Krabbels, net zoals jij!",
     houding: "wijzen",
+    krabbel: { tekst: "Ooh, echt waar?", stemming: "wow" },
   },
-  a4: { tekst: "Laten we erheen gaan!", houding: "juichen" },
+  a4: {
+    tekst: "Laten we erheen gaan!",
+    houding: "juichen",
+    krabbel: { tekst: "Joepie, kom we gaan!", stemming: "blij" },
+  },
 
   // deel 2A+ · Puntje tekent het silhouet van het kind
   s1: { tekst: "Wacht, eerst teken ik jou erbij!", houding: "wijzen" },
-  s2: { tekst: "Kijk, dat ben jij!", houding: "armen-wijd" },
-  s3: { tekst: "Zwaai eens naar je Krabbel!", houding: "zwaaien" },
-  o1: { tekst: "Oei, een obstakel, hoe raken we hier over?", houding: "rust" },
+  s2: {
+    tekst: "Kijk, dat ben jij!",
+    houding: "armen-wijd",
+    krabbel: { tekst: "Hoi hoi!", stemming: "blij" },
+  },
+  s3: {
+    tekst: "Zwaai eens naar je Krabbel!",
+    houding: "zwaaien",
+    krabbel: { tekst: "Hallo daar!", stemming: "blij" },
+  },
+  o1: {
+    tekst: "Oei, een obstakel, hoe raken we hier over?",
+    houding: "rust",
+    krabbel: { tekst: "Oei oei...", stemming: "oei" },
+  },
   o2: { tekst: "Ik heb een idee, jij moet helpen!", houding: "wijzen" },
   o3: {
     tekst: "Als jij de juiste houding kan vasthouden, kan ik een brug tekenen!",
     houding: "rust",
   },
-  o4: { tekst: "Kom, we gaan!", houding: "juichen" },
+  o4: {
+    tekst: "Kom, we gaan!",
+    houding: "juichen",
+    krabbel: { tekst: "Ja, we gaan!", stemming: "blij" },
+  },
 
   // deel 3 · leren bewegen
   c_gat: { tekst: "Armen wijd!", houding: "armen-wijd" },
   c_muur: { tekst: "Springen!", houding: "springen" },
   c_plafond: { tekst: "Bukken!", houding: "bukken" },
   c_ladder: { tekst: "Armen omhoog!", houding: "armen-omhoog" },
-  r_gat: { tekst: "Yes! Het werkt!", houding: "juichen" },
-  r_muur: { tekst: "Hop, erover!", houding: "juichen" },
-  r_plafond: { tekst: "Goed gebukt, je kan erdoor!", houding: "juichen" },
-  r_ladder: { tekst: "Klimmen maar!", houding: "armen-omhoog" },
+  r_gat: {
+    tekst: "Yes! Het werkt!",
+    houding: "juichen",
+    krabbel: { tekst: "Hoera!", stemming: "wow" },
+  },
+  r_muur: {
+    tekst: "Hop, erover!",
+    houding: "juichen",
+    krabbel: { tekst: "Hopla!", stemming: "blij" },
+  },
+  r_plafond: {
+    tekst: "Goed gebukt, je kan erdoor!",
+    houding: "juichen",
+    krabbel: { tekst: "Pfoe, gelukt!", stemming: "blij" },
+  },
+  r_ladder: {
+    tekst: "Klimmen maar!",
+    houding: "armen-omhoog",
+    krabbel: { tekst: "Hup hup!", stemming: "blij" },
+  },
   t1: { tekst: "Goed zo!", houding: "juichen" },
   t2: { tekst: "Jij bent snel!", houding: "juichen" },
   t3: { tekst: "Nog even volhouden...", houding: "rust" },
   t4: { tekst: "We zijn er bijna!", houding: "wijzen" },
-  t_fout: { tekst: "Oeps! Nog eens?", houding: "rust" },
+  t_fout: {
+    tekst: "Oeps! Nog eens?",
+    houding: "rust",
+    krabbel: { tekst: "Oeps...", stemming: "oei" },
+  },
   e1: { tekst: "We komen dichterbij, zie je het?", houding: "wijzen" },
   e2: { tekst: "Ik denk dat je het nu wel kan.", houding: "rust" },
   e3: {
@@ -85,9 +138,17 @@ export const ZINNEN = {
   e4: { tekst: "3, 2, 1... start!", houding: "armen-omhoog" },
 
   // deel 4 · het einde
-  d1: { tekst: "Daar is de deur naar Kladland!", houding: "wijzen" },
+  d1: {
+    tekst: "Daar is de deur naar Kladland!",
+    houding: "wijzen",
+    krabbel: { tekst: "Ooh, de deur!", stemming: "wow" },
+  },
   d2: { tekst: "Komop, je bent er bijna!", houding: "juichen" },
-  f1: { tekst: "Wauuuw!", houding: "juichen" },
+  f1: {
+    tekst: "Wauuuw!",
+    houding: "juichen",
+    krabbel: { tekst: "Wauw wauw!", stemming: "wow" },
+  },
   f2: { tekst: "Goed gedaan, het is je gelukt!", houding: "zwaaien" },
 };
 
