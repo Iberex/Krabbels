@@ -110,8 +110,10 @@ def werk_plaatsen_bij(mensen, nu):
     nieuw = sorted((id for id in mensen if id not in toegewezen), key=lambda id: mensen[id]["afstand"])
 
     for p in range(MAX_SPELERS):
-        if plaatsen[p] is None and nieuw:
-            id = nieuw.pop(0)
+        aan_mijn_kant = [id for id in nieuw if kant(mensen[id]["pos"]) == p]
+        if plaatsen[p] is None and aan_mijn_kant:
+            id = aan_mijn_kant[0]
+            nieuw.remove(id)
             plaatsen[p] = {"id": id, "pos": mensen[id]["pos"], "laatst_gezien": nu}
 
 
