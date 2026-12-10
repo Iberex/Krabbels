@@ -18,21 +18,26 @@ export const GEBAAR = {
   ballonTijd: 6000,
 };
 
-export const gebaren = {
-  armen: null,
-  ladder: false,
-  bukt: false,
-  springt: false,
-  springAt: -Infinity,
-  luchtAt: -Infinity,
-  hoogte: 0,
-  normaal: null,
-  gezienSinds: 0,
-  buktSinds: 0,
-  laagSinds: null,
-  anker: null,
-  stilSinds: null,
-};
+export function maakGebaren() {
+  return {
+    armen: null,
+    ladder: false,
+    hand: false,
+    bukt: false,
+    springt: false,
+    springAt: -Infinity,
+    luchtAt: -Infinity,
+    hoogte: 0,
+    normaal: null,
+    gezienSinds: 0,
+    buktSinds: 0,
+    laagSinds: null,
+    anker: null,
+    stilSinds: null,
+  };
+}
+
+export const gebaren = [maakGebaren(), maakGebaren()];
 
 const graden = (radialen) => (radialen * 180) / Math.PI;
 const afstand = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -42,9 +47,9 @@ function hoekTussen(u, v) {
   return graden(Math.acos(Math.max(-1, Math.min(1, cos))));
 }
 
-export function leesGebaren(speler, nu) {
+export function leesGebaren(staat, speler, nu) {
   if (!speler) {
-    Object.assign(gebaren, { armen: null, ladder: false, bukt: false, springt: false, normaal: null, laagSinds: null, anker: null, stilSinds: null });
+    Object.assign(staat, { armen: null, ladder: false, hand: false, bukt: false, springt: false, normaal: null, laagSinds: null, anker: null, stilSinds: null });
     return;
   }
 
@@ -60,70 +65,71 @@ export function leesGebaren(speler, nu) {
 
   const gewrichten = Object.values(speler.gewrichten);
   const beweegt =
-    gebaren.anker?.length !== gewrichten.length ||
+    staat.anker?.length !== gewrichten.length ||
     gewrichten.reduce(
       (som, [x, y], i) =>
-        som + Math.hypot(x - gebaren.anker[i][0], y - gebaren.anker[i][1]),
+        som + Math.hypot(x - staat.anker[i][0], y - staat.anker[i][1]),
       0,
     ) /
       gewrichten.length >
       GEBAAR.stilMarge * breedte;
   if (beweegt) {
-    gebaren.anker = gewrichten;
-    gebaren.stilSinds = nu;
+    staat.anker = gewrichten;
+    staat.stilSinds = nu;
   }
 
-  if (gebaren.normaal === null) {
-    gebaren.normaal = schouders;
-    gebaren.gezienSinds = nu;
+  if (staat.normaal === null) {
+    staat.normaal = schouders;
+    staat.gezienSinds = nu;
   }
-  if (nu - gebaren.gezienSinds < GEBAAR.leerTijd) {
-    gebaren.normaal += (schouders - gebaren.normaal) * 0.25;
+  if (nu - staat.gezienSinds < GEBAAR.leerTijd) {
+    staat.normaal += (schouders - staat.normaal) * 0.25;
   }
-  gebaren.hoogte = (gebaren.normaal - schouders) / breedte;
+  staat.hoogte = (staat.normaal - schouders) / breedte;
 
   const laag =
-    gebaren.hoogte < -GEBAAR.bukIn && nu - gebaren.luchtAt > GEBAAR.landTijd;
-  gebaren.laagSinds = laag ? (gebaren.laagSinds ?? nu) : null;
+    staat.hoogte < -GEBAAR.bukIn && nu - staat.luchtAt > GEBAAR.landTijd;
+  staat.laagSinds = laag ? (staat.laagSinds ?? nu) : null;
 
-  if (!gebaren.bukt && laag && nu - gebaren.laagSinds >= GEBAAR.bukTijd) {
-    gebaren.bukt = true;
-    gebaren.buktSinds = nu;
-  } else if (gebaren.bukt && gebaren.hoogte > -GEBAAR.bukUit) {
-    gebaren.bukt = false;
+  if (!staat.bukt && laag && nu - staat.laagSinds >= GEBAAR.bukTijd) {
+    staat.bukt = true;
+    staat.buktSinds = nu;
+  } else if (staat.bukt && staat.hoogte > -GEBAAR.bukUit) {
+    staat.bukt = false;
   }
 
   const armenOmhoog = polsL.y < hoofd.y && polsR.y < hoofd.y;
-  if (!gebaren.springt && gebaren.hoogte > GEBAAR.springIn && !armenOmhoog) {
-    gebaren.springt = true;
-    gebaren.springAt = nu;
-  } else if (gebaren.springt && gebaren.hoogte < GEBAAR.springUit) {
-    gebaren.springt = false;
+  if (!staat.springt && staat.hoogte > GEBAAR.springIn && !armenOmhoog) {
+    staat.springt = true;
+    staat.springAt = nu;
+  } else if (staat.springt && staat.hoogte < GEBAAR.springUit) {
+    staat.springt = false;
   }
 
-  if (gebaren.springt) {
-    gebaren.luchtAt = nu;
-    gebaren.bukt = false;
-    gebaren.laagSinds = null;
+  if (staat.springt) {
+    staat.luchtAt = nu;
+    staat.bukt = false;
+    staat.laagSinds = null;
   }
 
-  if (gebaren.springt && nu - gebaren.springAt > GEBAAR.maxSprong) {
-    gebaren.springt = false;
-    gebaren.normaal = schouders;
+  if (staat.springt && nu - staat.springAt > GEBAAR.maxSprong) {
+    staat.springt = false;
+    staat.normaal = schouders;
   }
-  if (gebaren.bukt && nu - gebaren.buktSinds > GEBAAR.maxBuk) {
-    gebaren.bukt = false;
-    gebaren.normaal = schouders;
+  if (staat.bukt && nu - staat.buktSinds > GEBAAR.maxBuk) {
+    staat.bukt = false;
+    staat.normaal = schouders;
   }
 
-  const gewoon = !gebaren.bukt && !gebaren.springt && Math.abs(gebaren.hoogte) < GEBAAR.springUit;
-  if (!gebaren.bukt && gebaren.laagSinds === null) {
+  const gewoon = !staat.bukt && !staat.springt && Math.abs(staat.hoogte) < GEBAAR.springUit;
+  if (!staat.bukt && staat.laagSinds === null) {
     const volg = gewoon ? GEBAAR.volgSnel : GEBAAR.volgTraag;
-    gebaren.normaal += (schouders - gebaren.normaal) * volg;
+    staat.normaal += (schouders - staat.normaal) * volg;
   }
 
-  gebaren.ladder = isLadder(hoofd, [schouderL, polsL], [schouderR, polsR]);
-  gebaren.armen = gebaren.ladder ? null : armenHoek(breedte, [schouderL, polsL], [schouderR, polsR]);
+  staat.hand = polsL.y < hoofd.y || polsR.y < hoofd.y;
+  staat.ladder = isLadder(hoofd, [schouderL, polsL], [schouderR, polsR]);
+  staat.armen = staat.ladder ? null : armenHoek(breedte, [schouderL, polsL], [schouderR, polsR]);
 }
 
 function isLadder(hoofd, ...armen) {

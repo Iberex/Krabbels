@@ -12,9 +12,9 @@ test("een brug die stijgt, heeft een positieve hoek", () => {
 });
 
 test("de ladderhouding telt als vasthouden", () => {
-  gebaren.ladder = true;
+  gebaren[0].ladder = true;
   assert.equal(houdtVast({ soort: "ladder" }), true);
-  gebaren.ladder = false;
+  gebaren[0].ladder = false;
   assert.equal(houdtVast({ soort: "ladder" }), false);
 });
 

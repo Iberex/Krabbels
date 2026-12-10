@@ -155,9 +155,9 @@ export class Silhouet {
     const nieuw = uitLichaam(speler.gewrichten, speler.onzeker);
     this.houding = nieuw ? { ...this.houding, ...nieuw } : STAND;
     const vrij =
-      !gebaren.springt &&
-      performance.now() - gebaren.luchtAt > GEBAAR.landTijd;
-    this.doel = metHoogte(this.houding, gebaren.hoogte, gebaren.ladder, vrij);
+      !gebaren[0].springt &&
+      performance.now() - gebaren[0].luchtAt > GEBAAR.landTijd;
+    this.doel = metHoogte(this.houding, gebaren[0].hoogte, gebaren[0].ladder, vrij);
   }
 
   beweeg(speler, dt) {
@@ -194,7 +194,7 @@ export class Silhouet {
     this.volgHoogte(grond, dt);
     if (this.tekent) return this.tekenIn();
 
-    const speler = femto.speler;
+    const speler = femto.spelers[0];
     if (speler === null || !figuurKlaar() || this.fase === "verborgen") {
       this.beeld.setVisible(false);
       return this.vergeet();

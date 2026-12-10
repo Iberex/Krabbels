@@ -25,15 +25,15 @@ export function brugHoek(gat) {
 }
 
 export function gebaarGelukt(obstakel, nu) {
-  if (obstakel.soort === "muur") return nu - gebaren.springAt < SPRONG_GELDIG;
-  return gebaren.bukt;
+  if (obstakel.soort === "muur") return nu - gebaren[0].springAt < SPRONG_GELDIG;
+  return gebaren[0].bukt;
 }
 
 export function houdtVast(obstakel) {
-  if (obstakel.soort === "ladder") return gebaren.ladder;
+  if (obstakel.soort === "ladder") return gebaren[0].ladder;
   return (
-    gebaren.armen !== null &&
-    Math.abs(gebaren.armen - brugHoek(obstakel)) < HOEK_MARGE
+    gebaren[0].armen !== null &&
+    Math.abs(gebaren[0].armen - brugHoek(obstakel)) < HOEK_MARGE
   );
 }
 

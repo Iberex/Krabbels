@@ -75,7 +75,7 @@ function stuurStand() {
     levels: LEVELS.length,
     bron: BRON,
     camera: femto.verbonden,
-    inBeeld: femto.speler !== null,
+    inBeeld: femto.spelers.some((speler) => speler !== null),
     fps: femto.fps,
   });
 }

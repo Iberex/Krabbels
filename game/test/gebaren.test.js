@@ -2,6 +2,7 @@ import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { leesGebaren, gebaren } from "../src/beweging/gebaren.js";
 
+const staat = gebaren[0];
 let nu = 0;
 
 function lichaam(schouders) {
@@ -20,46 +21,46 @@ function houd(schouders, ms) {
   const einde = nu + ms;
   while (nu < einde) {
     nu += 33;
-    leesGebaren(lichaam(schouders), nu);
+    leesGebaren(staat, lichaam(schouders), nu);
   }
 }
 
 beforeEach(() => {
-  leesGebaren(null);
+  leesGebaren(staat, null);
   nu += 10000;
   houd(0, 1200);
 });
 
 test("rechtop staan is geen sprong en geen buk", () => {
-  assert.equal(gebaren.springt, false);
-  assert.equal(gebaren.bukt, false);
+  assert.equal(staat.springt, false);
+  assert.equal(staat.bukt, false);
 });
 
 test("schouders omhoog is een sprong", () => {
   houd(-80, 100);
-  assert.equal(gebaren.springt, true);
-  assert.equal(gebaren.bukt, false);
+  assert.equal(staat.springt, true);
+  assert.equal(staat.bukt, false);
 });
 
 test("lang laag blijven is bukken", () => {
   houd(200, 700);
-  assert.equal(gebaren.bukt, true);
-  assert.equal(gebaren.springt, false);
+  assert.equal(staat.bukt, true);
+  assert.equal(staat.springt, false);
 });
 
 test("landen na een sprong is geen buk", () => {
   houd(-80, 200);
   houd(200, 700);
-  assert.equal(gebaren.bukt, false);
+  assert.equal(staat.bukt, false);
 });
 
 test("5,5 seconden stil staan telt als stil", () => {
   houd(0, 5600);
-  assert.ok(nu - gebaren.stilSinds >= 5500);
+  assert.ok(nu - staat.stilSinds >= 5500);
 });
 
 test("bewegen zet stil staan terug op nul", () => {
   houd(0, 5600);
   houd(-80, 100);
-  assert.ok(nu - gebaren.stilSinds < 5500);
+  assert.ok(nu - staat.stilSinds < 5500);
 });

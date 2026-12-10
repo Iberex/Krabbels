@@ -3,11 +3,12 @@ import threading
 import time
 
 import cv2
+import numpy as np
 import pykinect_azure as pykinect
 from websockets.exceptions import ConnectionClosed
 from websockets.sync.server import serve
 
-from gedeeld import maak_masker, speler_in_beeld, start_femto, werk_plaatsen_bij, zoek_mensen
+from gedeeld import MAX_SPELERS, maak_masker, speler_in_beeld, start_femto, werk_plaatsen_bij, zoek_mensen
 
 POORT = 8765
 SPIEGEL = True
@@ -61,13 +62,11 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 print(f"Brug klaar op ws://localhost:{POORT}")
 
 
-def maak_bericht(body_frame, mensen, fps):
-    speler = speler_in_beeld(0, mensen)
+def maak_speler(body_frame, speler):
     if speler is None:
-        return {"fps": round(fps), "speler": None}
+        return None
 
-    i = speler["index"]
-    skelet = body_frame.get_body_skeleton(i)
+    skelet = body_frame.get_body_skeleton(speler["index"])
     gewrichten = {}
     onzeker = []
     for naam, nummer in GEWRICHTEN.items():
@@ -81,13 +80,12 @@ def maak_bericht(body_frame, mensen, fps):
         for punt in gewrichten.values():
             punt[0] = -punt[0]
 
-    return {
-        "fps": round(fps),
-        "speler": {
-            "gewrichten": gewrichten,
-            "onzeker": onzeker,
-        },
-    }
+    return {"gewrichten": gewrichten, "onzeker": onzeker}
+
+
+def maak_bericht(body_frame, mensen, fps):
+    spelers = [maak_speler(body_frame, speler_in_beeld(p, mensen)) for p in range(MAX_SPELERS)]
+    return {"fps": round(fps), "spelers": spelers}
 
 
 device, tracker = start_femto()
@@ -114,10 +112,10 @@ while True:
         bericht = maak_bericht(body_frame, mensen, fps)
         stuur_naar_iedereen(json.dumps(bericht))
 
-        venster = maak_masker(body_map, mensen, 0)
+        venster = np.maximum(maak_masker(body_map, mensen, 0), maak_masker(body_map, mensen, 1) // 2)
         tekst = f"{len(verbindingen)} game(s)   {fps:.0f} FPS"
         cv2.putText(venster, tekst, (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.6, 128, 2)
-        cv2.imshow("Brug: speler 1", venster)
+        cv2.imshow("Brug: speler 1 wit, speler 2 grijs", venster)
 
     toets = cv2.waitKey(1) & 0xFF
     if toets in (ord("q"), ord("Q"), 27):
