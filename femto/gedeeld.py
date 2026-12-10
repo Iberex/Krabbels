@@ -12,8 +12,20 @@ MAX_SPELERS = 2
 WACHTTIJD = 1.0
 MAX_SPRONG = 600
 ID_BONUS = 200
+ZONE_VOOR = 1000
+ZONE_ACHTER = 3000
+ZONE_BREEDTE = 2000
 
 plaatsen = [None] * MAX_SPELERS
+
+
+def in_zone(pos):
+    x, z = pos
+    return ZONE_VOOR < z < ZONE_ACHTER and abs(x) < ZONE_BREEDTE / 2
+
+
+def kant(pos):
+    return 0 if pos[0] > 0 else 1
 
 
 def start_femto():
@@ -48,11 +60,14 @@ def zoek_mensen(body_frame, diepte, body_map):
             continue
 
         bekken = body_frame.get_body_skeleton(i).joints[pykinect.K4ABT_JOINT_PELVIS].position.xyz
+        pos = (bekken.x, bekken.z)
+        if not in_zone(pos):
+            continue
 
         mensen[body_frame.get_body_id(i)] = {
             "index": i,
             "afstand": np.median(pixels),
-            "pos": (bekken.x, bekken.z),
+            "pos": pos,
         }
 
     return mensen
