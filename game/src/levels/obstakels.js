@@ -1,4 +1,4 @@
-import { gebaren } from "../beweging/gebaren.js";
+import { gebaren, houdtHoek } from "../beweging/gebaren.js";
 import { pagina } from "./levels.js";
 
 const HOEK_MARGE = 25;
@@ -9,6 +9,15 @@ export const SAMEN = "samen";
 export const ALLEEN = "alleen";
 
 export const LIJN_DUUR = { gat: 1400, ladder: 1800 };
+
+export const HOUDING = {
+  recht: { hoek: 0, marge: 20 },
+  schuin: { hoek: -30, marge: 20 },
+};
+
+export function houdtHouding(speler, houding, nu = performance.now()) {
+  return houdtHoek(gebaren[speler], houding.hoek, houding.marge, nu);
+}
 
 export const OBSTAKEL_TOETS = {
   gat: "B",
@@ -55,14 +64,11 @@ export function gebaarGelukt(obstakel, nu) {
   });
 }
 
-export function houdtVast(obstakel) {
+export function houdtVast(obstakel, nu = performance.now()) {
   return gedaan(obstakel, (s) => {
     const staat = gebaren[s];
     if (obstakel.soort === "ladder") return staat.ladder;
-    return (
-      staat.armen !== null &&
-      Math.abs(staat.armen - brugHoek(obstakel)) < HOEK_MARGE
-    );
+    return houdtHoek(staat, brugHoek(obstakel), HOEK_MARGE, nu);
   });
 }
 

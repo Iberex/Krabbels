@@ -16,11 +16,14 @@ export const GEBAAR = {
   stilMarge: 0.1,
   voordoenTijd: 3000,
   ballonTijd: 6000,
+  armenGenade: 300,
 };
 
 export function maakGebaren() {
   return {
     armen: null,
+    armenAt: -Infinity,
+    armenLaatst: null,
     ladder: false,
     hand: false,
     bukt: false,
@@ -49,7 +52,7 @@ function hoekTussen(u, v) {
 
 export function leesGebaren(staat, speler, nu) {
   if (!speler) {
-    Object.assign(staat, { armen: null, ladder: false, hand: false, bukt: false, springt: false, normaal: null, laagSinds: null, anker: null, stilSinds: null });
+    Object.assign(staat, { armen: null, armenAt: -Infinity, armenLaatst: null, ladder: false, hand: false, bukt: false, springt: false, normaal: null, laagSinds: null, anker: null, stilSinds: null });
     return;
   }
 
@@ -129,7 +132,21 @@ export function leesGebaren(staat, speler, nu) {
 
   staat.hand = polsL.y < hoofd.y || polsR.y < hoofd.y;
   staat.ladder = isLadder(hoofd, [schouderL, polsL], [schouderR, polsR]);
-  staat.armen = staat.ladder ? null : armenHoek(breedte, [schouderL, polsL], [schouderR, polsR]);
+  const geraden = ["pols_links", "pols_rechts"].every((naam) => speler.onzeker?.includes(naam));
+  staat.armen =
+    staat.ladder || geraden ? null : armenHoek(breedte, [schouderL, polsL], [schouderR, polsR]);
+  if (staat.armen !== null) {
+    staat.armenAt = nu;
+    staat.armenLaatst = staat.armen;
+  }
+}
+
+const hoekAfstand = (a, b) => Math.abs(((((a - b) % 360) + 540) % 360) - 180);
+
+export function houdtHoek(staat, hoek, marge, nu) {
+  const recent = nu - staat.armenAt <= GEBAAR.armenGenade;
+  const armen = staat.armen ?? (recent ? staat.armenLaatst : null);
+  return armen !== null && hoekAfstand(armen, hoek) < marge;
 }
 
 function isLadder(hoofd, ...armen) {
