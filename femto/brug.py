@@ -1,5 +1,7 @@
+import errno
 import json
 import queue
+import sys
 import threading
 import time
 
@@ -88,7 +90,15 @@ def meld(tekst, soort="info"):
     stuur(volgers, json.dumps({"type": "kalibratie-melding", "tekst": tekst, "soort": soort}))
 
 
-server = serve(nieuwe_verbinding, "localhost", POORT)
+try:
+    server = serve(nieuwe_verbinding, "localhost", POORT)
+except OSError as fout:
+    if fout.errno not in (errno.EADDRINUSE, 10048):
+        raise
+    sys.exit(
+        f"Fout: poort {POORT} is al in gebruik, er draait al een Femto-brug. "
+        "Sluit die eerst (andere launcher of terminal) en start opnieuw."
+    )
 threading.Thread(target=server.serve_forever, daemon=True).start()
 print(f"Brug klaar op ws://localhost:{POORT}")
 
