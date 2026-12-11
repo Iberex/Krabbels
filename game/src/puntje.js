@@ -29,6 +29,7 @@ const VOORDOEN = {
   plafond: "bukken",
   gat: "armen-wijd",
   ladder: "armen-omhoog",
+  samenbrug: "armen-wijd",
 };
 
 export class Puntje {

@@ -1,5 +1,5 @@
 import * as Phaser from "phaser";
-import { LEVELS, TUTORIAL, EERSTE, pagina } from "../levels/levels.js";
+import { LEVELS, TUTORIAL, EERSTE, pagina, gatenVan } from "../levels/levels.js";
 import { addLevelMenu } from "../levels/levelMenu.js";
 import { maakPapier } from "../levels/papier.js";
 import { SIZE, KRABBEL_MAAT, VOLG_AFSTAND, TEST } from "../config.js";
@@ -27,8 +27,20 @@ import {
   vulLijn,
   verdeelBeurten,
   spelersVan,
+  houdtHouding,
+  HOUDING,
+  ALLEEN,
   LIJN_DUUR,
 } from "../levels/obstakels.js";
+import {
+  maakSamenbrug,
+  stapSamenbrug,
+  maakAf,
+  actiefDeel,
+} from "../levels/samenbrug.js";
+import { SamenbrugBeeld } from "../levels/samenbrugBeeld.js";
+import { Beurtbord } from "../levels/beurtbord.js";
+import { wieIsAanDeBeurt } from "../silhouet/voordoen.js";
 
 const LOOP_SNELHEID = 200;
 const INTRO_START = -80;
@@ -58,6 +70,8 @@ const SPRONG_DUUR = 1500;
 const SPRONG_HOOGTE = 150;
 const SPRONG_LANDING = 80;
 const LANDING = 250;
+const MERK_BOVEN = 26;
+const BORD_VOORUIT = 250;
 const GELUIDEN = ["sprong", "buk", "vullen", "foutje", "deur"];
 const POTLODEN = [
   { van: 0, tot: 1 / 3, lager: 24 },
@@ -116,8 +130,10 @@ export class GameScene extends Phaser.Scene {
     LEVELS.forEach((level, i) => this.buildLevel(level, i));
     this.obstakels.sort((a, b) => a.stop - b.stop);
     verdeelBeurten(this.obstakels, this.tekeningen.length);
+    this.beurtbord = new Beurtbord(this);
+    this.obstakels.forEach((o) => this.beurtbord.voegToe(o));
 
-    this.toetsen = this.input.keyboard.addKeys("UP,DOWN,B,L,D");
+    this.toetsen = this.input.keyboard.addKeys("UP,DOWN,B,L,D,ONE,TWO");
     this.gedruktOp = {};
     ["UP", "DOWN", "B", "L"].forEach((naam) => {
       this.toetsen[naam].on("down", () => {
@@ -142,6 +158,7 @@ export class GameScene extends Phaser.Scene {
 
     this.showPage();
     this.startIntro();
+    if (!this.intro) this.goToLevel(this.level);
 
     if (TEST) {
       addLevelMenu(this);
@@ -167,6 +184,7 @@ export class GameScene extends Phaser.Scene {
     const aangekomen = this.block.x >= this.pageX + INTRO_STOP;
     this.block.body.setVelocityX(aangekomen ? 0 : INTRO_SNELHEID);
     this.volgKrabbels(false);
+    this.beurtbord.verberg();
     this.toonStatus(this.volgendObstakel());
     this.puntje.update(this.tekenPunt());
     if (!aangekomen) return;
@@ -208,6 +226,7 @@ export class GameScene extends Phaser.Scene {
     }
     const aanloop = this.overgang === "wachten" && nu > this.springOp - AANLOOP;
     this.volgKrabbels(aanloop || this.overgang === "landen");
+    this.beurtbord.verberg();
     this.ballon.update(undefined, 0);
     this.puntje.update(null);
   }
@@ -355,16 +374,23 @@ export class GameScene extends Phaser.Scene {
     const x = i * width;
     const tutorial = i < 0;
     const eerste = this.obstakels.length;
+    if (level.samenbrug) this.addSamenbrug(level, x);
 
     level.ground.forEach((ground, j) => {
       this.addSolid(x + ground.x, ground.top, ground.w, height - ground.top);
 
       const volgende = level.ground[j + 1];
+      if (level.samenbrug) return;
       if (volgende && volgende.x > ground.x + ground.w) {
-        this.addObstakel("gat", x + ground.x + ground.w, x + volgende.x, {
+        const links = x + ground.x + ground.w;
+        this.addObstakel("gat", links, x + volgende.x, {
           van: ground.top,
           naar: volgende.top,
           tutorial,
+          merk: {
+            x: (links + x + volgende.x) / 2,
+            y: Math.min(ground.top, volgende.top) - MERK_BOVEN,
+          },
         });
         if (tutorial) this.lijnBegin(this.obstakels.at(-1));
       }
@@ -372,7 +398,9 @@ export class GameScene extends Phaser.Scene {
 
     (level.walls ?? []).forEach((wall) => {
       const links = x + wall.x;
-      this.addObstakel("muur", links, links + wall.w);
+      this.addObstakel("muur", links, links + wall.w, {
+        merk: { x: links + wall.w / 2, y: wall.top - wall.h - MERK_BOVEN / 2 },
+      });
       if (tutorial) this.tekenBlok(links, wall.top - wall.h, wall.w, wall.h);
       POTLODEN.forEach((potlood) => {
         const top = wall.top - wall.h + potlood.lager;
@@ -389,7 +417,9 @@ export class GameScene extends Phaser.Scene {
       const center = x + ceiling.x + ceiling.w / 2;
       const top = ceiling.bottom - 60 * scale;
       this.addSolid(center - 180 * scale, top, 360 * scale, 60 * scale);
-      this.addObstakel("plafond", center - 180 * scale, center + 180 * scale);
+      this.addObstakel("plafond", center - 180 * scale, center + 180 * scale, {
+        merk: { x: center, y: ceiling.bottom - MERK_BOVEN },
+      });
       this.addSolid(center - 130 * scale, 0, 260 * scale, top);
       if (tutorial) {
         this.tekenBlok(center - 130 * scale, -10, 260 * scale, ceiling.bottom + 10);
@@ -403,6 +433,7 @@ export class GameScene extends Phaser.Scene {
       this.addObstakel("ladder", x + ladder.x, x + ladder.x + 40, {
         rect,
         naar: boven.top,
+        merk: { x: x + ladder.x + 20, y: (ladder.top + ladder.bottom) / 2 },
       });
     });
     if (level.gate) {
@@ -411,6 +442,27 @@ export class GameScene extends Phaser.Scene {
         .setOrigin(0);
     }
     this.obstakels.slice(eerste).forEach((o) => (o.level = i + 1));
+  }
+
+  addSamenbrug(level, x) {
+    const gaten = gatenVan(level).map((gat) => {
+      const links = x + gat.links;
+      const rechts = x + gat.rechts;
+      return {
+        ...gat,
+        links,
+        rechts,
+        lijn: maakLijn(this, links, rechts, false),
+        merk: { x: (links + rechts) / 2, y: Math.min(gat.van, gat.naar) - MERK_BOVEN },
+      };
+    });
+    const brug = maakSamenbrug(gaten);
+    const [eerste, laatste] = [gaten[0], gaten.at(-1)];
+    this.addObstakel("samenbrug", eerste.links, laatste.rechts, {
+      brug,
+      beeld: new SamenbrugBeeld(this, brug),
+      merk: { x: (eerste.rechts + laatste.links) / 2, y: eerste.naar - MERK_BOVEN },
+    });
   }
 
   addObstakel(soort, links, rechts, extra = {}) {
@@ -467,12 +519,12 @@ export class GameScene extends Phaser.Scene {
     if (this.debug) {
       const nodig =
         obstakel?.soort === "gat" ? brugHoek(obstakel).toFixed(0) : "-";
-      tekst += `\n\nbrug ${femto.fps} fps, beurt: ${obstakel?.speler ?? "-"}, nodig: ${nodig}°`;
+      tekst += `\n\nbrug ${femto.fps} fps, beurt: ${obstakel?.speler ?? "-"}${obstakel?.brug ? ` (${obstakel.brug.fase})` : ""}, nodig: ${nodig}°`;
       gebaren.forEach((staat, s) => {
         const hoek = staat.armen === null ? "-" : staat.armen.toFixed(0);
         tekst += [
           "",
-          `speler ${s + 1}: armen ${hoek}°, ladder ${staat.ladder ? "ja" : "nee"}`,
+          `speler ${s + 1}: armen ${hoek}°, recht ${houdtHouding(s, HOUDING.recht) ? "ja" : "nee"}, schuin ${houdtHouding(s, HOUDING.schuin) ? "ja" : "nee"}, ladder ${staat.ladder ? "ja" : "nee"}`,
           `hoogte ${staat.hoogte.toFixed(2)} (spring > ${GEBAAR.springIn}, buk < -${GEBAAR.bukIn}), bukt ${staat.bukt ? "ja" : "nee"}`,
         ].join("\n");
       });
@@ -517,14 +569,38 @@ export class GameScene extends Phaser.Scene {
   lijnPunt() {
     const o = this.obstakels.find((o) => o.begonnen && !o.klaar);
     if (o === undefined) return null;
+    if (o.soort === "samenbrug") return this.samenbrugPunt(o);
     const punt = this.lijnBegin(o);
     if (!o.vast) return { ...punt, strak: this.puntje.isBij(punt) };
     return { ...punt, strak: true };
   }
 
+  samenbrugPunt(o) {
+    const deel = actiefDeel(o.brug);
+    if (deel) return { x: deel.lijn.x, y: deel.lijn.y, strak: true };
+    const { links, rechts } = o.beeld.plank;
+    return { x: (links.x + rechts.x) / 2, y: (links.y + rechts.y) / 2, strak: true };
+  }
+
   stilBij(obstakel) {
     if (obstakel?.wachtSinds === undefined) return 0;
     return performance.now() - obstakel.wachtSinds;
+  }
+
+  isDichtbij(o) {
+    if (o === undefined || this.intro || this.overgang) return false;
+    return o.level === this.level && o.stop - this.block.x < BORD_VOORUIT;
+  }
+
+  nadrukVoor(silhouet, o, dichtbij) {
+    if (silhouet.speler === null || !dichtbij) return null;
+    return wieIsAanDeBeurt(o).includes(silhouet.speler) ? "beurt" : "wacht";
+  }
+
+  silhouetPlek(silhouet, o, dichtbij) {
+    if (silhouet.speler === null || !dichtbij || o.soort !== "samenbrug") return null;
+    const deel = o.brug.delen.find((d) => d.speler === silhouet.speler);
+    return (deel.links + deel.rechts) / 2;
   }
 
   volgendObstakel() {
@@ -558,7 +634,37 @@ export class GameScene extends Phaser.Scene {
     if (o.soort === "gat") this.maakBrug(o);
   }
 
+  probeerSamenbrug(o) {
+    const nu = performance.now();
+    const { brug } = o;
+    const toets = (s) =>
+      this.toetsen.B.isDown || this.toetsen[s === 0 ? "ONE" : "TWO"].isDown;
+    const houdt = (s, deel) => toets(s) || houdtHouding(s, deel.houding, nu);
+    if (this.overslaan) {
+      maakAf(brug);
+      this.overslaan = false;
+    }
+    if (brug.fase !== "klaar") {
+      stapSamenbrug(brug, houdt, this.game.loop.delta, o.speler === ALLEEN);
+    }
+    o.begonnen = true;
+    brug.delen.forEach((deel) => deel.lijn.zet(deel.vast / LIJN_DUUR.gat));
+
+    const stap = `${brug.fase}${brug.beurt}`;
+    const vult = (actiefDeel(brug)?.vast ?? brug.knoop) > 0;
+    if (vult && o.geluid !== stap) {
+      o.geluid = stap;
+      this.sound.play(OBSTAKEL_GELUID.gat);
+    }
+    if (brug.fase !== "klaar") return;
+    o.klaar = true;
+    brug.delen.forEach((deel) => this.maakBrug(deel));
+    o.beeld.vier();
+    this.sound.play("sprong");
+  }
+
   probeer(obstakel) {
+    if (obstakel.soort === "samenbrug") return this.probeerSamenbrug(obstakel);
     if (obstakel.soort === "gat" || obstakel.soort === "ladder") {
       return this.probeerLijn(obstakel);
     }
@@ -582,9 +688,9 @@ export class GameScene extends Phaser.Scene {
   volgBoog() {
     const { body } = this.block;
     const midden = body.position.x + body.width / 2;
-    const brug = this.obstakels.find(
-      (o) => o.volgt && midden > o.links && midden < o.rechts,
-    );
+    const brug = this.obstakels
+      .flatMap((o) => o.brug?.delen ?? [o])
+      .find((o) => o.volgt && midden > o.links && midden < o.rechts);
     if (!brug) return;
     const hoogte = (x) => {
       const deel = Phaser.Math.Clamp(
@@ -667,7 +773,13 @@ export class GameScene extends Phaser.Scene {
     this.voerOpdrachtenUit();
     this.beweegAchtergrond();
     const grond = this.silhouetGrond();
-    this.silhouetten.forEach((silhouet) => silhouet.update(grond));
+    const volgend = this.volgendObstakel();
+    const dichtbij = this.isDichtbij(volgend);
+    this.silhouetten.forEach((silhouet) => {
+      silhouet.plek = this.silhouetPlek(silhouet, volgend, dichtbij);
+      silhouet.update(grond, this.nadrukVoor(silhouet, volgend, dichtbij));
+    });
+    this.obstakels.forEach((o) => o.beeld?.update());
     this.toonTijd();
     if (this.intro) return this.speelIntro();
     if (this.overgang) return this.speelOvergang();
@@ -681,6 +793,11 @@ export class GameScene extends Phaser.Scene {
       this.probeer(obstakel);
     }
     this.toonStatus(obstakel);
+    this.beurtbord.update(obstakel, {
+      dichtbij: this.isDichtbij(obstakel),
+      inBeeld: femto.verbonden ? femto.spelers.map(Boolean) : [true, true],
+      houdt: obstakel?.brug?.houdt ?? [false, false],
+    });
     const stil = this.stilBij(obstakel);
     const uitleg = this.level < 1 && wacht && !obstakel.klaar;
     this.ballon.update(obstakel, uitleg ? Infinity : stil);

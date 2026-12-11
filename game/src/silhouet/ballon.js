@@ -1,9 +1,10 @@
 import { KRABBEL_MAAT } from "../config.js";
 import { GEBAAR } from "../beweging/gebaren.js";
 import { zetOpScherm } from "../scherm.js";
-import { brugHoek } from "../levels/obstakels.js";
 import { figuurKlaar, tekenFiguur } from "./figuur.js";
-import { STAND, metHoogte } from "./pose.js";
+import { STAND } from "./pose.js";
+import { voordoenPose, wieIsAanDeBeurt, meng } from "./voordoen.js";
+import { spelerVan } from "./spelers.js";
 
 const BOVEN_KRABBEL = 4;
 const BREED = 90;
@@ -13,25 +14,6 @@ const FIGUUR = 0.11;
 const SCHERPTE = 4;
 const DUUR = 1200;
 const BEELDEN_PER_SECONDE = 15;
-
-const VOORDOEN = {
-  muur: () => ({ ...STAND, lift: 220 }),
-  plafond: () => metHoogte(STAND, -1, false, true),
-  gat: (gat) => {
-    const hoek = brugHoek(gat);
-    return { ...STAND, sR: hoek, eR: 0, sL: hoek, eL: 0 };
-  },
-  ladder: () => ({ ...STAND, sR: 75, eR: 0, sL: -75, eL: 0 }),
-};
-
-function meng(van, naar, deel) {
-  const pose = { ...van };
-  for (const [naam, waarde] of Object.entries(naar)) {
-    const begin = van[naam] ?? 0;
-    pose[naam] = begin + (waarde - begin) * deel;
-  }
-  return pose;
-}
 
 export class Ballon {
   constructor(scene) {
@@ -56,8 +38,10 @@ export class Ballon {
     ctx.clearRect(0, 0, BREED, HOOG);
     const tijd = this.scene.time.now / DUUR;
     const deel = (1 - Math.cos(tijd * Math.PI * 2)) / 2;
-    const pose = meng(STAND, VOORDOEN[obstakel.soort](obstakel), deel);
-    tekenFiguur(ctx, pose, BREED / 2, VOET_Y, FIGUUR);
+    const wie = wieIsAanDeBeurt(obstakel);
+    const speler = wie.find((s) => !obstakel.brug?.houdt[s]) ?? wie[0] ?? 0;
+    const pose = meng(STAND, voordoenPose(obstakel, speler), deel);
+    tekenFiguur(ctx, pose, BREED / 2, VOET_Y, FIGUUR, spelerVan(speler).kleur);
   }
 
   update(obstakel, stil) {
