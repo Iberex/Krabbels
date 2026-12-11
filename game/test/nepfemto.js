@@ -25,6 +25,12 @@ const VERLOOP = {
     { tot: 17000, spelers: ["recht", "schuin"], uitleg: "samen vasthouden" },
     { tot: Infinity, spelers: ["rust", "rust"], uitleg: "rust" },
   ],
+  alleen: [
+    { tot: 2000, spelers: ["rust", null], uitleg: "één speler in rust" },
+    { tot: 5000, spelers: ["recht", null], uitleg: "armen recht" },
+    { tot: 8000, spelers: ["schuin", null], uitleg: "armen schuin" },
+    { tot: Infinity, spelers: ["rust", null], uitleg: "rust" },
+  ],
   weg: [
     { tot: 3000, spelers: ["recht", "rust"], uitleg: "speler 1 houdt de armen recht" },
     { tot: 12000, spelers: ["rust", null], uitleg: "speler 2 is uit beeld tijdens zijn beurt" },

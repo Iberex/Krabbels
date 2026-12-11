@@ -58,14 +58,24 @@ export class SamenbrugBeeld {
     this.knoop = scene.add.graphics().setDepth(DIEPTE + 0.3);
     this.feest = scene.add.graphics().setDepth(2);
     this.vierStart = null;
+    this.alleen = false;
     this.tekenSpook();
+  }
+
+  zetAlleen(alleen) {
+    this.alleen = alleen;
+    this.tekenSpook();
+  }
+
+  kleurVan(deel) {
+    return SPELERS[this.alleen ? 0 : deel.speler].kleur;
   }
 
   tekenSpook() {
     const g = this.spook;
     g.clear();
     this.brug.delen.forEach((deel) => {
-      g.lineStyle(3, alsGetal(SPELERS[deel.speler].kleur), SPOOK);
+      g.lineStyle(3, alsGetal(this.kleurVan(deel)), SPOOK);
       streepjes(g, deel.lijn.pad(1), STREEP);
     });
     g.lineStyle(3, alsGetal(SAMEN_KLEUR.kleur), SPOOK + 0.2);
@@ -78,8 +88,8 @@ export class SamenbrugBeeld {
     brug.delen.forEach((deel) => {
       const vol = deel.vast / LIJN_DUUR.gat;
       if (vol <= 0) return;
-      const houdt = brug.houdt[deel.speler] && brug.fase !== "klaar";
-      const kleur = alsGetal(SPELERS[deel.speler].kleur);
+      const houdt = (this.alleen ? brug.houdt.some(Boolean) : brug.houdt[deel.speler]) && brug.fase !== "klaar";
+      const kleur = alsGetal(this.kleurVan(deel));
       const dekking = houdt ? GLOED_HOUDT : GLOED_RUST;
       const pad = deel.lijn.pad(vol);
       this.gloed.lineStyle(GLOED, kleur, dekking);

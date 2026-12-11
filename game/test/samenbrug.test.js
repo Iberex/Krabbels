@@ -167,6 +167,7 @@ test("met één speler mag die alles alleen doen, zonder samen-stap", () => {
   speel(brug, [RECHT], LIJN_DUUR.gat + 200, true);
   const fasen = speel(brug, [SCHUIN], LIJN_DUUR.gat + 200, true);
   assert.deepEqual(fasen, ["klaar"]);
+  assert.equal(brug.knoop, KNOOP_DUUR);
 });
 
 test("overslaan maakt de hele brug af", () => {

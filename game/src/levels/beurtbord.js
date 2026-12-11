@@ -116,13 +116,18 @@ export class Beurtbord {
   }
 
   voegToe(obstakel) {
+    const alleen = isAlleen(obstakel);
     const plekken =
       obstakel.soort === "samenbrug"
         ? [
-            ...obstakel.brug.delen.map((deel) => ({ ...deel.merk, wie: [deel.speler], deel })),
-            { ...obstakel.merk, wie: [0, 1] },
+            ...obstakel.brug.delen.map((deel) => ({
+              ...deel.merk,
+              wie: [alleen ? null : deel.speler],
+              deel,
+            })),
+            ...(alleen ? [] : [{ ...obstakel.merk, wie: [0, 1] }]),
           ]
-        : [{ ...obstakel.merk, wie: isAlleen(obstakel) ? [null] : wieIsAanDeBeurt(obstakel) }];
+        : [{ ...obstakel.merk, wie: alleen ? [null] : wieIsAanDeBeurt(obstakel) }];
     plekken.forEach((plek) => this.merken.push(this.maakMerk(obstakel, plek)));
   }
 
@@ -243,7 +248,7 @@ export class Beurtbord {
       figuur.teken(meng(STAND, voordoenPose(obstakel, s), deel), kleur);
     });
     this.stap = stap;
-    const weg = !alleen && wie.find((s) => inBeeld[s] === false);
+    const weg = alleen ? undefined : wie.find((s) => inBeeld[s] === false);
     if (weg !== undefined && !samen) this.woord.setText("KOM IN\nBEELD!");
     else if (!samen) this.woord.setText(voordoenWoord(obstakel, wie[0]).replace(" ", "\n"));
     if (samen) {

@@ -48,6 +48,7 @@ export function stapSamenbrug(brug, houdt, ms, alleen = false) {
     brug.beurt += 1;
     if (brug.beurt < brug.delen.length) return "deel";
     brug.fase = alleen ? "klaar" : "samen";
+    if (alleen) brug.knoop = KNOOP_DUUR;
     return brug.fase;
   }
   if (brug.fase === "samen") {

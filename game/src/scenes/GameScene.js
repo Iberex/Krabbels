@@ -130,6 +130,7 @@ export class GameScene extends Phaser.Scene {
     LEVELS.forEach((level, i) => this.buildLevel(level, i));
     this.obstakels.sort((a, b) => a.stop - b.stop);
     verdeelBeurten(this.obstakels, this.tekeningen.length);
+    this.obstakels.forEach((o) => o.beeld?.zetAlleen(o.speler === ALLEEN));
     this.beurtbord = new Beurtbord(this);
     this.obstakels.forEach((o) => this.beurtbord.voegToe(o));
 
