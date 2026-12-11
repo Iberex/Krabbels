@@ -9,6 +9,10 @@
   <body>
     <header class="balk">
       <h1 class="merk">Krabbels <span>Console</span></h1>
+      <div class="schakelaar weergaven">
+        <button data-weergave="console" aria-pressed="true">Console</button>
+        <button data-weergave="kalibratie" aria-pressed="false">Kalibratie</button>
+      </div>
       <p id="samenvatting" class="samenvatting">Niets gestart</p>
       <div class="rij">
         <button id="spel-venster" class="knop">Spel op scherm</button>
@@ -17,7 +21,7 @@
       </div>
     </header>
 
-    <main class="indeling">
+    <main id="console" class="indeling">
       <div class="kolom">
         <section class="blok">
           <h2>Processen</h2>
@@ -80,6 +84,85 @@
       </div>
     </main>
 
+    <main id="kalibratie" class="kal" hidden>
+      <div class="kal-werk">
+        <div class="kal-balk" role="toolbar" aria-label="Tekengereedschap">
+          <div class="kal-groep">
+            <span class="kal-groep-naam">Speler</span>
+            <button class="kal-knop kal-speler-1" data-speler="0" aria-pressed="true">
+              <span class="stip stip-1"></span> Speler 1
+            </button>
+            <button class="kal-knop kal-speler-2" data-speler="1" aria-pressed="false">
+              <span class="stip stip-2"></span> Speler 2
+            </button>
+          </div>
+          <div class="kal-groep">
+            <span class="kal-groep-naam">Gereedschap</span>
+            <button class="kal-knop" data-gereedschap="pen" aria-pressed="true" title="Pen (P)">✎ Pen</button>
+            <button class="kal-knop" data-gereedschap="gum" aria-pressed="false" title="Gum (G)">⌫ Gum</button>
+          </div>
+          <div class="kal-groep">
+            <button id="kal-terug" class="kal-knop" title="Ongedaan maken (Ctrl+Z)">↶ Terug</button>
+            <button id="kal-wis-speler" class="kal-knop">Wis speler 1</button>
+            <button id="kal-wis-alles" class="kal-knop kal-gevaar">Alles wissen</button>
+          </div>
+          <div class="kal-groep kal-opslaan">
+            <span id="kal-bewaard" class="kal-bewaard">Opgeslagen</span>
+            <button id="kal-opslaan" class="knop knop-hoofd">Opslaan</button>
+          </div>
+        </div>
+
+        <div id="kal-midden" class="kal-midden">
+          <div id="kal-doek" class="kal-doek">
+            <img id="kal-kleur" alt="Live camerabeeld van de Femto" hidden />
+            <canvas id="kal-teken" aria-label="Teken hier de gebieden van de spelers"></canvas>
+            <div id="kal-leeg" class="kal-leeg">
+              <p id="kal-uitleg">De kalibratie toont het beeld van de Femto-brug.</p>
+              <button id="kal-brug" class="knop knop-hoofd">Start Femto-brug</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="kal-hulp">
+        <section class="blok">
+          <h2>Zo werkt het</h2>
+          <ol class="kal-stappen">
+            <li><strong>Kies een speler</strong> bovenaan.</li>
+            <li>
+              <strong>Teken op de vloer</strong> waar die speler mag staan. Sleep met de muis om een
+              vorm te tekenen, of klik punten en klik op het eerste punt om de vorm te sluiten.
+            </li>
+            <li><strong>Doe hetzelfde</strong> voor de andere speler.</li>
+            <li><strong>Klik op Opslaan.</strong> Klaar.</li>
+          </ol>
+          <p class="uitleg">
+            Alles wat donker is, is achtergrond: wie daar staat, wordt nooit speler. Tip: teken rond
+            de stickers op de vloer.
+          </p>
+        </section>
+
+        <section class="blok">
+          <h2>Wat de brug nu ziet <span id="kal-fps" class="label"></span></h2>
+          <ul class="kal-legende">
+            <li><span class="stip stip-1"></span> Speler 1 <span id="kal-speler-0" class="label">niet in beeld</span></li>
+            <li><span class="stip stip-2"></span> Speler 2 <span id="kal-speler-1" class="label">niet in beeld</span></li>
+            <li><span class="kruis">✕</span> Genegeerd <span id="kal-genegeerd" class="label">0</span></li>
+          </ul>
+          <p class="uitleg">
+            De stip staat op de vloer onder elke persoon. Valt die stip in een gekleurd gebied, dan is
+            die persoon de speler van die kleur.
+          </p>
+        </section>
+
+        <section class="blok">
+          <h2>Femto-brug <span id="kal-verbinding" class="label">niet verbonden</span></h2>
+          <p id="kal-melding" class="kal-melding" hidden></p>
+        </section>
+      </aside>
+    </main>
+
     <script type="module" src="venster.js"></script>
+    <script type="module" src="kalibratie.js"></script>
   </body>
 </html>

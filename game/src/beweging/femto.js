@@ -1,4 +1,4 @@
-import { leesGebaren } from "./gebaren.js";
+import { gebaren, leesGebaren } from "./gebaren.js";
 import { BRON } from "../config.js";
 
 const ADRES = "ws://localhost:8765";
@@ -6,7 +6,7 @@ const ADRES = "ws://localhost:8765";
 export const femto = {
   verbonden: false,
   fps: 0,
-  speler: null,
+  spelers: [null, null],
 };
 
 function verbind() {
@@ -18,16 +18,17 @@ function verbind() {
 
   socket.addEventListener("close", () => {
     femto.verbonden = false;
-    femto.speler = null;
-    leesGebaren(null);
+    femto.spelers = [null, null];
+    gebaren.forEach((staat) => leesGebaren(staat, null));
     setTimeout(verbind, 2000);
   });
 
   socket.addEventListener("message", (event) => {
     const bericht = JSON.parse(event.data);
     femto.fps = bericht.fps;
-    femto.speler = bericht.speler;
-    leesGebaren(bericht.speler, performance.now());
+    femto.spelers = bericht.spelers;
+    const nu = performance.now();
+    femto.spelers.forEach((speler, s) => leesGebaren(gebaren[s], speler, nu));
   });
 }
 

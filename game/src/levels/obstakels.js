@@ -1,8 +1,12 @@
 import { gebaren } from "../beweging/gebaren.js";
+import { pagina } from "./levels.js";
 
 const HOEK_MARGE = 25;
 const SPRONG_GELDIG = 900;
 const LOSLATEN = 0.6;
+
+export const SAMEN = "samen";
+export const ALLEEN = "alleen";
 
 export const LIJN_DUUR = { gat: 1400, ladder: 1800 };
 
@@ -19,22 +23,47 @@ export const OBSTAKEL_GELUID = {
   ladder: "vullen",
 };
 
+export function verdeelBeurten(obstakels, aantalSpelers = 2) {
+  obstakels.forEach((obstakel, i) => {
+    const vorige = obstakels[i - 1];
+    obstakel.deel = vorige?.level === obstakel.level ? vorige.deel + 1 : 0;
+    if (aantalSpelers < 2) obstakel.speler = ALLEEN;
+    else if (pagina(obstakel.level).samen === obstakel.deel) obstakel.speler = SAMEN;
+    else obstakel.speler = obstakel.deel % 2;
+  });
+}
+
+export function spelersVan(obstakel) {
+  const beide = obstakel.speler === SAMEN || obstakel.speler === ALLEEN;
+  return beide ? [0, 1] : [obstakel.speler];
+}
+
+function gedaan(obstakel, doet) {
+  const spelers = spelersVan(obstakel);
+  return obstakel.speler === ALLEEN ? spelers.some(doet) : spelers.every(doet);
+}
+
 export function brugHoek(gat) {
   const hoek = Math.atan2(gat.van - gat.naar, gat.rechts - gat.links);
   return (hoek * 180) / Math.PI;
 }
 
 export function gebaarGelukt(obstakel, nu) {
-  if (obstakel.soort === "muur") return nu - gebaren.springAt < SPRONG_GELDIG;
-  return gebaren.bukt;
+  return gedaan(obstakel, (s) => {
+    if (obstakel.soort === "muur") return nu - gebaren[s].springAt < SPRONG_GELDIG;
+    return gebaren[s].bukt;
+  });
 }
 
 export function houdtVast(obstakel) {
-  if (obstakel.soort === "ladder") return gebaren.ladder;
-  return (
-    gebaren.armen !== null &&
-    Math.abs(gebaren.armen - brugHoek(obstakel)) < HOEK_MARGE
-  );
+  return gedaan(obstakel, (s) => {
+    const staat = gebaren[s];
+    if (obstakel.soort === "ladder") return staat.ladder;
+    return (
+      staat.armen !== null &&
+      Math.abs(staat.armen - brugHoek(obstakel)) < HOEK_MARGE
+    );
+  });
 }
 
 export function vulLijn(vast, houdt, ms) {

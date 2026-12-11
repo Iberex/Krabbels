@@ -196,6 +196,7 @@ document.getElementById("spel-venster").onclick = () => {
 };
 
 document.addEventListener("keydown", (event) => {
+  if (document.getElementById("console").hidden) return;
   if (event.target.closest("input") || spel === null) return;
   const cijfer = Number(event.key);
   if (cijfer >= 1 && cijfer <= spel.levels) {

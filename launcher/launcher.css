@@ -492,3 +492,251 @@ h2 .knop {
 .regel-fout {
   color: var(--rood);
 }
+
+[hidden] {
+  display: none !important;
+}
+
+.weergaven {
+  grid-template-columns: repeat(2, 1fr);
+  width: 220px;
+}
+
+:root {
+  --speler-1: #ff8c00;
+  --speler-2: #50dc50;
+  --genegeerd: #dc3c3c;
+}
+
+.stip {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+
+.stip-1 {
+  background: var(--speler-1);
+}
+
+.stip-2 {
+  background: var(--speler-2);
+}
+
+.stip-weg {
+  background: var(--genegeerd);
+}
+
+.kal {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  min-height: 0;
+}
+
+.kal-werk {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid var(--lijn);
+}
+
+.kal-balk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--lijn);
+}
+
+.kal-groep {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kal-groep-naam {
+  margin-right: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--zacht);
+}
+
+.kal-opslaan {
+  margin-left: auto;
+  gap: 12px;
+}
+
+.kal-knop {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  font: 500 14px var(--sans);
+  color: var(--tekst);
+  background: var(--wit);
+  border: 1px solid var(--lijn);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.kal-knop:hover:not(:disabled) {
+  border-color: var(--lijn-donker);
+}
+
+.kal-knop:disabled {
+  color: #9a9384;
+  background: transparent;
+  cursor: default;
+}
+
+.kal-knop[aria-pressed="true"] {
+  color: var(--inkt);
+  background: var(--inkt-zacht);
+  border-color: var(--inkt);
+  box-shadow: inset 0 0 0 1px var(--inkt);
+}
+
+.kal-speler-1[aria-pressed="true"] {
+  color: #8a4b00;
+  background: #fff1e0;
+  border-color: var(--speler-1);
+  box-shadow: inset 0 0 0 1px var(--speler-1);
+}
+
+.kal-speler-2[aria-pressed="true"] {
+  color: #1d6b1d;
+  background: #e6f8e6;
+  border-color: var(--speler-2);
+  box-shadow: inset 0 0 0 1px var(--speler-2);
+}
+
+.kal-gevaar:not(:disabled) {
+  color: var(--rood);
+}
+
+.kal-bewaard {
+  font-size: 13px;
+  color: var(--zacht);
+}
+
+.kal-bewaard[data-stand="gewijzigd"] {
+  font-weight: 600;
+  color: #a35a00;
+}
+
+.kal-bewaard[data-stand="bewaard"] {
+  color: var(--groen);
+}
+
+.kal-midden {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 0;
+  margin: 20px 24px;
+}
+
+.kal-doek {
+  position: relative;
+  overflow: hidden;
+  background: #1f2638;
+  border-radius: 6px;
+}
+
+.kal-doek img,
+.kal-doek canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.kal-doek img {
+  object-fit: fill;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.kal-doek canvas {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.kal-doek canvas[data-gereedschap="gum"] {
+  cursor: none;
+}
+
+.kal-leeg {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px;
+  color: #c9c2b3;
+  text-align: center;
+}
+
+.kal-leeg p {
+  max-width: 360px;
+  margin: 0;
+}
+
+.kal-hulp {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.kal-stappen {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding-left: 20px;
+  font-size: 13px;
+}
+
+.kal-stappen strong {
+  color: var(--inkt);
+}
+
+.kal-legende {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kal-legende .label {
+  margin-left: 6px;
+}
+
+.kruis {
+  display: inline-block;
+  width: 12px;
+  font-weight: 700;
+  color: var(--genegeerd);
+  text-align: center;
+}
+
+.kal-melding {
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 13px;
+  background: var(--inkt-zacht);
+  border-radius: 6px;
+}
+
+.kal-melding[data-soort="gelukt"] {
+  color: var(--groen);
+  background: #e3f1e8;
+}
+
+.kal-melding[data-soort="fout"] {
+  color: var(--rood);
+  background: var(--rood-zacht);
+}

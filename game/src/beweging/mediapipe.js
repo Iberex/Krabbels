@@ -1,7 +1,7 @@
 import { FilesetResolver, PoseLandmarker } from "@mediapipe/tasks-vision";
 import { BRON } from "../config.js";
 import { femto } from "./femto.js";
-import { leesGebaren } from "./gebaren.js";
+import { gebaren, leesGebaren } from "./gebaren.js";
 
 const MAP = "/mediapipe";
 const MODEL = `${MAP}/pose_landmarker_lite.task`;
@@ -51,7 +51,7 @@ async function start() {
   const landmarker = await PoseLandmarker.createFromOptions(bestanden, {
     baseOptions: { modelAssetPath: MODEL, delegate: "GPU" },
     runningMode: "VIDEO",
-    numPoses: 1,
+    numPoses: 2,
   });
   femto.verbonden = true;
 
@@ -61,8 +61,11 @@ async function start() {
     const resultaat = landmarker.detectForVideo(video, nu);
     femto.fps = Math.round(0.9 * femto.fps + 100 / Math.max(1, nu - vorige));
     vorige = nu;
-    femto.speler = naarSpeler(resultaat.landmarks[0], video);
-    leesGebaren(femto.speler, nu);
+    const gevonden = resultaat.landmarks
+      .map((punten) => naarSpeler(punten, video))
+      .sort((a, b) => a.gewrichten.bekken[0] - b.gewrichten.bekken[0]);
+    femto.spelers = [gevonden[0] ?? null, gevonden[1] ?? null];
+    femto.spelers.forEach((speler, s) => leesGebaren(gebaren[s], speler, nu));
     video.requestVideoFrameCallback(kijk);
   };
   video.requestVideoFrameCallback(kijk);

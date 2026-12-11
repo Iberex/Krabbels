@@ -4,6 +4,7 @@ import { gebaren, GEBAAR } from "../beweging/gebaren.js";
 import { figuurKlaar, tekenFiguur, figuurOmtrek } from "./figuur.js";
 import { tekenKrijtlijn } from "./krijtlijn.js";
 import { STAND, uitLichaam, metHoogte, maakBeweging } from "./pose.js";
+import { kiesSpeler } from "./spelers.js";
 
 const BREED = 900;
 const HOOG = 1000;
@@ -14,13 +15,15 @@ const ONDER_KRABBEL = 60;
 const VEER = 4;
 const BEELDEN_PER_SECONDE = 15;
 const X_SNELHEID = 6;
-const ACHTER = 90;
 const OMTREK_DUUR = 3000;
 const KLEUR_DUUR = 600;
 
 export class Silhouet {
-  constructor(scene) {
+  constructor(scene, speler, achter) {
     this.scene = scene;
+    this.speler = speler;
+    this.achter = achter;
+    const sleutel = `pop${speler ?? ""}`;
     this.px = SILHOUET_SCHAAL * RESOLUTION;
     this.bericht = null;
     this.doel = STAND;
@@ -33,14 +36,14 @@ export class Silhouet {
     this.voetY = null;
     this.doelY = null;
     this.vaart = 0;
-    if (scene.textures.exists("pop")) scene.textures.remove("pop");
+    if (scene.textures.exists(sleutel)) scene.textures.remove(sleutel);
     this.doek = scene.textures.createCanvas(
-      "pop",
+      sleutel,
       Math.ceil(BREED * this.px),
       Math.ceil(HOOG * this.px),
     );
     this.beeld = scene.add
-      .image(0, 0, "pop")
+      .image(0, 0, sleutel)
       .setOrigin(0.5, VOET / HOOG)
       .setScale(1 / RESOLUTION)
       .setDepth(DIEPTE)
@@ -87,8 +90,8 @@ export class Silhouet {
     return this.fase === "levend";
   }
 
-  startIntekenen(speler, dt) {
-    this.leesBericht(speler);
+  startIntekenen(speler, nummer, dt) {
+    this.leesBericht(speler, nummer);
     this.beweging.volg(this.doel, dt);
     const pose = this.beweging.pose();
     const vulling = document.createElement("canvas");
@@ -149,19 +152,18 @@ export class Silhouet {
     this.voetY += this.vaart * dt;
   }
 
-  leesBericht(speler) {
+  leesBericht(speler, nummer) {
     if (speler === this.bericht) return;
     this.bericht = speler;
     const nieuw = uitLichaam(speler.gewrichten, speler.onzeker);
     this.houding = nieuw ? { ...this.houding, ...nieuw } : STAND;
-    const vrij =
-      !gebaren.springt &&
-      performance.now() - gebaren.luchtAt > GEBAAR.landTijd;
-    this.doel = metHoogte(this.houding, gebaren.hoogte, gebaren.ladder, vrij);
+    const { springt, luchtAt, hoogte, ladder } = gebaren[nummer];
+    const vrij = !springt && performance.now() - luchtAt > GEBAAR.landTijd;
+    this.doel = metHoogte(this.houding, hoogte, ladder, vrij);
   }
 
-  beweeg(speler, dt) {
-    this.leesBericht(speler);
+  beweeg(speler, nummer, dt) {
+    this.leesBericht(speler, nummer);
     this.beweging.volg(this.doel, dt);
     this.x ??= this.doelX();
     this.x += (this.doelX() - this.x) * (1 - Math.exp(-dt * X_SNELHEID));
@@ -180,7 +182,7 @@ export class Silhouet {
   }
 
   doelX() {
-    return this.scene.block.x - ACHTER;
+    return this.scene.block.x - this.achter;
   }
 
   zetPlek() {
@@ -194,14 +196,15 @@ export class Silhouet {
     this.volgHoogte(grond, dt);
     if (this.tekent) return this.tekenIn();
 
-    const speler = femto.speler;
+    const nummer = kiesSpeler(femto.spelers, this.speler);
+    const speler = femto.spelers[nummer];
     if (speler === null || !figuurKlaar() || this.fase === "verborgen") {
       this.beeld.setVisible(false);
       return this.vergeet();
     }
-    if (this.fase === "wacht") return this.startIntekenen(speler, dt);
+    if (this.fase === "wacht") return this.startIntekenen(speler, nummer, dt);
 
-    this.beweeg(speler, dt);
+    this.beweeg(speler, nummer, dt);
     this.zetPlek();
   }
 }

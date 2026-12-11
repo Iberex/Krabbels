@@ -1,9 +1,14 @@
+import ctypes
 import itertools
 import math
 import os
+from collections import deque
 
 import numpy as np
 import pykinect_azure as pykinect
+from pykinect_azure.k4a import _k4a
+
+from kalibratie import BREEDTE, HOOGTE, Kalibratie
 
 FEMTO_MAP = r"C:\FemtoBT"
 ACHTERGROND = 255
@@ -12,8 +17,68 @@ MAX_SPELERS = 2
 WACHTTIJD = 1.0
 MAX_SPRONG = 600
 ID_BONUS = 200
+ZONE_VOOR = 1000
+ZONE_ACHTER = 3000
+ZONE_BREEDTE = 2000
+VLOER_METINGEN = 60
+BEKKEN_BOVEN_VLOER = 950
 
 plaatsen = [None] * MAX_SPELERS
+kalibratie = Kalibratie()
+camera = {"calibratie": None}
+vloeren = {}
+
+
+def in_zone(pos):
+    x, z = pos
+    return ZONE_VOOR < z < ZONE_ACHTER and abs(x) < ZONE_BREEDTE / 2
+
+
+def kant(pos):
+    return 0 if pos[0] > 0 else 1
+
+
+def zone_van(pos, punt, ruim=False):
+    if kalibratie.klaar():
+        return kalibratie.zone_van(punt, ruim)
+    return kant(pos) if in_zone(pos) else None
+
+
+def in_beeld(punt):
+    """Een 3D-punt van de dieptecamera (mm) naar het camerabeeld (u, v tussen 0 en 1)."""
+    calibratie = camera["calibratie"]
+    if calibratie is None:
+        return None
+    bron = pykinect.k4a_float3_t(punt)
+    doel = pykinect.k4a_float2_t()
+    geldig = ctypes.c_int()
+    resultaat = _k4a.k4a_calibration_3d_to_2d(
+        calibratie._handle, bron, _k4a.K4A_CALIBRATION_TYPE_DEPTH, _k4a.K4A_CALIBRATION_TYPE_COLOR, doel, geldig
+    )
+    if resultaat != _k4a.K4A_RESULT_SUCCEEDED or not geldig.value:
+        return None
+    return doel.xy.x / BREEDTE, doel.xy.y / HOOGTE
+
+
+def vloer_van(id, enkels, bekken_y):
+    """De vloerhoogte onder deze persoon: de mediaan van zijn eigen enkels.
+
+    Elke persoon heeft een eigen vloer, want bij een schuine camera ligt de vloer
+    verder weg op een andere hoogte. Een sprong duurt korter dan de helft van de
+    metingen en verandert de mediaan dus niet.
+    """
+    if enkels:
+        vloeren.setdefault(id, deque(maxlen=VLOER_METINGEN)).append(max(enkels))
+    metingen = vloeren.get(id)
+    if not metingen:
+        return bekken_y + BEKKEN_BOVEN_VLOER
+    return float(np.median(metingen))
+
+
+def vergeet_vloeren(aanwezig):
+    for id in list(vloeren):
+        if id not in aanwezig:
+            del vloeren[id]
 
 
 def start_femto():
@@ -32,6 +97,7 @@ def start_femto():
     config.camera_fps = pykinect.K4A_FRAMES_PER_SECOND_30
 
     device = pykinect.start_device(config=config)
+    camera["calibratie"] = device.calibration
 
     tracker_config = pykinect.k4abt_tracker_default_configuration
     tracker_config.processing_mode = pykinect.K4ABT_TRACKER_PROCESSING_MODE_GPU_CUDA
@@ -40,6 +106,29 @@ def start_femto():
 
 
 def zoek_mensen(body_frame, diepte, body_map):
+    return {id: mens for id, mens in alle_mensen(body_frame, diepte, body_map).items() if mens["ruim"] is not None}
+
+
+def op_beeld(punt):
+    """Houdt het vloerpunt binnen het camerabeeld.
+
+    Staat iemand zo dicht dat zijn voeten onder het beeld vallen, dan telt de onderrand
+    recht onder hem. Zo valt hij in een gebied dat tot de onderrand getekend is, en de
+    stip in de launcher staat op dezelfde plek.
+    """
+    if punt is None:
+        return None, False
+    u, v = punt
+    binnen = (min(1.0, max(0.0, u)), min(1.0, max(0.0, v)))
+    return binnen, binnen != (u, v)
+
+
+def vloerpunt(bekken, vloer):
+    """Het punt op de vloer onder het bekken. Blijft staan als de speler springt of bukt."""
+    return (bekken[0], vloer, bekken[2])
+
+
+def alle_mensen(body_frame, diepte, body_map):
     mensen = {}
 
     for i in range(body_frame.get_num_bodies()):
@@ -47,13 +136,29 @@ def zoek_mensen(body_frame, diepte, body_map):
         if pixels.size == 0:
             continue
 
-        bekken = body_frame.get_body_skeleton(i).joints[pykinect.K4ABT_JOINT_PELVIS].position.xyz
-
-        mensen[body_frame.get_body_id(i)] = {
+        gewrichten = body_frame.get_body_skeleton(i).joints
+        bekken = gewrichten[pykinect.K4ABT_JOINT_PELVIS].position.xyz
+        enkels = [
+            gewrichten[j].position.xyz.y
+            for j in (pykinect.K4ABT_JOINT_ANKLE_LEFT, pykinect.K4ABT_JOINT_ANKLE_RIGHT)
+            if gewrichten[j].confidence_level >= pykinect.K4ABT_JOINT_CONFIDENCE_LOW
+        ]
+        id = body_frame.get_body_id(i)
+        mensen[id] = {
             "index": i,
             "afstand": np.median(pixels),
             "pos": (bekken.x, bekken.z),
+            "bekken": (bekken.x, bekken.y, bekken.z),
+            "vloer": vloer_van(id, enkels, bekken.y),
         }
+
+    vergeet_vloeren(mensen)
+    for mens in mensen.values():
+        punt, rand = op_beeld(in_beeld(vloerpunt(mens["bekken"], mens["vloer"])) or in_beeld(mens["bekken"]))
+        mens["punt"] = punt
+        mens["rand"] = rand
+        mens["zone"] = zone_van(mens["pos"], punt)
+        mens["ruim"] = zone_van(mens["pos"], punt, ruim=True)
 
     return mensen
 
@@ -74,6 +179,9 @@ def werk_plaatsen_bij(mensen, nu):
                 kost += MAX_SPRONG
                 continue
             sprong = afstand_tussen(plaatsen[p]["pos"], mensen[id]["pos"])
+            if mensen[id]["ruim"] != p:
+                mogelijk = False
+                break
             if id == plaatsen[p]["id"]:
                 kost += min(sprong, MAX_SPRONG) - ID_BONUS
             elif sprong > MAX_SPRONG:
@@ -95,8 +203,10 @@ def werk_plaatsen_bij(mensen, nu):
     nieuw = sorted((id for id in mensen if id not in toegewezen), key=lambda id: mensen[id]["afstand"])
 
     for p in range(MAX_SPELERS):
-        if plaatsen[p] is None and nieuw:
-            id = nieuw.pop(0)
+        aan_mijn_kant = [id for id in nieuw if mensen[id]["zone"] == p]
+        if plaatsen[p] is None and aan_mijn_kant:
+            id = aan_mijn_kant[0]
+            nieuw.remove(id)
             plaatsen[p] = {"id": id, "pos": mensen[id]["pos"], "laatst_gezien": nu}
 
 

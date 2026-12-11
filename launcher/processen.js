@@ -30,7 +30,7 @@ export function start(id, melding) {
     cwd: proces.map,
     shell: WINDOWS,
     detached: !WINDOWS,
-    env: { ...process.env, FORCE_COLOR: "0" },
+    env: { ...process.env, FORCE_COLOR: "0", PYTHONUNBUFFERED: "1" },
   });
   lopend.set(id, kind);
   melding(id, "status", "aan");
