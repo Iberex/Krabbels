@@ -5,6 +5,8 @@ import os
 import numpy as np
 import pykinect_azure as pykinect
 
+from kalibratie import MARGE, Kalibratie
+
 FEMTO_MAP = r"C:\FemtoBT"
 ACHTERGROND = 255
 
@@ -17,6 +19,7 @@ ZONE_ACHTER = 3000
 ZONE_BREEDTE = 2000
 
 plaatsen = [None] * MAX_SPELERS
+kalibratie = Kalibratie()
 
 
 def in_zone(pos):
@@ -26,6 +29,12 @@ def in_zone(pos):
 
 def kant(pos):
     return 0 if pos[0] > 0 else 1
+
+
+def zone_van(pos, marge=0):
+    if kalibratie.klaar():
+        return kalibratie.zone_van(pos, marge)
+    return kant(pos) if in_zone(pos) else None
 
 
 def start_femto():
@@ -52,6 +61,10 @@ def start_femto():
 
 
 def zoek_mensen(body_frame, diepte, body_map):
+    return {id: mens for id, mens in alle_mensen(body_frame, diepte, body_map).items() if mens["ruim"] is not None}
+
+
+def alle_mensen(body_frame, diepte, body_map):
     mensen = {}
 
     for i in range(body_frame.get_num_bodies()):
@@ -59,15 +72,19 @@ def zoek_mensen(body_frame, diepte, body_map):
         if pixels.size == 0:
             continue
 
-        bekken = body_frame.get_body_skeleton(i).joints[pykinect.K4ABT_JOINT_PELVIS].position.xyz
+        gewrichten = body_frame.get_body_skeleton(i).joints
+        bekken = gewrichten[pykinect.K4ABT_JOINT_PELVIS].position.xyz
+        enkels = [gewrichten[j].position.xyz.y for j in (pykinect.K4ABT_JOINT_ANKLE_LEFT, pykinect.K4ABT_JOINT_ANKLE_RIGHT)]
         pos = (bekken.x, bekken.z)
-        if not in_zone(pos):
-            continue
 
         mensen[body_frame.get_body_id(i)] = {
             "index": i,
             "afstand": np.median(pixels),
             "pos": pos,
+            "bekken": (bekken.x, bekken.y, bekken.z),
+            "vloer": max(enkels),
+            "zone": zone_van(pos),
+            "ruim": zone_van(pos, MARGE),
         }
 
     return mensen
@@ -89,6 +106,9 @@ def werk_plaatsen_bij(mensen, nu):
                 kost += MAX_SPRONG
                 continue
             sprong = afstand_tussen(plaatsen[p]["pos"], mensen[id]["pos"])
+            if mensen[id]["ruim"] != p:
+                mogelijk = False
+                break
             if id == plaatsen[p]["id"]:
                 kost += min(sprong, MAX_SPRONG) - ID_BONUS
             elif sprong > MAX_SPRONG:
@@ -110,7 +130,7 @@ def werk_plaatsen_bij(mensen, nu):
     nieuw = sorted((id for id in mensen if id not in toegewezen), key=lambda id: mensen[id]["afstand"])
 
     for p in range(MAX_SPELERS):
-        aan_mijn_kant = [id for id in nieuw if kant(mensen[id]["pos"]) == p]
+        aan_mijn_kant = [id for id in nieuw if mensen[id]["zone"] == p]
         if plaatsen[p] is None and aan_mijn_kant:
             id = aan_mijn_kant[0]
             nieuw.remove(id)

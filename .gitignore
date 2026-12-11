@@ -6,3 +6,4 @@ tutorials/
 __pycache__/
 CLAUDE.md
 .claude/
+femto/kalibratie.json
