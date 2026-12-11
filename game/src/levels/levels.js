@@ -30,7 +30,6 @@ export const LEVELS = [
   {
     ground: [
       { x: 0, w: 225, top: MID },
-      { x: 375, w: 150, top: MID },
       { x: 675, w: 125, top: LOW },
     ],
     samenbrug: true,
