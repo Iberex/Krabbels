@@ -6,6 +6,7 @@ const SPRONG_GELDIG = 900;
 const LOSLATEN = 0.6;
 
 export const SAMEN = "samen";
+export const ALLEEN = "alleen";
 
 export const LIJN_DUUR = { gat: 1400, ladder: 1800 };
 
@@ -22,17 +23,24 @@ export const OBSTAKEL_GELUID = {
   ladder: "vullen",
 };
 
-export function verdeelBeurten(obstakels) {
+export function verdeelBeurten(obstakels, aantalSpelers = 2) {
   obstakels.forEach((obstakel, i) => {
     const vorige = obstakels[i - 1];
     obstakel.deel = vorige?.level === obstakel.level ? vorige.deel + 1 : 0;
-    obstakel.speler =
-      pagina(obstakel.level).samen === obstakel.deel ? SAMEN : obstakel.deel % 2;
+    if (aantalSpelers < 2) obstakel.speler = ALLEEN;
+    else if (pagina(obstakel.level).samen === obstakel.deel) obstakel.speler = SAMEN;
+    else obstakel.speler = obstakel.deel % 2;
   });
 }
 
 export function spelersVan(obstakel) {
-  return obstakel.speler === SAMEN ? [0, 1] : [obstakel.speler];
+  const beide = obstakel.speler === SAMEN || obstakel.speler === ALLEEN;
+  return beide ? [0, 1] : [obstakel.speler];
+}
+
+function gedaan(obstakel, doet) {
+  const spelers = spelersVan(obstakel);
+  return obstakel.speler === ALLEEN ? spelers.some(doet) : spelers.every(doet);
 }
 
 export function brugHoek(gat) {
@@ -41,19 +49,21 @@ export function brugHoek(gat) {
 }
 
 export function gebaarGelukt(obstakel, nu) {
-  return spelersVan(obstakel).every((s) => {
+  return gedaan(obstakel, (s) => {
     if (obstakel.soort === "muur") return nu - gebaren[s].springAt < SPRONG_GELDIG;
     return gebaren[s].bukt;
   });
 }
 
-export function houdtVast(obstakel, s = obstakel.speler) {
-  const staat = gebaren[s];
-  if (obstakel.soort === "ladder") return staat.ladder;
-  return (
-    staat.armen !== null &&
-    Math.abs(staat.armen - brugHoek(obstakel)) < HOEK_MARGE
-  );
+export function houdtVast(obstakel) {
+  return gedaan(obstakel, (s) => {
+    const staat = gebaren[s];
+    if (obstakel.soort === "ladder") return staat.ladder;
+    return (
+      staat.armen !== null &&
+      Math.abs(staat.armen - brugHoek(obstakel)) < HOEK_MARGE
+    );
+  });
 }
 
 export function vulLijn(vast, houdt, ms) {

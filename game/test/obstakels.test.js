@@ -5,6 +5,7 @@ import {
   houdtVast,
   vulLijn,
   verdeelBeurten,
+  gebaarGelukt,
 } from "../src/levels/obstakels.js";
 import { gebaren } from "../src/beweging/gebaren.js";
 
@@ -43,4 +44,27 @@ test("de ladder van speler 2 telt niet voor speler 1", () => {
   assert.equal(houdtVast({ soort: "ladder", speler: 0 }), false);
   assert.equal(houdtVast({ soort: "ladder", speler: 1 }), true);
   gebaren[1].ladder = false;
+});
+
+test("alleen spelen: elk obstakel luistert naar wie er staat, links of rechts", () => {
+  const obstakels = [
+    { soort: "ladder", level: 1 },
+    { soort: "ladder", level: 1 },
+  ];
+  verdeelBeurten(obstakels, 1);
+  for (const s of [0, 1]) {
+    gebaren[s].ladder = true;
+    assert.deepEqual(obstakels.map((o) => houdtVast(o)), [true, true]);
+    gebaren[s].ladder = false;
+  }
+  assert.equal(houdtVast(obstakels[0]), false);
+});
+
+test("alleen spelen: bukken van een van beide kanten telt", () => {
+  const obstakels = [{ soort: "plafond", level: 1 }];
+  verdeelBeurten(obstakels, 1);
+  gebaren[1].bukt = true;
+  assert.equal(gebaarGelukt(obstakels[0], 0), true);
+  gebaren[1].bukt = false;
+  assert.equal(gebaarGelukt(obstakels[0], 0), false);
 });
