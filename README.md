@@ -34,3 +34,16 @@ npm run dev
 - Wereld: `http://localhost:5173/wereld.html`
 - iPad: het adres dat `npm run server` toont, met `?speler=1` of `?speler=2`
 - Tests: `npm test`
+
+## Kalibratie
+
+Twee stickers op de vloer zijn de plekken van speler 1 en speler 2. Open in de launcher het tabblad **Kalibratie**
+en start de Femto-brug. Laat iemand op sticker 1 staan en klik **Meet plek 1**, daarna hetzelfde voor plek 2. De brug
+bewaart de plekken in `femto/kalibratie.json` (niet in git: elke opstelling is anders).
+
+Daarna wordt alleen wie met zijn bekken binnen de cirkel rond een sticker staat speler. Mensen in de achtergrond
+worden genegeerd. Zonder kalibratie geldt de oude speelzone (1 tot 3 m ver, links of rechts van de camera).
+
+- `femto/kalibratie.py`: de plekken, de straal en het meten.
+- `femto/voorbeeld.py`: het camerabeeld en het masker voor de launcher.
+- Tests: `python -m unittest` in `femto/`.
