@@ -1,5 +1,4 @@
-import { LIJN_DUUR } from "./obstakels.js";
-import { KNOOP_DUUR } from "./samenbrug.js";
+import { stuk, vol } from "./samenbrug.js";
 import { SPELERS, SAMEN_KLEUR, INKT, alsGetal } from "../silhouet/spelers.js";
 
 const DIEPTE = -3.2;
@@ -8,8 +7,6 @@ const GLOED_RUST = 0.3;
 const GLOED_HOUDT = 0.75;
 const STREEP = 7;
 const SPOOK = 0.55;
-const PLANK = 5;
-const KNOOP_STRAAL = 7;
 const VONKEN = 18;
 const VIER_DUUR = 1400;
 
@@ -21,13 +18,13 @@ function streepjes(g, punten, lengte) {
     const b = punten[i];
     let rest = Math.hypot(b.x - a.x, b.y - a.y);
     while (rest > 0) {
-      const stuk = Math.min(rest, over);
-      const t = stuk / rest;
+      const deel = Math.min(rest, over);
+      const t = deel / rest;
       const c = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
       if (aan) g.lineBetween(a.x, a.y, c.x, c.y);
       a = c;
-      rest -= stuk;
-      over -= stuk;
+      rest -= deel;
+      over -= deel;
       if (over <= 0) {
         aan = !aan;
         over = lengte;
@@ -45,20 +42,15 @@ function lijnDoor(g, punten) {
 }
 
 export class SamenbrugBeeld {
-  constructor(scene, brug) {
+  constructor(scene, brug, lijn) {
     this.scene = scene;
     this.brug = brug;
-    const [eerste, laatste] = [brug.delen[0], brug.delen.at(-1)];
-    this.plank = {
-      links: { x: eerste.rechts, y: eerste.naar - 2 },
-      rechts: { x: laatste.links, y: laatste.van - 2 },
-    };
+    this.lijn = lijn;
+    this.alleen = false;
     this.spook = scene.add.graphics().setDepth(DIEPTE - 0.1);
     this.gloed = scene.add.graphics().setDepth(DIEPTE);
-    this.knoop = scene.add.graphics().setDepth(DIEPTE + 0.3);
     this.feest = scene.add.graphics().setDepth(2);
     this.vierStart = null;
-    this.alleen = false;
     this.tekenSpook();
   }
 
@@ -72,77 +64,46 @@ export class SamenbrugBeeld {
   }
 
   tekenSpook() {
-    const g = this.spook;
-    g.clear();
+    this.spook.clear();
     this.brug.delen.forEach((deel) => {
-      g.lineStyle(3, alsGetal(this.kleurVan(deel)), SPOOK);
-      streepjes(g, deel.lijn.pad(1), STREEP);
+      this.spook.lineStyle(3, alsGetal(this.kleurVan(deel)), SPOOK);
+      streepjes(this.spook, this.lijn.padTussen(deel.van, deel.tot, 24), STREEP);
     });
-    g.lineStyle(3, alsGetal(SAMEN_KLEUR.kleur), SPOOK + 0.2);
-    streepjes(g, [this.plank.links, this.plank.rechts], STREEP);
+  }
+
+  houdt(deel) {
+    const { houdt } = this.brug;
+    return this.alleen ? houdt.some(Boolean) : houdt[deel.speler];
   }
 
   update() {
-    const { brug } = this;
     this.gloed.clear();
-    brug.delen.forEach((deel) => {
-      const vol = deel.vast / LIJN_DUUR.gat;
-      if (vol <= 0) return;
-      const houdt = (this.alleen ? brug.houdt.some(Boolean) : brug.houdt[deel.speler]) && brug.fase !== "klaar";
-      const kleur = alsGetal(this.kleurVan(deel));
-      const dekking = houdt ? GLOED_HOUDT : GLOED_RUST;
-      const pad = deel.lijn.pad(vol);
-      this.gloed.lineStyle(GLOED, kleur, dekking);
-      lijnDoor(this.gloed, pad);
-      this.gloed.fillStyle(kleur, dekking);
-      [pad[0], pad.at(-1)].forEach((p) => this.gloed.fillCircle(p.x, p.y, GLOED / 2));
-    });
-    this.tekenKnoop();
-    if (this.vierStart !== null) this.tekenFeest();
-  }
-
-  tekenKnoop() {
-    const g = this.knoop;
-    const { links, rechts } = this.plank;
-    const vol = this.brug.knoop / KNOOP_DUUR;
-    const midden = { x: (links.x + rechts.x) / 2, y: (links.y + rechts.y) / 2 };
-    const tot = (van, t) => ({
-      x: van.x + (midden.x - van.x) * t,
-      y: van.y + (midden.y - van.y) * t,
-    });
-    g.clear();
-    if (vol <= 0) return;
-    const klaar = this.brug.fase === "klaar";
-    [
-      [links, SPELERS[0].kleur],
-      [rechts, SPELERS[1].kleur],
-    ].forEach(([van, kleur]) => {
-      const eind = tot(van, vol);
-      g.lineStyle(PLANK + 4, alsGetal(INKT)).lineBetween(van.x, van.y, eind.x, eind.y);
-      g.lineStyle(PLANK, alsGetal(klaar ? SAMEN_KLEUR.kleur : kleur)).lineBetween(van.x, van.y, eind.x, eind.y);
-    });
-    if (vol >= 1) {
-      g.fillStyle(alsGetal(SAMEN_KLEUR.kleur)).fillCircle(midden.x, midden.y, KNOOP_STRAAL);
-      g.lineStyle(2, alsGetal(INKT)).strokeCircle(midden.x, midden.y, KNOOP_STRAAL);
+    if (this.brug.fase !== "klaar") {
+      this.brug.delen.forEach((deel) => {
+        if (vol(deel) <= 0) return;
+        const kleur = alsGetal(this.kleurVan(deel));
+        const dekking = this.houdt(deel) ? GLOED_HOUDT : GLOED_RUST;
+        const pad = this.lijn.padTussen(...stuk(deel), 20);
+        this.gloed.lineStyle(GLOED, kleur, dekking);
+        lijnDoor(this.gloed, pad);
+        this.gloed.fillStyle(kleur, dekking);
+        [pad[0], pad.at(-1)].forEach((p) => this.gloed.fillCircle(p.x, p.y, GLOED / 2));
+      });
     }
+    if (this.vierStart !== null) this.tekenFeest();
   }
 
   vier() {
     this.vierStart = this.scene.time.now;
     this.spook.clear();
-    const punten = [
-      ...this.brug.delen[0].lijn.pad(1, 12),
-      this.plank.links,
-      this.plank.rechts,
-      ...this.brug.delen.at(-1).lijn.pad(1, 12),
-    ];
+    this.feestPad = this.lijn.padTussen(0, 1, 30);
+    const kleuren = [SPELERS[0].kleur, SPELERS[1].kleur, SAMEN_KLEUR.kleur];
     this.vonken = Array.from({ length: VONKEN }, (_, i) => {
-      const p = punten[Math.floor((i / VONKEN) * punten.length)];
+      const p = this.feestPad[Math.floor((i / VONKEN) * this.feestPad.length)];
       const hoek = -Math.PI / 2 + (Math.random() - 0.5) * 2;
       const snel = 60 + Math.random() * 80;
-      return { ...p, vx: Math.cos(hoek) * snel, vy: Math.sin(hoek) * snel, kleur: [SPELERS[0].kleur, SPELERS[1].kleur, SAMEN_KLEUR.kleur][i % 3] };
+      return { ...p, vx: Math.cos(hoek) * snel, vy: Math.sin(hoek) * snel, kleur: kleuren[i % 3] };
     });
-    this.feestPad = punten;
   }
 
   tekenFeest() {
@@ -159,8 +120,9 @@ export class SamenbrugBeeld {
     this.vonken.forEach((v) => {
       const x = v.x + v.vx * s;
       const y = v.y + v.vy * s + 120 * s * s;
-      g.fillStyle(alsGetal(v.kleur), 1 - t).fillCircle(x, y, 4 * (1 - t) + 1);
-      g.lineStyle(1.5, alsGetal(INKT), 1 - t).strokeCircle(x, y, 4 * (1 - t) + 1);
+      const straal = 4 * (1 - t) + 1;
+      g.fillStyle(alsGetal(v.kleur), 1 - t).fillCircle(x, y, straal);
+      g.lineStyle(1.5, alsGetal(INKT), 1 - t).strokeCircle(x, y, straal);
     });
   }
 }

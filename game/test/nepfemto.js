@@ -15,14 +15,12 @@ const HOEK = { recht: 0, schuin: -35 };
 
 const VERLOOP = {
   samenbrug: [
-    { tot: 4000, spelers: ["rust", "rust"], uitleg: "beide spelers staan in rust" },
-    { tot: 5500, spelers: ["rust", "recht"], uitleg: "speler 2 doet recht (niet aan de beurt)" },
-    { tot: 8000, spelers: ["recht", "rust"], uitleg: "speler 1 houdt de armen recht" },
-    { tot: 9000, spelers: ["rust", "rust"], uitleg: "rust" },
-    { tot: 11500, spelers: ["rust", "schuin"], uitleg: "speler 2 houdt de armen schuin" },
-    { tot: 13000, spelers: ["recht", null], uitleg: "speler 2 uit beeld, speler 1 recht" },
-    { tot: 14000, spelers: ["recht", "rust"], uitleg: "speler 2 terug, maar nog in rust" },
-    { tot: 17000, spelers: ["recht", "schuin"], uitleg: "samen vasthouden" },
+    { tot: 3000, spelers: ["rust", "rust"], uitleg: "beide spelers staan in rust" },
+    { tot: 4500, spelers: ["schuin", "recht"], uitleg: "allebei de verkeerde houding" },
+    { tot: 7000, spelers: ["recht", "rust"], uitleg: "speler 1 bouwt van links" },
+    { tot: 8500, spelers: ["rust", "rust"], uitleg: "speler 1 laat los: zijn helft zakt" },
+    { tot: 10000, spelers: ["rust", "schuin"], uitleg: "speler 2 bouwt van rechts" },
+    { tot: 13000, spelers: ["recht", "schuin"], uitleg: "samen vasthouden tot de helften elkaar raken" },
     { tot: Infinity, spelers: ["rust", "rust"], uitleg: "rust" },
   ],
   alleen: [
@@ -32,11 +30,9 @@ const VERLOOP = {
     { tot: Infinity, spelers: ["rust", null], uitleg: "rust" },
   ],
   weg: [
-    { tot: 3000, spelers: ["recht", "rust"], uitleg: "speler 1 houdt de armen recht" },
-    { tot: 12000, spelers: ["rust", null], uitleg: "speler 2 is uit beeld tijdens zijn beurt" },
-    { tot: 15000, spelers: ["rust", "schuin"], uitleg: "speler 2 is terug en houdt schuin" },
-    { tot: 25000, spelers: [null, "schuin"], uitleg: "speler 1 uit beeld tijdens samen" },
-    { tot: Infinity, spelers: ["recht", "schuin"], uitleg: "speler 1 terug: samen" },
+    { tot: 4000, spelers: ["recht", null], uitleg: "speler 1 bouwt, speler 2 is uit beeld" },
+    { tot: 6000, spelers: ["recht", "rust"], uitleg: "speler 2 komt in beeld" },
+    { tot: Infinity, spelers: ["recht", "schuin"], uitleg: "samen" },
   ],
 };
 

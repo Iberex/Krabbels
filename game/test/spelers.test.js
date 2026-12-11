@@ -30,7 +30,6 @@ test("een vaste speler neemt de ander niet over", () => {
 
 test("de twee spelers hebben elk een eigen kleur", () => {
   assert.notEqual(SPELERS[0].kleur, SPELERS[1].kleur);
-  assert.notEqual(SPELERS[0].nummer, SPELERS[1].nummer);
 });
 
 test("speler 1 houdt het blauw van het oude silhouet", () => {

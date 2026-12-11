@@ -1,13 +1,15 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { LEVELS, gatenVan } from "../src/levels/levels.js";
-import { HOUDING, LIJN_DUUR, houdtHouding } from "../src/levels/obstakels.js";
+import { HOUDING, houdtHouding } from "../src/levels/obstakels.js";
 import {
   maakSamenbrug,
   stapSamenbrug,
   wieMoet,
   maakAf,
-  KNOOP_DUUR,
+  vol,
+  stuk,
+  HELFT_DUUR,
 } from "../src/levels/samenbrug.js";
 import { gebaren, leesGebaren } from "../src/beweging/gebaren.js";
 
@@ -50,129 +52,105 @@ function speel(brug, houdingen, ms, alleen = false) {
   return fasen;
 }
 
-const nieuweBrug = () => maakSamenbrug(gatenVan(LEVEL));
+const nieuweBrug = () => maakSamenbrug(gatenVan(LEVEL)[0]);
 const RECHT = 0;
 const SCHUIN = -30;
 const OMLAAG = null;
+const LANG = HELFT_DUUR + 300;
 
 beforeEach(() => {
   gebaren.forEach((staat) => leesGebaren(staat, null));
   nu += 10000;
 });
 
-test("het samenwerklevel is één lange brug in twee delen", () => {
-  const brug = nieuweBrug();
-  assert.equal(brug.delen.length, 2);
-  assert.ok(brug.delen[0].rechts < brug.delen[1].links);
+test("het samenwerklevel heeft één lang gat tussen twee platformen", () => {
+  assert.equal(LEVEL.ground.length, 2);
+  const gaten = gatenVan(LEVEL);
+  assert.equal(gaten.length, 1);
+  assert.ok(gaten[0].rechts - gaten[0].links >= 400);
 });
 
-test("deel 1 is voor speler 1 (recht), deel 2 voor speler 2 (schuin)", () => {
+test("speler 1 bouwt van links met rechte armen, speler 2 van rechts met schuine armen", () => {
   const [een, twee] = nieuweBrug().delen;
-  assert.equal(een.speler, 0);
-  assert.equal(een.houding, HOUDING.recht);
-  assert.equal(twee.speler, 1);
-  assert.equal(twee.houding, HOUDING.schuin);
+  assert.deepEqual([een.speler, een.van, een.houding], [0, 0, HOUDING.recht]);
+  assert.deepEqual([twee.speler, twee.van, twee.houding], [1, 1, HOUDING.schuin]);
 });
 
-test("eerst is speler 1 aan de beurt", () => {
-  assert.deepEqual(wieMoet(nieuweBrug(), false), [0]);
+test("beide spelers moeten meedoen", () => {
+  assert.deepEqual(wieMoet(nieuweBrug()), [0, 1]);
 });
 
-test("speler 2 kan het deel van speler 1 niet bouwen", () => {
+test("elke speler bouwt alleen zijn eigen helft", () => {
   const brug = nieuweBrug();
-  speel(brug, [OMLAAG, RECHT], 3000);
+  speel(brug, [RECHT, OMLAAG], LANG);
+  assert.equal(vol(brug.delen[0]), 1);
+  assert.equal(vol(brug.delen[1]), 0);
+  assert.deepEqual(stuk(brug.delen[0]), [0, 0.5]);
+});
+
+test("de houding van de ene speler bouwt nooit de helft van de andere", () => {
+  const brug = nieuweBrug();
+  speel(brug, [SCHUIN, RECHT], LANG);
   assert.equal(brug.delen[0].vast, 0);
-  assert.equal(brug.beurt, 0);
-});
-
-test("speler 1 bouwt deel 1 met rechte armen, dan is speler 2 aan de beurt", () => {
-  const brug = nieuweBrug();
-  const fasen = speel(brug, [RECHT, OMLAAG], LIJN_DUUR.gat + 200);
-  assert.deepEqual(fasen, ["deel"]);
-  assert.equal(brug.delen[0].klaar, true);
-  assert.deepEqual(wieMoet(brug, false), [1]);
-});
-
-test("speler 1 met schuine armen bouwt deel 1 niet", () => {
-  const brug = nieuweBrug();
-  speel(brug, [SCHUIN, OMLAAG], 3000);
-  assert.equal(brug.delen[0].klaar, false);
-});
-
-test("speler 1 kan het deel van speler 2 niet bouwen", () => {
-  const brug = nieuweBrug();
-  speel(brug, [RECHT, OMLAAG], LIJN_DUUR.gat + 200);
-  speel(brug, [SCHUIN, OMLAAG], 3000);
   assert.equal(brug.delen[1].vast, 0);
 });
 
-test("na beide delen moeten ze samen vasthouden", () => {
+test("de helft van speler 2 groeit van rechts naar het midden", () => {
   const brug = nieuweBrug();
-  speel(brug, [RECHT, OMLAAG], LIJN_DUUR.gat + 200);
-  const fasen = speel(brug, [OMLAAG, SCHUIN], LIJN_DUUR.gat + 200);
-  assert.deepEqual(fasen, ["samen"]);
-  assert.deepEqual(wieMoet(brug, false), [0, 1]);
+  speel(brug, [OMLAAG, SCHUIN], HELFT_DUUR / 2);
+  const [van, tot] = stuk(brug.delen[1]);
+  assert.equal(tot, 1);
+  assert.ok(van > 0.5 && van < 1);
 });
 
-test("alleen speler 1 of alleen speler 2 maakt de brug niet af", () => {
+test("één helft alleen maakt de brug niet af", () => {
   const brug = nieuweBrug();
-  speel(brug, [RECHT, OMLAAG], LIJN_DUUR.gat + 200);
-  speel(brug, [OMLAAG, SCHUIN], LIJN_DUUR.gat + 200);
-  speel(brug, [RECHT, OMLAAG], 3000);
-  assert.equal(brug.fase, "samen");
-  speel(brug, [OMLAAG, SCHUIN], 3000);
-  assert.equal(brug.fase, "samen");
+  speel(brug, [RECHT, OMLAAG], 4000);
+  assert.equal(brug.fase, "bouwen");
 });
 
-test("samen vasthouden maakt de brug af", () => {
+test("na elkaar is niet genoeg: wie loslaat, ziet zijn helft zakken", () => {
   const brug = nieuweBrug();
-  speel(brug, [RECHT, OMLAAG], LIJN_DUUR.gat + 200);
-  speel(brug, [OMLAAG, SCHUIN], LIJN_DUUR.gat + 200);
-  const fasen = speel(brug, [RECHT, SCHUIN], KNOOP_DUUR + 200);
+  speel(brug, [RECHT, OMLAAG], LANG);
+  const fasen = speel(brug, [OMLAAG, SCHUIN], LANG);
+  assert.deepEqual(fasen, []);
+  assert.ok(vol(brug.delen[0]) < 1);
+});
+
+test("samen vasthouden tot de helften elkaar raken maakt de brug af", () => {
+  const brug = nieuweBrug();
+  const fasen = speel(brug, [RECHT, SCHUIN], LANG);
   assert.deepEqual(fasen, ["klaar"]);
   assert.deepEqual(brug.houdt, [true, true]);
 });
 
-test("loslaten tijdens samen laat de knoop weer zakken", () => {
+test("wie eerst klaar is, wacht met de armen omhoog op de ander", () => {
   const brug = nieuweBrug();
-  speel(brug, [RECHT, OMLAAG], LIJN_DUUR.gat + 200);
-  speel(brug, [OMLAAG, SCHUIN], LIJN_DUUR.gat + 200);
-  speel(brug, [RECHT, SCHUIN], KNOOP_DUUR / 2);
-  const half = brug.knoop;
-  speel(brug, [RECHT, OMLAAG], 1200);
-  assert.ok(brug.knoop < half);
-});
-
-test("uit beeld gaan en terugkomen breekt het spel niet", () => {
-  const brug = nieuweBrug();
-  speel(brug, [RECHT, OMLAAG], LIJN_DUUR.gat + 200);
-  speel(brug, [OMLAAG, SCHUIN], LIJN_DUUR.gat + 200);
-  speel(brug, [undefined, SCHUIN], 2000);
-  assert.equal(brug.fase, "samen");
-  assert.equal(brug.delen[0].klaar, true);
-  const fasen = speel(brug, [RECHT, SCHUIN], KNOOP_DUUR + 200);
+  speel(brug, [RECHT, OMLAAG], LANG);
+  const fasen = speel(brug, [RECHT, SCHUIN], LANG);
   assert.deepEqual(fasen, ["klaar"]);
 });
 
-test("een gebouwd deel blijft staan als de speler loslaat", () => {
+test("even uit beeld gaan breekt het spel niet", () => {
   const brug = nieuweBrug();
-  speel(brug, [RECHT, OMLAAG], LIJN_DUUR.gat + 200);
-  speel(brug, [undefined, undefined], 3000);
-  assert.equal(brug.delen[0].klaar, true);
-  assert.equal(brug.delen[0].vast, LIJN_DUUR.gat);
+  speel(brug, [RECHT, SCHUIN], HELFT_DUUR / 2);
+  speel(brug, [RECHT, undefined], 600);
+  assert.equal(brug.fase, "bouwen");
+  const fasen = speel(brug, [RECHT, SCHUIN], LANG);
+  assert.deepEqual(fasen, ["klaar"]);
 });
 
-test("met één speler mag die alles alleen doen, zonder samen-stap", () => {
+test("met één speler blijft een volle helft staan, en doet die alles alleen", () => {
   const brug = nieuweBrug();
-  speel(brug, [RECHT], LIJN_DUUR.gat + 200, true);
-  const fasen = speel(brug, [SCHUIN], LIJN_DUUR.gat + 200, true);
+  speel(brug, [RECHT], LANG, true);
+  assert.equal(vol(brug.delen[0]), 1);
+  const fasen = speel(brug, [SCHUIN], LANG, true);
   assert.deepEqual(fasen, ["klaar"]);
-  assert.equal(brug.knoop, KNOOP_DUUR);
 });
 
 test("overslaan maakt de hele brug af", () => {
   const brug = nieuweBrug();
   maakAf(brug);
   assert.equal(brug.fase, "klaar");
-  assert.ok(brug.delen.every((deel) => deel.klaar));
+  assert.ok(brug.delen.every((deel) => vol(deel) === 1));
 });

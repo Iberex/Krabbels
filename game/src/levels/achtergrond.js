@@ -193,30 +193,43 @@ function maakBrug(scene, i, vak, { van, tot, boog = 0 }, plek = GEEN_PLEK) {
     .setScale(SCHAAL)
     .setFlipX(plek.spiegel)
     .setDepth(-parseInt(LIJNLAAG.bestand, 10));
+  const begrens = (t) => Math.min(1, Math.max(0, t));
   const lijn = {
+    punt(t) {
+      const [x, y] = opScherm(punt(vanaf(begrens(t))));
+      return { x, y };
+    },
+    padTussen(van, tot, stappen = PENSEEL_STAPPEN) {
+      return Array.from({ length: stappen + 1 }, (_, k) =>
+        lijn.punt(van + ((tot - van) * k) / stappen),
+      );
+    },
     pad(deel, stappen = PENSEEL_STAPPEN) {
-      const d = Math.min(1, Math.max(0, deel));
-      return Array.from({ length: stappen + 1 }, (_, k) => {
-        const [x, y] = opScherm(punt(vanaf((d * k) / stappen)));
-        return { x, y };
-      });
+      return lijn.padTussen(0, begrens(deel), stappen);
     },
     zet(deel) {
-      const d = Math.min(1, Math.max(0, deel));
-      beeld.setVisible(d > 0);
-      [lijn.x, lijn.y] = opScherm(punt(vanaf(d)));
+      const d = begrens(deel);
+      lijn.zetStukken([[0, d]]);
+      ({ x: lijn.x, y: lijn.y } = lijn.punt(d));
+    },
+    zetStukken(stukken) {
+      const zien = stukken.filter(([a, b]) => b > a);
+      const lengte = zien.reduce((som, [a, b]) => som + b - a, 0);
+      beeld.setVisible(lengte > 0);
       ctx.clearRect(0, 0, vak.breedte, vak.hoogte);
-      if (d < 1) {
+      if (lengte < 1) {
         ctx.globalCompositeOperation = "source-over";
         ctx.lineCap = ctx.lineJoin = "round";
         ctx.lineWidth = PENSEEL_BREEDTE;
-        ctx.beginPath();
-        const stappen = Math.max(1, Math.ceil(d * PENSEEL_STAPPEN));
-        for (let k = 0; k <= stappen; k++) {
-          const [x, y] = punt(vanaf((d * k) / stappen));
-          ctx.lineTo(x - vak.x, y - vak.y);
-        }
-        ctx.stroke();
+        zien.forEach(([a, b]) => {
+          ctx.beginPath();
+          const stappen = Math.max(1, Math.ceil((b - a) * PENSEEL_STAPPEN));
+          for (let k = 0; k <= stappen; k++) {
+            const [x, y] = punt(vanaf(a + ((b - a) * k) / stappen));
+            ctx.lineTo(x - vak.x, y - vak.y);
+          }
+          ctx.stroke();
+        });
         ctx.globalCompositeOperation = "source-in";
       }
       ctx.drawImage(svg, 0, 0, vak.breedte, vak.hoogte);
@@ -265,7 +278,9 @@ function maakTutorialBrug(scene, links, rechts, gat) {
 export function maakLijn(scene, links, rechts, tutorial) {
   if (tutorial) return maakTutorialBrug(scene, links, rechts, tutorial);
   const i = vindLijn(links, rechts);
-  if (i === -1) return { x: links, y: null, zet() {}, pad: () => [] };
+  if (i === -1) {
+    return { x: links, y: null, zet() {}, zetStukken() {}, pad: () => [], padTussen: () => [], punt: () => ({ x: links, y: null }) };
+  }
   const vorm = geometrie.levels.tekenlijnen[i];
   const lijn =
     vorm.soort === "ladder"
