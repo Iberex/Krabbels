@@ -4,7 +4,7 @@ import { gebaren, GEBAAR } from "../beweging/gebaren.js";
 import { figuurKlaar, tekenFiguur, figuurOmtrek } from "./figuur.js";
 import { tekenKrijtlijn } from "./krijtlijn.js";
 import { STAND, uitLichaam, metHoogte, maakBeweging } from "./pose.js";
-import { kiesSpeler } from "./spelers.js";
+import { kiesSpeler, spelerVan } from "./spelers.js";
 
 const BREED = 900;
 const HOOG = 1000;
@@ -17,6 +17,8 @@ const BEELDEN_PER_SECONDE = 15;
 const X_SNELHEID = 6;
 const OMTREK_DUUR = 3000;
 const KLEUR_DUUR = 600;
+const NADRUK = { beurt: 0.92, wacht: 0.38 };
+const NADRUK_SNELHEID = 5;
 
 export class Silhouet {
   constructor(scene, speler, achter) {
@@ -36,6 +38,10 @@ export class Silhouet {
     this.voetY = null;
     this.doelY = null;
     this.vaart = 0;
+    this.kleur = spelerVan(speler).kleur;
+    this.nadruk = null;
+    this.dekking = DEKKING;
+    this.plek = null;
     if (scene.textures.exists(sleutel)) scene.textures.remove(sleutel);
     this.doek = scene.textures.createCanvas(
       sleutel,
@@ -63,7 +69,7 @@ export class Silhouet {
   }
 
   teken(pose) {
-    tekenFiguur(this.wisDoek(), pose, ...this.maten());
+    tekenFiguur(this.wisDoek(), pose, ...this.maten(), this.kleur);
     this.doek.refresh();
   }
 
@@ -78,7 +84,7 @@ export class Silhouet {
   toonDirect() {
     this.fase = "levend";
     this.intekening = null;
-    this.beeld.setAlpha(DEKKING);
+    this.beeld.setAlpha(this.dekking);
     this.stap = null;
   }
 
@@ -97,7 +103,7 @@ export class Silhouet {
     const vulling = document.createElement("canvas");
     vulling.width = this.doek.width;
     vulling.height = this.doek.height;
-    tekenFiguur(vulling.getContext("2d"), pose, ...this.maten());
+    tekenFiguur(vulling.getContext("2d"), pose, ...this.maten(), this.kleur);
     this.intekening = {
       start: this.scene.time.now,
       pose,
@@ -182,7 +188,14 @@ export class Silhouet {
   }
 
   doelX() {
-    return this.scene.block.x - this.achter;
+    return this.plek ?? this.scene.block.x - this.achter;
+  }
+
+  zetNadruk(nadruk, dt) {
+    this.nadruk = nadruk;
+    const doel = NADRUK[nadruk] ?? DEKKING;
+    this.dekking += (doel - this.dekking) * (1 - Math.exp(-dt * NADRUK_SNELHEID));
+    if (!this.tekent) this.beeld.setAlpha(this.dekking);
   }
 
   zetPlek() {
@@ -191,9 +204,10 @@ export class Silhouet {
       .setVisible(true);
   }
 
-  update(grond) {
+  update(grond, nadruk = null) {
     const dt = Math.min(0.05, this.scene.game.loop.delta / 1000);
     this.volgHoogte(grond, dt);
+    this.zetNadruk(nadruk, dt);
     if (this.tekent) return this.tekenIn();
 
     const nummer = kiesSpeler(femto.spelers, this.speler);
