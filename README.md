@@ -62,27 +62,26 @@ te bekijken). Beide staan niet in git: elke opstelling is anders. Zonder geteken
 
 Met twee tekeningen spelen twee kinderen samen. Elk kind heeft een eigen kleur, overal in het spel:
 
-| | Kleur | Waar |
+| | Kleur | Vorm |
 | --- | --- | --- |
-| Speler 1 | blauw `#5398ff` | silhouet links, nummer **1** |
-| Speler 2 | oranje `#ff7a45` | silhouet rechts, nummer **2** |
-| Samen | geel `#ffd447` | **1+2** |
+| Speler 1 | blauw `#5398ff` | rondje |
+| Speler 2 | oranje `#ff7a45` | vierkantje |
 
 - **Wie is aan de beurt.** In elk level is obstakel 1 van speler 1 en obstakel 2 van speler 2 (enzovoort). Op elk
-  obstakel staat een rondje met het nummer en de kleur van de speler. Vlak voor het obstakel verschijnt een bordje:
-  `SPELER 1 – JOUW BEURT`, een figuurtje dat de beweging voordoet en een kort woord (`SPRING!`, `BUK!`,
-  `ARMEN RECHT!`, `ARMEN SCHUIN!`, `ARMEN OMHOOG!`). Een stippellijn wijst naar het obstakel. Het silhouet van wie
-  aan de beurt is, licht op; het andere wordt doorschijnend. Is de speler niet in beeld, dan staat er `KOM IN BEELD!`.
-- **Level 4: de samenwerkbrug.** Eén lange brug over het water, het eiland en het ravijn. Het stippelspoor toont van
-  in het begin de hele brug: blauw is van speler 1, oranje van speler 2, geel is de plank in het midden.
-  1. Speler 1 houdt de armen **recht** opzij (0°): het blauwe stuk over het water tekent zich.
-  2. Speler 2 houdt de armen **schuin** (links hoog, rechts laag, -30°): het oranje stuk naar het ravijn tekent zich.
-  3. **Samen**: beide houden tegelijk hun houding vast. De plank op het eiland groeit van links (blauw) en van rechts
-     (oranje) naar het midden. Laat iemand los, dan zakt ze terug. Als ze elkaar raken, wordt de brug goud en
-     lopen de Krabbels erover.
+  obstakel staat alleen de vorm van die speler, in zijn kleur: geen tekst, geen bordje. Moeten ze samen, dan staan
+  beide vormen naast elkaar. Vlak voor het obstakel klopt de vorm van wie aan de beurt is; het silhouet van die
+  speler licht op en het andere wordt doorschijnend. Is de speler uit beeld, dan wordt zijn vorm vaag. Een
+  gehaald obstakel laat zijn vorm verdwijnen. Met één speler zijn alle vormen blauwe rondjes.
+- **Level 4: de samenwerkbrug.** Eén startplatform, één lang ravijn, één eindplatform en één doorlopende brug. Het
+  blauwe stippelspoor is de linkerhelft (speler 1), het oranje de rechterhelft (speler 2). Elk kind tekent zijn
+  helft vanaf zijn eigen kant naar het midden:
+  - speler 1 houdt de armen **recht** opzij (0°): de brug groeit vanaf het linkerplatform;
+  - speler 2 houdt de armen **schuin** (links hoog, rechts laag, -30°): de brug groeit vanaf het rechterplatform.
 
-  De silhouetten staan dan boven hun eigen stuk, en het stuk van wie goed vasthoudt, gloeit in zijn kleur.
-  Een gebouwd stuk blijft staan, ook als een kind even uit beeld gaat. Met één speler doet die alles alleen.
+  Wie loslaat, ziet zijn helft terugzakken. Na elkaar lukt dus niet: pas als beide helften tegelijk vol zijn, raken
+  ze elkaar in het midden, wordt de brug goud en lopen de Krabbels erover. De silhouetten staan boven hun eigen
+  helft, met hun vorm erbij, en de helft van wie goed vasthoudt, gloeit in zijn kleur. Met één speler blijft een
+  volle helft staan en bouwt die speler beide helften na elkaar.
 - **Herkenning** (`game/src/beweging/gebaren.js`, `game/src/levels/obstakels.js`). De hoek is die van de lijn van pols
   naar pols. Recht = 0° ± 20°, schuin = -30° ± 20°. Een hapering van de camera tot 300 ms breekt het vasthouden niet.
   Zijn beide polsen geraden (Femto: vertrouwen lager dan *medium*), dan telt het niet. De armen van speler 1 komen
