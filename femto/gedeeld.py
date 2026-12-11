@@ -109,6 +109,20 @@ def zoek_mensen(body_frame, diepte, body_map):
     return {id: mens for id, mens in alle_mensen(body_frame, diepte, body_map).items() if mens["ruim"] is not None}
 
 
+def op_beeld(punt):
+    """Houdt het vloerpunt binnen het camerabeeld.
+
+    Staat iemand zo dicht dat zijn voeten onder het beeld vallen, dan telt de onderrand
+    recht onder hem. Zo valt hij in een gebied dat tot de onderrand getekend is, en de
+    stip in de launcher staat op dezelfde plek.
+    """
+    if punt is None:
+        return None, False
+    u, v = punt
+    binnen = (min(1.0, max(0.0, u)), min(1.0, max(0.0, v)))
+    return binnen, binnen != (u, v)
+
+
 def vloerpunt(bekken, vloer):
     """Het punt op de vloer onder het bekken. Blijft staan als de speler springt of bukt."""
     return (bekken[0], vloer, bekken[2])
@@ -140,8 +154,9 @@ def alle_mensen(body_frame, diepte, body_map):
 
     vergeet_vloeren(mensen)
     for mens in mensen.values():
-        punt = in_beeld(vloerpunt(mens["bekken"], mens["vloer"]))
+        punt, rand = op_beeld(in_beeld(vloerpunt(mens["bekken"], mens["vloer"])) or in_beeld(mens["bekken"]))
         mens["punt"] = punt
+        mens["rand"] = rand
         mens["zone"] = zone_van(mens["pos"], punt)
         mens["ruim"] = zone_van(mens["pos"], punt, ruim=True)
 

@@ -69,6 +69,17 @@ class TestKalibratie(unittest.TestCase):
             self.assertEqual(geladen.zone_van((0.75, 0.75)), 0)
             self.assertEqual(geladen.zone_van((0.25, 0.75)), 1)
 
+    def test_vorm_vlak_bij_de_rand_loopt_tot_de_rand(self):
+        kalibratie = Kalibratie(bestand=None, masker_beeld=None)
+        bijna_alles = [[0.064, 0.049], [0.9602, 0.0597], [0.9594, 0.9268], [0.0542, 0.9282]]
+        kalibratie.zet_vormen([[bijna_alles], []], bewaar=False)
+        self.assertEqual(kalibratie.zone_van((0.5, 1.0)), 0)
+        self.assertEqual(kalibratie.zone_van((0.0, 0.5)), 0)
+
+    def test_vorm_midden_in_beeld_verandert_niet(self):
+        kalibratie = getekend()
+        self.assertEqual(kalibratie.vormen[0][0][0], (0.6, 0.6))
+
     def test_alles_wissen(self):
         kalibratie = getekend()
         kalibratie.zet_vormen([[], []])

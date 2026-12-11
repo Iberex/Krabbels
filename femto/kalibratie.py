@@ -12,6 +12,7 @@ MAX_SPELERS = 2
 BREEDTE = 1280
 HOOGTE = 720
 MARGE = 30
+RAND = 0.08
 GEEN = 0
 
 
@@ -22,7 +23,17 @@ def geldige_vorm(vorm):
         return None
     if len(punten) < 3:
         return None
-    return [(min(1.0, max(0.0, u)), min(1.0, max(0.0, v))) for u, v in punten]
+    return [(naar_rand(u), naar_rand(v)) for u, v in punten]
+
+
+def naar_rand(waarde):
+    """Een punt vlak bij de rand van het beeld hoort op de rand: wie zo dicht staat dat
+    zijn voeten onder het beeld vallen, telt op de onderrand en moet dan nog binnen zijn."""
+    if waarde < RAND:
+        return 0.0
+    if waarde > 1 - RAND:
+        return 1.0
+    return waarde
 
 
 class Kalibratie:

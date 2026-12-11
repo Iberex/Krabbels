@@ -66,6 +66,17 @@ class TestPlaatsen(unittest.TestCase):
         self.assertEqual(self.toegewezen(), [1, 2])
 
 
+class TestOpBeeld(unittest.TestCase):
+    def test_voeten_onder_het_beeld_tellen_op_de_onderrand(self):
+        self.assertEqual(gedeeld.op_beeld((0.4, 1.12)), ((0.4, 1.0), True))
+
+    def test_punt_in_beeld_blijft(self):
+        self.assertEqual(gedeeld.op_beeld((0.4, 0.8)), ((0.4, 0.8), False))
+
+    def test_geen_punt(self):
+        self.assertEqual(gedeeld.op_beeld(None), (None, False))
+
+
 class TestVloer(unittest.TestCase):
     def setUp(self):
         gedeeld.vloeren.clear()
