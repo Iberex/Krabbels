@@ -28,8 +28,9 @@ const GAT = { van: GROND[0].top, naar: GROND[1].top };
 const BOOG = boogHoogte(BRUG.links, BRUG.rechts, GAT);
 const RAND = 40;
 const SNELHEID = { min: 40, max: 70 };
+const TEST_START = new URLSearchParams(location.search);
 
-function maakTemplate() {
+function maakTemplate(speler = 1) {
   const doek = document.createElement("canvas");
   doek.width = 316;
   doek.height = 316;
@@ -51,7 +52,7 @@ function maakTemplate() {
   ctx.beginPath();
   ctx.arc(158, 180, 60, 0.15 * Math.PI, 0.85 * Math.PI);
   ctx.stroke();
-  return { speler: 1, png: doek.toDataURL(), midden: [158, 158], benen: "kort" };
+  return { speler, png: doek.toDataURL(), midden: [158, 158], benen: "kort" };
 }
 
 export class Waitscreen extends Phaser.Scene {
@@ -80,6 +81,12 @@ export class Waitscreen extends Phaser.Scene {
     this.klaarSinds = null;
     this.laden = false;
     if (TEST) this.input.keyboard.once("keydown-S", () => this.start([]));
+    if (TEST) this.input.keyboard.once("keydown-T", () => this.laadTemplate(2));
+    if (TEST && TEST_START.has("start")) {
+      this.startLevel = Number(TEST_START.get("start"));
+      const aantal = Number(TEST_START.get("spelers") ?? 2);
+      this.load.once("complete", () => this.laadTemplate(aantal));
+    }
     document.getElementById("title").classList.remove("end");
     document.getElementById("tijd").textContent = "";
     document.body.classList.add("wacht");
@@ -98,9 +105,11 @@ export class Waitscreen extends Phaser.Scene {
     this.brugLijn = maakLijn(this, BRUG.links, BRUG.rechts, GAT);
   }
 
-  laadTemplate() {
+  laadTemplate(aantal = 1) {
     if (this.laden) return;
-    ipads.tekeningen.set(1, maakTemplate());
+    for (let speler = 1; speler <= aantal; speler++) {
+      ipads.tekeningen.set(speler, maakTemplate(speler));
+    }
     this.laadTekeningen();
   }
 
@@ -240,7 +249,7 @@ export class Waitscreen extends Phaser.Scene {
       if (this.textures.exists(sleutel)) this.textures.remove(sleutel);
       this.textures.once(`addtexture-${sleutel}`, () => {
         teLaden -= 1;
-        if (teLaden === 0) this.start(lijst);
+        if (teLaden === 0) this.start(lijst, this.startLevel);
       });
       this.textures.addBase64(sleutel, tekening.png);
     });
