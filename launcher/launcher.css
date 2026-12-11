@@ -492,3 +492,190 @@ h2 .knop {
 .regel-fout {
   color: var(--rood);
 }
+
+[hidden] {
+  display: none !important;
+}
+
+.weergaven {
+  grid-template-columns: repeat(2, 1fr);
+  width: 220px;
+}
+
+:root {
+  --speler-1: #ff8c00;
+  --speler-2: #50dc50;
+  --genegeerd: #dc3c3c;
+}
+
+.stip {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+
+.stip-1 {
+  background: var(--speler-1);
+}
+
+.stip-2 {
+  background: var(--speler-2);
+}
+
+.stip-weg {
+  background: var(--genegeerd);
+}
+
+.kal-start {
+  margin-top: 12px;
+}
+
+.kal-stap {
+  margin: 0 0 12px;
+}
+
+.plekken {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plek {
+  display: grid;
+  grid-template-columns: 12px 1fr auto;
+  align-items: center;
+  gap: 2px 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--lijn);
+}
+
+.plek:first-child {
+  border-top: 0;
+}
+
+.plek-naam {
+  font-weight: 600;
+}
+
+.plek-stand {
+  grid-column: 2;
+  font-size: 13px;
+  color: var(--zacht);
+  font-variant-numeric: tabular-nums;
+}
+
+.plek .knop {
+  grid-column: 3;
+  grid-row: 1 / 3;
+}
+
+.plek-gemeten .plek-stand {
+  color: var(--groen);
+}
+
+.plek-balk {
+  grid-column: 1 / -1;
+  height: 4px;
+  overflow: hidden;
+  background: transparent;
+  border-radius: 2px;
+}
+
+.plek-meet .plek-balk {
+  background: var(--inkt-zacht);
+}
+
+.plek-balk span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--inkt);
+  transition: width 0.12s linear;
+}
+
+.kal-melding {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  font-size: 13px;
+  background: var(--inkt-zacht);
+  border-radius: 6px;
+}
+
+.kal-melding[data-soort="gelukt"] {
+  color: var(--groen);
+  background: #e3f1e8;
+}
+
+.kal-melding[data-soort="fout"] {
+  color: var(--rood);
+  background: var(--rood-zacht);
+}
+
+.kal-schuif {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--zacht);
+}
+
+.kal-schuif input {
+  width: 100%;
+  accent-color: var(--inkt);
+}
+
+.kal-legende {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kal-legende .label {
+  margin-left: 6px;
+}
+
+.kal-beelden {
+  display: grid;
+  grid-template-rows: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 16px;
+  padding: 20px 24px;
+  overflow: hidden;
+}
+
+.kal-beeld {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0;
+}
+
+.kal-beeld img {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  object-fit: contain;
+  object-position: left top;
+}
+
+.kal-leeg {
+  flex: 1;
+  background: #1f2638;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: #9a9384;
+}
+
+.kal-beeld figcaption {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--zacht);
+}
+
+.uitleg + .rij {
+  margin-top: 12px;
+}

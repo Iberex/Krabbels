@@ -9,6 +9,10 @@
   <body>
     <header class="balk">
       <h1 class="merk">Krabbels <span>Console</span></h1>
+      <div class="schakelaar weergaven">
+        <button data-weergave="console" aria-pressed="true">Console</button>
+        <button data-weergave="kalibratie" aria-pressed="false">Kalibratie</button>
+      </div>
       <p id="samenvatting" class="samenvatting">Niets gestart</p>
       <div class="rij">
         <button id="spel-venster" class="knop">Spel op scherm</button>
@@ -17,7 +21,7 @@
       </div>
     </header>
 
-    <main class="indeling">
+    <main id="console" class="indeling">
       <div class="kolom">
         <section class="blok">
           <h2>Processen</h2>
@@ -80,6 +84,83 @@
       </div>
     </main>
 
+    <main id="kalibratie" class="indeling" hidden>
+      <div class="kolom">
+        <section class="blok">
+          <h2>Femto-brug <span id="kal-verbinding" class="label">niet verbonden</span></h2>
+          <p id="kal-uitleg" class="uitleg">
+            De kalibratie leest de camera via de Femto-brug. Start de brug om het beeld te zien.
+          </p>
+          <div class="rij kal-start">
+            <button id="kal-brug" class="knop knop-hoofd">Start Femto-brug</button>
+          </div>
+        </section>
+
+        <section class="blok">
+          <h2>Plekken</h2>
+          <p class="uitleg kal-stap">
+            Plak twee stickers op de vloer. Laat telkens één persoon op een sticker staan en klik
+            op meten. De brug kijkt anderhalve seconde naar wie het dichtst bij de camera staat.
+          </p>
+          <ol class="plekken">
+            <li class="plek" data-speler="0">
+              <span class="stip stip-1"></span>
+              <span class="plek-naam">Speler 1</span>
+              <span class="plek-stand">nog niet gemeten</span>
+              <button class="knop knop-klein" data-meet="0">Meet plek 1</button>
+              <span class="plek-balk"><span></span></span>
+            </li>
+            <li class="plek" data-speler="1">
+              <span class="stip stip-2"></span>
+              <span class="plek-naam">Speler 2</span>
+              <span class="plek-stand">nog niet gemeten</span>
+              <button class="knop knop-klein" data-meet="1">Meet plek 2</button>
+              <span class="plek-balk"><span></span></span>
+            </li>
+          </ol>
+          <p id="kal-melding" class="kal-melding" hidden></p>
+        </section>
+
+        <section class="blok">
+          <h2>Zone <span id="kal-straal-tekst" class="label"></span></h2>
+          <label class="kal-schuif">
+            <span>Straal rond elke sticker</span>
+            <input id="kal-straal" type="range" min="250" max="1200" step="25" value="600" />
+          </label>
+          <p class="uitleg">
+            Alleen wie met zijn bekken binnen een cirkel staat, kan speler worden. Wie al speelt,
+            mag 15 cm buiten zijn cirkel komen. Iedereen erbuiten negeert de brug.
+          </p>
+          <div class="rij">
+            <button id="kal-wis" class="knop knop-gevaar">Kalibratie wissen</button>
+          </div>
+        </section>
+
+        <section class="blok">
+          <h2>In beeld <span id="kal-fps" class="label"></span></h2>
+          <ul class="kal-legende">
+            <li><span class="stip stip-1"></span> Speler 1 <span id="kal-speler-0" class="label">niet in beeld</span></li>
+            <li><span class="stip stip-2"></span> Speler 2 <span id="kal-speler-1" class="label">niet in beeld</span></li>
+            <li><span class="stip stip-weg"></span> Genegeerd <span id="kal-genegeerd" class="label">0</span></li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="kolom kolom-breed kal-beelden">
+        <figure class="kal-beeld">
+          <img id="kal-kleur" alt="Camerabeeld van de Femto met de plekken op de vloer" hidden />
+          <p class="kal-leeg">Geen camerabeeld.</p>
+          <figcaption>Camera: de cirkels op de vloer zijn de plekken. Een stip is een speler, een kruis wordt genegeerd.</figcaption>
+        </figure>
+        <figure class="kal-beeld kal-beeld-klein">
+          <img id="kal-masker" alt="Dieptebeeld met het trackingmasker" hidden />
+          <p class="kal-leeg">Geen dieptebeeld.</p>
+          <figcaption>Masker: gekleurd is de ruimte waar een speler mag staan. Rood wordt genegeerd, grijs is iemand zonder diepte.</figcaption>
+        </figure>
+      </div>
+    </main>
+
     <script type="module" src="venster.js"></script>
+    <script type="module" src="kalibratie.js"></script>
   </body>
 </html>
