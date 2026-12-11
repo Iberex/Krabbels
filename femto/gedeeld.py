@@ -1,11 +1,13 @@
+import ctypes
 import itertools
 import math
 import os
 
 import numpy as np
 import pykinect_azure as pykinect
+from pykinect_azure.k4a import _k4a
 
-from kalibratie import MARGE, Kalibratie
+from kalibratie import BREEDTE, HOOGTE, Kalibratie
 
 FEMTO_MAP = r"C:\FemtoBT"
 ACHTERGROND = 255
@@ -17,9 +19,12 @@ ID_BONUS = 200
 ZONE_VOOR = 1000
 ZONE_ACHTER = 3000
 ZONE_BREEDTE = 2000
+VLOER_OMHOOG = 0.01
+VLOER_OMLAAG = 0.2
 
 plaatsen = [None] * MAX_SPELERS
 kalibratie = Kalibratie()
+camera = {"calibratie": None, "vloer": kalibratie.vloer}
 
 
 def in_zone(pos):
@@ -31,10 +36,35 @@ def kant(pos):
     return 0 if pos[0] > 0 else 1
 
 
-def zone_van(pos, marge=0):
+def zone_van(pos, punt, ruim=False):
     if kalibratie.klaar():
-        return kalibratie.zone_van(pos, marge)
+        return kalibratie.zone_van(punt, ruim)
     return kant(pos) if in_zone(pos) else None
+
+
+def in_beeld(punt):
+    """Een 3D-punt van de dieptecamera (mm) naar het camerabeeld (u, v tussen 0 en 1)."""
+    calibratie = camera["calibratie"]
+    if calibratie is None:
+        return None
+    bron = pykinect.k4a_float3_t(punt)
+    doel = pykinect.k4a_float2_t()
+    geldig = ctypes.c_int()
+    resultaat = _k4a.k4a_calibration_3d_to_2d(
+        calibratie._handle, bron, _k4a.K4A_CALIBRATION_TYPE_DEPTH, _k4a.K4A_CALIBRATION_TYPE_COLOR, doel, geldig
+    )
+    if resultaat != _k4a.K4A_RESULT_SUCCEEDED or not geldig.value:
+        return None
+    return doel.xy.x / BREEDTE, doel.xy.y / HOOGTE
+
+
+def werk_vloer_bij(enkels):
+    vloer = camera["vloer"]
+    if vloer is None:
+        camera["vloer"] = enkels
+        return
+    snelheid = VLOER_OMLAAG if enkels > vloer else VLOER_OMHOOG
+    camera["vloer"] = vloer + snelheid * (enkels - vloer)
 
 
 def start_femto():
@@ -53,6 +83,7 @@ def start_femto():
     config.camera_fps = pykinect.K4A_FRAMES_PER_SECOND_30
 
     device = pykinect.start_device(config=config)
+    camera["calibratie"] = device.calibration
 
     tracker_config = pykinect.k4abt_tracker_default_configuration
     tracker_config.processing_mode = pykinect.K4ABT_TRACKER_PROCESSING_MODE_GPU_CUDA
@@ -62,6 +93,11 @@ def start_femto():
 
 def zoek_mensen(body_frame, diepte, body_map):
     return {id: mens for id, mens in alle_mensen(body_frame, diepte, body_map).items() if mens["ruim"] is not None}
+
+
+def vloerpunt(bekken):
+    """Het punt op de vloer onder het bekken. Blijft staan als de speler springt of bukt."""
+    return (bekken[0], camera["vloer"], bekken[2])
 
 
 def alle_mensen(body_frame, diepte, body_map):
@@ -75,17 +111,19 @@ def alle_mensen(body_frame, diepte, body_map):
         gewrichten = body_frame.get_body_skeleton(i).joints
         bekken = gewrichten[pykinect.K4ABT_JOINT_PELVIS].position.xyz
         enkels = [gewrichten[j].position.xyz.y for j in (pykinect.K4ABT_JOINT_ANKLE_LEFT, pykinect.K4ABT_JOINT_ANKLE_RIGHT)]
-        pos = (bekken.x, bekken.z)
-
+        werk_vloer_bij(max(enkels))
         mensen[body_frame.get_body_id(i)] = {
             "index": i,
             "afstand": np.median(pixels),
-            "pos": pos,
+            "pos": (bekken.x, bekken.z),
             "bekken": (bekken.x, bekken.y, bekken.z),
-            "vloer": max(enkels),
-            "zone": zone_van(pos),
-            "ruim": zone_van(pos, MARGE),
         }
+
+    for mens in mensen.values():
+        punt = in_beeld(vloerpunt(mens["bekken"]))
+        mens["punt"] = punt
+        mens["zone"] = zone_van(mens["pos"], punt)
+        mens["ruim"] = zone_van(mens["pos"], punt, ruim=True)
 
     return mensen
 

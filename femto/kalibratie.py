@@ -1,32 +1,56 @@
 import json
-import math
 import os
 
-BESTAND = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kalibratie.json")
+import cv2
+import numpy as np
 
-STRAAL = 600
-MIN_STRAAL = 250
-MAX_STRAAL = 1200
-MARGE = 150
-MEET_TIJD = 1.5
-MIN_METINGEN = 5
+MAP = os.path.dirname(os.path.abspath(__file__))
+BESTAND = os.path.join(MAP, "kalibratie.json")
+MASKER_BEELD = os.path.join(MAP, "kalibratie-masker.png")
+
+MAX_SPELERS = 2
+BREEDTE = 1280
+HOOGTE = 720
+MARGE = 30
+GEEN = 0
+
+
+def geldige_vorm(vorm):
+    try:
+        punten = [(float(u), float(v)) for u, v in vorm]
+    except (TypeError, ValueError):
+        return None
+    if len(punten) < 3:
+        return None
+    return [(min(1.0, max(0.0, u)), min(1.0, max(0.0, v))) for u, v in punten]
 
 
 class Kalibratie:
-    def __init__(self, bestand=BESTAND):
+    """Per speler een of meer vormen op het camerabeeld (u, v tussen 0 en 1).
+
+    Het masker zegt per pixel van het camerabeeld welke speler daar mag staan:
+    0 = niemand, 1 = speler 1, 2 = speler 2. Het ruime masker is iets groter,
+    zodat wie al speelt niet meteen wegvalt aan de rand.
+    """
+
+    def __init__(self, bestand=BESTAND, masker_beeld=MASKER_BEELD):
         self.bestand = bestand
-        self.plekken = [None, None]
-        self.straal = STRAAL
+        self.masker_beeld = masker_beeld
+        self.vormen = [[] for _ in range(MAX_SPELERS)]
         self.vloer = None
+        self.maak_maskers()
         self.laad()
 
     def laad(self):
         if not self.bestand or not os.path.exists(self.bestand):
             return
-        with open(self.bestand, encoding="utf-8") as f:
-            data = json.load(f)
-        self.plekken = [tuple(p) if p else None for p in data.get("plekken", [None, None])]
-        self.straal = data.get("straal", STRAAL)
+        try:
+            with open(self.bestand, encoding="utf-8") as f:
+                data = json.load(f)
+        except (OSError, ValueError):
+            print("kalibratie.json is kapot, ik begin zonder kalibratie")
+            return
+        self.zet_vormen(data.get("vormen", []), bewaar=False)
         self.vloer = data.get("vloer")
 
     def bewaar(self):
@@ -34,68 +58,53 @@ class Kalibratie:
             return
         with open(self.bestand, "w", encoding="utf-8") as f:
             json.dump(self.als_dict(), f, indent=2)
+        if self.masker_beeld:
+            cv2.imwrite(self.masker_beeld, (self.masker * 120).astype(np.uint8))
 
     def als_dict(self):
         return {
-            "plekken": [list(p) if p else None for p in self.plekken],
-            "straal": self.straal,
+            "vormen": [[[[round(u, 4), round(v, 4)] for u, v in vorm] for vorm in speler] for speler in self.vormen],
             "vloer": self.vloer,
         }
 
     def klaar(self):
-        return all(p is not None for p in self.plekken)
+        return any(self.vormen)
 
-    def zet_plek(self, p, x, z, vloer=None):
-        self.plekken[p] = (round(x), round(z))
-        if vloer is not None:
-            self.vloer = round(vloer)
-        self.bewaar()
+    def zet_vormen(self, vormen, bewaar=True):
+        nieuw = [[] for _ in range(MAX_SPELERS)]
+        for p, speler in enumerate(vormen[:MAX_SPELERS]):
+            for vorm in speler or []:
+                geldig = geldige_vorm(vorm)
+                if geldig:
+                    nieuw[p].append(geldig)
+        self.vormen = nieuw
+        self.maak_maskers()
+        if bewaar:
+            self.bewaar()
 
-    def zet_straal(self, straal):
-        self.straal = max(MIN_STRAAL, min(MAX_STRAAL, round(straal)))
-        self.bewaar()
+    def zet_vloer(self, vloer):
+        self.vloer = round(vloer)
 
-    def wis(self):
-        self.plekken = [None, None]
-        self.vloer = None
-        self.bewaar()
+    def maak_maskers(self):
+        self.masker = np.zeros((HOOGTE, BREEDTE), dtype=np.uint8)
+        self.ruim = np.zeros((HOOGTE, BREEDTE), dtype=np.uint8)
+        kern = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * MARGE + 1, 2 * MARGE + 1))
+        for p, speler in enumerate(self.vormen):
+            eigen = np.zeros((HOOGTE, BREEDTE), dtype=np.uint8)
+            for vorm in speler:
+                punten = np.array([(u * (BREEDTE - 1), v * (HOOGTE - 1)) for u, v in vorm], dtype=np.int32)
+                cv2.fillPoly(eigen, [punten], 1)
+            self.masker[eigen > 0] = p + 1
+            groter = cv2.dilate(eigen, kern)
+            self.ruim[(groter > 0) & (self.ruim == GEEN)] = p + 1
+        self.ruim[self.masker > 0] = self.masker[self.masker > 0]
 
-    def zone_van(self, pos, marge=0):
-        beste, beste_afstand = None, None
-        for p, plek in enumerate(self.plekken):
-            if plek is None:
-                continue
-            afstand = math.hypot(pos[0] - plek[0], pos[1] - plek[1])
-            if afstand > self.straal + marge:
-                continue
-            if beste_afstand is None or afstand < beste_afstand:
-                beste, beste_afstand = p, afstand
-        return beste
-
-
-class Meting:
-    def __init__(self, speler, begin):
-        self.speler = speler
-        self.begin = begin
-        self.posities = []
-        self.vloeren = []
-
-    def voeg_toe(self, pos, vloer):
-        self.posities.append(pos)
-        if vloer is not None:
-            self.vloeren.append(vloer)
-
-    def voortgang(self, nu):
-        return min(1.0, (nu - self.begin) / MEET_TIJD)
-
-    def af(self, nu):
-        return nu - self.begin >= MEET_TIJD
-
-    def gelukt(self):
-        return len(self.posities) >= MIN_METINGEN
-
-    def uitkomst(self):
-        x = sorted(p[0] for p in self.posities)[len(self.posities) // 2]
-        z = sorted(p[1] for p in self.posities)[len(self.posities) // 2]
-        vloer = sorted(self.vloeren)[len(self.vloeren) // 2] if self.vloeren else None
-        return x, z, vloer
+    def zone_van(self, punt, ruim=False):
+        if punt is None:
+            return None
+        u, v = punt
+        if not (0 <= u <= 1 and 0 <= v <= 1):
+            return None
+        masker = self.ruim if ruim else self.masker
+        waarde = masker[round(v * (HOOGTE - 1)), round(u * (BREEDTE - 1))]
+        return None if waarde == GEEN else int(waarde) - 1
