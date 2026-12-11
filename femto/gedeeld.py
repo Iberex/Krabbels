@@ -2,6 +2,7 @@ import ctypes
 import itertools
 import math
 import os
+from collections import deque
 
 import numpy as np
 import pykinect_azure as pykinect
@@ -19,12 +20,13 @@ ID_BONUS = 200
 ZONE_VOOR = 1000
 ZONE_ACHTER = 3000
 ZONE_BREEDTE = 2000
-VLOER_OMHOOG = 0.01
-VLOER_OMLAAG = 0.2
+VLOER_METINGEN = 60
+BEKKEN_BOVEN_VLOER = 950
 
 plaatsen = [None] * MAX_SPELERS
 kalibratie = Kalibratie()
-camera = {"calibratie": None, "vloer": kalibratie.vloer}
+camera = {"calibratie": None}
+vloeren = {}
 
 
 def in_zone(pos):
@@ -58,13 +60,25 @@ def in_beeld(punt):
     return doel.xy.x / BREEDTE, doel.xy.y / HOOGTE
 
 
-def werk_vloer_bij(enkels):
-    vloer = camera["vloer"]
-    if vloer is None:
-        camera["vloer"] = enkels
-        return
-    snelheid = VLOER_OMLAAG if enkels > vloer else VLOER_OMHOOG
-    camera["vloer"] = vloer + snelheid * (enkels - vloer)
+def vloer_van(id, enkels, bekken_y):
+    """De vloerhoogte onder deze persoon: de mediaan van zijn eigen enkels.
+
+    Elke persoon heeft een eigen vloer, want bij een schuine camera ligt de vloer
+    verder weg op een andere hoogte. Een sprong duurt korter dan de helft van de
+    metingen en verandert de mediaan dus niet.
+    """
+    if enkels:
+        vloeren.setdefault(id, deque(maxlen=VLOER_METINGEN)).append(max(enkels))
+    metingen = vloeren.get(id)
+    if not metingen:
+        return bekken_y + BEKKEN_BOVEN_VLOER
+    return float(np.median(metingen))
+
+
+def vergeet_vloeren(aanwezig):
+    for id in list(vloeren):
+        if id not in aanwezig:
+            del vloeren[id]
 
 
 def start_femto():
@@ -95,9 +109,9 @@ def zoek_mensen(body_frame, diepte, body_map):
     return {id: mens for id, mens in alle_mensen(body_frame, diepte, body_map).items() if mens["ruim"] is not None}
 
 
-def vloerpunt(bekken):
+def vloerpunt(bekken, vloer):
     """Het punt op de vloer onder het bekken. Blijft staan als de speler springt of bukt."""
-    return (bekken[0], camera["vloer"], bekken[2])
+    return (bekken[0], vloer, bekken[2])
 
 
 def alle_mensen(body_frame, diepte, body_map):
@@ -110,17 +124,23 @@ def alle_mensen(body_frame, diepte, body_map):
 
         gewrichten = body_frame.get_body_skeleton(i).joints
         bekken = gewrichten[pykinect.K4ABT_JOINT_PELVIS].position.xyz
-        enkels = [gewrichten[j].position.xyz.y for j in (pykinect.K4ABT_JOINT_ANKLE_LEFT, pykinect.K4ABT_JOINT_ANKLE_RIGHT)]
-        werk_vloer_bij(max(enkels))
-        mensen[body_frame.get_body_id(i)] = {
+        enkels = [
+            gewrichten[j].position.xyz.y
+            for j in (pykinect.K4ABT_JOINT_ANKLE_LEFT, pykinect.K4ABT_JOINT_ANKLE_RIGHT)
+            if gewrichten[j].confidence_level >= pykinect.K4ABT_JOINT_CONFIDENCE_LOW
+        ]
+        id = body_frame.get_body_id(i)
+        mensen[id] = {
             "index": i,
             "afstand": np.median(pixels),
             "pos": (bekken.x, bekken.z),
             "bekken": (bekken.x, bekken.y, bekken.z),
+            "vloer": vloer_van(id, enkels, bekken.y),
         }
 
+    vergeet_vloeren(mensen)
     for mens in mensen.values():
-        punt = in_beeld(vloerpunt(mens["bekken"]))
+        punt = in_beeld(vloerpunt(mens["bekken"], mens["vloer"]))
         mens["punt"] = punt
         mens["zone"] = zone_van(mens["pos"], punt)
         mens["ruim"] = zone_van(mens["pos"], punt, ruim=True)

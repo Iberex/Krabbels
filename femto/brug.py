@@ -133,8 +133,6 @@ def voer_opdracht_uit(bericht):
     if bericht.get("actie") != "bewaar" or not isinstance(bericht.get("vormen"), list):
         return
     kalibratie = gedeeld.kalibratie
-    if gedeeld.camera["vloer"] is not None:
-        kalibratie.zet_vloer(gedeeld.camera["vloer"])
     kalibratie.zet_vormen(bericht["vormen"])
     plaatsen[:] = [None] * MAX_SPELERS
     if kalibratie.klaar():

@@ -67,13 +67,31 @@ class TestPlaatsen(unittest.TestCase):
 
 
 class TestVloer(unittest.TestCase):
-    def test_vloer_volgt_enkels_en_negeert_sprong(self):
-        gedeeld.camera["vloer"] = None
-        gedeeld.werk_vloer_bij(900)
-        self.assertEqual(gedeeld.camera["vloer"], 900)
+    def setUp(self):
+        gedeeld.vloeren.clear()
+
+    def test_sprong_verandert_de_vloer_niet(self):
+        for _ in range(40):
+            gedeeld.vloer_van(1, [900], 0)
+        for _ in range(15):
+            vloer = gedeeld.vloer_van(1, [500], -400)
+        self.assertEqual(vloer, 900)
+
+    def test_elke_persoon_eigen_vloer(self):
         for _ in range(10):
-            gedeeld.werk_vloer_bij(500)
-        self.assertGreater(gedeeld.camera["vloer"], 850)
+            gedeeld.vloer_van(1, [900], 0)
+            gedeeld.vloer_van(2, [1400], 500)
+        self.assertEqual(gedeeld.vloer_van(1, [900], 0), 900)
+        self.assertEqual(gedeeld.vloer_van(2, [1400], 500), 1400)
+
+    def test_wie_terugkomt_begint_opnieuw(self):
+        for _ in range(60):
+            gedeeld.vloer_van(1, [1500], 0)
+        gedeeld.vergeet_vloeren({})
+        self.assertEqual(gedeeld.vloer_van(1, [900], 0), 900)
+
+    def test_zonder_enkels_schatting_vanaf_bekken(self):
+        self.assertEqual(gedeeld.vloer_van(3, [], 0), gedeeld.BEKKEN_BOVEN_VLOER)
 
 
 if __name__ == "__main__":

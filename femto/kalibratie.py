@@ -37,7 +37,6 @@ class Kalibratie:
         self.bestand = bestand
         self.masker_beeld = masker_beeld
         self.vormen = [[] for _ in range(MAX_SPELERS)]
-        self.vloer = None
         self.maak_maskers()
         self.laad()
 
@@ -51,7 +50,6 @@ class Kalibratie:
             print("kalibratie.json is kapot, ik begin zonder kalibratie")
             return
         self.zet_vormen(data.get("vormen", []), bewaar=False)
-        self.vloer = data.get("vloer")
 
     def bewaar(self):
         if not self.bestand:
@@ -64,7 +62,6 @@ class Kalibratie:
     def als_dict(self):
         return {
             "vormen": [[[[round(u, 4), round(v, 4)] for u, v in vorm] for vorm in speler] for speler in self.vormen],
-            "vloer": self.vloer,
         }
 
     def klaar(self):
@@ -81,9 +78,6 @@ class Kalibratie:
         self.maak_maskers()
         if bewaar:
             self.bewaar()
-
-    def zet_vloer(self, vloer):
-        self.vloer = round(vloer)
 
     def maak_maskers(self):
         self.masker = np.zeros((HOOGTE, BREEDTE), dtype=np.uint8)

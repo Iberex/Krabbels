@@ -63,13 +63,11 @@ class TestKalibratie(unittest.TestCase):
             bestand = os.path.join(map, "kalibratie.json")
             beeld = os.path.join(map, "masker.png")
             kalibratie = Kalibratie(bestand, beeld)
-            kalibratie.zet_vloer(950.4)
             kalibratie.zet_vormen([[RECHTS], [LINKS]])
             self.assertTrue(os.path.exists(beeld))
             geladen = Kalibratie(bestand, None)
             self.assertEqual(geladen.zone_van((0.75, 0.75)), 0)
             self.assertEqual(geladen.zone_van((0.25, 0.75)), 1)
-            self.assertEqual(geladen.vloer, 950)
 
     def test_alles_wissen(self):
         kalibratie = getekend()
