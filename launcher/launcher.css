@@ -528,101 +528,179 @@ h2 .knop {
   background: var(--genegeerd);
 }
 
-.kal-start {
-  margin-top: 12px;
-}
-
-.kal-stap {
-  margin: 0 0 12px;
-}
-
-.plekken {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.plek {
+.kal {
   display: grid;
-  grid-template-columns: 12px 1fr auto;
+  grid-template-columns: 1fr 320px;
+  min-height: 0;
+}
+
+.kal-werk {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid var(--lijn);
+}
+
+.kal-balk {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 2px 12px;
-  padding: 10px 0;
-  border-top: 1px solid var(--lijn);
+  gap: 12px 20px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--lijn);
 }
 
-.plek:first-child {
-  border-top: 0;
+.kal-groep {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.plek-naam {
+.kal-groep-naam {
+  margin-right: 2px;
+  font-size: 12px;
   font-weight: 600;
+  color: var(--zacht);
 }
 
-.plek-stand {
-  grid-column: 2;
+.kal-opslaan {
+  margin-left: auto;
+  gap: 12px;
+}
+
+.kal-knop {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  font: 500 14px var(--sans);
+  color: var(--tekst);
+  background: var(--wit);
+  border: 1px solid var(--lijn);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.kal-knop:hover:not(:disabled) {
+  border-color: var(--lijn-donker);
+}
+
+.kal-knop:disabled {
+  color: #9a9384;
+  background: transparent;
+  cursor: default;
+}
+
+.kal-knop[aria-pressed="true"] {
+  color: var(--inkt);
+  background: var(--inkt-zacht);
+  border-color: var(--inkt);
+  box-shadow: inset 0 0 0 1px var(--inkt);
+}
+
+.kal-speler-1[aria-pressed="true"] {
+  color: #8a4b00;
+  background: #fff1e0;
+  border-color: var(--speler-1);
+  box-shadow: inset 0 0 0 1px var(--speler-1);
+}
+
+.kal-speler-2[aria-pressed="true"] {
+  color: #1d6b1d;
+  background: #e6f8e6;
+  border-color: var(--speler-2);
+  box-shadow: inset 0 0 0 1px var(--speler-2);
+}
+
+.kal-gevaar:not(:disabled) {
+  color: var(--rood);
+}
+
+.kal-bewaard {
   font-size: 13px;
   color: var(--zacht);
-  font-variant-numeric: tabular-nums;
 }
 
-.plek .knop {
-  grid-column: 3;
-  grid-row: 1 / 3;
+.kal-bewaard[data-stand="gewijzigd"] {
+  font-weight: 600;
+  color: #a35a00;
 }
 
-.plek-gemeten .plek-stand {
+.kal-bewaard[data-stand="bewaard"] {
   color: var(--groen);
 }
 
-.plek-balk {
-  grid-column: 1 / -1;
-  height: 4px;
+.kal-midden {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 0;
+  margin: 20px 24px;
+}
+
+.kal-doek {
+  position: relative;
   overflow: hidden;
-  background: transparent;
-  border-radius: 2px;
-}
-
-.plek-meet .plek-balk {
-  background: var(--inkt-zacht);
-}
-
-.plek-balk span {
-  display: block;
-  width: 0;
-  height: 100%;
-  background: var(--inkt);
-  transition: width 0.12s linear;
-}
-
-.kal-melding {
-  margin: 12px 0 0;
-  padding: 10px 12px;
-  font-size: 13px;
-  background: var(--inkt-zacht);
+  background: #1f2638;
   border-radius: 6px;
 }
 
-.kal-melding[data-soort="gelukt"] {
-  color: var(--groen);
-  background: #e3f1e8;
-}
-
-.kal-melding[data-soort="fout"] {
-  color: var(--rood);
-  background: var(--rood-zacht);
-}
-
-.kal-schuif {
-  display: grid;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--zacht);
-}
-
-.kal-schuif input {
+.kal-doek img,
+.kal-doek canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  accent-color: var(--inkt);
+  height: 100%;
+}
+
+.kal-doek img {
+  object-fit: fill;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.kal-doek canvas {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.kal-doek canvas[data-gereedschap="gum"] {
+  cursor: none;
+}
+
+.kal-leeg {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px;
+  color: #c9c2b3;
+  text-align: center;
+}
+
+.kal-leeg p {
+  max-width: 360px;
+  margin: 0;
+}
+
+.kal-hulp {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.kal-stappen {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding-left: 20px;
+  font-size: 13px;
+}
+
+.kal-stappen strong {
+  color: var(--inkt);
 }
 
 .kal-legende {
@@ -637,45 +715,28 @@ h2 .knop {
   margin-left: 6px;
 }
 
-.kal-beelden {
-  display: grid;
-  grid-template-rows: minmax(0, 3fr) minmax(0, 2fr);
-  gap: 16px;
-  padding: 20px 24px;
-  overflow: hidden;
+.kruis {
+  display: inline-block;
+  width: 12px;
+  font-weight: 700;
+  color: var(--genegeerd);
+  text-align: center;
 }
 
-.kal-beeld {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
+.kal-melding {
   margin: 0;
-}
-
-.kal-beeld img {
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-  object-fit: contain;
-  object-position: left top;
-}
-
-.kal-leeg {
-  flex: 1;
-  background: #1f2638;
-  border-radius: 6px;
-  display: grid;
-  place-items: center;
-  margin: 0;
-  color: #9a9384;
-}
-
-.kal-beeld figcaption {
-  margin-top: 6px;
+  padding: 10px 12px;
   font-size: 13px;
-  color: var(--zacht);
+  background: var(--inkt-zacht);
+  border-radius: 6px;
 }
 
-.uitleg + .rij {
-  margin-top: 12px;
+.kal-melding[data-soort="gelukt"] {
+  color: var(--groen);
+  background: #e3f1e8;
+}
+
+.kal-melding[data-soort="fout"] {
+  color: var(--rood);
+  background: var(--rood-zacht);
 }
