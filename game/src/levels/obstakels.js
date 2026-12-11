@@ -37,6 +37,7 @@ export function verdeelBeurten(obstakels, aantalSpelers = 2) {
     const vorige = obstakels[i - 1];
     obstakel.deel = vorige?.level === obstakel.level ? vorige.deel + 1 : 0;
     if (aantalSpelers < 2) obstakel.speler = ALLEEN;
+    else if (obstakel.soort === "samenbrug") obstakel.speler = SAMEN;
     else if (pagina(obstakel.level).samen === obstakel.deel) obstakel.speler = SAMEN;
     else obstakel.speler = obstakel.deel % 2;
   });

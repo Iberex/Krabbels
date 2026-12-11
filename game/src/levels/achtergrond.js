@@ -194,6 +194,13 @@ function maakBrug(scene, i, vak, { van, tot, boog = 0 }, plek = GEEN_PLEK) {
     .setFlipX(plek.spiegel)
     .setDepth(-parseInt(LIJNLAAG.bestand, 10));
   const lijn = {
+    pad(deel, stappen = PENSEEL_STAPPEN) {
+      const d = Math.min(1, Math.max(0, deel));
+      return Array.from({ length: stappen + 1 }, (_, k) => {
+        const [x, y] = opScherm(punt(vanaf((d * k) / stappen)));
+        return { x, y };
+      });
+    },
     zet(deel) {
       const d = Math.min(1, Math.max(0, deel));
       beeld.setVisible(d > 0);
@@ -258,7 +265,7 @@ function maakTutorialBrug(scene, links, rechts, gat) {
 export function maakLijn(scene, links, rechts, tutorial) {
   if (tutorial) return maakTutorialBrug(scene, links, rechts, tutorial);
   const i = vindLijn(links, rechts);
-  if (i === -1) return { x: links, y: null, zet() {} };
+  if (i === -1) return { x: links, y: null, zet() {}, pad: () => [] };
   const vorm = geometrie.levels.tekenlijnen[i];
   const lijn =
     vorm.soort === "ladder"
