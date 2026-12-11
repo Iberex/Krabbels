@@ -13,6 +13,7 @@ from websockets.sync.server import serve
 
 import gedeeld
 from gedeeld import MAX_SPELERS, alle_mensen, maak_masker, plaatsen, speler_in_beeld, start_femto, werk_plaatsen_bij
+from diagnose import Status, kalibratie_tekst
 from voorbeeld import maak_kleurbeeld
 
 POORT = 8765
@@ -53,14 +54,14 @@ def lees_opdracht(websocket, tekst):
         return
     if bericht.get("actie") == "volg":
         volgers.add(websocket)
-        print("Kalibratie verbonden")
+        print("Verbinding is de kalibratie van de launcher (krijgt camerabeeld, geen skelet)")
     else:
         opdrachten.put(bericht)
 
 
 def nieuwe_verbinding(websocket):
     verbindingen.add(websocket)
-    print("Game verbonden")
+    print(f"Verbinding open ({len(verbindingen)} open)")
     try:
         for tekst in websocket:
             lees_opdracht(websocket, tekst)
@@ -69,7 +70,7 @@ def nieuwe_verbinding(websocket):
     finally:
         verbindingen.discard(websocket)
         volgers.discard(websocket)
-        print("Game weg")
+        print(f"Verbinding gesloten ({len(verbindingen)} open)")
 
 
 def stuur(websockets, tekst):
@@ -135,11 +136,7 @@ def voer_opdracht_uit(bericht):
     kalibratie = gedeeld.kalibratie
     kalibratie.zet_vormen(bericht["vormen"])
     plaatsen[:] = [None] * MAX_SPELERS
-    if kalibratie.klaar():
-        aantal = [len(vormen) for vormen in kalibratie.vormen]
-        meld(f"Opgeslagen. Speler 1: {aantal[0]} gebied(en), speler 2: {aantal[1]} gebied(en).", "gelukt")
-    else:
-        meld("Opgeslagen zonder gebieden: de brug gebruikt weer de oude speelzone.", "gelukt")
+    meld("Opgeslagen. " + kalibratie_tekst(kalibratie), "gelukt")
 
 
 def toegewezen(mensen):
@@ -163,8 +160,11 @@ def stuur_voorbeeld(capture, alle, mensen, fps):
     stuur(volgers, json.dumps(bericht))
 
 
+print(kalibratie_tekst(gedeeld.kalibratie))
+print("Femto starten...")
 device, tracker = start_femto()
-print("Femto gestart. Druk op q of Esc in het venster om te stoppen.")
+print(f"Femto gestart (serienummer {device.get_serialnum()}). Druk op q of Esc in het venster om te stoppen.")
+status = Status()
 
 vorige_tijd = time.perf_counter()
 vorig_voorbeeld = 0.0
@@ -178,7 +178,7 @@ while True:
     ret_map, body_map = body_frame.get_body_index_map_image()
 
     nu = time.perf_counter()
-    fps = 0.9 * fps + 0.1 * (1 / (nu - vorige_tijd))
+    fps = 1 / (nu - vorige_tijd) if fps == 0 else 0.9 * fps + 0.1 * (1 / (nu - vorige_tijd))
     vorige_tijd = nu
 
     while not opdrachten.empty():
@@ -188,6 +188,8 @@ while True:
         alle = alle_mensen(body_frame, diepte, body_map)
         mensen = {id: mens for id, mens in alle.items() if mens["ruim"] is not None}
         werk_plaatsen_bij(mensen, nu)
+        spelers = toegewezen(mensen)
+        status.update(fps, alle, spelers, len(verbindingen - volgers), gedeeld.kalibratie.klaar())
 
         bericht = maak_bericht(body_frame, mensen, fps)
         stuur_naar_iedereen(json.dumps(bericht))
