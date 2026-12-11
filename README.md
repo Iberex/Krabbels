@@ -37,13 +37,23 @@ npm run dev
 
 ## Kalibratie
 
-Twee stickers op de vloer zijn de plekken van speler 1 en speler 2. Open in de launcher het tabblad **Kalibratie**
-en start de Femto-brug. Laat iemand op sticker 1 staan en klik **Meet plek 1**, daarna hetzelfde voor plek 2. De brug
-bewaart de plekken in `femto/kalibratie.json` (niet in git: elke opstelling is anders).
+Open in de launcher het tabblad **Kalibratie**. Je ziet het camerabeeld van de Femto.
 
-Daarna wordt alleen wie met zijn bekken binnen de cirkel rond een sticker staat speler. Mensen in de achtergrond
-worden genegeerd. Zonder kalibratie geldt de oude speelzone (1 tot 3 m ver, links of rechts van de camera).
+1. Kies **Speler 1** of **Speler 2**.
+2. Teken met de **pen** op de vloer waar die speler mag staan: sleep met de muis, of klik punten en klik op het
+   eerste punt om de vorm te sluiten. De **gum** haalt een vorm weg, **Terug** maakt de laatste stap ongedaan.
+3. Klik **Opslaan**.
 
-- `femto/kalibratie.py`: de plekken, de straal en het meten.
-- `femto/voorbeeld.py`: het camerabeeld en het masker voor de launcher.
-- Tests: `python -m unittest` in `femto/`.
+Alles buiten de getekende gebieden is achtergrond: wie daar staat, wordt nooit speler. De brug zet onder elke persoon
+een stip op de vloer (het punt onder het bekken, op vloerhoogte, dus springen of bukken verandert niets). Valt die stip
+in een gebied, dan is die persoon de speler van die kleur. Wie al speelt, mag een klein stukje (30 px) buiten de rand
+komen.
+
+De brug bewaart de vormen in `femto/kalibratie.json` en maakt er een masker van (`femto/kalibratie-masker.png`, om
+te bekijken). Beide staan niet in git: elke opstelling is anders. Zonder getekende gebieden geldt de oude speelzone
+(1 tot 3 m ver, links of rechts van de camera).
+
+- `femto/kalibratie.py`: de vormen en het masker.
+- `femto/gedeeld.py`: de stip op de vloer en welke speler waar staat.
+- `launcher/kalibratie.js` en `launcher/teken.js`: het tekenen.
+- Tests: `python -m unittest` in `femto/`, `npm test` in `launcher/`.
