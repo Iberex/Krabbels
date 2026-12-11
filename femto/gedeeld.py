@@ -199,8 +199,8 @@ def werk_plaatsen_bij(mensen, nu):
         elif nu - plaatsen[p]["laatst_gezien"] > WACHTTIJD:
             plaatsen[p] = None
 
-    toegewezen = {id for id in beste.values() if id is not None}
-    nieuw = sorted((id for id in mensen if id not in toegewezen), key=lambda id: mensen[id]["afstand"])
+    vast = {plaats["id"] for plaats in plaatsen if plaats is not None}
+    nieuw = sorted((id for id in mensen if id not in vast), key=lambda id: mensen[id]["afstand"])
 
     for p in range(MAX_SPELERS):
         aan_mijn_kant = [id for id in nieuw if mensen[id]["zone"] == p]

@@ -55,6 +55,27 @@ class TestPlaatsen(unittest.TestCase):
         gedeeld.werk_plaatsen_bij({1: mens((0.5, 0.2))}, gedeeld.WACHTTIJD + 0.1)
         self.assertEqual(self.toegewezen(), [None, None])
 
+    def test_speler_1_in_gebied_2_stuurt_nooit_speler_2(self):
+        gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8))}, 0)
+        gedeeld.werk_plaatsen_bij({1: mens((0.2, 0.8))}, 0.1)
+        spelers = [gedeeld.speler_in_beeld(p, {1: mens((0.2, 0.8))}) for p in range(2)]
+        self.assertFalse(spelers[0] is not None and spelers[1] is not None)
+
+    def test_eén_persoon_is_nooit_twee_spelers(self):
+        gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8))}, 0)
+        for stap in range(1, 20):
+            gedeeld.werk_plaatsen_bij({1: mens((0.2, 0.8))}, stap * 0.1)
+            ids = [plaats["id"] for plaats in gedeeld.plaatsen if plaats is not None]
+            self.assertEqual(len(ids), len(set(ids)))
+
+    def test_wie_naar_gebied_2_loopt_wordt_pas_na_de_wachttijd_speler_2(self):
+        gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8))}, 0)
+        gedeeld.werk_plaatsen_bij({1: mens((0.2, 0.8))}, 0.1)
+        self.assertEqual(self.toegewezen(), [1, None])
+        gedeeld.werk_plaatsen_bij({1: mens((0.2, 0.8))}, gedeeld.WACHTTIJD + 0.2)
+        gedeeld.werk_plaatsen_bij({1: mens((0.2, 0.8))}, gedeeld.WACHTTIJD + 0.3)
+        self.assertEqual(self.toegewezen(), [None, 1])
+
     def test_alleen_gebied_speler_1_getekend(self):
         gedeeld.kalibratie.zet_vormen([[RECHTS], []], bewaar=False)
         gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8)), 2: mens((0.2, 0.8))}, 0)
