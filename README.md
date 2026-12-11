@@ -57,3 +57,45 @@ te bekijken). Beide staan niet in git: elke opstelling is anders. Zonder geteken
 - `femto/gedeeld.py`: de stip op de vloer en welke speler waar staat.
 - `launcher/kalibratie.js` en `launcher/teken.js`: het tekenen.
 - Tests: `python -m unittest` in `femto/`, `npm test` in `launcher/`.
+
+## Twee spelers
+
+Met twee tekeningen spelen twee kinderen samen. Elk kind heeft een eigen kleur, overal in het spel:
+
+| | Kleur | Waar |
+| --- | --- | --- |
+| Speler 1 | blauw `#5398ff` | silhouet links, nummer **1** |
+| Speler 2 | oranje `#ff7a45` | silhouet rechts, nummer **2** |
+| Samen | geel `#ffd447` | **1+2** |
+
+- **Wie is aan de beurt.** In elk level is obstakel 1 van speler 1 en obstakel 2 van speler 2 (enzovoort). Op elk
+  obstakel staat een rondje met het nummer en de kleur van de speler. Vlak voor het obstakel verschijnt een bordje:
+  `SPELER 1 – JOUW BEURT`, een figuurtje dat de beweging voordoet en een kort woord (`SPRING!`, `BUK!`,
+  `ARMEN RECHT!`, `ARMEN SCHUIN!`, `ARMEN OMHOOG!`). Een stippellijn wijst naar het obstakel. Het silhouet van wie
+  aan de beurt is, licht op; het andere wordt doorschijnend. Is de speler niet in beeld, dan staat er `KOM IN BEELD!`.
+- **Level 4: de samenwerkbrug.** Eén lange brug over het water, het eiland en het ravijn. Het stippelspoor toont van
+  in het begin de hele brug: blauw is van speler 1, oranje van speler 2, geel is de plank in het midden.
+  1. Speler 1 houdt de armen **recht** opzij (0°): het blauwe stuk over het water tekent zich.
+  2. Speler 2 houdt de armen **schuin** (links hoog, rechts laag, -30°): het oranje stuk naar het ravijn tekent zich.
+  3. **Samen**: beide houden tegelijk hun houding vast. De plank op het eiland groeit van links (blauw) en van rechts
+     (oranje) naar het midden. Laat iemand los, dan zakt ze terug. Als ze elkaar raken, wordt de brug goud en
+     lopen de Krabbels erover.
+
+  De silhouetten staan dan boven hun eigen stuk, en het stuk van wie goed vasthoudt, gloeit in zijn kleur.
+  Een gebouwd stuk blijft staan, ook als een kind even uit beeld gaat. Met één speler doet die alles alleen.
+- **Herkenning** (`game/src/beweging/gebaren.js`, `game/src/levels/obstakels.js`). De hoek is die van de lijn van pols
+  naar pols. Recht = 0° ± 20°, schuin = -30° ± 20°. Een hapering van de camera tot 300 ms breekt het vasthouden niet.
+  Zijn beide polsen geraden (Femto: vertrouwen lager dan *medium*), dan telt het niet. De armen van speler 1 komen
+  alleen uit `spelers[0]` en die van speler 2 uit `spelers[1]`; de brug geeft één persoon nooit aan beide plekken.
+- **Toetsen** (zonder Femto): `1` = speler 1 houdt vast, `2` = speler 2, `B` = beide.
+
+### Testen
+
+- `npm test` in `game/`: ook de samenwerkbrug, met nagemaakte skeletten die door dezelfde code gaan als de Femto.
+- Spel meteen in een level met twee template-tekeningen: `http://localhost:5173/?test&start=4&spelers=2`
+  (`spelers=1` voor één speler). In het wachtscherm met `?test` laadt de toets `T` twee templates.
+- Nep-Femto zonder camera: `node test/nepfemto.js samenbrug` (vast verloop), of `node test/nepfemto.js` en dan
+  met de hand: `q/w/e/r` = speler 1 rust/recht/schuin/weg, `a/s/d/f` = speler 2. Niet samen met `brug.py`
+  (zelfde poort).
+- Met de echte Femto: start `femto/brug.py` en dan `node test/armenmeter.js` in `game/`. Je ziet per speler de
+  armhoek en of het spel `recht` of `schuin` herkent.
