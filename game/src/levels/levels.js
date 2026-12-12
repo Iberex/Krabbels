@@ -2,6 +2,22 @@ export const LOW = 367.5;
 export const MID = 317.5;
 export const HIGH = 267.5;
 
+const VIER_SOLO = {
+  ground: [
+    { x: 0, w: 225, top: MID },
+    { x: 375, w: 150, top: MID },
+    { x: 675, w: 125, top: LOW },
+  ],
+};
+
+const VIER_SAMEN = {
+  ground: [
+    { x: 0, w: 225, top: MID },
+    { x: 675, w: 125, top: LOW },
+  ],
+  samenbrug: true,
+};
+
 export const LEVELS = [
   {
     ground: [
@@ -27,13 +43,7 @@ export const LEVELS = [
     ],
     walls: [{ x: 554, w: 92, h: 69, top: MID }],
   },
-  {
-    ground: [
-      { x: 0, w: 225, top: MID },
-      { x: 675, w: 125, top: LOW },
-    ],
-    samenbrug: true,
-  },
+  VIER_SAMEN,
 
   {
     ground: [
@@ -71,6 +81,14 @@ export const TUTORIAL = [
 ];
 
 export const EERSTE = 1 - TUTORIAL.length;
+
+export function kiesSpelers(aantal) {
+  LEVELS[3] = aantal > 1 ? VIER_SAMEN : VIER_SOLO;
+}
+
+export function samenSpelen() {
+  return LEVELS[3] === VIER_SAMEN;
+}
 
 export function gatenVan(level) {
   return level.ground.flatMap((ground, j) => {

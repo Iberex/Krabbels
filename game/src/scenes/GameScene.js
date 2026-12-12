@@ -1,5 +1,12 @@
 import * as Phaser from "phaser";
-import { LEVELS, TUTORIAL, EERSTE, pagina, gatenVan } from "../levels/levels.js";
+import {
+  LEVELS,
+  TUTORIAL,
+  EERSTE,
+  pagina,
+  gatenVan,
+  kiesSpelers,
+} from "../levels/levels.js";
 import { addLevelMenu } from "../levels/levelMenu.js";
 import { maakPapier } from "../levels/papier.js";
 import {
@@ -95,6 +102,7 @@ export class GameScene extends Phaser.Scene {
   init(data) {
     this.level = data.level ?? EERSTE;
     this.tekeningen = data.tekeningen ?? [];
+    kiesSpelers(this.tekeningen.length);
   }
 
   preload() {
