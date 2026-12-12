@@ -11,7 +11,7 @@ import { maakKrabbel, tekenKrabbel } from "../krabbel.js";
 import { volgScherm, zetOpScherm } from "../scherm.js";
 import { femto } from "../beweging/femto.js";
 import { maakRig } from "../onboarding/rig.js";
-import { laadStem } from "../onboarding/stem.js";
+import { laadStem, zetSamen } from "../onboarding/stem.js";
 import {
   zeg,
   zwijg,
@@ -164,6 +164,7 @@ export class Waitscreen extends Phaser.Scene {
     }
     if (this.puntjeStaat === "rond" && kind) {
       this.puntjeStaat = "hallo";
+      zetSamen(femto.spelers.filter(Boolean).length > 1);
       zeg("hallo").then((klaar) => {
         if (klaar && this.puntjeStaat === "hallo") this.puntjeStaat = "wacht";
         this.gezegdOp = performance.now();

@@ -1,4 +1,5 @@
 import * as Phaser from "phaser";
+import { zetSamen } from "../onboarding/stem.js";
 import {
   LEVELS,
   TUTORIAL,
@@ -103,6 +104,7 @@ export class GameScene extends Phaser.Scene {
     this.level = data.level ?? EERSTE;
     this.tekeningen = data.tekeningen ?? [];
     kiesSpelers(this.tekeningen.length);
+    zetSamen(this.tekeningen.length > 1);
   }
 
   preload() {

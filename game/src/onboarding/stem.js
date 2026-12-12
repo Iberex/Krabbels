@@ -8,6 +8,7 @@ let context = null;
 let analyser = null;
 let data = null;
 let huidig = null;
+let samen = false;
 
 if (navigator.audioSession) navigator.audioSession.type = "playback";
 
@@ -51,6 +52,18 @@ function laad(id) {
 
 export function laadStem() {
   return Promise.all(Object.keys(ZINNEN).map(laad));
+}
+
+export function zetSamen(waarde) {
+  samen = waarde;
+}
+
+export async function kies(id) {
+  if (!samen || !ZINNEN[id]?.samen)
+    return { naam: id, tekst: ZINNEN[id]?.tekst };
+  const naam = `${id}_samen`;
+  if (await laad(naam)) return { naam, tekst: ZINNEN[id].samen };
+  return { naam: id, tekst: ZINNEN[id].tekst };
 }
 
 export async function speel(id) {

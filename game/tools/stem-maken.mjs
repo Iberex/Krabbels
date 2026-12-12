@@ -25,18 +25,28 @@ const MAP = fileURLToPath(new URL("../public/stem/", import.meta.url));
 const args = process.argv.slice(2);
 const droog = args.includes("--droog");
 const gevraagd = args.filter((a) => !a.startsWith("--"));
-const onbekend = gevraagd.filter((id) => !ZINNEN[id]);
+const opnames = Object.fromEntries(
+  Object.entries(ZINNEN).flatMap(([id, zin]) =>
+    zin.samen
+      ? [
+          [id, zin.tekst],
+          [`${id}_samen`, zin.samen],
+        ]
+      : [[id, zin.tekst]],
+  ),
+);
+const onbekend = gevraagd.filter((id) => !opnames[id]);
 if (onbekend.length) {
   console.error(`Onbekende id's: ${onbekend.join(", ")}`);
   process.exit(1);
 }
-const ids = gevraagd.length ? gevraagd : Object.keys(ZINNEN);
-const tekens = ids.reduce((som, id) => som + ZINNEN[id].tekst.length, 0);
+const ids = gevraagd.length ? gevraagd : Object.keys(opnames);
+const tekens = ids.reduce((som, id) => som + opnames[id].length, 0);
 console.log(
   `${ids.length} zinnen, ${tekens} tekens, stem Jan (${STEM}), model ${MODEL}`,
 );
 if (droog) {
-  ids.forEach((id) => console.log(`  ${id.padEnd(10)} ${ZINNEN[id].tekst}`));
+  ids.forEach((id) => console.log(`  ${id.padEnd(10)} ${opnames[id]}`));
   process.exit(0);
 }
 
@@ -78,7 +88,7 @@ try {
   for (const id of ids) {
     try {
       const audio = await client.textToSpeech.convert(STEM, {
-        text: ZINNEN[id].tekst,
+        text: opnames[id],
         modelId: MODEL,
         languageCode: "nl",
         outputFormat: "pcm_24000",
@@ -96,7 +106,7 @@ try {
         tijdelijk,
         join(MAP, `${id}.m4a`),
       ]);
-      console.log(`  ✓ ${id.padEnd(10)} ${ZINNEN[id].tekst}`);
+      console.log(`  ✓ ${id.padEnd(10)} ${opnames[id]}`);
     } catch (fout) {
       mislukt += 1;
       const code = fout?.statusCode ?? "";
