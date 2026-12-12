@@ -85,6 +85,7 @@ export function maakRig(houder, { grootte = 1 } = {}) {
     ogen: 0.75,
     brauw: 0,
     kijk: [0, 0],
+    mond: 0,
   };
   // Waar hij naar kijkt: af en toe een snelle blik opzij, anders naar het kind (recht vooruit).
   let blik = [0, 0];
@@ -147,12 +148,14 @@ export function maakRig(houder, { grootte = 1 } = {}) {
       knip = f < 1 ? Math.sin(f * Math.PI) : 0;
       if (f >= 1) volgendKnip = t + 2 + Math.random() * 3;
     }
-    const open = niveau();
+    const volume = niveau();
+    huidig.mond += (volume - huidig.mond) * (volume > huidig.mond ? 0.55 : 0.25);
+    const open = huidig.mond;
 
     // Ogen: wijder open bij praten en bij grote gebaren, knipperen, rondkijken.
     const doelOgen = Math.min(
       1,
-      (doel.ogen ?? 0.75) + (open > 0.05 ? 0.15 : 0),
+      (doel.ogen ?? 0.75) + (praatNu() ? 0.1 : 0),
     );
     huidig.ogen += (doelOgen - huidig.ogen) * 0.2;
     const lid = (1 - huidig.ogen) * OOG.dicht * 0.6 + knip * OOG.dicht;
@@ -175,7 +178,7 @@ export function maakRig(houder, { grootte = 1 } = {}) {
     });
 
     zetMond(open);
-    huidig.brauw += ((doel.brauw ?? 0) + open * 4 - huidig.brauw) * 0.2;
+    huidig.brauw += ((doel.brauw ?? 0) + open * 2 - huidig.brauw) * 0.2;
     wenkbrauwen.setAttribute("transform", `translate(0 ${-huidig.brauw})`);
     requestAnimationFrame(frame);
   }
