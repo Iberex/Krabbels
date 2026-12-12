@@ -7,28 +7,32 @@
 export const ZINNEN = {
   // deel 1 · voor het spel (startscherm)
   w1: { tekst: "Hé, hallo daar!", houding: "zwaaien" },
-  w2: { tekst: "Wie ben jij?", houding: "rust" },
+  w2: { tekst: "Wie ben jij?", samen: "Wie zijn jullie?", houding: "rust" },
   w3: {
     tekst:
       "Ik zal mezelf even voorstellen: mijn naam is Puntje Potlood, aangenaam!",
     houding: "armen-wijd",
   },
-  w4: { tekst: "Heb je zin om een spelletje te spelen?", houding: "rust" },
+  w4: {
+    tekst: "Heb je zin om een spelletje te spelen?",
+    samen: "Hebben jullie zin om een spelletje te spelen?",
+    houding: "rust",
+  },
   w5: { tekst: "Tik op de iPad, dan kom ik naar daar!", houding: "wijzen" },
 
   // deel 1 · op de iPad
-  i1: { tekst: "Hier ben ik weer!", houding: "zwaaien" },
+  i1: { tekst: "Hier ben ik weer!", houding: "rust" },
   i2: { tekst: "Zullen we iets leuks doen?", houding: "rust" },
-  i3: { tekst: "Teken jij een figuurtje voor mij?", houding: "wijzen" },
-  i4: { tekst: "Kies eerst zijn benen.", houding: "wijzen" },
+  i3: { tekst: "Teken jij een figuurtje voor mij?", houding: "rust" },
+  i4: { tekst: "Kies eerst zijn benen.", houding: "rust" },
   i5: {
     tekst: "Teken nu zijn lijf. Zo groot als je wil!",
-    houding: "armen-wijd",
+    houding: "rust",
   },
   i6: { tekst: "En een gezichtje. Hoe kijkt hij?", houding: "rust" },
-  i7: { tekst: "Klaar? Tik op de pijl!", houding: "wijzen" },
-  i8: { tekst: "Ooh!", houding: "juichen" },
-  i9: { tekst: "Mooi zeg!", houding: "juichen" },
+  i7: { tekst: "Klaar? Tik op de pijl!", houding: "rust" },
+  i8: { tekst: "Ooh!", houding: "rust" },
+  i9: { tekst: "Mooi zeg!", houding: "rust" },
   i10: { tekst: "Nog wat kleur?", houding: "rust" },
   l1: { tekst: "Eén...", houding: "wijzen", pauze: 450 },
   l2: { tekst: "twee...", houding: "wijzen", pauze: 450 },
@@ -48,16 +52,19 @@ export const ZINNEN = {
   // deel 2 · het verhaal
   a1: {
     tekst: "Dag lieve Krabbel!",
+    samen: "Dag lieve Krabbels!",
     houding: "zwaaien",
     krabbel: { tekst: "Dag Puntje!", stemming: "blij" },
   },
   a2: {
     tekst: "Heb je al eens gehoord van Kladland?",
+    samen: "Hebben jullie al eens gehoord van Kladland?",
     houding: "rust",
     krabbel: { tekst: "Kladland? Wat is dat?", stemming: "vraag" },
   },
   a3: {
     tekst: "Daar wonen allemaal Krabbels, net zoals jij!",
+    samen: "Daar wonen allemaal Krabbels, net zoals jullie!",
     houding: "wijzen",
     krabbel: { tekst: "Ooh, echt waar?", stemming: "wow" },
   },
@@ -68,14 +75,20 @@ export const ZINNEN = {
   },
 
   // deel 2A+ · Puntje tekent het silhouet van het kind
-  s1: { tekst: "Wacht, eerst teken ik jou erbij!", houding: "wijzen" },
+  s1: {
+    tekst: "Wacht, eerst teken ik jou erbij!",
+    samen: "Wacht, eerst teken ik jullie erbij!",
+    houding: "wijzen",
+  },
   s2: {
     tekst: "Kijk, dat ben jij!",
+    samen: "Kijk, dat zijn jullie!",
     houding: "armen-wijd",
     krabbel: { tekst: "Hoi hoi!", stemming: "blij" },
   },
   s3: {
     tekst: "Zwaai eens naar je Krabbel!",
+    samen: "Zwaai eens naar jullie Krabbels!",
     houding: "zwaaien",
     krabbel: { tekst: "Hallo daar!", stemming: "blij" },
   },
@@ -84,9 +97,15 @@ export const ZINNEN = {
     houding: "rust",
     krabbel: { tekst: "Oei oei...", stemming: "oei" },
   },
-  o2: { tekst: "Ik heb een idee, jij moet helpen!", houding: "wijzen" },
+  o2: {
+    tekst: "Ik heb een idee, jij moet helpen!",
+    samen: "Ik heb een idee, jullie moeten helpen!",
+    houding: "wijzen",
+  },
   o3: {
     tekst: "Als jij de juiste houding kan vasthouden, kan ik een brug tekenen!",
+    samen:
+      "Als jullie de juiste houding kunnen vasthouden, kan ik een brug tekenen!",
     houding: "rust",
   },
   o4: {
@@ -112,6 +131,7 @@ export const ZINNEN = {
   },
   r_plafond: {
     tekst: "Goed gebukt, je kan erdoor!",
+    samen: "Goed gebukt, jullie kunnen erdoor!",
     houding: "juichen",
     krabbel: { tekst: "Pfoe, gelukt!", stemming: "blij" },
   },
@@ -121,7 +141,11 @@ export const ZINNEN = {
     krabbel: { tekst: "Hup hup!", stemming: "blij" },
   },
   t1: { tekst: "Goed zo!", houding: "juichen" },
-  t2: { tekst: "Jij bent snel!", houding: "juichen" },
+  t2: {
+    tekst: "Jij bent snel!",
+    samen: "Jullie zijn snel!",
+    houding: "juichen",
+  },
   t3: { tekst: "Nog even volhouden...", houding: "rust" },
   t4: { tekst: "We zijn er bijna!", houding: "wijzen" },
   t_fout: {
@@ -129,10 +153,20 @@ export const ZINNEN = {
     houding: "rust",
     krabbel: { tekst: "Oeps...", stemming: "oei" },
   },
-  e1: { tekst: "We komen dichterbij, zie je het?", houding: "wijzen" },
-  e2: { tekst: "Ik denk dat je het nu wel kan.", houding: "rust" },
+  e1: {
+    tekst: "We komen dichterbij, zie je het?",
+    samen: "We komen dichterbij, zien jullie het?",
+    houding: "wijzen",
+  },
+  e2: {
+    tekst: "Ik denk dat je het nu wel kan.",
+    samen: "Ik denk dat jullie het nu wel kunnen.",
+    houding: "rust",
+  },
   e3: {
     tekst: "Weet je wat? Jij doet verder, en we kijken hoe snel je het kan!",
+    samen:
+      "Weten jullie wat? Jullie doen verder, en we kijken hoe snel jullie het kunnen!",
     houding: "juichen",
   },
   e4: { tekst: "3, 2, 1... start!", houding: "armen-omhoog" },
@@ -143,13 +177,21 @@ export const ZINNEN = {
     houding: "wijzen",
     krabbel: { tekst: "Ooh, de deur!", stemming: "wow" },
   },
-  d2: { tekst: "Komop, je bent er bijna!", houding: "juichen" },
+  d2: {
+    tekst: "Komop, je bent er bijna!",
+    samen: "Komop, jullie zijn er bijna!",
+    houding: "juichen",
+  },
   f1: {
     tekst: "Wauuuw!",
     houding: "juichen",
     krabbel: { tekst: "Wauw wauw!", stemming: "wow" },
   },
-  f2: { tekst: "Goed gedaan, het is je gelukt!", houding: "zwaaien" },
+  f2: {
+    tekst: "Goed gedaan, het is je gelukt!",
+    samen: "Goed gedaan, het is jullie gelukt!",
+    houding: "zwaaien",
+  },
 };
 
 export const GROEPEN = {

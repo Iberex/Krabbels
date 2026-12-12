@@ -11,7 +11,7 @@ import { maakKrabbel, tekenKrabbel } from "../krabbel.js";
 import { volgScherm, zetOpScherm } from "../scherm.js";
 import { femto } from "../beweging/femto.js";
 import { maakRig } from "../onboarding/rig.js";
-import { laadStem } from "../onboarding/stem.js";
+import { laadStem, zetSamen } from "../onboarding/stem.js";
 import {
   zeg,
   zwijg,
@@ -22,11 +22,13 @@ import {
 
 const PUNTJE = {
   grootte: 1.6,
-  hallo: [560, 360],
+  hallo: [265, 430],
   dichtbij: { plek: [250, 425], zoom: 2.2 },
-  weg: [-90, 180],
+  weg: [400, 640],
   terug: 30000,
+  herinner: 15000,
 };
+const SNEL = { rond: 0.04, weg: 0.14, anders: 0.07 };
 
 const GRIJS = "#8f8f8f";
 const GEBOUWEN = [
@@ -132,6 +134,7 @@ export class Waitscreen extends Phaser.Scene {
     zetRig(this.rig);
     zetMuziek(null);
     this.puntjeStaat = "rond";
+    this.gezegdOp = 0;
     this.puntjePlek = { x: SIZE.width / 2, y: 330 };
     this.puntjeZoom = 1;
     this.niemandSinds = null;
@@ -152,16 +155,26 @@ export class Waitscreen extends Phaser.Scene {
 
   beweegPuntje(bezig) {
     const nu = performance.now();
-    const kind = femto.spelers.some(Boolean) || this.kindTest;
+    const kind = femto.verbonden
+      ? femto.spelers.some(Boolean) || this.kindTest
+      : true;
     if (bezig && this.puntjeStaat !== "weg") {
       if (verteller.bezig) zwijg();
       this.puntjeStaat = "weg";
     }
     if (this.puntjeStaat === "rond" && kind) {
       this.puntjeStaat = "hallo";
+      zetSamen(femto.spelers.filter(Boolean).length > 1);
       zeg("hallo").then((klaar) => {
         if (klaar && this.puntjeStaat === "hallo") this.puntjeStaat = "wacht";
+        this.gezegdOp = performance.now();
       });
+    }
+    if (this.puntjeStaat === "wacht" && kind && !verteller.bezig) {
+      if (nu - this.gezegdOp > PUNTJE.herinner) {
+        this.gezegdOp = nu;
+        zeg("w5");
+      }
     }
     const wachtOfWeg =
       this.puntjeStaat === "weg" || this.puntjeStaat === "wacht";
@@ -186,7 +199,7 @@ export class Waitscreen extends Phaser.Scene {
     }
     if (this.puntjeStaat === "weg")
       doel = { x: PUNTJE.weg[0], y: PUNTJE.weg[1] };
-    const snel = this.puntjeStaat === "rond" ? 0.04 : 0.06;
+    const snel = SNEL[this.puntjeStaat] ?? SNEL.anders;
     this.puntjePlek.x += (doel.x - this.puntjePlek.x) * snel;
     this.puntjePlek.y += (doel.y - this.puntjePlek.y) * snel;
     const houding =
@@ -196,7 +209,10 @@ export class Waitscreen extends Phaser.Scene {
     this.puntjeZoom += (zoom - this.puntjeZoom) * snel;
     zetOpScherm(this, this.puntjeVak, this.puntjePlek.x, this.puntjePlek.y);
     this.puntjeVak.style.fontSize = `${parseFloat(this.puntjeVak.style.fontSize) * this.puntjeZoom}px`;
-    this.puntjeVak.classList.toggle("zichtbaar", this.puntjePlek.x > -60);
+    this.puntjeVak.classList.toggle(
+      "zichtbaar",
+      this.puntjePlek.x > -60 && this.puntjePlek.y < SIZE.height + 120,
+    );
   }
 
   zetLabel(tekent) {

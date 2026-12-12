@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 import { PROCESSEN, start, stop, stopAlles } from "./processen.js";
 
 const SPEL = "http://localhost:5173";
+
+app.commandLine.appendSwitch("autoplay-policy", "no-user-gesture-required");
 const ICOON = fileURLToPath(new URL("./icon.png", import.meta.url));
 
 let venster = null;

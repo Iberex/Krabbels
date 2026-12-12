@@ -1,5 +1,5 @@
 import { ZINNEN, GROEPEN } from "./script.js";
-import { speel, stopStem } from "./stem.js";
+import { kies, speel, stopStem } from "./stem.js";
 import { TEST } from "../config.js";
 
 const PAUZE = 250;
@@ -45,8 +45,10 @@ export async function zeg(groep) {
     if (mijn !== beurt) return false;
     const zin = ZINNEN[id];
     rig?.houding(zin.houding);
-    ondertitel(zin.tekst);
-    await speel(id);
+    const keuze = await kies(id);
+    if (mijn !== beurt) return false;
+    ondertitel(keuze.tekst);
+    await speel(keuze.naam);
     if (mijn !== beurt) return false;
     if (zin.krabbel && antwoorder) {
       rig?.houding("rust");

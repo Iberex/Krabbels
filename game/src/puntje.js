@@ -7,6 +7,7 @@ const NAAST_KRABBEL = 85;
 const BOVEN_GROND = 15;
 const VLIEG_SNELHEID = 230;
 const TEKEN_SNELHEID = 600;
+const BINNEN = { snelheid: 1100, volgen: 12, onder: 80 };
 const REMMEN = 3;
 const VERSNELLING = 5;
 const TEKEN_VOLGEN = 15;
@@ -68,28 +69,47 @@ export class Puntje {
     this.y = null;
     this.vx = 0;
     this.vy = 0;
+    this.binnen = false;
+  }
+
+  komBinnen(x) {
+    const camera = this.scene.cameras.main;
+    this.x = x;
+    this.y = camera.worldView.bottom + BINNEN.onder;
+    this.vx = 0;
+    this.vy = -BINNEN.snelheid;
+    this.binnen = true;
   }
 
   update(tekenPunt = null, obstakel = undefined, stil = 0) {
     const strak = tekenPunt?.strak === true;
     let doel = tekenPunt ?? this.naarOverkant(obstakel);
-    if (tekenPunt === null && this.x !== null) {
+    if (tekenPunt === null && this.x !== null && !this.binnen) {
       doel = { ...doel, x: Math.max(doel.x, this.x) };
     }
     const dt = Math.min(0.05, this.scene.game.loop.delta / 1000);
     this.x ??= doel.x;
     this.y ??= doel.y;
     const dx = doel.x - this.x;
-    const boog = strak
+    const boog = strak || this.binnen
       ? 0
       : Math.min(BOOG, Math.max(0, Math.abs(dx) - BOOG_VANAF) * BOOG_STEIL);
     const dy = doel.y - boog - this.y;
     const afstand = Math.hypot(dx, dy);
-    const max = strak ? TEKEN_SNELHEID : VLIEG_SNELHEID;
-    const remmen = strak ? TEKEN_VOLGEN : REMMEN;
+    if (this.binnen && afstand < AANGEKOMEN) this.binnen = false;
+    const max = this.binnen
+      ? BINNEN.snelheid
+      : strak
+        ? TEKEN_SNELHEID
+        : VLIEG_SNELHEID;
+    const remmen = strak || this.binnen ? TEKEN_VOLGEN : REMMEN;
     const snelheid = Math.min(max, afstand * remmen);
     const richting = afstand || 1;
-    const versnelling = strak ? TEKEN_VOLGEN : VERSNELLING;
+    const versnelling = this.binnen
+      ? BINNEN.volgen
+      : strak
+        ? TEKEN_VOLGEN
+        : VERSNELLING;
     const deel = 1 - Math.exp(-dt * versnelling);
     this.vx += ((dx / richting) * snelheid - this.vx) * deel;
     this.vy += ((dy / richting) * snelheid - this.vy) * deel;

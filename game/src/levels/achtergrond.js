@@ -1,5 +1,5 @@
 import { SIZE, RESOLUTION, KAAL, KAAL_KLEUR } from "../config.js";
-import { LEVELS, TUTORIAL } from "./levels.js";
+import { LEVELS, TUTORIAL, samenSpelen } from "./levels.js";
 import lagen from "../../wereld-export/levels/lagen.json";
 import geometrie from "../../wereld-export/geometrie.json";
 import backdrop from "../../wereld-export/levels/12-backdrop.svg?raw";
@@ -13,6 +13,12 @@ import grond from "../../wereld-export/levels/05-grond.svg?raw";
 import gras from "../../wereld-export/levels/04-gras.svg?raw";
 import lijnen from "../../wereld-export/levels/03-tekenlijnen.svg?raw";
 import ankers from "../../wereld-export/levels/02-anchors.svg?raw";
+import soloGeometrie from "../../wereld-export/solo/geometrie.json";
+import soloObstakels from "../../wereld-export/solo/06-obstakels.svg?raw";
+import soloGrond from "../../wereld-export/solo/05-grond.svg?raw";
+import soloGras from "../../wereld-export/solo/04-gras.svg?raw";
+import soloLijnen from "../../wereld-export/solo/03-tekenlijnen.svg?raw";
+import soloAnkers from "../../wereld-export/solo/02-anchors.svg?raw";
 import tutorialLagen from "../../wereld-export/tutorial/lagen.json";
 import tutorialBackdrop from "../../wereld-export/tutorial/12-backdrop.svg?raw";
 import tutorialLaag3 from "../../wereld-export/tutorial/10-bg-layer-3.svg?raw";
@@ -30,6 +36,12 @@ const SVG = {
   "05-grond.svg": grond,
   "04-gras.svg": gras,
   "02-anchors.svg": ankers,
+};
+const SOLO_SVG = {
+  "06-obstakels.svg": soloObstakels,
+  "05-grond.svg": soloGrond,
+  "04-gras.svg": soloGras,
+  "02-anchors.svg": soloAnkers,
 };
 const TUTORIAL_SVG = {
   "12-backdrop.svg": tutorialBackdrop,
@@ -49,33 +61,52 @@ const PENSEEL_BREEDTE = 70;
 const GEEN_PLEK = { dx: 0, dy: 0, spiegel: false, naam: "" };
 const ANKER_ONDER = 5;
 const ANKER = { straal: 14, rand: 8, binnen: 0xffe482, buiten: 0xff821c };
-const LIJNEN = geometrie.levels.tekenlijnen.map(lijnVak);
 const TUTORIAL_X = -(TUTORIAL.length + 1) * SIZE.width;
 const TUTORIAL_DIEPTE = -7.6;
-const LAGEN = [
-  ...lagen
+const TUTORIAL_LAGEN = tutorialLagen
+  .filter((laag) => laag.bestand in TUTORIAL_SVG)
+  .map((laag) => ({
+    ...laag,
+    naam: `tutorial_${laag.bestand}`,
+    svg: TUTORIAL_SVG[laag.bestand],
+    x: TUTORIAL_X,
+    midden: TUTORIAL_X / 2,
+    diepte: TUTORIAL_DIEPTE - laag.stap / 100,
+    tutorial: true,
+  }));
+const VARIANTEN = {
+  samen: maakVariant("", {}, lijnen, geometrie),
+  solo: maakVariant("solo_", SOLO_SVG, soloLijnen, soloGeometrie),
+};
+
+function maakVariant(voor, eigen, lijnSvg, geo) {
+  const levelLagen = lagen
     .filter((laag) => laag.bestand in SVG)
     .map((laag) => ({
       ...laag,
-      naam: laag.bestand,
-      svg: SVG[laag.bestand],
+      naam: laag.bestand in eigen ? voor + laag.bestand : laag.bestand,
+      svg: eigen[laag.bestand] ?? SVG[laag.bestand],
       x: 0,
       midden: ((LEVELS.length - 1) * SIZE.width) / 2,
       diepte: -parseInt(laag.bestand, 10),
       tutorial: false,
-    })),
-  ...tutorialLagen
-    .filter((laag) => laag.bestand in TUTORIAL_SVG)
-    .map((laag) => ({
-      ...laag,
-      naam: `tutorial_${laag.bestand}`,
-      svg: TUTORIAL_SVG[laag.bestand],
-      x: TUTORIAL_X,
-      midden: TUTORIAL_X / 2,
-      diepte: TUTORIAL_DIEPTE - laag.stap / 100,
-      tutorial: true,
-    })),
-];
+    }));
+  return {
+    voor,
+    lijnSvg,
+    vormen: geo.levels.tekenlijnen,
+    vakken: geo.levels.tekenlijnen.map(lijnVak),
+    lagen: [...levelLagen, ...TUTORIAL_LAGEN],
+  };
+}
+
+function variant() {
+  return samenSpelen() ? VARIANTEN.samen : VARIANTEN.solo;
+}
+
+function lijnSleutel(i) {
+  return `${variant().voor}lijn_${i}`;
+}
 
 function aantalTegels(laag) {
   return Math.ceil(laag.breedte / TEGEL);
@@ -121,23 +152,25 @@ function laadUitsnede(scene, naam, tekening, laag, vak) {
 
 export function laadAchtergrond(scene) {
   if (KAAL) return;
-  LAGEN.forEach((laag) => {
-    for (let i = 0; i < aantalTegels(laag); i++) {
-      laadUitsnede(scene, sleutel(laag, i), laag.svg, laag, {
-        x: i * TEGEL,
-        y: 0,
-        breedte: Math.min(TEGEL, laag.breedte - i * TEGEL),
-        hoogte: 1080,
-      });
-    }
-  });
-  LIJNEN.forEach((vak, i) => {
-    laadUitsnede(scene, `lijn_${i}`, lijnen, LIJNLAAG, vak);
+  Object.values(VARIANTEN).forEach(({ lagen: alleLagen, vakken, lijnSvg, voor }) => {
+    alleLagen.forEach((laag) => {
+      for (let i = 0; i < aantalTegels(laag); i++) {
+        laadUitsnede(scene, sleutel(laag, i), laag.svg, laag, {
+          x: i * TEGEL,
+          y: 0,
+          breedte: Math.min(TEGEL, laag.breedte - i * TEGEL),
+          hoogte: 1080,
+        });
+      }
+    });
+    vakken.forEach((vak, i) => {
+      laadUitsnede(scene, `${voor}lijn_${i}`, lijnSvg, LIJNLAAG, vak);
+    });
   });
 }
 
 function vindLijn(links, rechts) {
-  return LIJNEN.findIndex((vak) => {
+  return variant().vakken.findIndex((vak) => {
     const midden = (vak.x + vak.breedte / 2) * SCHAAL;
     return midden > links && midden < rechts;
   });
@@ -147,13 +180,13 @@ export function boogHoogte(links, rechts, tutorial) {
   if (KAAL) return 0;
   const boog = tutorial
     ? tutorialVorm(tutorial).vorm.boog
-    : geometrie.levels.tekenlijnen[vindLijn(links, rechts)]?.boog;
+    : variant().vormen[vindLijn(links, rechts)]?.boog;
   return boog ? (boog + BOOG_BOVENOP) * SCHAAL : 0;
 }
 
 function maakLadder(scene, i, vak) {
   const beeld = scene.add
-    .image(vak.x * SCHAAL, vak.y * SCHAAL, `lijn_${i}`)
+    .image(vak.x * SCHAAL, vak.y * SCHAAL, lijnSleutel(i))
     .setOrigin(0)
     .setScale(SCHAAL)
     .setDepth(-parseInt(LIJNLAAG.bestand, 10));
@@ -180,7 +213,7 @@ function maakBrug(scene, i, vak, { van, tot, boog = 0 }, plek = GEEN_PLEK) {
     plek.dy + SCHAAL * y,
   ];
   const vanaf = (t) => (plek.spiegel ? 1 - t : t);
-  const sleutelDoek = `lijn_doek_${i}${plek.naam}`;
+  const sleutelDoek = `${variant().voor}lijn_doek_${i}${plek.naam}`;
   if (scene.textures.exists(sleutelDoek)) scene.textures.remove(sleutelDoek);
   const doek = scene.textures.createCanvas(
     sleutelDoek,
@@ -188,7 +221,7 @@ function maakBrug(scene, i, vak, { van, tot, boog = 0 }, plek = GEEN_PLEK) {
     vak.hoogte,
   );
   const ctx = doek.getContext();
-  const svg = scene.textures.get(`lijn_${i}`).getSourceImage();
+  const svg = scene.textures.get(lijnSleutel(i)).getSourceImage();
   const beeld = scene.add
     .image(vak.x * SCHAAL + plek.dx, vak.y * SCHAAL + plek.dy, sleutelDoek)
     .setOrigin(0)
@@ -244,8 +277,9 @@ function maakBrug(scene, i, vak, { van, tot, boog = 0 }, plek = GEEN_PLEK) {
 
 function tutorialVorm({ van, naar }) {
   const soort = van === naar ? "brug" : "helling";
-  const i = geometrie.levels.tekenlijnen.findIndex((l) => l.soort === soort);
-  const vorm = geometrie.levels.tekenlijnen[i];
+  const { vormen } = variant();
+  const i = vormen.findIndex((l) => l.soort === soort);
+  const vorm = vormen[i];
   return { i, vorm, spiegel: naar < van };
 }
 
@@ -261,7 +295,7 @@ function tekenAnker(scene, x, y) {
 
 function maakTutorialBrug(scene, links, rechts, gat) {
   const { i, vorm, spiegel } = tutorialVorm(gat);
-  const vak = LIJNEN[i];
+  const vak = variant().vakken[i];
   const begin = spiegel ? vorm.tot : vorm.van;
   const onder = ANKER_ONDER * SCHAAL;
   const plek = {
@@ -286,11 +320,12 @@ export function maakLijn(scene, links, rechts, tutorial, obstakel) {
   if (i === -1) {
     return { x: links, y: null, zet() {}, zetStukken() {}, pad: () => [], padTussen: () => [], punt: () => ({ x: links, y: null }) };
   }
-  const vorm = geometrie.levels.tekenlijnen[i];
+  const { vormen, vakken } = variant();
+  const vorm = vormen[i];
   const lijn =
     vorm.soort === "ladder"
-      ? maakLadder(scene, i, LIJNEN[i])
-      : maakBrug(scene, i, LIJNEN[i], vorm);
+      ? maakLadder(scene, i, vakken[i])
+      : maakBrug(scene, i, vakken[i], vorm);
   lijn.zet(0);
   return lijn;
 }
@@ -333,7 +368,7 @@ function knipAf(container) {
 export function toonAchtergrond(scene) {
   if (KAAL) return () => {};
   const randLinks = [];
-  const lagenInBeeld = LAGEN.map((laag) => {
+  const lagenInBeeld = variant().lagen.map((laag) => {
     const container = scene.add
       .container(laag.x - laag.extra * SCHAAL, 0)
       .setScale(SCHAAL)

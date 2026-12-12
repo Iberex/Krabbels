@@ -18,6 +18,45 @@ export function zetAntwoorder(nieuw) {
 
 let beurt = 0;
 let binnen = false;
+let melder = null;
+let mijnSpeler = 1;
+const ander = { praat: false, sinds: 0, start: -Infinity };
+const GEDEELD = { ipadStart: ["i4"] };
+const OVERSLAAN = new Set(["ipadMooi", "ipadKleur"]);
+const SAMEN_START = 20000;
+const MAX_WACHTEN = 8000;
+const VOORRANG = 200;
+const VERGETEN = 12000;
+
+export function zetMelder(nieuw, speler) {
+  melder = nieuw;
+  mijnSpeler = speler;
+}
+
+export function hoorAnder(bericht) {
+  ander.praat = bericht.aan;
+  ander.sinds = performance.now();
+  if (bericht.groep === "ipadStart") ander.start = performance.now();
+}
+
+function meld(aan, groep) {
+  melder?.({ type: "praat", aan, groep });
+}
+
+function anderPraat() {
+  return ander.praat && performance.now() - ander.sinds < VERGETEN;
+}
+
+async function wachtOpBeurt(mijn, groep) {
+  if (mijnSpeler > 1) await new Promise((r) => setTimeout(r, VOORRANG));
+  if (OVERSLAAN.has(groep)) return !anderPraat() && mijn === beurt;
+  const tot = performance.now() + MAX_WACHTEN;
+  while (anderPraat() && performance.now() < tot) {
+    await new Promise((r) => setTimeout(r, 100));
+    if (mijn !== beurt) return false;
+  }
+  return mijn === beurt;
+}
 
 // Puntje vliegt binnen (na "Wacht, ik kom naar jou!" op het grote scherm) of weer weg.
 export function kom() {
@@ -47,6 +86,7 @@ export function zetTerug() {
 
 export function zwijg() {
   beurt += 1;
+  meld(false);
   stopStem();
   rig.houding("rust");
 }
@@ -57,7 +97,20 @@ export async function zeg(groep, bijZin) {
   if (!binnen) return false;
   const mijn = ++beurt;
   stopStem();
-  for (const id of GROEPEN[groep]) {
+  if (!(await wachtOpBeurt(mijn, groep))) {
+    if (mijn === beurt) meld(false);
+    return false;
+  }
+  const samenBezig = performance.now() - ander.start < SAMEN_START;
+  const ids = (samenBezig && GEDEELD[groep]) || GROEPEN[groep];
+  meld(true, groep);
+  const gezegd = await zegZinnen(mijn, ids, bijZin);
+  if (mijn === beurt) meld(false);
+  return gezegd;
+}
+
+async function zegZinnen(mijn, ids, bijZin) {
+  for (const id of ids) {
     rig.houding(ZINNEN[id].houding);
     bijZin?.(id);
     await speel(id);
