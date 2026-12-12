@@ -99,8 +99,10 @@ export function brabbel(
   bron.connect(luid).connect(context.destination);
   const start = context.currentTime + 0.02;
   bron.start(start);
+  if (context.state !== "running") context.resume();
   const klaar = new Promise((af) => {
     bron.onended = af;
+    setTimeout(af, buffer.duration * 1000 + 300);
   });
   const puls = () => {
     const t = (context.currentTime - start) / LETTER;
