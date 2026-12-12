@@ -17,13 +17,14 @@ const LEVEN = {
   hop: 0.05,
   praat: 0.12,
   trappel: 12,
-  wegVliegen: 1200,
+  wegVliegen: 500,
 };
 
 const speler = Number(new URLSearchParams(location.search).get("speler") ?? 1);
 let socket = null;
 let bezig = false;
 let wachtend = null;
+let vliegKlaar = Promise.resolve();
 
 function verbind() {
   socket = new WebSocket(`ws://${location.host}`);
@@ -778,10 +779,11 @@ function laatWachten() {
   melding("Het spel is nog bezig. Je Krabbel vertrekt vanzelf.");
 }
 
-function verstuurd() {
+async function verstuurd() {
   if (!wachtend) return;
   wachtend = null;
   stopMelden();
+  await vliegKlaar;
   naarStart("");
 }
 
@@ -828,8 +830,7 @@ async function verstuurNa() {
   if (leven === null) return;
   document.body.classList.add("weg");
   draagWeg();
-  await wacht(LEVEN.wegVliegen);
-  if (leven === null) return;
+  vliegKlaar = wacht(LEVEN.wegVliegen);
   verstuur();
 }
 

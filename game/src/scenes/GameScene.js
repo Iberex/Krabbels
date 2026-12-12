@@ -209,6 +209,7 @@ export class GameScene extends Phaser.Scene {
     );
     this.block.body.setCollideWorldBounds(false);
     this.block.body.reset(this.pageX + INTRO_START, top);
+    this.puntje.komBinnen(this.pageX + SIZE.width * 0.3);
   }
 
   speelIntro() {
