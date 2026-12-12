@@ -2,7 +2,14 @@ import * as Phaser from "phaser";
 import { LEVELS, TUTORIAL, EERSTE, pagina, gatenVan } from "../levels/levels.js";
 import { addLevelMenu } from "../levels/levelMenu.js";
 import { maakPapier } from "../levels/papier.js";
-import { SIZE, KRABBEL_MAAT, VOLG_AFSTAND, TEST } from "../config.js";
+import {
+  SIZE,
+  KRABBEL_MAAT,
+  VOLG_AFSTAND,
+  TEST,
+  KAAL,
+  KAAL_KLEUR,
+} from "../config.js";
 import { maakKrabbel, tekenKrabbel } from "../krabbel.js";
 import { femto } from "../beweging/femto.js";
 import { gebaren, GEBAAR } from "../beweging/gebaren.js";
@@ -12,6 +19,7 @@ import { Silhouet } from "../silhouet/silhouet.js";
 import { Ballon } from "../silhouet/ballon.js";
 import { silhouetSpelers } from "../silhouet/spelers.js";
 import { Puntje } from "../puntje.js";
+import { Regie } from "../onboarding/regie.js";
 import {
   laadAchtergrond,
   toonAchtergrond,
@@ -92,7 +100,8 @@ export class GameScene extends Phaser.Scene {
   preload() {
     laadAchtergrond(this);
     this.load.image("papier", "tutorial/papier.jpg");
-    this.load.audio("muziek", "geluid/muziek-spel.mp3");
+    // Krabbel-Theme (lus van 32 s); bron: src/Krabbel-Theme.aif, omgezet met afconvert naar AAC
+    this.load.audio("muziek", "geluid/krabbel-theme.m4a");
     GELUIDEN.forEach((naam) => this.load.audio(naam, `geluid/${naam}.mp3`));
   }
 
@@ -154,9 +163,13 @@ export class GameScene extends Phaser.Scene {
 
     volgScherm(this, () => (this.level - 1) * SIZE.width + SIZE.width / 2);
 
-    this.muziek = this.sound.add("muziek", { loop: true, volume: MUZIEK_VOLUME });
+    this.muziek = this.sound.add("muziek", {
+      loop: true,
+      volume: MUZIEK_VOLUME,
+    });
     this.muziek.play();
     this.events.once("shutdown", () => this.muziek.destroy());
+    this.regie = new Regie(this);
 
     this.showPage();
     this.startIntro();
@@ -166,6 +179,9 @@ export class GameScene extends Phaser.Scene {
       addLevelMenu(this);
       this.input.keyboard.on("keydown-W", () =>
         stuur({ type: "wereld", tekeningen: this.tekeningen }),
+      );
+      this.input.keyboard.on("keydown-E", () =>
+        this.scene.start("end", { tekeningen: this.tekeningen }),
       );
     }
   }
@@ -177,7 +193,12 @@ export class GameScene extends Phaser.Scene {
     if (!this.intro) return;
     this.silhouetten.forEach((silhouet) => silhouet.verberg());
     const { top } = pagina(EERSTE).ground[0];
-    this.addSolid(this.pageX - INTRO_GROND, top, INTRO_GROND, SIZE.height - top);
+    this.addSolid(
+      this.pageX - INTRO_GROND,
+      top,
+      INTRO_GROND,
+      SIZE.height - top,
+    );
     this.block.body.setCollideWorldBounds(false);
     this.block.body.reset(this.pageX + INTRO_START, top);
   }
@@ -190,12 +211,15 @@ export class GameScene extends Phaser.Scene {
     this.puntje.update(this.tekenPunt());
     if (!aangekomen) return;
     this.aangekomenSinds ??= this.time.now;
+    if (!this.regie.intro()) return;
     this.silhouetten.forEach((silhouet) => silhouet.magTekenen());
     if (this.silhouetten.some((silhouet) => silhouet.tekent)) return;
     const af = this.silhouetten.every((silhouet) => silhouet.af);
     const wacht = femto.verbonden && !af ? INTRO_MAX_WACHT : INTRO_WACHT;
     const klaar = this.time.now - this.aangekomenSinds > wacht;
-    if (klaar) this.stopIntro();
+    if (!af && !klaar) return;
+    const getekend = this.silhouetten.some((silhouet) => silhouet.af);
+    if (this.regie.naSilhouet(getekend)) this.stopIntro();
   }
 
   tekenPunt() {
@@ -223,7 +247,7 @@ export class GameScene extends Phaser.Scene {
       const dt = this.game.loop.delta / 1000;
       const { velocity } = this.block.body;
       this.block.body.setVelocityX(velocity.x * OVERGANG_REM ** dt);
-      if (nu > this.springOp) this.springNaarWereld();
+      if (nu > this.springOp && this.regie.overgang()) this.springNaarWereld();
     }
     const aanloop = this.overgang === "wachten" && nu > this.springOp - AANLOOP;
     this.volgKrabbels(aanloop || this.overgang === "landen");
@@ -281,6 +305,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   startAftellen() {
+    this.regie.aftellen();
     this.aftellen = AFTEL_VAN;
     this.toonAftellen();
     this.aftelKlok = this.time.addEvent({
@@ -409,6 +434,7 @@ export class GameScene extends Phaser.Scene {
           top,
           (potlood.tot - potlood.van) * wall.w,
           wall.top - top,
+          KAAL_KLEUR.obstakel,
         );
       });
     });
@@ -416,19 +442,37 @@ export class GameScene extends Phaser.Scene {
       const scale = SIZE.height / 1080;
       const center = x + ceiling.x + ceiling.w / 2;
       const top = ceiling.bottom - 60 * scale;
-      this.addSolid(center - 180 * scale, top, 360 * scale, 60 * scale);
+      this.addSolid(
+        center - 180 * scale,
+        top,
+        360 * scale,
+        60 * scale,
+        KAAL_KLEUR.obstakel,
+      );
       this.addObstakel("plafond", center - 180 * scale, center + 180 * scale, {
         merk: { x: center, y: ceiling.bottom - MERK_BOVEN },
       });
-      this.addSolid(center - 130 * scale, 0, 260 * scale, top);
+      this.addSolid(
+        center - 130 * scale,
+        0,
+        260 * scale,
+        top,
+        KAAL_KLEUR.obstakel,
+      );
       if (tutorial) {
-        this.tekenBlok(center - 130 * scale, -10, 260 * scale, ceiling.bottom + 10);
+        this.tekenBlok(
+          center - 130 * scale,
+          -10,
+          260 * scale,
+          ceiling.bottom + 10,
+        );
       }
     });
     (level.ladders ?? []).forEach((ladder) => {
       const rect = this.add
         .rectangle(x + ladder.x, ladder.top, 40, ladder.bottom - ladder.top)
         .setOrigin(0);
+      if (KAAL) rect.setStrokeStyle(2, KAAL_KLEUR.obstakel);
       const boven = level.ground.find((g) => g.x + g.w > ladder.x + 40);
       this.addObstakel("ladder", x + ladder.x, x + ladder.x + 40, {
         rect,
@@ -440,6 +484,7 @@ export class GameScene extends Phaser.Scene {
       this.gate = this.add
         .rectangle(x + level.gate.x, level.gate.top - 80, 40, 80)
         .setOrigin(0);
+      if (KAAL) this.gate.setFillStyle(0x7a5230);
     }
     this.obstakels.slice(eerste).forEach((o) => (o.level = i + 1));
   }
@@ -490,6 +535,7 @@ export class GameScene extends Phaser.Scene {
     samen.forEach(({ x, w, top }) => {
       this.tekenBlok(x, top, w, height + 20 - top);
     });
+    if (KAAL) return;
     this.tutorialBlokken.push(
       maakPapier(this, -PAPIERRAND, -20, PAPIERRAND + 3, height + 40).setDepth(
         PAPIERRAND_DIEPTE,
@@ -498,14 +544,17 @@ export class GameScene extends Phaser.Scene {
   }
 
   tekenBlok(x, y, w, h) {
+    if (KAAL) return;
     this.tutorialBlokken.push(
       maakPapier(this, x, y, w, h).setDepth(BLOK_DIEPTE),
     );
   }
 
-  addSolid(x, y, w, h) {
-    const rect = this.add.rectangle(x, y, w, h, 0x333333).setOrigin(0);
-    rect.setVisible(false);
+  addSolid(x, y, w, h, kleur = KAAL_KLEUR.grond) {
+    const rect = this.add
+      .rectangle(x, y, w, h, KAAL ? kleur : 0x333333)
+      .setOrigin(0);
+    rect.setVisible(KAAL);
     this.solid.add(rect);
   }
   toonStatus(obstakel) {
@@ -556,7 +605,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   lijnBegin(o) {
-    o.lijn ??= maakLijn(this, o.links, o.rechts, o.tutorial && o);
+    o.lijn ??= maakLijn(this, o.links, o.rechts, o.tutorial && o, o);
     if (o.soort === "ladder") {
       const { centerX, bottom } = o.rect.getBounds();
       return { x: centerX, y: o.lijn.y ?? bottom };
@@ -620,8 +669,7 @@ export class GameScene extends Phaser.Scene {
     const houdt = toets.isDown || houdtVast(o) || this.overslaan;
     o.begonnen = houdt || o.vast > 0;
     if (!o.begonnen) return;
-    const klaarOmTeTekenen =
-      o.vast > 0 || this.puntje.isBij(this.lijnBegin(o));
+    const klaarOmTeTekenen = o.vast > 0 || this.puntje.isBij(this.lijnBegin(o));
     const tekent = houdt && klaarOmTeTekenen;
     if (tekent && !o.geluid) {
       o.geluid = true;
@@ -717,7 +765,7 @@ export class GameScene extends Phaser.Scene {
     for (let i = 0; i < stukken; i++) {
       const x = gat.links + i * 8;
       const y = gat.van + ((gat.naar - gat.van) * i) / stukken;
-      this.addSolid(x, y, 8, 8);
+      this.addSolid(x, y, 8, 8, KAAL_KLEUR.lijn);
     }
   }
 
@@ -796,6 +844,7 @@ export class GameScene extends Phaser.Scene {
       inBeeld: femto.verbonden ? femto.spelers.map(Boolean) : [true, true],
       houdt: obstakel?.brug?.houdt ?? [false, false],
     });
+    this.regie.update(obstakel, wacht);
     const stil = this.stilBij(obstakel);
     const uitleg = this.level < 1 && wacht && !obstakel.klaar;
     this.ballon.update(obstakel, uitleg ? Infinity : stil);
@@ -834,11 +883,12 @@ export class GameScene extends Phaser.Scene {
       const start = pagina(this.level).ground[0];
       this.block.body.reset(this.pageX + start.x + 40, start.top - 40);
       this.sound.play("foutje");
+      this.regie.gevallen();
     }
     if (this.gate && this.block.x > this.gate.x + 20) {
       this.sound.play("deur");
       stuur({ type: "wereld", tekeningen: this.tekeningen });
-      this.scene.start("end");
+      this.scene.start("end", { tekeningen: this.tekeningen });
       return;
     }
 

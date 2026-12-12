@@ -9,6 +9,8 @@ import { WebSocketServer, WebSocket } from "ws";
 const POORT = 3000;
 const TIME_OUT = 20000;
 const IPAD = fileURLToPath(new URL("./Ipad", import.meta.url));
+const ONBOARDING = fileURLToPath(new URL("./src/onboarding", import.meta.url));
+const STEM = fileURLToPath(new URL("./public/stem", import.meta.url));
 const WERELD = fileURLToPath(new URL("./wereld.json", import.meta.url));
 const MAX_BEWONERS = 15;
 const LAATSTE = 3;
@@ -19,6 +21,7 @@ const TYPES = {
   ".png": "image/png",
   ".svg": "image/svg+xml",
   ".otf": "font/otf",
+  ".m4a": "audio/mp4",
 };
 
 async function stuurBestand(antwoord, map, pad) {
@@ -51,6 +54,14 @@ const server = createServer((vraag, antwoord) => {
 
   if (pad === "/ipad") {
     antwoord.writeHead(301, { Location: "/ipad/" + url.search }).end();
+    return;
+  }
+  if (pad.startsWith("/ipad/onboarding/")) {
+    stuurBestand(antwoord, ONBOARDING, pad.slice("/ipad/onboarding".length));
+    return;
+  }
+  if (pad.startsWith("/ipad/stem/")) {
+    stuurBestand(antwoord, STEM, pad.slice("/ipad/stem".length));
     return;
   }
   if (pad.startsWith("/ipad/")) {
@@ -120,7 +131,9 @@ function verwerk(socket, bericht) {
       stuurNaar("ipad", { type: "status", bezig });
       wss.clients.forEach((client) => {
         if (client.rol === "ipad" && client.laatstePing) {
-          socket.send(JSON.stringify({ type: "tekent", speler: client.speler }));
+          socket.send(
+            JSON.stringify({ type: "tekent", speler: client.speler }),
+          );
         }
       });
     }

@@ -8,7 +8,25 @@ import {
 } from "../levels/achtergrond.js";
 import { maakPapier } from "../levels/papier.js";
 import { maakKrabbel, tekenKrabbel } from "../krabbel.js";
-import { volgScherm } from "../scherm.js";
+import { volgScherm, zetOpScherm } from "../scherm.js";
+import { femto } from "../beweging/femto.js";
+import { maakRig } from "../onboarding/rig.js";
+import { laadStem } from "../onboarding/stem.js";
+import {
+  zeg,
+  zwijg,
+  zetRig,
+  zetMuziek,
+  verteller,
+} from "../onboarding/verteller.js";
+
+const PUNTJE = {
+  grootte: 1.6,
+  hallo: [560, 360],
+  dichtbij: { plek: [250, 425], zoom: 2.2 },
+  weg: [-90, 180],
+  terug: 30000,
+};
 
 const GRIJS = "#8f8f8f";
 const GEBOUWEN = [
@@ -76,6 +94,7 @@ export class Waitscreen extends Phaser.Scene {
       this.load.once("complete", () => this.bouwWereld());
     }
     this.load.start();
+    this.maakPuntje();
     ipads.tekeningen.clear();
     stuur({ type: "status", bezig: false });
     this.klaarSinds = null;
@@ -105,6 +124,88 @@ export class Waitscreen extends Phaser.Scene {
     this.brugLijn = maakLijn(this, BRUG.links, BRUG.rechts, GAT);
   }
 
+  maakPuntje() {
+    laadStem();
+    this.label = document.getElementById("wachtlabel");
+    this.puntjeVak = document.getElementById("startpuntje");
+    this.rig = maakRig(this.puntjeVak, { grootte: PUNTJE.grootte });
+    zetRig(this.rig);
+    zetMuziek(null);
+    this.puntjeStaat = "rond";
+    this.puntjePlek = { x: SIZE.width / 2, y: 330 };
+    this.puntjeZoom = 1;
+    this.niemandSinds = null;
+    this.kindTest = false;
+    if (TEST) {
+      this.input.keyboard.on(
+        "keydown-K",
+        () => (this.kindTest = !this.kindTest),
+      );
+    }
+    this.events.once("shutdown", () => {
+      zwijg();
+      this.rig.weg();
+      this.puntjeVak.classList.remove("zichtbaar");
+      this.label.hidden = true;
+    });
+  }
+
+  beweegPuntje(bezig) {
+    const nu = performance.now();
+    const kind = femto.spelers.some(Boolean) || this.kindTest;
+    if (bezig && this.puntjeStaat !== "weg") {
+      if (verteller.bezig) zwijg();
+      this.puntjeStaat = "weg";
+    }
+    if (this.puntjeStaat === "rond" && kind) {
+      this.puntjeStaat = "hallo";
+      zeg("hallo").then((klaar) => {
+        if (klaar && this.puntjeStaat === "hallo") this.puntjeStaat = "wacht";
+      });
+    }
+    const wachtOfWeg =
+      this.puntjeStaat === "weg" || this.puntjeStaat === "wacht";
+    if (wachtOfWeg && !kind && !bezig) {
+      this.niemandSinds ??= nu;
+      if (nu - this.niemandSinds > PUNTJE.terug) this.puntjeStaat = "rond";
+    } else {
+      this.niemandSinds = null;
+    }
+
+    const t = nu / 1000;
+    let doel = {
+      x: SIZE.width / 2 + Math.sin(t * 0.42) * 260,
+      y: 330 + Math.sin(t * 0.97) * 12,
+    };
+    if (this.puntjeStaat === "wacht") {
+      doel = { x: PUNTJE.hallo[0], y: PUNTJE.hallo[1] };
+    }
+    if (this.puntjeStaat === "hallo") {
+      const [x, y] = PUNTJE.dichtbij.plek;
+      doel = { x: x + Math.sin(t * 0.9) * 8, y: y + Math.sin(t * 1.7) * 4 };
+    }
+    if (this.puntjeStaat === "weg")
+      doel = { x: PUNTJE.weg[0], y: PUNTJE.weg[1] };
+    const snel = this.puntjeStaat === "rond" ? 0.04 : 0.06;
+    this.puntjePlek.x += (doel.x - this.puntjePlek.x) * snel;
+    this.puntjePlek.y += (doel.y - this.puntjePlek.y) * snel;
+    const houding =
+      { rond: "rust", wacht: "wijzen" }[this.puntjeStaat] ?? "zweven";
+    if (!verteller.bezig) this.rig.houding(houding);
+    const zoom = this.puntjeStaat === "hallo" ? PUNTJE.dichtbij.zoom : 1;
+    this.puntjeZoom += (zoom - this.puntjeZoom) * snel;
+    zetOpScherm(this, this.puntjeVak, this.puntjePlek.x, this.puntjePlek.y);
+    this.puntjeVak.style.fontSize = `${parseFloat(this.puntjeVak.style.fontSize) * this.puntjeZoom}px`;
+    this.puntjeVak.classList.toggle("zichtbaar", this.puntjePlek.x > -60);
+  }
+
+  zetLabel(tekent) {
+    const staat = tekent ? "teken" : "tik";
+    if (this.label.dataset.staat !== staat) this.label.dataset.staat = staat;
+    const toon = tekent || ["wacht", "weg"].includes(this.puntjeStaat);
+    if (this.label.hidden === toon) this.label.hidden = !toon;
+  }
+
   laadTemplate(aantal = 1) {
     if (this.laden) return;
     for (let speler = 1; speler <= aantal; speler++) {
@@ -129,6 +230,9 @@ export class Waitscreen extends Phaser.Scene {
     if (!klaar) this.klaarSinds = null;
     else this.klaarSinds ??= performance.now();
 
+    const bezig = klaar || ipads.tekenaars.size > 0;
+    this.zetLabel(bezig);
+    this.beweegPuntje(bezig);
     this.zetTitel(klaar);
     if (klaar && performance.now() - this.klaarSinds > AFTELLEN) {
       this.laadTekeningen();
@@ -234,6 +338,7 @@ export class Waitscreen extends Phaser.Scene {
       );
       tekst += `   Start over ${seconden}`;
     }
+    if (!TEST && ipads.verbonden) tekst = "";
     const title = document.getElementById("title");
     if (title.textContent !== tekst) title.textContent = tekst;
   }

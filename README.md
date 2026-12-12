@@ -98,3 +98,22 @@ Met twee tekeningen spelen twee kinderen samen. Elk kind heeft een eigen kleur, 
   (zelfde poort).
 - Met de echte Femto: start `femto/brug.py` en dan `node test/armenmeter.js` in `game/`. Je ziet per speler de
   armhoek en of het spel `recht` of `schuin` herkent.
+
+## Stem van de Krabbel
+
+Als Puntje iets tegen de Krabbel zegt, brabbelt de Krabbel terug en rekt hij zich uit op elke lettergreep (iPad, spel en
+einde). Welke zinnen een antwoord krijgen, staat bij `krabbel:` in `game/src/onboarding/script.js`; het gebrabbel zelf
+maakt `game/src/onboarding/krabbelstem.js`, uit de klankjes in `game/public/stem/animalese.wav`.
+Korte beentjes piepen hoger dan lange.
+
+## Stem van Puntje opnieuw maken
+
+De zinnen staan in `game/src/onboarding/script.js` (zonder id's om te plakken: `script-puntje.txt`).
+
+- **Eén lange opname knippen** (bv. gemaakt op de website van ElevenLabs, zinnen in dezelfde volgorde, elk op een
+  eigen regel): in `game/` `npm run stem:knip -- pad/naar/opname.mp3`. ElevenLabs' forced alignment zoekt waar elke
+  zin staat; de zinnen komen als `public/stem/<id>.m4a`. Met `--droog` zie je eerst waar er geknipt wordt.
+- **Rechtstreeks via de API**: `npm run stem` (alle zinnen) of `npm run stem -- a1 a2`. De stem Jan uit de Voice
+  Library vraagt daarvoor een betaald ElevenLabs-plan.
+
+Beide gebruiken de sleutel in `game/.env` (`ELEVENLABS_API_KEY`, niet in git). Terugdraaien: `git checkout public/stem`.

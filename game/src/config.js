@@ -20,3 +20,9 @@ export const BRON =
   new URLSearchParams(location.search).get("bron") ??
   localStorage.getItem("bron") ??
   "femto";
+export const KAAL = new URLSearchParams(location.search).has("kaal");
+export const KAAL_KLEUR = {
+  grond: 0xd9d4c7,
+  obstakel: 0x9a958a,
+  lijn: 0xff821c,
+};

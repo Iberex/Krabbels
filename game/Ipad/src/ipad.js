@@ -5,6 +5,20 @@ import {
   DIKTE,
 } from "./benen.js";
 import { STICKERS } from "./stickers.js";
+import { kom, ga, zeg, draagWeg, zetTerug, zetAntwoorder } from "./puntje.js";
+import { brabbel, toonVoor } from "../onboarding/krabbelstem.js";
+
+const LEVEN = {
+  oogDicht: 0.12,
+  tik: 0.08,
+  sprong: 0.5,
+  ster: { aantal: 14, duur: 0.7, kleur: "#ff821c" },
+  wiebel: 0.06,
+  hop: 0.05,
+  praat: 0.12,
+  trappel: 12,
+  wegVliegen: 1200,
+};
 
 const speler = Number(new URLSearchParams(location.search).get("speler") ?? 1);
 let socket = null;
@@ -100,6 +114,11 @@ let knijp = null;
 let knipperOp = performance.now() + KNIPPER.min;
 let oog = 1;
 let fase = 0;
+let lijnen = 0;
+let leven = null;
+let telOp = null;
+let wakker = null;
+let praatPuls = null;
 
 function straal(item) {
   return STICKERS[item.sticker].maat * EENHEID * (item.schaal ?? 1);
@@ -162,6 +181,7 @@ document.getElementById("volgende").addEventListener("click", () => {
   stap = 1;
   toonStap();
   teken();
+  zeg("ipadLijf");
 });
 function punt(event) {
   const rand = doek.getBoundingClientRect();
@@ -268,7 +288,69 @@ function tekenFiguur(doel, opDoek) {
     );
 }
 
+function tekenSter(t) {
+  const { aantal, duur, kleur: sterKleur } = LEVEN.ster;
+  if (t > duur) return;
+  const k = t / duur;
+  const uit = 1 - (1 - k) ** 3;
+  const [mx, my] = [breedte / 2, MIDDEN_Y];
+  context.save();
+  context.strokeStyle = sterKleur;
+  context.lineCap = "round";
+  context.lineWidth = 14 * (1 - k) + 2;
+  context.globalAlpha = 1 - k * k;
+  for (let i = 0; i < aantal; i += 1) {
+    const hoek = (i / aantal) * Math.PI * 2 + (i % 2) * 0.2;
+    const r1 = EENHEID * (1.05 + uit * 0.55);
+    const r2 = r1 + EENHEID * (0.18 + (i % 2) * 0.12) * (1 - k * 0.6);
+    context.beginPath();
+    context.moveTo(mx + Math.cos(hoek) * r1, my + Math.sin(hoek) * r1);
+    context.lineTo(mx + Math.cos(hoek) * r2, my + Math.sin(hoek) * r2);
+    context.stroke();
+  }
+  context.restore();
+}
+
+function levenOog(nu) {
+  if (wakker === null) return 0.08;
+  const t = (nu - wakker) / 1000;
+  const open =
+    t < LEVEN.oogDicht ? 0.08 : Math.min(1.15, 0.08 + (t - LEVEN.oogDicht) * 6);
+  return open > 1 ? 2.15 - open : open;
+}
+
+function tekenLeven() {
+  const nu = performance.now();
+  const voet = [breedte / 2, MIDDEN_Y + EENHEID];
+  context.save();
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.clearRect(0, 0, doek.width, doek.height);
+  context.restore();
+  context.save();
+  if (wakker === null) {
+    const sinds = telOp === null ? 9 : (nu - telOp) / 1000;
+    const tik = LEVEN.tik * Math.exp(-sinds * 9) * Math.cos(sinds * 30);
+    context.translate(voet[0], voet[1]);
+    context.scale(1 + tik, 1 - tik);
+  } else {
+    const t = (nu - wakker) / 1000;
+    const praat = (praatPuls?.() ?? 0) * LEVEN.praat;
+    const hop = Math.abs(Math.sin(t * 5)) * LEVEN.hop * Math.min(1, t);
+    const s = Math.min(1, t / 0.5);
+    const sprong = t < 0.5 ? 4 * s * (1 - s) * LEVEN.sprong : 0;
+    tekenSter(t);
+    context.translate(voet[0], voet[1] - (hop + sprong + praat * 0.6) * EENHEID);
+    context.rotate(Math.sin(t * 7) * LEVEN.wiebel);
+    context.scale(1 + hop - praat * 0.5, 1 - hop + praat);
+  }
+  context.translate(-voet[0], -voet[1]);
+  lijnenVuil = true;
+  tekenFiguur(context, true);
+  context.restore();
+}
+
 function teken(nieuweLijnen = true) {
+  if (leven !== null) return tekenLeven();
   if (nieuweLijnen) lijnenVuil = true;
   context.save();
   context.setTransform(1, 0, 0, 1, 0, 0);
@@ -359,7 +441,7 @@ function startKnijp() {
 }
 
 doek.addEventListener("pointerdown", (event) => {
-  if (stap !== 1 || wachtend) return;
+  if (stap !== 1 || wachtend || leven !== null) return;
   if (event.pointerType === "touch" && event.width > HANDPALM) return;
   vingers.set(event.pointerId, punt(event));
   doek.setPointerCapture(event.pointerId);
@@ -425,9 +507,28 @@ function loslaten(event) {
     items.splice(items.indexOf(huidige), 1);
     kiesSticker(tik.item);
   }
+  const nieuweLijn =
+    huidige && huidige.kleur !== "gom" && items.includes(huidige);
   tik = null;
   huidige = null;
   geplakt = null;
+  if (nieuweLijn) telLijn();
+}
+
+function heeftGezicht() {
+  return items.some((item) => item.soort === "sticker");
+}
+
+async function telLijn() {
+  lijnen += 1;
+  if (lijnen === 3) {
+    const gezegd = await zeg("ipadMooi");
+    if (gezegd && !heeftGezicht()) zeg("ipadGezicht");
+  }
+  const kleuren = new Set(
+    items.filter((i) => i.soort === "lijn").map((i) => i.kleur),
+  );
+  if (lijnen === 6 && kleuren.size === 1) zeg("ipadKleur");
 }
 doek.addEventListener("pointerup", loslaten);
 doek.addEventListener("pointercancel", loslaten);
@@ -608,9 +709,11 @@ document.addEventListener("pointerup", (event) => {
       sticker: naam,
       punt: sleep.beweegt ? punt(event) : standaardPlek(sleep.rij, naam),
     };
+    const eerste = !heeftGezicht();
     weg = [];
     items.push(item);
     kiesSticker(item);
+    if (eerste) zeg("ipadKlaar");
   }
   zweef.hidden = true;
   sleep = null;
@@ -626,6 +729,9 @@ function melding(tekst) {
 
 function naarStart(tekst) {
   clearTimeout(stilTimer);
+  stopLeven();
+  zetTerug();
+  lijnen = 0;
   items = [];
   weg = [];
   stap = 0;
@@ -640,6 +746,7 @@ function wachtOpKind() {
   clearTimeout(stilTimer);
   stilTimer = setTimeout(() => {
     meldGestopt();
+    ga();
     naarStart("");
   }, STIL);
 }
@@ -655,6 +762,8 @@ function kiesWillekeurig() {
 document.getElementById("start").addEventListener("click", () => {
   kiesWillekeurig();
   document.getElementById("startscherm").hidden = true;
+  kom();
+  zeg("ipadStart");
   meldTekenen();
   wachtOpKind();
 });
@@ -676,11 +785,64 @@ function verstuurd() {
   naarStart("");
 }
 
+function stopLeven() {
+  leven = null;
+  praatPuls = null;
+  zetAntwoorder(null);
+  telOp = null;
+  wakker = null;
+  document.body.classList.remove("leeft", "weg");
+}
+
+function wacht(ms) {
+  return new Promise((klaar) => setTimeout(klaar, ms));
+}
+
+async function wekTotLeven() {
+  clearTimeout(stilTimer);
+  if (actief) loslatenSticker();
+  melding("");
+  document.body.classList.add("leeft");
+  leven = performance.now();
+  telOp = null;
+  wakker = null;
+  kom();
+  await wacht(700);
+  const geteld = await zeg("ipadHop", (id) => {
+    if (id === "l4") wakker = performance.now();
+    else telOp = performance.now();
+  });
+  wakker ??= performance.now();
+  if (!geteld || leven === null) return verstuurNa();
+  zetAntwoorder(async ({ tekst, stemming }) => {
+    const stem = brabbel(tekst, { toon: toonVoor(gekozen("benen"), speler), stemming });
+    praatPuls = stem.puls;
+    await stem.klaar;
+    if (praatPuls === stem.puls) praatPuls = null;
+  });
+  await zeg("ipadLeeft");
+  verstuurNa();
+}
+
+async function verstuurNa() {
+  if (leven === null) return;
+  document.body.classList.add("weg");
+  draagWeg();
+  await wacht(LEVEN.wegVliegen);
+  if (leven === null) return;
+  verstuur();
+}
+
 document.getElementById("versturen").addEventListener("click", () => {
+  if (leven !== null) return;
   if (!items.some((item) => item.soort === "lijn" && item.kleur !== "gom")) {
     melding("Teken eerst je Krabbel.");
     return;
   }
+  wekTotLeven();
+});
+
+function verstuur() {
   const tekening = {
     type: "tekening",
     speler,
@@ -695,12 +857,17 @@ document.getElementById("versturen").addEventListener("click", () => {
     return;
   }
   if (!stuur(tekening)) {
+    stopLeven();
+    zetTerug();
+    kom();
+    toonStap();
+    teken();
     melding("Niet verbonden. Probeer opnieuw.");
     return;
   }
   wachtend = tekening;
   melding("Versturen...");
-});
+}
 
 function pasScherm() {
   const schaal = Math.min(innerWidth / 1180, innerHeight / 820);
@@ -728,8 +895,13 @@ function knipper(nu) {
 }
 
 function leef(nu) {
-  oog = knipper(nu);
-  fase = (nu / 1000) * BENEN[gekozen("benen")].stappen * LOOP_TEMPO * Math.PI * 2;
+  if (leven !== null) {
+    oog = levenOog(nu);
+    fase = wakker === null ? 0 : ((nu - wakker) / 1000) * LEVEN.trappel;
+  } else {
+    oog = knipper(nu);
+    fase = (nu / 1000) * BENEN[gekozen("benen")].stappen * LOOP_TEMPO * Math.PI * 2;
+  }
   teken(false);
   tekenVoorbeeld("ogen");
   requestAnimationFrame(leef);

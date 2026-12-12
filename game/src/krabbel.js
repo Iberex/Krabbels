@@ -28,7 +28,18 @@ export function maakKrabbel(scene, naam, tekening) {
     .image(0, 0, sleutel)
     .setOrigin(0.5, 1 - (0.15 * pixels) / doek.height)
     .setScale(1 / RESOLUTION);
-  return { lijf, benen, doek, soort, eenheid, tempo: 1, verschuiving: 0 };
+  // puls: als de Krabbel brabbelt, een functie die 0..1 geeft op het ritme van zijn lettergrepen (zie krabbelstem.js)
+  return {
+    lijf,
+    benen,
+    doek,
+    soort,
+    eenheid,
+    speler: naam,
+    tempo: 1,
+    verschuiving: 0,
+    puls: null,
+  };
 }
 
 export function tekenKrabbel(krabbel, plek, seconden, loopt) {
@@ -38,8 +49,10 @@ export function tekenKrabbel(krabbel, plek, seconden, loopt) {
     ? seconden * been.stappen * krabbel.tempo * Math.PI * 2 +
       krabbel.verschuiving
     : 0;
-  const wip = loopt ? -Math.abs(Math.sin(fase)) * been.wip : 0;
-  const rek = loopt ? 1 + Math.cos(fase * 2) * been.plet : 1;
+  // praten: bij elke lettergreep rekt hij zich een beetje uit en komt hij even omhoog
+  const praat = krabbel.puls?.() ?? 0;
+  const wip = (loopt ? -Math.abs(Math.sin(fase)) * been.wip : 0) - praat * 0.18;
+  const rek = (loopt ? 1 + Math.cos(fase * 2) * been.plet : 1) + praat * 0.14;
   const rx = eenheid * (2 - rek);
   const ry = eenheid * rek * (plek.crouch ? 0.65 : 1);
 
