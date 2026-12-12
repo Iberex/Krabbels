@@ -166,8 +166,8 @@ function tekenPapier(g, lijf, schaal) {
   g.shadowColor = "transparent";
 }
 
-function tekenVulling(g, lijf, plaats) {
-  g.fillStyle = VULLING;
+function tekenVulling(g, lijf, plaats, kleur) {
+  g.fillStyle = kleur;
   g.fill(lijf);
   const korrel = g.createPattern(figuur.korrel, "repeat");
   korrel.setTransform(plaats.inverse());
@@ -207,7 +207,7 @@ function plaatsFiguur(pose, laag, cx, grond, k, basis) {
     .translate(-J.hipC[0], -laag - (pose.lift || 0) * KR);
 }
 
-export function tekenFiguur(g, pose, cx, grond, k) {
+export function tekenFiguur(g, pose, cx, grond, k, kleur = VULLING) {
   const { M, laag } = solve(pose);
   const B = botMatrices(M);
   const basis = g.getTransform();
@@ -218,7 +218,7 @@ export function tekenFiguur(g, pose, cx, grond, k) {
   g.setTransform(plaats);
   g.lineJoin = g.lineCap = "round";
   tekenPapier(g, lijf, Math.hypot(basis.a, basis.b) * k);
-  tekenVulling(g, lijf, plaats);
+  tekenVulling(g, lijf, plaats, kleur);
   tekenKrijtrand(g, plaats, B);
   g.restore();
 }

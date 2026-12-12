@@ -1,4 +1,4 @@
-import { SIZE, RESOLUTION } from "../config.js";
+import { SIZE, RESOLUTION, KAAL, KAAL_KLEUR } from "../config.js";
 import { LEVELS, TUTORIAL } from "./levels.js";
 import lagen from "../../wereld-export/levels/lagen.json";
 import geometrie from "../../wereld-export/geometrie.json";
@@ -120,6 +120,7 @@ function laadUitsnede(scene, naam, tekening, laag, vak) {
 }
 
 export function laadAchtergrond(scene) {
+  if (KAAL) return;
   LAGEN.forEach((laag) => {
     for (let i = 0; i < aantalTegels(laag); i++) {
       laadUitsnede(scene, sleutel(laag, i), laag.svg, laag, {
@@ -143,6 +144,7 @@ function vindLijn(links, rechts) {
 }
 
 export function boogHoogte(links, rechts, tutorial) {
+  if (KAAL) return 0;
   const boog = tutorial
     ? tutorialVorm(tutorial).vorm.boog
     : geometrie.levels.tekenlijnen[vindLijn(links, rechts)]?.boog;
@@ -193,23 +195,43 @@ function maakBrug(scene, i, vak, { van, tot, boog = 0 }, plek = GEEN_PLEK) {
     .setScale(SCHAAL)
     .setFlipX(plek.spiegel)
     .setDepth(-parseInt(LIJNLAAG.bestand, 10));
+  const begrens = (t) => Math.min(1, Math.max(0, t));
   const lijn = {
+    punt(t) {
+      const [x, y] = opScherm(punt(vanaf(begrens(t))));
+      return { x, y };
+    },
+    padTussen(van, tot, stappen = PENSEEL_STAPPEN) {
+      return Array.from({ length: stappen + 1 }, (_, k) =>
+        lijn.punt(van + ((tot - van) * k) / stappen),
+      );
+    },
+    pad(deel, stappen = PENSEEL_STAPPEN) {
+      return lijn.padTussen(0, begrens(deel), stappen);
+    },
     zet(deel) {
-      const d = Math.min(1, Math.max(0, deel));
-      beeld.setVisible(d > 0);
-      [lijn.x, lijn.y] = opScherm(punt(vanaf(d)));
+      const d = begrens(deel);
+      lijn.zetStukken([[0, d]]);
+      ({ x: lijn.x, y: lijn.y } = lijn.punt(d));
+    },
+    zetStukken(stukken) {
+      const zien = stukken.filter(([a, b]) => b > a);
+      const lengte = zien.reduce((som, [a, b]) => som + b - a, 0);
+      beeld.setVisible(lengte > 0);
       ctx.clearRect(0, 0, vak.breedte, vak.hoogte);
-      if (d < 1) {
+      if (lengte < 1) {
         ctx.globalCompositeOperation = "source-over";
         ctx.lineCap = ctx.lineJoin = "round";
         ctx.lineWidth = PENSEEL_BREEDTE;
-        ctx.beginPath();
-        const stappen = Math.max(1, Math.ceil(d * PENSEEL_STAPPEN));
-        for (let k = 0; k <= stappen; k++) {
-          const [x, y] = punt(vanaf((d * k) / stappen));
-          ctx.lineTo(x - vak.x, y - vak.y);
-        }
-        ctx.stroke();
+        zien.forEach(([a, b]) => {
+          ctx.beginPath();
+          const stappen = Math.max(1, Math.ceil((b - a) * PENSEEL_STAPPEN));
+          for (let k = 0; k <= stappen; k++) {
+            const [x, y] = punt(vanaf(a + ((b - a) * k) / stappen));
+            ctx.lineTo(x - vak.x, y - vak.y);
+          }
+          ctx.stroke();
+        });
         ctx.globalCompositeOperation = "source-in";
       }
       ctx.drawImage(svg, 0, 0, vak.breedte, vak.hoogte);
@@ -245,7 +267,9 @@ function maakTutorialBrug(scene, links, rechts, gat) {
   const plek = {
     spiegel,
     naam: `_tutorial_${links}`,
-    dx: links - SCHAAL * (spiegel ? 2 * vak.x + vak.breedte - begin[0] : begin[0]),
+    dx:
+      links -
+      SCHAAL * (spiegel ? 2 * vak.x + vak.breedte - begin[0] : begin[0]),
     dy: gat.van + onder - SCHAAL * begin[1],
   };
   tekenAnker(scene, links, gat.van + onder);
@@ -255,10 +279,13 @@ function maakTutorialBrug(scene, links, rechts, gat) {
   return lijn;
 }
 
-export function maakLijn(scene, links, rechts, tutorial) {
+export function maakLijn(scene, links, rechts, tutorial, obstakel) {
+  if (KAAL && obstakel) return kaleLijn(scene, obstakel);
   if (tutorial) return maakTutorialBrug(scene, links, rechts, tutorial);
   const i = vindLijn(links, rechts);
-  if (i === -1) return { x: links, y: null, zet() {} };
+  if (i === -1) {
+    return { x: links, y: null, zet() {}, zetStukken() {}, pad: () => [], padTussen: () => [], punt: () => ({ x: links, y: null }) };
+  }
   const vorm = geometrie.levels.tekenlijnen[i];
   const lijn =
     vorm.soort === "ladder"
@@ -304,6 +331,7 @@ function knipAf(container) {
 }
 
 export function toonAchtergrond(scene) {
+  if (KAAL) return () => {};
   const randLinks = [];
   const lagenInBeeld = LAGEN.map((laag) => {
     const container = scene.add
@@ -312,9 +340,7 @@ export function toonAchtergrond(scene) {
       .setDepth(laag.diepte);
     for (let i = 0; i < aantalTegels(laag); i++) {
       container.add(
-        scene.add
-          .image(i * TEGEL, 0, sleutel(laag, i), "__BASE")
-          .setOrigin(0),
+        scene.add.image(i * TEGEL, 0, sleutel(laag, i), "__BASE").setOrigin(0),
       );
     }
     if (DOORTREKKEN.includes(laag.bestand)) {
@@ -337,4 +363,26 @@ export function toonAchtergrond(scene) {
     });
     randLinks.forEach((rand) => rand.setVisible(!tutorial));
   };
+}
+
+function kaleLijn(scene, o) {
+  const tekening = scene.add.graphics().setDepth(2);
+  const ladder = o.soort === "ladder";
+  const b = ladder ? o.rect.getBounds() : null;
+  const van = ladder ? [b.centerX, b.bottom] : [o.links, o.van];
+  const tot = ladder ? [b.centerX, b.top] : [o.rechts, o.naar];
+  const lijn = {
+    zet(deel) {
+      const d = Math.min(1, Math.max(0, deel));
+      lijn.x = van[0] + (tot[0] - van[0]) * d;
+      lijn.y = van[1] + (tot[1] - van[1]) * d;
+      tekening.clear();
+      if (d <= 0) return;
+      tekening
+        .lineStyle(6, KAAL_KLEUR.lijn)
+        .lineBetween(...van, lijn.x, lijn.y);
+    },
+  };
+  lijn.zet(0);
+  return lijn;
 }

@@ -1,6 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { silhouetSpelers, kiesSpeler } from "../src/silhouet/spelers.js";
+import {
+  silhouetSpelers,
+  kiesSpeler,
+  spelerVan,
+  alsGetal,
+  SPELERS,
+} from "../src/silhouet/spelers.js";
 
 const IEMAND = { gewrichten: {} };
 
@@ -20,4 +26,21 @@ test("een alleenspeler wordt aan beide kanten gevolgd", () => {
 
 test("een vaste speler neemt de ander niet over", () => {
   assert.equal(kiesSpeler([null, IEMAND], 0), 0);
+});
+
+test("de twee spelers hebben elk een eigen kleur", () => {
+  assert.notEqual(SPELERS[0].kleur, SPELERS[1].kleur);
+});
+
+test("speler 1 houdt het blauw van het oude silhouet", () => {
+  assert.equal(spelerVan(0).kleur, "#5398ff");
+  assert.equal(spelerVan(1).kleur, SPELERS[1].kleur);
+});
+
+test("een alleenspeler krijgt de kleur van speler 1", () => {
+  assert.equal(spelerVan(null), SPELERS[0]);
+});
+
+test("een kleur wordt een getal voor Phaser", () => {
+  assert.equal(alsGetal("#ff7a45"), 0xff7a45);
 });

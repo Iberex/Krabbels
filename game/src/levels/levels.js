@@ -30,9 +30,9 @@ export const LEVELS = [
   {
     ground: [
       { x: 0, w: 225, top: MID },
-      { x: 375, w: 150, top: MID },
       { x: 675, w: 125, top: LOW },
     ],
+    samenbrug: true,
   },
 
   {
@@ -71,6 +71,21 @@ export const TUTORIAL = [
 ];
 
 export const EERSTE = 1 - TUTORIAL.length;
+
+export function gatenVan(level) {
+  return level.ground.flatMap((ground, j) => {
+    const volgende = level.ground[j + 1];
+    if (!volgende || volgende.x <= ground.x + ground.w) return [];
+    return [
+      {
+        links: ground.x + ground.w,
+        rechts: volgende.x,
+        van: ground.top,
+        naar: volgende.top,
+      },
+    ];
+  });
+}
 
 export function pagina(level) {
   return level < 1 ? TUTORIAL[level - EERSTE] : LEVELS[level - 1];

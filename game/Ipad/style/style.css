@@ -340,14 +340,6 @@ header .knop {
   transform: scaleX(-1);
 }
 
-#potlood {
-  position: fixed;
-  left: 16px;
-  bottom: -3px;
-  height: 274px;
-  pointer-events: none;
-}
-
 #startscherm {
   position: fixed;
   inset: 0;
@@ -529,4 +521,39 @@ body[data-rand="3"] .groot::after {
 
 body[data-rand="3"] #kleuren button::after {
   border-image-source: url("../assets/rand-potlood-3.png");
+}
+
+#puntje {
+  position: fixed;
+  left: 76px;
+  bottom: 8px;
+  z-index: 2;
+  font-size: calc(274px / 71);
+  pointer-events: none;
+  transform: translateX(-60vw) rotate(-20deg);
+  transition: transform 0.9s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+#puntje.binnen {
+  transform: none;
+}
+
+/* 1D: Puntje draagt de Krabbel weg, naar het grote scherm */
+#doek {
+  transition: transform 1.2s cubic-bezier(0.5, -0.3, 0.8, 0.6);
+}
+
+body.weg #doek {
+  transform: translate(40vw, -110vh) rotate(18deg) scale(0.6);
+}
+
+#puntje.weg {
+  transform: translate(70vw, -110vh) rotate(25deg);
+  transition: transform 1.2s cubic-bezier(0.5, -0.3, 0.8, 0.6);
+}
+
+body.leeft .paneel:not(#vlak),
+body.leeft .groot,
+body.leeft header nav {
+  visibility: hidden;
 }

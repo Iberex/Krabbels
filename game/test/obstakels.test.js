@@ -68,3 +68,15 @@ test("alleen spelen: bukken van een van beide kanten telt", () => {
   gebaren[1].bukt = false;
   assert.equal(gebaarGelukt(obstakels[0], 0), false);
 });
+
+test("de samenwerkbrug is van beide spelers samen", () => {
+  const obstakels = [{ level: 3 }, { level: 4, soort: "samenbrug" }, { level: 5 }, { level: 5 }];
+  verdeelBeurten(obstakels);
+  assert.deepEqual(obstakels.map((o) => o.speler), [0, "samen", 0, 1]);
+});
+
+test("met één speler is ook de samenwerkbrug voor die ene speler", () => {
+  const obstakels = [{ level: 4, soort: "samenbrug" }];
+  verdeelBeurten(obstakels, 1);
+  assert.equal(obstakels[0].speler, "alleen");
+});
