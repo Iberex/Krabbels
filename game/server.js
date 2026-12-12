@@ -147,6 +147,19 @@ function verwerk(socket, bericht) {
     stuurNaar("spel", { type: "gestopt", speler: socket.speler });
   }
 
+  if (bericht.type === "praat" && socket.rol === "ipad") {
+    const tekst = JSON.stringify({ ...bericht, speler: socket.speler });
+    wss.clients.forEach((client) => {
+      if (
+        client !== socket &&
+        client.rol === "ipad" &&
+        client.readyState === WebSocket.OPEN
+      ) {
+        client.send(tekst);
+      }
+    });
+  }
+
   if (bericht.type === "status" && socket.rol === "spel") {
     bezig = bericht.bezig;
     stuurNaar("ipad", { type: "status", bezig });

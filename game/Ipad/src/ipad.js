@@ -5,7 +5,16 @@ import {
   DIKTE,
 } from "./benen.js";
 import { STICKERS } from "./stickers.js";
-import { kom, ga, zeg, draagWeg, zetTerug, zetAntwoorder } from "./puntje.js";
+import {
+  zetMelder,
+  hoorAnder,
+  kom,
+  ga,
+  zeg,
+  draagWeg,
+  zetTerug,
+  zetAntwoorder,
+} from "./puntje.js";
 import { brabbel, toonVoor } from "../onboarding/krabbelstem.js";
 
 const LEVEN = {
@@ -45,8 +54,11 @@ function verbind() {
     }
     if (bericht.type === "bezig") laatWachten();
     if (bericht.type === "ontvangen") verstuurd();
+    if (bericht.type === "praat") hoorAnder(bericht);
   });
 }
+
+zetMelder(stuur, speler);
 
 function stuur(bericht) {
   if (socket.readyState !== WebSocket.OPEN) return false;
