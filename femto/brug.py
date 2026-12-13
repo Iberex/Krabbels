@@ -1,5 +1,6 @@
 import errno
 import json
+import os
 import queue
 import sys
 import threading
@@ -23,11 +24,18 @@ from gedeeld import (
     zet_kleur,
 )
 from diagnose import Status, kalibratie_tekst
+from stroom import Stroom
+from tempo import Tempo
 from voorbeeld import maak_kleurbeeld
 
 POORT = 8765
 SPIEGEL = True
 VOORBEELD_FPS = 8
+VENSTER_FPS = 10
+WACHT_MS = 50
+STIL_MELDING = 5.0
+# Hoeveel tracker-resultaten per seconde als er iemand speelt. Leeg = elk camerabeeld (30).
+ACTIEF_FPS = float(os.environ.get("KRABBELS_FEMTO_FPS") or 0) or None
 
 GEWRICHTEN = {
     "hoofd": pykinect.K4ABT_JOINT_HEAD,
@@ -152,7 +160,7 @@ def toegewezen(mensen):
     return [plaats["id"] if plaats is not None and plaats["id"] in mensen else None for plaats in plaatsen]
 
 
-def stuur_voorbeeld(capture, alle, mensen, fps):
+def stuur_voorbeeld(lichamen, alle, mensen, fps):
     spelers = toegewezen(mensen)
     bericht = {
         "type": "kalibratie",
@@ -162,11 +170,109 @@ def stuur_voorbeeld(capture, alle, mensen, fps):
         "spelers": [id is not None for id in spelers],
         "genegeerd": sum(1 for id in alle if id not in spelers),
     }
-    ret_kleur, kleur = capture.get_color_image()
+    ret_kleur, kleur = lichamen.get_color_image()
     if ret_kleur and kleur is not None:
         lijst = [{"id": id, **mens} for id, mens in alle.items()]
         bericht["kleur"] = maak_kleurbeeld(kleur, lijst, spelers)
     stuur(volgers, json.dumps(bericht))
+
+
+class Meting:
+    """Meetwaarden tussen twee statusregels. Kost bijna niets: een paar optellingen per beeld."""
+
+    def __init__(self, stroom, tempo):
+        self.stroom = stroom
+        self.tempo = tempo
+        self.begin(time.perf_counter())
+
+    def begin(self, nu):
+        self.start = nu
+        self.cpu = time.process_time()
+        self.beelden = self.stroom.beelden
+        self.oud = self.stroom.oud
+        self.overgeslagen = self.stroom.overgeslagen
+        self.resultaten = 0
+        self.ms_som = self.ms_max = 0.0
+        self.leeftijd_som = self.leeftijd_max = 0.0
+        self.leeftijden = 0
+
+    def voeg_toe(self, ms, leeftijd):
+        self.resultaten += 1
+        self.ms_som += ms
+        self.ms_max = max(self.ms_max, ms)
+        if leeftijd is not None:
+            self.leeftijden += 1
+            self.leeftijd_som += leeftijd
+            self.leeftijd_max = max(self.leeftijd_max, leeftijd)
+
+    def tekst(self):
+        nu = time.perf_counter()
+        duur = max(nu - self.start, 1e-6)
+        n = max(self.resultaten, 1)
+        delen = [
+            self.tempo.toestand,
+            f"camera {(self.stroom.beelden - self.beelden) / duur:.0f}/s, tracker {self.resultaten / duur:.0f}/s",
+            f"verwerking {self.ms_som / n:.1f} ms (max {self.ms_max:.0f})",
+        ]
+        if self.leeftijden:
+            delen.append(
+                f"beeld {self.leeftijd_som / self.leeftijden:.0f} ms oud bij versturen (max {self.leeftijd_max:.0f})"
+            )
+        delen.append(
+            f"{self.stroom.oud - self.oud} oud weg, {self.stroom.overgeslagen - self.overgeslagen} overgeslagen"
+        )
+        delen.append(f"CPU {100 * (time.process_time() - self.cpu) / duur:.0f}%")
+        self.begin(nu)
+        return ", ".join(delen)
+
+
+def toon_venster(body_map, mensen, fps):
+    venster = np.maximum(maak_masker(body_map, mensen, 0), maak_masker(body_map, mensen, 1) // 2)
+    tekst = f"{len(verbindingen)} game(s)   {fps:.0f} FPS   {tempo.toestand}"
+    cv2.putText(venster, tekst, (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.6, 128, 2)
+    cv2.imshow("Brug: speler 1 wit, speler 2 grijs", venster)
+
+
+def verwerk(lichamen, nu):
+    """Een tracker-resultaat: spelers bepalen en meteen naar de games sturen."""
+    global fps, vorige_tijd, vorig_voorbeeld, laatste
+    if vorige_tijd is not None:
+        tussen = max(nu - vorige_tijd, 1e-3)
+        fps = 1 / tussen if fps == 0 else 0.9 * fps + 0.1 / tussen
+    vorige_tijd = nu
+
+    melding = tempo.resultaat(lichamen.get_num_bodies() > 0 or bool(volgers), nu)
+    if melding:
+        print(melding)
+
+    ret_diepte, diepte = lichamen.get_depth_image()
+    ret_map, body_map = lichamen.get_body_index_map_image()
+    if not (ret_diepte and ret_map):
+        return
+
+    alle = alle_mensen(lichamen, diepte, body_map)
+    mensen = {id: mens for id, mens in alle.items() if mens["ruim"] is not None}
+    werk_plaatsen_bij(mensen, nu)
+
+    bericht = maak_bericht(lichamen, mensen, fps)
+    klaar = time.perf_counter()
+    ms = (klaar - nu) * 1000
+    leeftijd = (klaar - lichamen.binnen) * 1000 if lichamen.binnen is not None else None
+    bericht["ms"] = round(ms, 1)
+    if leeftijd is not None:
+        bericht["t"] = round(leeftijd)
+    bericht["toestand"] = tempo.toestand
+    stuur_naar_iedereen(json.dumps(bericht))
+    meting.voeg_toe(ms, leeftijd)
+
+    spelers = toegewezen(mensen)
+    status.update(fps, alle, spelers, len(verbindingen - volgers), gedeeld.kalibratie.klaar(), meting.tekst)
+
+    if volgers and nu - vorig_voorbeeld > 1 / VOORBEELD_FPS:
+        vorig_voorbeeld = nu
+        stuur_voorbeeld(lichamen, alle, mensen, fps)
+
+    laatste = (body_map, mensen)
 
 
 print(kalibratie_tekst(gedeeld.kalibratie))
@@ -174,54 +280,58 @@ print("Femto starten...")
 device, tracker = start_femto(kleur=False)
 print(f"Femto gestart (serienummer {device.get_serialnum()}). Druk op q of Esc in het venster om te stoppen.")
 status = Status()
+tempo = Tempo(actief_fps=ACTIEF_FPS)
+stroom = Stroom(device, tracker, tempo)
+meting = Meting(stroom, tempo)
+print(f"Tracker: {f'{ACTIEF_FPS:g} keer per seconde' if ACTIEF_FPS else 'elk camerabeeld'} als er iemand speelt.")
 
-vorige_tijd = time.perf_counter()
+vorige_tijd = None
 vorig_voorbeeld = 0.0
+vorig_venster = 0.0
+laatst_resultaat = time.perf_counter()
 fps = 0.0
 kleur_aan = False
+laatste = None
 
-while True:
-    if bool(volgers) != kleur_aan:
-        kleur_aan = bool(volgers)
-        zet_kleur(device, kleur_aan)
-        print("Kleurcamera aan (kalibratie)" if kleur_aan else "Kleurcamera uit")
+stroom.start()
+try:
+    while True:
+        if bool(volgers) != kleur_aan:
+            kleur_aan = bool(volgers)
+            with stroom.slot:
+                zet_kleur(device, kleur_aan)
+            print("Kleurcamera aan (kalibratie)" if kleur_aan else "Kleurcamera uit")
 
-    capture = device.update()
-    body_frame = tracker.update()
+        while not opdrachten.empty():
+            voer_opdracht_uit(opdrachten.get())
 
-    ret_diepte, diepte = capture.get_depth_image()
-    ret_map, body_map = body_frame.get_body_index_map_image()
+        lichamen = stroom.volgende(WACHT_MS)
+        nu = time.perf_counter()
+        if lichamen is not None:
+            laatst_resultaat = nu
+            try:
+                verwerk(lichamen, nu)
+            finally:
+                lichamen.release()
+        elif nu - laatst_resultaat > STIL_MELDING:
+            laatst_resultaat = nu
+            print(f"Al {STIL_MELDING:.0f} s geen beeld van de tracker (camera-fouten: {stroom.fouten}). Zit de Femto nog vast?")
 
-    nu = time.perf_counter()
-    fps = 1 / (nu - vorige_tijd) if fps == 0 else 0.9 * fps + 0.1 * (1 / (nu - vorige_tijd))
-    vorige_tijd = nu
-
-    while not opdrachten.empty():
-        voer_opdracht_uit(opdrachten.get())
-
-    if ret_diepte and ret_map:
-        alle = alle_mensen(body_frame, diepte, body_map)
-        mensen = {id: mens for id, mens in alle.items() if mens["ruim"] is not None}
-        werk_plaatsen_bij(mensen, nu)
-        spelers = toegewezen(mensen)
-        status.update(fps, alle, spelers, len(verbindingen - volgers), gedeeld.kalibratie.klaar())
-
-        bericht = maak_bericht(body_frame, mensen, fps)
-        stuur_naar_iedereen(json.dumps(bericht))
-
-        if volgers and nu - vorig_voorbeeld > 1 / VOORBEELD_FPS:
-            vorig_voorbeeld = nu
-            stuur_voorbeeld(capture, alle, mensen, fps)
-
-        venster = np.maximum(maak_masker(body_map, mensen, 0), maak_masker(body_map, mensen, 1) // 2)
-        tekst = f"{len(verbindingen)} game(s)   {fps:.0f} FPS"
-        cv2.putText(venster, tekst, (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.6, 128, 2)
-        cv2.imshow("Brug: speler 1 wit, speler 2 grijs", venster)
-
-    toets = cv2.waitKey(1) & 0xFF
-    if toets in (ord("q"), ord("Q"), 27):
-        break
-
-server.shutdown()
-cv2.destroyAllWindows()
-device.close()
+        # Het venster is alleen voor wie naast de laptop staat: 10 keer per seconde is genoeg.
+        # waitKey kan op Windows tot 15 ms duren, dus ook alleen dan, niet na elk beeld.
+        if nu - vorig_venster >= 1 / VENSTER_FPS:
+            vorig_venster = nu
+            if laatste is not None:
+                toon_venster(*laatste, fps)
+            toets = cv2.waitKey(1) & 0xFF
+            if toets in (ord("q"), ord("Q"), 27):
+                break
+finally:
+    print("Brug stopt...")
+    stroom.stop()
+    server.shutdown()
+    cv2.destroyAllWindows()
+    tracker.shutdown()
+    tracker.destroy()
+    device.stop_cameras()
+    device.close()

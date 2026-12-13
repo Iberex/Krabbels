@@ -31,7 +31,7 @@ def reden(id, mens, spelers, gekalibreerd):
 
 
 def status_tekst(fps, alle, spelers, games, gekalibreerd):
-    delen = [f"camera {fps:.0f} fps"]
+    delen = [f"brug {fps:.0f} fps"]
     if not alle:
         delen.append("niemand in beeld")
     else:
@@ -58,7 +58,8 @@ class Status:
         self.laatst = None
         self.beelden = 0
 
-    def update(self, fps, alle, spelers, games, gekalibreerd):
+    def update(self, fps, alle, spelers, games, gekalibreerd, extra=None):
+        """extra: een functie die een tekst met meetwaarden geeft, alleen aangeroepen als er geschreven wordt."""
         self.beelden += 1
         if self.beelden == 1:
             self.schrijf("Eerste beeld van de camera ontvangen, body tracking draait.")
@@ -73,4 +74,7 @@ class Status:
         self.vorige = sleutel
         self.laatst = nu
         tijd = time.strftime("%H:%M:%S")
-        self.schrijf(f"{tijd}  {status_tekst(fps, alle, spelers, games, gekalibreerd)}")
+        tekst = status_tekst(fps, alle, spelers, games, gekalibreerd)
+        if extra is not None:
+            tekst += f" | {extra()}"
+        self.schrijf(f"{tijd}  {tekst}")

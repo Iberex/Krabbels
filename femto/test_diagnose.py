@@ -28,7 +28,7 @@ class TestDiagnose(unittest.TestCase):
 
     def test_statusregel(self):
         tekst = status_tekst(29.6, {3: mens()}, [3, None], 1, True)
-        self.assertEqual(tekst, "camera 30 fps | 1 in beeld (id 3 2.0 m: speler 1) | naar 1 game(s): speler 1 ja, speler 2 nee")
+        self.assertEqual(tekst, "brug 30 fps | 1 in beeld (id 3 2.0 m: speler 1) | naar 1 game(s): speler 1 ja, speler 2 nee")
         self.assertIn("GEEN game verbonden", status_tekst(30, {}, [None, None], 0, True))
 
     def test_schrijft_bij_verandering_en_hartslag(self):

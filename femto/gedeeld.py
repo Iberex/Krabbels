@@ -11,6 +11,8 @@ from pykinect_azure.k4a import _k4a
 from kalibratie import BREEDTE, HOOGTE, Kalibratie
 
 FEMTO_MAP = r"C:\FemtoBT"
+SDK_LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sdk-log")
+STAP = 2  # afstand meten op elke 2e pixel in beide richtingen: 4x minder werk, zelfde mediaan
 ACHTERGROND = 255
 
 MAX_SPELERS = 2
@@ -92,9 +94,24 @@ def zet_kleur(device, aan):
     device.start_cameras(config)
 
 
+def sdk_log(niveau):
+    """Het OrbbecSDK-logbestand in femto/sdk-log/ (0 = debug, 2 = waarschuwingen).
+
+    Tijdens het opstarten staat het op debug: als de SDK dan een fout meldt, staat in het
+    bestand ernaast welke instelling (property-nummer) de camera weigerde. Zie SDK-FOUTEN.md.
+    """
+    try:
+        ob = ctypes.CDLL(os.path.join(FEMTO_MAP, "OrbbecSDK.dll"))
+        os.makedirs(SDK_LOG, exist_ok=True)
+        ob.ob_set_logger_to_file(niveau, SDK_LOG.encode(), ctypes.byref(ctypes.c_void_p()))
+    except (OSError, AttributeError) as fout:
+        print(f"OrbbecSDK-log niet beschikbaar: {fout}")
+
+
 def start_femto(kleur=True):
     os.environ["PATH"] = FEMTO_MAP + os.pathsep + os.environ["PATH"]
     os.add_dll_directory(FEMTO_MAP)
+    sdk_log(0)
 
     pykinect.initialize_libraries(
         module_k4a_path=os.path.join(FEMTO_MAP, "k4a.dll"),
@@ -113,6 +130,8 @@ def start_femto(kleur=True):
     tracker_config = pykinect.k4abt_tracker_default_configuration
     tracker_config.processing_mode = pykinect.K4ABT_TRACKER_PROCESSING_MODE_GPU_CUDA
     tracker = pykinect.start_body_tracker(model_type=pykinect.K4ABT_DEFAULT_MODEL)
+    tracker.set_temporal_smoothing(0.0)  # geen vertraging in de tracker zelf, het spel volgt zelf
+    sdk_log(2)
     return device, tracker
 
 
@@ -141,9 +160,11 @@ def vloerpunt(bekken, vloer):
 
 def alle_mensen(body_frame, diepte, body_map):
     mensen = {}
+    diepte_klein = diepte[::STAP, ::STAP]
+    map_klein = np.where(diepte_klein > 0, body_map[::STAP, ::STAP], ACHTERGROND)
 
     for i in range(body_frame.get_num_bodies()):
-        pixels = diepte[(body_map == i) & (diepte > 0)]
+        pixels = diepte_klein[map_klein == i]
         if pixels.size == 0:
             continue
 
