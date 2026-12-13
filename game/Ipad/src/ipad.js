@@ -6,7 +6,7 @@ import {
   DIKTE,
 } from "./benen.js";
 import { STICKERS } from "./stickers.js";
-import { knipUit, papierVorm, maakPapier, PAPIER_MARGE } from "./papier.js";
+import { knipUit, PAPIER_MARGE, BEELDEN } from "./papier.js";
 import {
   zetMelder,
   hoorAnder,
@@ -135,7 +135,13 @@ const STIL = 60000;
 const KNIPPER = { min: 2000, max: 5000, duur: 160 };
 const LOOP_TEMPO = 0.5;
 const KLAAR_NA = 5000;
-const KEUZE_BRABBEL = { benen: "Hihi!", armen: "Joepie!" };
+const KEUZE_BRABBEL = {
+  benen: "Hihi!",
+  armen: "Joepie!",
+  ogen: "Oooh!",
+  monden: "Hihihi!",
+  extra: "Wauw!",
+};
 const PIJLEN_NA = 4000;
 
 let stap = 0;
@@ -402,7 +408,7 @@ function metArmen() {
 const lijnenLaag = document.createElement("canvas");
 let lijnenVuil = true;
 
-function tekenFiguur(doel, opDoek) {
+function tekenFiguur(doel, opDoek, armen = true) {
   const andereMaat =
     lijnenLaag.width !== doel.canvas.width ||
     lijnenLaag.height !== doel.canvas.height;
@@ -429,7 +435,7 @@ function tekenFiguur(doel, opDoek) {
     benenOpDoek(doel, gekozen("benen"), fase, 1, 0, BLAUW);
     doel.restore();
   }
-  metArmen()
+  (armen ? metArmen() : items)
     .filter((item) => item.soort === "sticker")
     .forEach((item) =>
       opDoek
@@ -544,17 +550,30 @@ function maakPng() {
     });
   });
 
+  links = Math.min(links, breedte / 2 - EENHEID);
+  rechts = Math.max(rechts, breedte / 2 + EENHEID);
+  boven = Math.min(boven, MIDDEN_Y - EENHEID);
+  onder = Math.max(onder, MIDDEN_Y + EENHEID);
   const marge = PAPIER_MARGE;
-  const uit = document.createElement("canvas");
-  uit.width = Math.ceil(rechts - links) + 2 * marge;
-  uit.height = Math.ceil(onder - boven) + 2 * marge;
-  const ctx = uit.getContext("2d");
-  ctx.translate(marge - links, marge - boven);
-  tekenFiguur(ctx, false);
+  const maakDoek = (armen) => {
+    const uit = document.createElement("canvas");
+    uit.width = Math.ceil(rechts - links) + 2 * marge;
+    uit.height = Math.ceil(onder - boven) + 2 * marge;
+    const ctx = uit.getContext("2d");
+    ctx.translate(marge - links, marge - boven);
+    tekenFiguur(ctx, false, armen);
+    return uit;
+  };
+  const cirkel = {
+    x: breedte / 2 - links + marge,
+    y: MIDDEN_Y - boven + marge,
+    r: EENHEID,
+  };
   return {
-    png: knipUit(uit).toDataURL("image/png"),
+    png: knipUit(maakDoek(true), { inkt: maakDoek(false), cirkel }).toDataURL("image/png"),
     midden: [breedte / 2 - links + marge, MIDDEN_Y - boven + marge],
     rand: marge,
+    beelden: BEELDEN,
   };
 }
 
@@ -819,7 +838,7 @@ document.querySelectorAll(".rij").forEach((element) => {
       keuze[rij] = (keuze[rij] + Number(pijl.dataset.richting) + aantal) % aantal;
       tekenVoorbeeld(rij);
       kies(element);
-      if (stap === 0 && (rij === "benen" || rij === "armen")) reageerOpKeuze(rij);
+      reageerOpKeuze(rij);
     });
   });
   element.querySelector("canvas").addEventListener("pointerdown", (event) => {
@@ -1166,6 +1185,61 @@ function leef(nu) {
   tekenVoorbeeld("ogen");
   requestAnimationFrame(leef);
 }
+
+function kookAchtergrond() {
+  const beeld = new Image();
+  beeld.onload = () => {
+    const breed = 1180;
+    const hoog = Math.round((breed * beeld.height) / beeld.width);
+    const bron = document.createElement("canvas");
+    bron.width = breed;
+    bron.height = hoog;
+    const bctx = bron.getContext("2d");
+    bctx.drawImage(beeld, 0, 0, breed, hoog);
+    const pixels = bctx.getImageData(0, 0, breed, hoog).data;
+    const houder = document.getElementById("start-kook");
+    const CEL = 22;
+    const SPRONG = 1.6;
+    for (let k = 0; k < 3; k++) {
+      const kols = Math.ceil(breed / CEL) + 2;
+      const rijen = Math.ceil(hoog / CEL) + 2;
+      const rx = Array.from({ length: kols * rijen }, () => (Math.random() * 2 - 1) * SPRONG);
+      const ry = Array.from({ length: kols * rijen }, () => (Math.random() * 2 - 1) * SPRONG);
+      const uit = document.createElement("canvas");
+      uit.width = breed;
+      uit.height = hoog;
+      const uctx = uit.getContext("2d");
+      const nieuw = uctx.createImageData(breed, hoog);
+      for (let y = 0; y < hoog; y++) {
+        const gy = y / CEL;
+        const j = Math.floor(gy);
+        const ty = gy - j;
+        for (let x = 0; x < breed; x++) {
+          const gx = x / CEL;
+          const i = Math.floor(gx);
+          const tx = gx - i;
+          const a = j * kols + i;
+          const meng = (r) =>
+            (r[a] * (1 - tx) + r[a + 1] * tx) * (1 - ty) +
+            (r[a + kols] * (1 - tx) + r[a + kols + 1] * tx) * ty;
+          const sx = Math.min(breed - 1, Math.max(0, Math.round(x + meng(rx))));
+          const sy = Math.min(hoog - 1, Math.max(0, Math.round(y + meng(ry))));
+          const van = (sy * breed + sx) * 4;
+          const naar = (y * breed + x) * 4;
+          nieuw.data[naar] = pixels[van];
+          nieuw.data[naar + 1] = pixels[van + 1];
+          nieuw.data[naar + 2] = pixels[van + 2];
+          nieuw.data[naar + 3] = pixels[van + 3];
+        }
+      }
+      uctx.putImageData(nieuw, 0, 0);
+      houder.appendChild(uit);
+    }
+  };
+  beeld.src = "assets/start-achtergrond.png";
+}
+
+kookAchtergrond();
 
 let rand = 1;
 setInterval(() => {

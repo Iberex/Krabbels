@@ -308,6 +308,7 @@ function verwerk(socket, bericht) {
       png: bericht.png,
       midden: bericht.midden,
       rand: bericht.rand,
+      beelden: bericht.beelden,
       lijnen: bericht.lijnen,
       stickers: bericht.stickers,
       benen: bericht.benen,
@@ -322,6 +323,7 @@ function verwerk(socket, bericht) {
         png: tekening.png,
         midden: tekening.midden,
         rand: tekening.rand,
+        beelden: tekening.beelden,
         benen: tekening.benen,
       };
       bewoners.push(krabbel);

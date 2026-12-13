@@ -5,7 +5,7 @@ import { maakLijn, boogHoogte } from "../levels/achtergrond.js";
 import { laadSpelBestanden, naLaden } from "../laden.js";
 import { maakPapier } from "../levels/papier.js";
 import { maakKrabbel, tekenKrabbel } from "../krabbel.js";
-import { knipUit, PAPIER_MARGE } from "../../Ipad/src/papier.js";
+import { knipUit, PAPIER_MARGE, BEELDEN } from "../../Ipad/src/papier.js";
 import { volgScherm, zetOpScherm } from "../scherm.js";
 import { femto } from "../beweging/femto.js";
 import { maakRig } from "../onboarding/rig.js";
@@ -77,9 +77,12 @@ function maakTemplate(speler = 1) {
   ctx.stroke();
   return {
     speler,
-    png: knipUit(doek).toDataURL(),
+    png: knipUit(doek, {
+      cirkel: { x: 158 + marge, y: 158 + marge, r: 150 },
+    }).toDataURL(),
     midden: [158 + marge, 158 + marge],
     rand: marge,
+    beelden: BEELDEN,
     benen: "kort",
   };
 }

@@ -367,28 +367,49 @@ body:has(#startscherm:not([hidden])) > :not(#startscherm) {
   position: absolute;
 }
 
-#startscherm > #start-logo {
-  left: 19.6%;
-  top: 10%;
-  width: 61.4%;
+#start-kook {
+  inset: 0;
+}
+
+#start-kook canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+
+body[data-rand="1"] #start-kook canvas:nth-child(1),
+body[data-rand="2"] #start-kook canvas:nth-child(2),
+body[data-rand="3"] #start-kook canvas:nth-child(3) {
+  visibility: visible;
 }
 
 #start {
-  left: 38.4%;
-  top: 41.5%;
-  width: 23.6%;
+  left: 36%;
+  top: 30%;
+  width: 28%;
+  animation: leef 2.4s ease-in-out infinite;
 }
 
-#startscherm > #start-krabbel {
-  left: 1.9%;
-  top: 61.6%;
-  width: 22.3%;
+@keyframes leef {
+  0%,
+  100% {
+    transform: rotate(-3deg) scale(1);
+  }
+  25% {
+    transform: rotate(2deg) scale(1.06);
+  }
+  50% {
+    transform: rotate(3deg) scale(1);
+  }
+  75% {
+    transform: rotate(-2deg) scale(1.06);
+  }
 }
 
-#startscherm > #start-potlood {
-  left: 83.9%;
-  top: 44.1%;
-  width: 15%;
+#start:active {
+  animation: none;
 }
 
 #bedankt {
