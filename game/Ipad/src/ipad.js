@@ -121,6 +121,7 @@ const KNIPPER = { min: 2000, max: 5000, duur: 160 };
 const LOOP_TEMPO = 0.5;
 const KLAAR_NA = 5000;
 const KEUZE_BRABBEL = { benen: "Hihi!", armen: "Joepie!" };
+const PIJLEN_NA = 4000;
 
 let stap = 0;
 let kleur = "#2b2e3f";
@@ -151,6 +152,8 @@ let lijfGezegd = false;
 let klaarTimer = null;
 let klaarGezegd = false;
 let keuzeBrabbel = false;
+let hintTimer = null;
+const gekozenRijen = new Set();
 
 function straal(item) {
   return STICKERS[item.sticker].maat * EENHEID * (item.schaal ?? 1);
@@ -226,7 +229,7 @@ document.getElementById("volgende").addEventListener("click", () => {
   tekenLijfknop();
   if (!lijfGezegd) {
     lijfGezegd = true;
-    zeg("ipadLijf");
+    zeg("ipadLijf", undefined, tekentNog);
   }
   planKlaar();
 });
@@ -267,6 +270,16 @@ function tekenLijfknop() {
   ctx.restore();
 }
 
+function tekentNog() {
+  return stap === 1 && leven === null && !wachtend;
+}
+
+function volgendeHint() {
+  if (!gekozenRijen.has("benen")) return "benen";
+  if (!gekozenRijen.has("armen")) return "armen";
+  return "volgende";
+}
+
 function heeftLijnen() {
   return items.some((item) => item.soort === "lijn" && item.kleur !== "gom");
 }
@@ -280,11 +293,12 @@ function planKlaar() {
     if (!heeftLijnen() || !heeftGezicht()) return;
     klaarGezegd = true;
     zetHint("versturen");
-    zeg("ipadKlaar");
+    zeg("ipadKlaar", undefined, tekentNog);
   }, KLAAR_NA);
 }
 
 function reageerOpKeuze(rij) {
+  gekozenRijen.add(rij);
   if (rij === "benen" && hint() === "benen") zetHint("armen");
   else if (rij === "armen" && ["benen", "armen"].includes(hint())) zetHint("volgende");
   const voorbeeld = document.querySelector(`[data-rij="${rij}"] canvas`);
@@ -645,13 +659,15 @@ function heeftGezicht() {
 async function telLijn() {
   lijnen += 1;
   if (lijnen === 3) {
-    const gezegd = await zeg("ipadMooi");
-    if (gezegd && !heeftGezicht()) zeg("ipadGezicht");
+    const gezegd = await zeg("ipadMooi", undefined, tekentNog);
+    if (gezegd && !heeftGezicht()) {
+      zeg("ipadGezicht", undefined, () => tekentNog() && !heeftGezicht());
+    }
   }
   const kleuren = new Set(
     items.filter((i) => i.soort === "lijn").map((i) => i.kleur),
   );
-  if (lijnen === 6 && kleuren.size === 1) zeg("ipadKleur");
+  if (lijnen === 6 && kleuren.size === 1) zeg("ipadKleur", undefined, tekentNog);
 }
 doek.addEventListener("pointerup", loslaten);
 doek.addEventListener("pointercancel", loslaten);
@@ -862,6 +878,8 @@ function melding(tekst) {
 function naarStart(tekst) {
   clearTimeout(stilTimer);
   clearTimeout(klaarTimer);
+  clearTimeout(hintTimer);
+  gekozenRijen.clear();
   lijfGezegd = false;
   klaarGezegd = false;
   zetHint(null);
@@ -900,11 +918,19 @@ document.getElementById("start").addEventListener("click", () => {
   document.getElementById("startscherm").hidden = true;
   kom();
   zetHint(null);
-  zeg("ipadStart", (id) => {
-    if (id === "i4" && stap === 0) zetHint("benen");
-  }).then(() => {
-    if (stap === 0 && hint() === null) zetHint("benen");
-  });
+  gekozenRijen.clear();
+  const toonPijlen = () => {
+    if (stap === 0 && hint() === null) zetHint(volgendeHint());
+  };
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(toonPijlen, PIJLEN_NA);
+  zeg(
+    "ipadStart",
+    (id) => {
+      if (id === "i4") toonPijlen();
+    },
+    () => stap === 0 && leven === null,
+  ).then(toonPijlen);
   meldTekenen();
   wachtOpKind();
 });

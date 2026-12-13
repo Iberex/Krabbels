@@ -21,8 +21,8 @@ let binnen = false;
 let melder = null;
 let mijnSpeler = 1;
 const ander = { praat: false, sinds: 0, gezegd: new Map() };
-const GEDEELD = new Set(["ipadStart", "ipadLijf", "ipadGezicht", "ipadKlaar"]);
-const OVERSLAAN = new Set(["ipadMooi", "ipadKleur", "ipadKlaar"]);
+const GROET = ["i1", "i2", "i3"];
+const GROET_GROEP = "ipadGroet";
 const SAMEN_START = 20000;
 const MAX_WACHTEN = 8000;
 const VOORRANG = 200;
@@ -68,14 +68,14 @@ function anderPraat() {
   return ander.praat && performance.now() - ander.sinds < VERGETEN;
 }
 
-function vraagServer(mijn, groep) {
+function vraagServer(mijn) {
   return new Promise((klaar) => {
     if (serverBeurten === false) {
       klaar(null);
       return;
     }
     wachtOpServer.set(mijn, klaar);
-    const verstuurd = melder?.({ type: "beurt", vraag: mijn, overslaan: OVERSLAAN.has(groep) });
+    const verstuurd = melder?.({ type: "beurt", vraag: mijn });
     if (!verstuurd) {
       wachtOpServer.delete(mijn);
       klaar(null);
@@ -91,9 +91,8 @@ function vraagServer(mijn, groep) {
   });
 }
 
-async function wachtZonderServer(mijn, groep) {
+async function wachtZonderServer(mijn) {
   if (mijnSpeler > 1) await new Promise((r) => setTimeout(r, VOORRANG));
-  if (OVERSLAAN.has(groep)) return !anderPraat() && mijn === beurt;
   const tot = performance.now() + MAX_WACHTEN;
   while (anderPraat() && performance.now() < tot) {
     await new Promise((r) => setTimeout(r, 100));
@@ -102,9 +101,9 @@ async function wachtZonderServer(mijn, groep) {
   return mijn === beurt;
 }
 
-async function wachtOpBeurt(mijn, groep) {
-  const antwoord = await vraagServer(mijn, groep);
-  if (antwoord === null) return wachtZonderServer(mijn, groep);
+async function wachtOpBeurt(mijn) {
+  const antwoord = await vraagServer(mijn);
+  if (antwoord === null) return wachtZonderServer(mijn);
   if (antwoord && mijn !== beurt) {
     geefBeurtTerug(mijn);
     return false;
@@ -154,23 +153,30 @@ export function zwijg() {
   rig.houding("rust");
 }
 
+function groetGehoord() {
+  const anderZei = ander.gezegd.get(GROET_GROEP) ?? -Infinity;
+  return performance.now() - anderZei < SAMEN_START;
+}
+
 // Zegt de zinnen van een groep na elkaar. Een nieuwe zeg() onderbreekt de vorige.
 // bijZin(id) wordt opgeroepen telkens een zin begint (bv. om iets mee te laten bewegen).
-export async function zeg(groep, bijZin) {
+export async function zeg(groep, bijZin, geldig) {
   if (!binnen) return false;
   geefBeurtTerug(beurt);
   const mijn = ++beurt;
   stopStem();
-  if (!(await wachtOpBeurt(mijn, groep))) {
+  if (!(await wachtOpBeurt(mijn))) {
     if (mijn === beurt) meld(false);
     return false;
   }
-  const anderZei = ander.gezegd.get(groep) ?? -Infinity;
-  if (GEDEELD.has(groep) && performance.now() - anderZei < SAMEN_START) {
+  if (geldig && !geldig()) {
     geefBeurtTerug(mijn);
+    meld(false);
     return false;
   }
-  const ids = GROEPEN[groep];
+  const ids = groetGehoord()
+    ? GROEPEN[groep].filter((id) => !GROET.includes(id))
+    : GROEPEN[groep];
   meld(true, groep);
   const gezegd = await zegZinnen(mijn, ids, bijZin);
   if (mijn === beurt) meld(false, groep, gezegd);
@@ -184,6 +190,7 @@ async function zegZinnen(mijn, ids, bijZin) {
     bijZin?.(id);
     await speel(id);
     if (mijn !== beurt) return false;
+    if (id === GROET.at(-1)) melder?.({ type: "praat", aan: true, groep: GROET_GROEP, af: true });
     if (ZINNEN[id].krabbel && antwoorder) {
       rig.houding("rust");
       await new Promise((r) => setTimeout(r, 120));
