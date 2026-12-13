@@ -20,8 +20,8 @@ let beurt = 0;
 let binnen = false;
 let melder = null;
 let mijnSpeler = 1;
-const ander = { praat: false, sinds: 0, start: -Infinity };
-const GEDEELD = { ipadStart: ["i4"] };
+const ander = { praat: false, sinds: 0, gezegd: new Map() };
+const GEDEELD = new Set(["ipadStart", "ipadLijf", "ipadGezicht", "ipadKlaar"]);
 const OVERSLAAN = new Set(["ipadMooi", "ipadKleur", "ipadKlaar"]);
 const SAMEN_START = 20000;
 const MAX_WACHTEN = 8000;
@@ -39,7 +39,7 @@ export function zetMelder(nieuw, speler) {
 export function hoorAnder(bericht) {
   ander.praat = bericht.aan;
   ander.sinds = performance.now();
-  if (bericht.groep === "ipadStart") ander.start = performance.now();
+  if (bericht.af && bericht.groep) ander.gezegd.set(bericht.groep, performance.now());
 }
 
 export function hoorBeurt({ id, krijg, rij }) {
@@ -60,8 +60,8 @@ export function verbindingWeg() {
   wachtOpServer.clear();
 }
 
-function meld(aan, groep) {
-  melder?.({ type: "praat", aan, groep });
+function meld(aan, groep, af = false) {
+  melder?.({ type: "praat", aan, groep, af });
 }
 
 function anderPraat() {
@@ -165,11 +165,15 @@ export async function zeg(groep, bijZin) {
     if (mijn === beurt) meld(false);
     return false;
   }
-  const samenBezig = performance.now() - ander.start < SAMEN_START;
-  const ids = (samenBezig && GEDEELD[groep]) || GROEPEN[groep];
+  const anderZei = ander.gezegd.get(groep) ?? -Infinity;
+  if (GEDEELD.has(groep) && performance.now() - anderZei < SAMEN_START) {
+    geefBeurtTerug(mijn);
+    return false;
+  }
+  const ids = GROEPEN[groep];
   meld(true, groep);
   const gezegd = await zegZinnen(mijn, ids, bijZin);
-  if (mijn === beurt) meld(false);
+  if (mijn === beurt) meld(false, groep, gezegd);
   geefBeurtTerug(mijn);
   return gezegd;
 }

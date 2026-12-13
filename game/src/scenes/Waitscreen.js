@@ -24,6 +24,7 @@ const PUNTJE = {
   weg: [400, 640],
   terug: 30000,
   herinner: 15000,
+  herinneringen: 2,
 };
 const SNEL = { rond: 0.04, weg: 0.14, anders: 0.07 };
 
@@ -130,6 +131,7 @@ export class Waitscreen extends Phaser.Scene {
     zetMuziek(null);
     this.puntjeStaat = "rond";
     this.gezegdOp = 0;
+    this.herinnerd = 0;
     this.puntjePlek = { x: SIZE.width / 2, y: 330 };
     this.puntjeZoom = 1;
     this.niemandSinds = null;
@@ -159,15 +161,18 @@ export class Waitscreen extends Phaser.Scene {
     }
     if (this.puntjeStaat === "rond" && kind) {
       this.puntjeStaat = "hallo";
+      this.herinnerd = 0;
       zetSamen(femto.spelers.filter(Boolean).length > 1);
       zeg("hallo").then((klaar) => {
         if (klaar && this.puntjeStaat === "hallo") this.puntjeStaat = "wacht";
         this.gezegdOp = performance.now();
       });
     }
-    if (this.puntjeStaat === "wacht" && kind && !verteller.bezig) {
+    const herinner = this.herinnerd < PUNTJE.herinneringen;
+    if (this.puntjeStaat === "wacht" && kind && !verteller.bezig && herinner) {
       if (nu - this.gezegdOp > PUNTJE.herinner) {
         this.gezegdOp = nu;
+        this.herinnerd += 1;
         zeg("w5");
       }
     }
