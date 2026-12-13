@@ -636,7 +636,8 @@ function tekenVoorbeeld(rij) {
     ctx.scale(schaal, schaal);
     benenOpDoek(ctx, naam, 0, 0, 0, BLAUW);
   } else if (rij === "armen") {
-    const schaal = maat * 0.32;
+    const breedste = Math.max(...RIJEN.armen.map((n) => STICKERS[n].maat));
+    const schaal = (maat / 2 - DIKTE) / breedste;
     const midden = naam === "armen_lang" ? 0.5 : 0.22;
     ctx.translate(maat / 2, maat / 2 - midden * schaal);
     ctx.scale(schaal, schaal);
