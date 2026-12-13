@@ -578,6 +578,8 @@ export class GameScene extends Phaser.Scene {
       const nodig =
         obstakel?.soort === "gat" ? brugHoek(obstakel).toFixed(0) : "-";
       tekst += `\n\nbrug ${femto.fps} fps, beurt: ${obstakel?.speler ?? "-"}${obstakel?.brug ? ` (${obstakel.brug.fase})` : ""}, nodig: ${nodig}°`;
+      const { berichten, leeftijd, tussenMax, toestand } = femto.meting;
+      tekst += `\nontvangen ${berichten}/s (${toestand}), beeld ${leeftijd ?? "-"} ms oud, grootste gat ${tussenMax} ms`;
       gebaren.forEach((staat, s) => {
         const hoek = staat.armen === null ? "-" : staat.armen.toFixed(0);
         tekst += [
