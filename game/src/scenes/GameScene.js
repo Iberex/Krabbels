@@ -678,6 +678,7 @@ export class GameScene extends Phaser.Scene {
   probeerLijn(o) {
     const toets = this.toetsen[OBSTAKEL_TOETS[o.soort]];
     const houdt = toets.isDown || houdtVast(o) || this.overslaan;
+    o.houdtNu = houdt;
     o.begonnen = houdt || o.vast > 0;
     if (!o.begonnen) return;
     const klaarOmTeTekenen = o.vast > 0 || this.puntje.isBij(this.lijnBegin(o));
@@ -708,6 +709,7 @@ export class GameScene extends Phaser.Scene {
       stapSamenbrug(brug, houdt, this.game.loop.delta, o.speler === ALLEEN);
     }
     o.begonnen = true;
+    o.houdtNu = brug.houdt.some(Boolean);
     o.lijn.zetStukken(brug.delen.map(stuk));
 
     const vult = brug.delen.some((deel) => deel.vast > 0);
@@ -848,6 +850,7 @@ export class GameScene extends Phaser.Scene {
     if (wacht) {
       obstakel.wachtSinds ??= performance.now();
       this.probeer(obstakel);
+      if (obstakel.houdtNu) obstakel.wachtSinds = performance.now();
     }
     this.toonStatus(obstakel);
     this.spelermerken.update(obstakel, {
@@ -857,7 +860,8 @@ export class GameScene extends Phaser.Scene {
     });
     this.regie.update(obstakel, wacht);
     const stil = this.stilBij(obstakel);
-    const uitleg = this.level < 1 && wacht && !obstakel.klaar;
+    const uitleg =
+      this.level < 1 && wacht && !obstakel.klaar && !obstakel.houdtNu;
     this.ballon.update(obstakel, uitleg ? Infinity : stil);
     this.puntje.update(this.lijnPunt(), obstakel, stil);
 

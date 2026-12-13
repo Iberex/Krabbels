@@ -116,3 +116,33 @@ test("houdtHoek rekent rond 180° goed", () => {
   const staat = { armen: 175, armenAt: nu, armenLaatst: 175 };
   assert.equal(houdtHoek(staat, -175, 20, nu), true);
 });
+
+function omhoog(hoek) {
+  const r = (hoek * Math.PI) / 180;
+  const dx = 600 * Math.cos(r);
+  const dy = 600 * Math.sin(r);
+  return lichaam([-200 - dx, -dy], [200 + dx, -dy]);
+}
+
+test("armen omhoog wordt een ladder", () => {
+  houd(0, omhoog(60), 200);
+  assert.equal(gebaren[0].ladder, true);
+});
+
+test("een ladder flikkert niet uit als de armen net onder de grens zakken", () => {
+  houd(0, omhoog(60), 200);
+  houd(0, omhoog(45), 200);
+  assert.equal(gebaren[0].ladder, true);
+});
+
+test("armen ver genoeg laten zakken stopt de ladder", () => {
+  houd(0, omhoog(60), 200);
+  houd(0, omhoog(30), 100);
+  assert.equal(gebaren[0].ladder, false);
+});
+
+test("vanuit rust is 45 graden nog geen ladder", () => {
+  houd(0, ARMEN_OMLAAG, 200);
+  houd(0, omhoog(45), 200);
+  assert.equal(gebaren[0].ladder, false);
+});

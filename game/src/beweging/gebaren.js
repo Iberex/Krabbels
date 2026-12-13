@@ -2,6 +2,7 @@ export const GEBAAR = {
   armenWijd: 1.4,
   armenRecht: 55,
   ladderHoek: 50,
+  ladderLos: 38,
   bukIn: 0.45,
   bukUit: 0.38,
   bukOp: 0.3,
@@ -148,7 +149,8 @@ export function leesGebaren(staat, speler, nu) {
   }
 
   staat.hand = polsL.y < hoofd.y || polsR.y < hoofd.y;
-  staat.ladder = isLadder(hoofd, [schouderL, polsL], [schouderR, polsR]);
+  const ladderHoek = staat.ladder ? GEBAAR.ladderLos : GEBAAR.ladderHoek;
+  staat.ladder = isLadder(ladderHoek, hoofd, [schouderL, polsL], [schouderR, polsR]);
   const geraden = ["pols_links", "pols_rechts"].every((naam) => speler.onzeker?.includes(naam));
   staat.armen =
     staat.ladder || geraden ? null : armenHoek(breedte, [schouderL, polsL], [schouderR, polsR]);
@@ -166,11 +168,11 @@ export function houdtHoek(staat, hoek, marge, nu) {
   return armen !== null && hoekAfstand(armen, hoek) < marge;
 }
 
-function isLadder(hoofd, ...armen) {
+function isLadder(grens, hoofd, ...armen) {
   return armen.every(([schouder, pols]) => {
     const omhoog = schouder.y - pols.y;
     const hoek = graden(Math.atan2(omhoog, Math.abs(pols.x - schouder.x)));
-    return pols.y < hoofd.y && hoek > GEBAAR.ladderHoek;
+    return pols.y < hoofd.y && hoek > grens;
   });
 }
 
