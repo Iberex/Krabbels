@@ -6,7 +6,8 @@ import { fileURLToPath } from "node:url";
 import { networkInterfaces } from "node:os";
 import { WebSocketServer, WebSocket } from "ws";
 
-const POORT = 3000;
+const POORT = Number(process.env.POORT ?? 3000);
+const MAX_BEURT = 30000;
 const TIME_OUT = 20000;
 const IPAD = fileURLToPath(new URL("./Ipad", import.meta.url));
 const ONBOARDING = fileURLToPath(new URL("./src/onboarding", import.meta.url));
@@ -73,6 +74,7 @@ const server = createServer((vraag, antwoord) => {
 const wss = new WebSocketServer({ server });
 let bezig = false;
 let bewoners = laadWereld();
+const beurt = { spreker: null, id: null, sinds: 0, rij: [] };
 
 function laadWereld() {
   try {
@@ -107,6 +109,53 @@ function stuurAantal() {
   stuurNaar("launcher", { type: "aantal", bewoners: bewoners.length });
 }
 
+function geefBeurt(socket, id) {
+  beurt.spreker = socket;
+  beurt.id = id;
+  beurt.sinds = Date.now();
+  socket.send(JSON.stringify({ type: "beurt", id, krijg: true }));
+}
+
+function geefDoor() {
+  beurt.spreker = null;
+  beurt.id = null;
+  while (beurt.rij.length > 0) {
+    const volgende = beurt.rij.shift();
+    if (volgende.socket.readyState !== WebSocket.OPEN) continue;
+    geefBeurt(volgende.socket, volgende.id);
+    return;
+  }
+}
+
+function laatLos(socket, id) {
+  beurt.rij = beurt.rij.filter(
+    (wacht) => wacht.socket !== socket || (id !== undefined && wacht.id !== id),
+  );
+  if (beurt.spreker === socket && (id === undefined || beurt.id === id)) {
+    geefDoor();
+  }
+}
+
+function vraagBeurt(socket, { vraag: id, overslaan }) {
+  if (beurt.spreker === null || beurt.spreker === socket) {
+    beurt.rij = beurt.rij.filter((wacht) => wacht.socket !== socket);
+    geefBeurt(socket, id);
+    return;
+  }
+  if (overslaan) {
+    socket.send(JSON.stringify({ type: "beurt", id, krijg: false }));
+    return;
+  }
+  beurt.rij
+    .filter((wacht) => wacht.socket === socket)
+    .forEach((wacht) =>
+      socket.send(JSON.stringify({ type: "beurt", id: wacht.id, krijg: false })),
+    );
+  beurt.rij = beurt.rij.filter((wacht) => wacht.socket !== socket);
+  beurt.rij.push({ socket, id });
+  socket.send(JSON.stringify({ type: "beurt", id, rij: beurt.rij.length }));
+}
+
 function verwerk(socket, bericht) {
   if (bericht.type === "hallo") {
     socket.rol = bericht.rol;
@@ -124,6 +173,19 @@ function verwerk(socket, bericht) {
     if (socket.rol === "launcher") stuurAantal();
     if (socket.rol === "ipad") {
       socket.send(JSON.stringify({ type: "status", bezig }));
+      const dubbel = [...wss.clients].some(
+        (client) =>
+          client !== socket &&
+          client.rol === "ipad" &&
+          client.speler === socket.speler &&
+          client.readyState === WebSocket.OPEN,
+      );
+      if (dubbel) {
+        console.log(
+          `Let op: twee iPads zijn speler ${socket.speler}. Geef de andere ?speler=${socket.speler === 1 ? 2 : 1}`,
+        );
+        socket.send(JSON.stringify({ type: "dubbel", speler: socket.speler }));
+      }
     }
     if (socket.rol === "spel") {
       bezig = false;
@@ -145,6 +207,11 @@ function verwerk(socket, bericht) {
   if (bericht.type === "gestopt") {
     socket.laatstePing = null;
     stuurNaar("spel", { type: "gestopt", speler: socket.speler });
+  }
+
+  if (bericht.type === "beurt" && socket.rol === "ipad") {
+    if (bericht.vraag !== undefined) vraagBeurt(socket, bericht);
+    if (bericht.klaar !== undefined) laatLos(socket, bericht.klaar);
   }
 
   if (bericht.type === "praat" && socket.rol === "ipad") {
@@ -240,6 +307,7 @@ wss.on("connection", (socket) => {
 
   socket.on("close", () => {
     if (socket.rol === "ipad") {
+      laatLos(socket);
       console.log(`iPad ${socket.speler} weg`);
       stuurNaar("spel", { type: "weg", speler: socket.speler });
     }
@@ -253,6 +321,7 @@ wss.on("connection", (socket) => {
 });
 
 setInterval(() => {
+  if (beurt.spreker && Date.now() - beurt.sinds > MAX_BEURT) geefDoor();
   wss.clients.forEach((client) => {
     if (client.rol !== "ipad" || !client.laatstePing) return;
     if (Date.now() - client.laatstePing < TIME_OUT) return;

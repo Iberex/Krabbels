@@ -14,6 +14,8 @@ import {
   draagWeg,
   zetTerug,
   zetAntwoorder,
+  hoorBeurt,
+  verbindingWeg,
 } from "./puntje.js";
 import { brabbel, toonVoor } from "../onboarding/krabbelstem.js";
 
@@ -32,6 +34,7 @@ const LEVEN = {
 const speler = Number(new URLSearchParams(location.search).get("speler") ?? 1);
 let socket = null;
 let bezig = false;
+let dubbel = false;
 let wachtend = null;
 let vliegKlaar = Promise.resolve();
 
@@ -42,6 +45,7 @@ function verbind() {
     zetStatus();
   });
   socket.addEventListener("close", () => {
+    verbindingWeg();
     zetStatus();
     setTimeout(verbind, 2000);
   });
@@ -55,13 +59,18 @@ function verbind() {
     if (bericht.type === "bezig") laatWachten();
     if (bericht.type === "ontvangen") verstuurd();
     if (bericht.type === "praat") hoorAnder(bericht);
+    if (bericht.type === "beurt") hoorBeurt(bericht);
+    if (bericht.type === "dubbel") {
+      dubbel = true;
+      zetStatus();
+    }
   });
 }
 
 zetMelder(stuur, speler);
 
 function stuur(bericht) {
-  if (socket.readyState !== WebSocket.OPEN) return false;
+  if (socket?.readyState !== WebSocket.OPEN) return false;
   socket.send(JSON.stringify(bericht));
   return true;
 }
@@ -86,6 +95,7 @@ function zetStatus() {
   const verbonden = socket.readyState === WebSocket.OPEN;
   let tekst = `iPad ${speler}: ${verbonden ? "verbonden" : "niet verbonden"}`;
   if (bezig) tekst += ", er wordt gespeeld ⏳";
+  if (dubbel) tekst += `, let op: er is nog een iPad ${speler}`;
   document.getElementById("status").textContent = tekst;
 }
 
