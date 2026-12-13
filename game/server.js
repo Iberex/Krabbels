@@ -9,6 +9,7 @@ import { WebSocketServer, WebSocket } from "ws";
 const POORT = Number(process.env.POORT ?? 3000);
 const MAX_BEURT = 30000;
 const TIME_OUT = 20000;
+const AFTEL_VOORSPRONG = 400;
 const IPAD = fileURLToPath(new URL("./Ipad", import.meta.url));
 const ONBOARDING = fileURLToPath(new URL("./src/onboarding", import.meta.url));
 const STEM = fileURLToPath(new URL("./public/stem", import.meta.url));
@@ -156,10 +157,53 @@ function vraagBeurt(socket, { vraag: id, overslaan }) {
   socket.send(JSON.stringify({ type: "beurt", id, rij: beurt.rij.length }));
 }
 
+function open(client) {
+  return client.readyState === WebSocket.OPEN;
+}
+
+function regelAftellen() {
+  const ipads = [...wss.clients].filter((c) => c.rol === "ipad" && open(c));
+  const klaar = ipads.filter((c) => c.klaarVoor);
+  if (klaar.length === 0) return;
+  const vrienden = ipads.filter((c) => !c.klaarVoor && c.laatstePing);
+  if (vrienden.length > 0) {
+    klaar
+      .filter((c) => !c.wachtGemeld)
+      .forEach((c) => {
+        c.wachtGemeld = true;
+        c.send(JSON.stringify({ type: "aftelwacht", ronde: c.klaarVoor }));
+      });
+    return;
+  }
+  klaar.forEach((c) => {
+    c.send(
+      JSON.stringify({
+        type: "aftellen",
+        ronde: c.klaarVoor,
+        over: AFTEL_VOORSPRONG,
+        samen: klaar.length,
+      }),
+    );
+    c.gestart = c.klaarVoor;
+    c.klaarVoor = null;
+    c.wachtGemeld = false;
+  });
+  console.log(`Aftellen op ${klaar.length === 1 ? "1 iPad" : `${klaar.length} iPads`}`);
+}
+
+function vraagAftellen(socket, ronde) {
+  if (ronde === undefined) return;
+  if (socket.gestart === ronde || socket.klaarVoor === ronde) return;
+  socket.klaarVoor = ronde;
+  socket.wachtGemeld = false;
+  regelAftellen();
+}
+
 function verwerk(socket, bericht) {
   if (bericht.type === "hallo") {
     socket.rol = bericht.rol;
     socket.speler = bericht.speler;
+    socket.klaarVoor = null;
     const namen = {
       ipad: `iPad ${socket.speler}`,
       spel: "Spel",
@@ -206,7 +250,13 @@ function verwerk(socket, bericht) {
   }
   if (bericht.type === "gestopt") {
     socket.laatstePing = null;
+    socket.klaarVoor = null;
     stuurNaar("spel", { type: "gestopt", speler: socket.speler });
+    regelAftellen();
+  }
+
+  if (bericht.type === "klaar" && socket.rol === "ipad") {
+    vraagAftellen(socket, bericht.ronde);
   }
 
   if (bericht.type === "beurt" && socket.rol === "ipad") {
@@ -245,6 +295,8 @@ function verwerk(socket, bericht) {
 
   if (bericht.type === "tekening") {
     socket.laatstePing = null;
+    socket.klaarVoor = null;
+    regelAftellen();
     if (bezig) {
       socket.send(JSON.stringify({ type: "bezig" }));
       return;
@@ -312,6 +364,7 @@ wss.on("connection", (socket) => {
       laatLos(socket);
       console.log(`iPad ${socket.speler} weg`);
       stuurNaar("spel", { type: "weg", speler: socket.speler });
+      regelAftellen();
     }
     if (socket.rol === "spel") {
       console.log("Spel weg");
@@ -330,6 +383,7 @@ setInterval(() => {
     client.laatstePing = null;
     console.log(`iPad ${client.speler} te lang stil`);
     stuurNaar("spel", { type: "weg", speler: client.speler });
+    regelAftellen();
   });
 }, 1000);
 
