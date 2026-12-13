@@ -4,7 +4,9 @@ export const GEBAAR = {
   ladderHoek: 50,
   bukIn: 0.45,
   bukUit: 0.38,
-  bukTijd: 550,
+  // Zo lang moet je laag zitten voor het als bukken telt. Landen na een sprong
+  // wordt al apart tegengehouden door landTijd, dus dit mag kort zijn.
+  bukTijd: 250,
   landTijd: 900,
   springIn: 0.14,
   springUit: 0.07,

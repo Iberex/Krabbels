@@ -48,6 +48,17 @@ test("lang laag blijven is bukken", () => {
   assert.equal(staat.springt, false);
 });
 
+test("bukken telt binnen 300 ms", () => {
+  houd(200, 300);
+  assert.equal(staat.bukt, true);
+});
+
+test("heel even door de knieën is nog geen buk", () => {
+  houd(200, 150);
+  houd(0, 300);
+  assert.equal(staat.bukt, false);
+});
+
 test("landen na een sprong is geen buk", () => {
   houd(-80, 200);
   houd(200, 700);
