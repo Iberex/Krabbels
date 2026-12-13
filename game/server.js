@@ -255,6 +255,7 @@ function verwerk(socket, bericht) {
       speler: socket.speler,
       png: bericht.png,
       midden: bericht.midden,
+      rand: bericht.rand,
       lijnen: bericht.lijnen,
       stickers: bericht.stickers,
       benen: bericht.benen,
@@ -268,6 +269,7 @@ function verwerk(socket, bericht) {
         id: `${Date.now()}-${tekening.speler}`,
         png: tekening.png,
         midden: tekening.midden,
+        rand: tekening.rand,
         benen: tekening.benen,
       };
       bewoners.push(krabbel);

@@ -5,6 +5,7 @@ import { maakLijn, boogHoogte } from "../levels/achtergrond.js";
 import { laadSpelBestanden, naLaden } from "../laden.js";
 import { maakPapier } from "../levels/papier.js";
 import { maakKrabbel, tekenKrabbel } from "../krabbel.js";
+import { knipUit, PAPIER_MARGE } from "../../Ipad/src/papier.js";
 import { volgScherm, zetOpScherm } from "../scherm.js";
 import { femto } from "../beweging/femto.js";
 import { maakRig } from "../onboarding/rig.js";
@@ -51,10 +52,12 @@ const UITFADEN = 350;
 const PAPIER_KLEUR = [244, 239, 230];
 
 function maakTemplate(speler = 1) {
+  const marge = PAPIER_MARGE;
   const doek = document.createElement("canvas");
-  doek.width = 316;
-  doek.height = 316;
+  doek.width = 316 + 2 * marge;
+  doek.height = 316 + 2 * marge;
   const ctx = doek.getContext("2d");
+  ctx.translate(marge, marge);
   ctx.fillStyle = "#ffffff";
   ctx.strokeStyle = "#222222";
   ctx.lineWidth = 8;
@@ -72,7 +75,13 @@ function maakTemplate(speler = 1) {
   ctx.beginPath();
   ctx.arc(158, 180, 60, 0.15 * Math.PI, 0.85 * Math.PI);
   ctx.stroke();
-  return { speler, png: doek.toDataURL(), midden: [158, 158], benen: "kort" };
+  return {
+    speler,
+    png: knipUit(doek).toDataURL(),
+    midden: [158 + marge, 158 + marge],
+    rand: marge,
+    benen: "kort",
+  };
 }
 
 export class Waitscreen extends Phaser.Scene {

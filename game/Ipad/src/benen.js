@@ -53,6 +53,29 @@ export function beenVormen(soort, fase = 0, loopt = 0, heupY = 0) {
   return { lijnen, poten, poot: 0.05 };
 }
 
+const PAPIER = { kleur: "#fffaf0", breed: 3.2, schaduw: "rgba(45, 35, 25, 0.22)", verschuif: 0.025 };
+
+function trekLijnen(ctx, vorm, dx = 0, dy = 0) {
+  vorm.lijnen.forEach((lijn) => {
+    ctx.beginPath();
+    lijn.forEach(([x, y]) => ctx.lineTo(x + dx, y + dy));
+    ctx.stroke();
+  });
+  vorm.poten.forEach(([x, y]) => {
+    ctx.beginPath();
+    ctx.arc(x + dx, y + dy, vorm.poot, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+}
+
+function tekenPapierBenen(ctx, vorm) {
+  ctx.lineWidth = (DIKTE / EENHEID) * PAPIER.breed;
+  ctx.strokeStyle = PAPIER.schaduw;
+  trekLijnen(ctx, vorm, PAPIER.verschuif, PAPIER.verschuif * 1.4);
+  ctx.strokeStyle = PAPIER.kleur;
+  trekLijnen(ctx, vorm);
+}
+
 export function tekenBenen(
   ctx,
   soort,
@@ -60,8 +83,12 @@ export function tekenBenen(
   loopt = 0,
   heupY = 0,
   kleur = "#222222",
+  papier = false,
 ) {
   const vorm = beenVormen(soort, fase, loopt, heupY);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  if (papier) tekenPapierBenen(ctx, vorm);
   ctx.strokeStyle = kleur;
   ctx.fillStyle = "#ffffff";
   ctx.lineWidth = DIKTE / EENHEID;

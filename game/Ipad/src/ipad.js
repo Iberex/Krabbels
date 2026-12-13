@@ -6,6 +6,7 @@ import {
   DIKTE,
 } from "./benen.js";
 import { STICKERS } from "./stickers.js";
+import { knipUit, papierVorm, maakPapier, PAPIER_MARGE } from "./papier.js";
 import {
   zetMelder,
   hoorAnder,
@@ -512,15 +513,17 @@ function maakPng() {
     });
   });
 
+  const marge = PAPIER_MARGE;
   const uit = document.createElement("canvas");
-  uit.width = Math.ceil(rechts - links);
-  uit.height = Math.ceil(onder - boven);
+  uit.width = Math.ceil(rechts - links) + 2 * marge;
+  uit.height = Math.ceil(onder - boven) + 2 * marge;
   const ctx = uit.getContext("2d");
-  ctx.translate(-links, -boven);
+  ctx.translate(marge - links, marge - boven);
   tekenFiguur(ctx, false);
   return {
-    png: uit.toDataURL("image/png"),
-    midden: [breedte / 2 - links, MIDDEN_Y - boven],
+    png: knipUit(uit).toDataURL("image/png"),
+    midden: [breedte / 2 - links + marge, MIDDEN_Y - boven + marge],
+    rand: marge,
   };
 }
 
