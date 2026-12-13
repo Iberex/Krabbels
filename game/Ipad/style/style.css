@@ -491,6 +491,49 @@ body[data-stap="wacht"] header nav {
   pointer-events: none;
 }
 
+#lijfknop {
+  margin-right: 22px;
+}
+
+#lijfknop canvas {
+  width: 64px;
+  height: 64px;
+}
+
+@keyframes hint {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.18);
+  }
+}
+
+body[data-hint="benen"] [data-rij="benen"] [data-richting],
+body[data-hint="armen"] [data-rij="armen"] [data-richting] {
+  animation: hint 0.9s ease-in-out infinite;
+}
+
+body[data-hint="volgende"] #volgende,
+body[data-hint="versturen"] #versturen {
+  animation: hint 1.1s ease-in-out infinite;
+}
+
+@keyframes wip {
+  0%,
+  100% {
+    transform: none;
+  }
+  40% {
+    transform: scale(1.15) rotate(-4deg);
+  }
+}
+
+.lijf .rij canvas.wip {
+  animation: wip 0.35s ease-out;
+}
+
 body[data-rand="2"] .paneel::after {
   border-image-source: url("../assets/rand-paneel-2.png");
 }

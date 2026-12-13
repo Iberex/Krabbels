@@ -1,5 +1,6 @@
 import {
   tekenBenen as benenOpDoek,
+  beenVormen,
   BENEN,
   EENHEID,
   DIKTE,
@@ -18,6 +19,7 @@ import {
   verbindingWeg,
 } from "./puntje.js";
 import { brabbel, toonVoor } from "../onboarding/krabbelstem.js";
+import { praat } from "../onboarding/stem.js";
 
 const LEVEN = {
   oogDicht: 0.12,
@@ -116,6 +118,8 @@ const HANDPALM = 60;
 const STIL = 60000;
 const KNIPPER = { min: 2000, max: 5000, duur: 160 };
 const LOOP_TEMPO = 0.5;
+const KLAAR_NA = 5000;
+const KEUZE_BRABBEL = { benen: "Hihi!", armen: "Joepie!" };
 
 let stap = 0;
 let kleur = "#2b2e3f";
@@ -142,6 +146,10 @@ let leven = null;
 let telOp = null;
 let wakker = null;
 let praatPuls = null;
+let lijfGezegd = false;
+let klaarTimer = null;
+let klaarGezegd = false;
+let keuzeBrabbel = false;
 
 function straal(item) {
   return STICKERS[item.sticker].maat * EENHEID * (item.schaal ?? 1);
@@ -200,12 +208,101 @@ function stickerOp([x, y]) {
     );
 }
 
+function zetHint(hint) {
+  if (hint) document.body.dataset.hint = hint;
+  else delete document.body.dataset.hint;
+}
+
+function hint() {
+  return document.body.dataset.hint ?? null;
+}
+
 document.getElementById("volgende").addEventListener("click", () => {
   stap = 1;
+  zetHint(null);
   toonStap();
   teken();
-  zeg("ipadLijf");
+  tekenLijfknop();
+  if (!lijfGezegd) {
+    lijfGezegd = true;
+    zeg("ipadLijf");
+  }
+  planKlaar();
 });
+
+document.getElementById("lijfknop").addEventListener("click", () => {
+  if (stap !== 1 || wachtend || leven !== null) return;
+  clearTimeout(klaarTimer);
+  loslatenSticker();
+  stap = 0;
+  zetHint("volgende");
+  toonStap();
+  teken();
+});
+
+function tekenLijfknop() {
+  const knop = document.querySelector("#lijfknop canvas");
+  const ctx = knop.getContext("2d");
+  const maat = knop.width;
+  const schaal = maat / 3.6;
+  ctx.clearRect(0, 0, maat, maat);
+  ctx.save();
+  ctx.translate(maat / 2, maat * 0.36);
+  ctx.scale(schaal, schaal);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = BLAUW;
+  ctx.lineWidth = 0.12;
+  ctx.beginPath();
+  ctx.arc(0, 0, 1, 0, Math.PI * 2);
+  ctx.stroke();
+  const benen = beenVormen(gekozen("benen"));
+  benen.lijnen.forEach((lijn) => {
+    ctx.beginPath();
+    lijn.forEach(([x, y]) => ctx.lineTo(x, y + 1));
+    ctx.stroke();
+  });
+  STICKERS[gekozen("armen")].teken(ctx, 1);
+  ctx.restore();
+}
+
+function heeftLijnen() {
+  return items.some((item) => item.soort === "lijn" && item.kleur !== "gom");
+}
+
+function planKlaar() {
+  clearTimeout(klaarTimer);
+  if (hint() === "versturen") zetHint(null);
+  if (stap !== 1 || klaarGezegd || leven !== null || wachtend) return;
+  klaarTimer = setTimeout(() => {
+    if (stap !== 1 || leven !== null || wachtend) return;
+    if (!heeftLijnen() || !heeftGezicht()) return;
+    klaarGezegd = true;
+    zetHint("versturen");
+    zeg("ipadKlaar");
+  }, KLAAR_NA);
+}
+
+function reageerOpKeuze(rij) {
+  if (rij === "benen" && hint() === "benen") zetHint("armen");
+  else if (rij === "armen" && ["benen", "armen"].includes(hint())) zetHint("volgende");
+  const voorbeeld = document.querySelector(`[data-rij="${rij}"] canvas`);
+  voorbeeld.classList.remove("wip");
+  voorbeeld.offsetWidth;
+  voorbeeld.classList.add("wip");
+  if (keuzeBrabbel || praat()) return;
+  keuzeBrabbel = true;
+  const stem = brabbel(KEUZE_BRABBEL[rij], {
+    toon: toonVoor(gekozen("benen"), speler),
+    stemming: "blij",
+    volume: 0.4,
+  });
+  praatPuls = stem.puls;
+  stem.klaar.then(() => {
+    keuzeBrabbel = false;
+    if (praatPuls === stem.puls) praatPuls = null;
+  });
+}
 function punt(event) {
   const rand = doek.getBoundingClientRect();
   return [
@@ -641,6 +738,14 @@ function tekenVoorbeeld(rij) {
     const midden = naam === "armen_lang" ? 0.5 : 0.22;
     ctx.translate(maat / 2, maat / 2 - midden * schaal);
     ctx.scale(schaal, schaal);
+    ctx.save();
+    ctx.globalAlpha = 0.35;
+    ctx.lineWidth = (DIKTE * 0.6) / schaal;
+    ctx.setLineDash([0.16, 0.16]);
+    ctx.beginPath();
+    ctx.arc(0, 0, 1, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
     ctx.lineWidth = DIKTE / schaal;
     STICKERS[naam].teken(ctx, 1);
   } else {
@@ -678,6 +783,7 @@ document.querySelectorAll(".rij").forEach((element) => {
       keuze[rij] = (keuze[rij] + Number(pijl.dataset.richting) + aantal) % aantal;
       tekenVoorbeeld(rij);
       kies(element);
+      if (stap === 0 && (rij === "benen" || rij === "armen")) reageerOpKeuze(rij);
     });
   });
   element.querySelector("canvas").addEventListener("pointerdown", (event) => {
@@ -733,11 +839,10 @@ document.addEventListener("pointerup", (event) => {
       sticker: naam,
       punt: sleep.beweegt ? punt(event) : standaardPlek(sleep.rij, naam),
     };
-    const eerste = !heeftGezicht();
     weg = [];
     items.push(item);
     kiesSticker(item);
-    if (eerste) zeg("ipadKlaar");
+    planKlaar();
   }
   zweef.hidden = true;
   sleep = null;
@@ -753,6 +858,10 @@ function melding(tekst) {
 
 function naarStart(tekst) {
   clearTimeout(stilTimer);
+  clearTimeout(klaarTimer);
+  lijfGezegd = false;
+  klaarGezegd = false;
+  zetHint(null);
   stopLeven();
   zetTerug();
   lijnen = 0;
@@ -787,13 +896,22 @@ document.getElementById("start").addEventListener("click", () => {
   kiesWillekeurig();
   document.getElementById("startscherm").hidden = true;
   kom();
-  zeg("ipadStart");
+  zetHint(null);
+  zeg("ipadStart", (id) => {
+    if (id === "i4" && stap === 0) zetHint("benen");
+  }).then(() => {
+    if (stap === 0 && hint() === null) zetHint("benen");
+  });
   meldTekenen();
   wachtOpKind();
 });
 
 document.addEventListener("pointerdown", () => {
   if (pingTimer && !wachtend) wachtOpKind();
+});
+
+document.addEventListener("pointerup", () => {
+  if (stap === 1 && !klaarGezegd) planKlaar();
 });
 
 function laatWachten() {
@@ -825,6 +943,8 @@ function wacht(ms) {
 
 async function wekTotLeven() {
   clearTimeout(stilTimer);
+  clearTimeout(klaarTimer);
+  zetHint(null);
   if (actief) loslatenSticker();
   melding("");
   document.body.classList.add("leeft");
