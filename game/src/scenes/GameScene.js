@@ -256,7 +256,13 @@ export class GameScene extends Phaser.Scene {
       const dt = this.game.loop.delta / 1000;
       const { velocity } = this.block.body;
       this.block.body.setVelocityX(velocity.x * OVERGANG_REM ** dt);
-      if (nu > this.springOp && this.regie.overgang()) this.springNaarWereld();
+      const magSpringen = this.regie.overgang();
+      if (nu > this.springOp && magSpringen) this.springNaarWereld();
+    }
+    if (this.overgang === "klaar" && this.regie.overgangKlaar()) {
+      this.overgang = null;
+      this.toonTutorial();
+      this.startAftellen();
     }
     const aanloop = this.overgang === "wachten" && nu > this.springOp - AANLOOP;
     this.volgKrabbels(aanloop || this.overgang === "landen");
@@ -301,10 +307,7 @@ export class GameScene extends Phaser.Scene {
     this.block.body.setAllowGravity(true);
     this.showPage(0);
     this.time.delayedCall(LANDING, () => {
-      if (this.overgang !== "landen") return;
-      this.overgang = null;
-      this.toonTutorial();
-      this.startAftellen();
+      if (this.overgang === "landen") this.overgang = "klaar";
     });
   }
 

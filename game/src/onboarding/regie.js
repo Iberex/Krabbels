@@ -52,10 +52,10 @@ export class Regie {
     );
   }
 
-  eenmaal(naam, na) {
+  eenmaal(naam, na, bijZin) {
     if (this.gezegd.has(naam)) return this.klaar[naam] === true;
     this.gezegd.add(naam);
-    zeg(naam).then(() => {
+    zeg(naam, bijZin).then(() => {
       this.klaar[naam] = true;
       na?.();
     });
@@ -141,7 +141,15 @@ export class Regie {
   }
 
   overgang() {
-    return this.eenmaal("overgang");
+    const laatste = GROEPEN.overgang.at(-1);
+    const klaar = this.eenmaal("overgang", null, (id) => {
+      if (id === laatste) this.springMag = true;
+    });
+    return klaar || this.springMag === true;
+  }
+
+  overgangKlaar() {
+    return this.klaar.overgang === true;
   }
 
   aftellen() {

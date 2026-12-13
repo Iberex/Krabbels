@@ -380,6 +380,7 @@ export class Waitscreen extends Phaser.Scene {
     if (this.vertrekt) return;
     this.vertrekt = true;
     this.laden = true;
+    zwijg();
     document.getElementById("template").hidden = true;
     stuur({ type: "status", bezig: true });
     naLaden(this, () => {

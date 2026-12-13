@@ -36,7 +36,7 @@ function volume(waarde) {
   if (muziek && !muziek.pendingRemove && muziek.manager) muziek.setVolume(waarde);
 }
 
-export async function zeg(groep) {
+export async function zeg(groep, bijZin) {
   const ids = GROEPEN[groep] ?? [groep];
   const mijn = ++beurt;
   verteller.bezig = true;
@@ -47,6 +47,7 @@ export async function zeg(groep) {
     rig?.houding(zin.houding);
     const keuze = await kies(id);
     if (mijn !== beurt) return false;
+    bijZin?.(id);
     ondertitel(keuze.tekst);
     await speel(keuze.naam);
     if (mijn !== beurt) return false;
