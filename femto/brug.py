@@ -301,8 +301,15 @@ try:
         if bool(volgers) != kleur_aan:
             kleur_aan = bool(volgers)
             with stroom.slot:
-                zet_kleur(device, kleur_aan)
-            print("Kleurcamera aan (kalibratie)" if kleur_aan else "Kleurcamera uit")
+                kleur_echt = zet_kleur(device, kleur_aan)
+            if kleur_aan and not kleur_echt:
+                meld(
+                    "De kleurcamera van de Femto start niet, dus er is geen camerabeeld. Het spel werkt wel "
+                    "(diepte draait). Haal de USB-kabel van de Femto even uit, steek hem terug en start de brug opnieuw.",
+                    "fout",
+                )
+            else:
+                print("Kleurcamera aan (kalibratie)" if kleur_aan else "Kleurcamera uit")
 
         while not opdrachten.empty():
             voer_opdracht_uit(opdrachten.get())

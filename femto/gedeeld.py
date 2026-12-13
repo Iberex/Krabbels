@@ -87,11 +87,26 @@ def kleur_resolutie(aan):
     return pykinect.K4A_COLOR_RESOLUTION_720P if aan else pykinect.K4A_COLOR_RESOLUTION_OFF
 
 
+def _start_cameras(device, config):
+    # Niet device.start_cameras: die stopt bij een fout het hele programma (sys.exit in pykinect).
+    return _k4a.k4a_device_start_cameras(device.handle(), config.handle()) == _k4a.K4A_RESULT_SUCCEEDED
+
+
 def zet_kleur(device, aan):
+    """Herstart de camera met of zonder kleur. Geeft terug of de kleur echt aan staat.
+
+    Start de kleurcamera niet (bv. Windows meldt "Hardware MFT ... lack of hardware
+    resources"), dan draait de diepte gewoon verder zonder kleur: het spel blijft werken.
+    """
     config = device.configuration
     config.color_resolution = kleur_resolutie(aan)
     device.stop_cameras()
-    device.start_cameras(config)
+    if _start_cameras(device, config):
+        return aan
+    config.color_resolution = kleur_resolutie(False)
+    if aan and _start_cameras(device, config):
+        return False
+    raise RuntimeError("De Femto start niet meer. Steek de USB-kabel opnieuw in en start de brug opnieuw.")
 
 
 def sdk_log(niveau):

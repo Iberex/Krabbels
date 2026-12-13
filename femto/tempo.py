@@ -65,7 +65,7 @@ class Tempo:
             self._wordt(ACTIEF, nu)
             if oud == KWIJT:
                 return f"Tracking terug na {duur * 1000:.0f} ms" if duur >= MELD_VANAF else None
-            return "Iemand in beeld: tracker op volle snelheid"
+            return "Tracker op volle snelheid (iemand in beeld of kalibratie open)"
         if oud == ACTIEF:
             self._wordt(KWIJT, nu)
             return None
