@@ -76,6 +76,42 @@ const TUTORIAL_LAGEN = tutorialLagen
     diepte: TUTORIAL_DIEPTE - laag.stap / 100,
     tutorial: true,
   }));
+const BEWAAR = { naam: "krabbels-achtergrond-1", pad: "/achtergrond/", tussen: 60 };
+const bewaard = await leesBewaard();
+let bewaarRij = Promise.resolve();
+
+async function leesBewaard() {
+  const kaart = new Map();
+  if (!("caches" in window)) return kaart;
+  try {
+    const cache = await caches.open(BEWAAR.naam);
+    for (const vraag of await cache.keys()) {
+      const antwoord = await cache.match(vraag);
+      const code = decodeURIComponent(new URL(vraag.url).pathname.split("/").pop());
+      kaart.set(code, URL.createObjectURL(await antwoord.blob()));
+    }
+  } catch {
+    kaart.clear();
+  }
+  return kaart;
+}
+
+function bewaar(scene, naam, code, vak) {
+  if (!("caches" in window)) return;
+  bewaarRij = bewaarRij.then(async () => {
+    await new Promise((r) => setTimeout(r, BEWAAR.tussen));
+    if (!scene.textures.exists(naam)) return;
+    const doek = document.createElement("canvas");
+    doek.width = vak.breedte;
+    doek.height = vak.hoogte;
+    doek.getContext("2d").drawImage(scene.textures.get(naam).getSourceImage(), 0, 0);
+    const blob = await new Promise((r) => doek.toBlob(r, "image/webp", 0.92));
+    if (!blob) return;
+    const cache = await caches.open(BEWAAR.naam);
+    await cache.put(BEWAAR.pad + encodeURIComponent(code), new Response(blob));
+  }).catch(() => {});
+}
+
 const VARIANTEN = {
   samen: maakVariant("", {}, lijnen, geometrie),
   solo: maakVariant("solo_", SOLO_SVG, soloLijnen, soloGeometrie),
@@ -136,6 +172,12 @@ function lijnVak(lijn) {
 
 function laadUitsnede(scene, naam, tekening, laag, vak) {
   if (scene.textures.exists(naam)) return;
+  const code = `${naam}-${tekening.length}-${vak.x}-${vak.y}-${vak.breedte}-${vak.hoogte}`;
+  if (bewaard.has(code)) {
+    scene.load.image(naam, bewaard.get(code));
+    return;
+  }
+  scene.load.once(`filecomplete-svg-${naam}`, () => bewaar(scene, naam, code, vak));
   const kx = laag.vb[0] / laag.breedte;
   const ky = laag.vb[1] / 1080;
   const tekst = tekening
