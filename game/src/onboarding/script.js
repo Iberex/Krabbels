@@ -216,6 +216,5 @@ export const GROEPEN = {
   ipadKlaar: ["i7"],
   ipadMooi: ["i8", "i9"],
   ipadKleur: ["i10"],
-  ipadHop: ["l1", "l2", "l3", "l4"],
   ipadLeeft: ["l5", "l6"],
 };

@@ -37,6 +37,26 @@
   <main id="vlak" class="paneel">
     <canvas id="doek" width="600" height="600"></canvas>
     <p id="melding"></p>
+    <div id="vriend" aria-hidden="true">
+      <svg viewBox="0 0 240 240">
+        <g class="stippen">
+          <circle cx="18" cy="110" r="7" />
+          <circle cx="40" cy="110" r="7" />
+          <circle cx="62" cy="110" r="7" />
+        </g>
+        <circle class="schets" cx="150" cy="100" r="58" />
+        <circle class="lijn" cx="150" cy="100" r="58" pathLength="100" />
+        <path class="beentjes" d="M128 156 v26 h14 M172 156 v26 h14" pathLength="100" />
+        <g class="potlood-rond">
+          <g transform="translate(150 42) rotate(-35)">
+            <path class="punt" d="M0 0 l-7 -16 h14 z" />
+            <path class="hout" d="M-7 -16 v-46 h14 v46 z" />
+            <path class="gom" d="M-7 -62 v-9 a4 4 0 0 1 4 -4 h6 a4 4 0 0 1 4 4 v9 z" />
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div id="aftel" aria-live="polite"></div>
   </main>
 
   <aside id="kies-lijf" class="paneel lijf">

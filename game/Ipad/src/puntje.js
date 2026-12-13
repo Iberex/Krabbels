@@ -184,6 +184,14 @@ export async function zeg(groep, bijZin, geldig) {
   return gezegd;
 }
 
+export function zegNu(ids, bijZin) {
+  geefBeurtTerug(beurt);
+  const mijn = ++beurt;
+  stopStem();
+  meld(false);
+  return zegZinnen(mijn, ids, bijZin);
+}
+
 async function zegZinnen(mijn, ids, bijZin) {
   for (const id of ids) {
     rig.houding(ZINNEN[id].houding);

@@ -626,3 +626,176 @@ body.weg #doek {
 }
 
 
+
+#aftel {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  z-index: 3;
+  font-size: 300px;
+  font-weight: 900;
+  line-height: 1;
+  color: #ff821c;
+  -webkit-text-stroke: 14px #fffaf0;
+  paint-order: stroke fill;
+  text-shadow: 4px 8px 0 rgba(36, 54, 126, 0.25);
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+#aftel.pop {
+  animation: tel 1s ease-out forwards;
+}
+
+@keyframes tel {
+  0% {
+    transform: translate(-50%, -50%) scale(1.9) rotate(-8deg);
+    opacity: 0;
+  }
+  18% {
+    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  75% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(0.7);
+    opacity: 0;
+  }
+}
+
+body[data-verzend="wacht"] #doek {
+  transform: translateX(-17%) scale(0.66);
+}
+
+#vriend {
+  position: absolute;
+  right: 2%;
+  top: 40%;
+  width: 46%;
+  transform: translateY(-50%) scale(0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1),
+    opacity 0.3s;
+}
+
+body[data-verzend="wacht"] #vriend {
+  transform: translateY(-50%) scale(1);
+  opacity: 1;
+}
+
+#vriend svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+#vriend .stippen circle {
+  fill: #ff821c;
+  animation: stip 1.2s ease-in-out infinite;
+}
+
+#vriend .stippen circle:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+#vriend .stippen circle:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes stip {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-14px);
+    opacity: 1;
+  }
+}
+
+#vriend .schets {
+  fill: #fffaf0;
+  stroke: #8fa8ff;
+  stroke-width: 4;
+  stroke-dasharray: 8 9;
+}
+
+#vriend .lijn,
+#vriend .beentjes {
+  fill: none;
+  stroke: #24367e;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100 100;
+  animation: schets 3s linear infinite;
+}
+
+#vriend .lijn {
+  transform: rotate(-90deg);
+  transform-origin: 150px 100px;
+}
+
+#vriend .beentjes {
+  animation-name: beentjes;
+}
+
+@keyframes schets {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  70%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes beentjes {
+  0%,
+  70% {
+    stroke-dashoffset: 100;
+  }
+  95%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+#vriend .potlood-rond {
+  transform-origin: 150px 100px;
+  animation: potlood 3s linear infinite;
+}
+
+@keyframes potlood {
+  0% {
+    transform: rotate(0deg);
+  }
+  70%,
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+#vriend .punt {
+  fill: #2b2e3f;
+}
+
+#vriend .hout {
+  fill: #ffd54a;
+  stroke: #24367e;
+  stroke-width: 2;
+}
+
+#vriend .gom {
+  fill: #ff6b5b;
+  stroke: #24367e;
+  stroke-width: 2;
+}

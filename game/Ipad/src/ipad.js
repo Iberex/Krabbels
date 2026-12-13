@@ -16,6 +16,7 @@ import {
   draagWeg,
   zetTerug,
   zetAntwoorder,
+  zegNu,
   hoorBeurt,
   verbindingWeg,
 } from "./puntje.js";
@@ -33,6 +34,14 @@ const LEVEN = {
   trappel: 12,
   wegVliegen: 500,
 };
+const AFTEL = {
+  getallen: [3, 2, 1],
+  stem: { 3: "l3", 2: "l2", 1: "l1" },
+  stap: 1000,
+  vertrek: 1500,
+  geenAntwoord: 1500,
+  zonderVerbinding: 6000,
+};
 
 const speler = Number(new URLSearchParams(location.search).get("speler") ?? 1);
 let socket = null;
@@ -40,15 +49,19 @@ let bezig = false;
 let dubbel = false;
 let wachtend = null;
 let vliegKlaar = Promise.resolve();
+let verzend = null;
 
 function verbind() {
   socket = new WebSocket(`ws://${location.host}`);
   socket.addEventListener("open", () => {
     stuur({ type: "hallo", rol: "ipad", speler });
+    if (pingTimer) stuur({ type: "tekent", speler });
+    vraagAftellen();
     zetStatus();
   });
   socket.addEventListener("close", () => {
     verbindingWeg();
+    verbindingKwijt();
     zetStatus();
     setTimeout(verbind, 2000);
   });
@@ -63,6 +76,8 @@ function verbind() {
     if (bericht.type === "ontvangen") verstuurd();
     if (bericht.type === "praat") hoorAnder(bericht);
     if (bericht.type === "beurt") hoorBeurt(bericht);
+    if (bericht.type === "aftelwacht") hoorWacht(bericht);
+    if (bericht.type === "aftellen") hoorAftellen(bericht);
     if (bericht.type === "dubbel") {
       dubbel = true;
       zetStatus();
@@ -465,7 +480,9 @@ function tekenLeven() {
   if (wakker === null) {
     const sinds = telOp === null ? 9 : (nu - telOp) / 1000;
     const tik = LEVEN.tik * Math.exp(-sinds * 9) * Math.cos(sinds * 30);
+    const wieg = verzend?.fase === "wacht" ? Math.sin((nu / 1000) * 2.4) * LEVEN.wiebel : 0;
     context.translate(voet[0], voet[1]);
+    context.rotate(wieg);
     context.scale(1 + tik, 1 - tik);
   } else {
     const t = (nu - wakker) / 1000;
@@ -958,6 +975,10 @@ async function verstuurd() {
 }
 
 function stopLeven() {
+  if (verzend) clearTimeout(verzend.timer);
+  verzend = null;
+  delete document.body.dataset.verzend;
+  document.getElementById("aftel").classList.remove("pop");
   leven = null;
   praatPuls = null;
   zetAntwoorder(null);
@@ -970,9 +991,14 @@ function wacht(ms) {
   return new Promise((klaar) => setTimeout(klaar, ms));
 }
 
-async function wekTotLeven() {
+function nieuweRonde() {
+  return `${speler}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+function maakKlaar() {
   clearTimeout(stilTimer);
   clearTimeout(klaarTimer);
+  clearTimeout(hintTimer);
   zetHint(null);
   if (actief) loslatenSticker();
   melding("");
@@ -981,21 +1007,82 @@ async function wekTotLeven() {
   telOp = null;
   wakker = null;
   kom();
-  await wacht(700);
-  const geteld = await zeg("ipadHop", (id) => {
-    if (id === "l4") wakker = performance.now();
-    else telOp = performance.now();
+  verzend = { ronde: nieuweRonde(), fase: "vraag", timer: null };
+  vraagAftellen();
+}
+
+function wachtOpAntwoord(mijn, ms = AFTEL.geenAntwoord) {
+  clearTimeout(mijn.timer);
+  mijn.timer = setTimeout(() => {
+    if (verzend === mijn && mijn.fase === "vraag") telAf(mijn, 0);
+  }, ms);
+}
+
+function vraagAftellen() {
+  if (!verzend || verzend.fase === "tellen") return;
+  const verstuurd = stuur({ type: "klaar", ronde: verzend.ronde });
+  if (verzend.fase !== "vraag") return;
+  wachtOpAntwoord(verzend, verstuurd ? AFTEL.geenAntwoord : AFTEL.zonderVerbinding);
+}
+
+function verbindingKwijt() {
+  if (!verzend || verzend.fase === "tellen") return;
+  verzend.fase = "vraag";
+  wachtOpAntwoord(verzend, AFTEL.zonderVerbinding);
+}
+
+function hoorWacht({ ronde }) {
+  if (verzend?.ronde !== ronde || verzend.fase !== "vraag") return;
+  clearTimeout(verzend.timer);
+  verzend.fase = "wacht";
+  document.body.dataset.verzend = "wacht";
+}
+
+function hoorAftellen({ ronde, over }) {
+  if (verzend?.ronde !== ronde || verzend.fase === "tellen") return;
+  telAf(verzend, over ?? 0);
+}
+
+function planOp(mijn, tijd, doe) {
+  setTimeout(() => {
+    if (verzend === mijn) doe();
+  }, Math.max(0, tijd - performance.now()));
+}
+
+function telAf(mijn, over) {
+  mijn.fase = "tellen";
+  clearTimeout(mijn.timer);
+  document.body.dataset.verzend = "tellen";
+  const begin = performance.now() + over;
+  AFTEL.getallen.forEach((getal, i) => {
+    planOp(mijn, begin + i * AFTEL.stap, () => toonGetal(getal));
   });
-  wakker ??= performance.now();
-  if (!geteld || leven === null) return verstuurNa();
+  planOp(mijn, begin + AFTEL.getallen.length * AFTEL.stap, wordWakker);
+}
+
+function toonGetal(getal) {
+  const bord = document.getElementById("aftel");
+  bord.textContent = getal;
+  bord.classList.remove("pop");
+  bord.offsetWidth;
+  bord.classList.add("pop");
+  telOp = performance.now();
+  zegNu([AFTEL.stem[getal]]);
+}
+
+function wordWakker() {
+  const mijn = verzend;
+  document.getElementById("aftel").classList.remove("pop");
+  delete document.body.dataset.verzend;
+  wakker = performance.now();
   zetAntwoorder(async ({ tekst, stemming }) => {
     const stem = brabbel(tekst, { toon: toonVoor(gekozen("benen"), speler), stemming });
     praatPuls = stem.puls;
     await stem.klaar;
     if (praatPuls === stem.puls) praatPuls = null;
   });
-  await zeg("ipadLeeft");
-  verstuurNa();
+  zegNu(["l4", "l5"]);
+  planOp(mijn, performance.now() + AFTEL.vertrek, verstuurNa);
 }
 
 async function verstuurNa() {
@@ -1007,12 +1094,12 @@ async function verstuurNa() {
 }
 
 document.getElementById("versturen").addEventListener("click", () => {
-  if (leven !== null) return;
-  if (!items.some((item) => item.soort === "lijn" && item.kleur !== "gom")) {
+  if (leven !== null || verzend) return;
+  if (!heeftLijnen()) {
     melding("Teken eerst je Krabbel.");
     return;
   }
-  wekTotLeven();
+  maakKlaar();
 });
 
 function verstuur() {
