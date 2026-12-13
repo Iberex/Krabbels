@@ -32,8 +32,11 @@ const MAX_LIFT = 220;
 const VOL_BUKKEN = 0.7;
 const BUK_KRIMP = 0.18;
 const BUK = { hR: 60, kR: -115, hL: -60, kL: 115 };
-const SNELHEID = 12;
-const SNELHEID_SPRONG = 20;
+// Hoe snel het silhouet de speler volgt (per seconde, exponentieel). 18 = na 55 ms
+// tweederde van de weg, na 170 ms zo goed als daar. Hoger voelt directer maar
+// laat het trillen van de camera meer zien.
+const SNELHEID = 18;
+const SNELHEID_SPRONG = 28;
 const NA_SNELHEID = 13;
 const NAZWAAI = 0.35;
 const HOOFD_NAZWAAI = 0.3;
@@ -41,8 +44,8 @@ const MAX_HOOFD = 14;
 const REK_PER_SNELHEID = 0.00008;
 const MAX_REK = 0.08;
 const MAX_HOOFD_KANTEL = 25;
-const BUK_SNELHEID = 6;
-const BEEN_SNELHEID = 10;
+const BUK_SNELHEID = 10;
+const BEEN_SNELHEID = 14;
 const BENEN = ["hR", "kR", "hL", "kL"];
 const NODIG = ["schouder", "elleboog", "pols", "heup", "knie", "enkel"];
 
