@@ -12,7 +12,16 @@ from websockets.exceptions import ConnectionClosed
 from websockets.sync.server import serve
 
 import gedeeld
-from gedeeld import MAX_SPELERS, alle_mensen, maak_masker, plaatsen, speler_in_beeld, start_femto, werk_plaatsen_bij
+from gedeeld import (
+    MAX_SPELERS,
+    alle_mensen,
+    maak_masker,
+    plaatsen,
+    speler_in_beeld,
+    start_femto,
+    werk_plaatsen_bij,
+    zet_kleur,
+)
 from diagnose import Status, kalibratie_tekst
 from voorbeeld import maak_kleurbeeld
 
@@ -162,15 +171,21 @@ def stuur_voorbeeld(capture, alle, mensen, fps):
 
 print(kalibratie_tekst(gedeeld.kalibratie))
 print("Femto starten...")
-device, tracker = start_femto()
+device, tracker = start_femto(kleur=False)
 print(f"Femto gestart (serienummer {device.get_serialnum()}). Druk op q of Esc in het venster om te stoppen.")
 status = Status()
 
 vorige_tijd = time.perf_counter()
 vorig_voorbeeld = 0.0
 fps = 0.0
+kleur_aan = False
 
 while True:
+    if bool(volgers) != kleur_aan:
+        kleur_aan = bool(volgers)
+        zet_kleur(device, kleur_aan)
+        print("Kleurcamera aan (kalibratie)" if kleur_aan else "Kleurcamera uit")
+
     capture = device.update()
     body_frame = tracker.update()
 

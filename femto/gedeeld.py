@@ -81,7 +81,18 @@ def vergeet_vloeren(aanwezig):
             del vloeren[id]
 
 
-def start_femto():
+def kleur_resolutie(aan):
+    return pykinect.K4A_COLOR_RESOLUTION_720P if aan else pykinect.K4A_COLOR_RESOLUTION_OFF
+
+
+def zet_kleur(device, aan):
+    config = device.configuration
+    config.color_resolution = kleur_resolutie(aan)
+    device.stop_cameras()
+    device.start_cameras(config)
+
+
+def start_femto(kleur=True):
     os.environ["PATH"] = FEMTO_MAP + os.pathsep + os.environ["PATH"]
     os.add_dll_directory(FEMTO_MAP)
 
@@ -92,12 +103,12 @@ def start_femto():
     )
 
     config = pykinect.default_configuration
-    config.color_resolution = pykinect.K4A_COLOR_RESOLUTION_720P
+    config.color_resolution = kleur_resolutie(kleur)
     config.depth_mode = pykinect.K4A_DEPTH_MODE_NFOV_UNBINNED
     config.camera_fps = pykinect.K4A_FRAMES_PER_SECOND_30
 
     device = pykinect.start_device(config=config)
-    camera["calibratie"] = device.calibration
+    camera["calibratie"] = device.get_calibration(config.depth_mode, pykinect.K4A_COLOR_RESOLUTION_720P)
 
     tracker_config = pykinect.k4abt_tracker_default_configuration
     tracker_config.processing_mode = pykinect.K4ABT_TRACKER_PROCESSING_MODE_GPU_CUDA
