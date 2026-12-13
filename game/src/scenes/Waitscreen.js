@@ -1,11 +1,8 @@
 import * as Phaser from "phaser";
 import { ipads, stuur, launcher } from "../verbinding.js";
 import { AFTELLEN, TEST, SIZE } from "../config.js";
-import {
-  laadAchtergrond,
-  maakLijn,
-  boogHoogte,
-} from "../levels/achtergrond.js";
+import { maakLijn, boogHoogte } from "../levels/achtergrond.js";
+import { laadSpelBestanden, naLaden } from "../laden.js";
 import { maakPapier } from "../levels/papier.js";
 import { maakKrabbel, tekenKrabbel } from "../krabbel.js";
 import { volgScherm, zetOpScherm } from "../scherm.js";
@@ -49,6 +46,8 @@ const BOOG = boogHoogte(BRUG.links, BRUG.rechts, GAT);
 const RAND = 40;
 const SNELHEID = { min: 40, max: 70 };
 const TEST_START = new URLSearchParams(location.search);
+const UITFADEN = 350;
+const PAPIER_KLEUR = [244, 239, 230];
 
 function maakTemplate(speler = 1) {
   const doek = document.createElement("canvas");
@@ -89,13 +88,9 @@ export class Waitscreen extends Phaser.Scene {
     this.bewoners = null;
     this.brug = { deel: 0, nodig: false, leegSinds: 0 };
     this.brugLijn = null;
-    laadAchtergrond(this);
-    if (this.textures.exists("papier")) this.bouwWereld();
-    else {
-      this.load.image("papier", "tutorial/papier.jpg");
-      this.load.once("complete", () => this.bouwWereld());
-    }
-    this.load.start();
+    this.vertrekt = false;
+    laadSpelBestanden(this);
+    naLaden(this, () => this.bouwWereld());
     this.maakPuntje();
     ipads.tekeningen.clear();
     stuur({ type: "status", bezig: false });
@@ -106,7 +101,7 @@ export class Waitscreen extends Phaser.Scene {
     if (TEST && TEST_START.has("start")) {
       this.startLevel = Number(TEST_START.get("start"));
       const aantal = Number(TEST_START.get("spelers") ?? 2);
-      this.load.once("complete", () => this.laadTemplate(aantal));
+      naLaden(this, () => this.laadTemplate(aantal));
     }
     document.getElementById("title").classList.remove("end");
     document.getElementById("tijd").textContent = "";
@@ -377,9 +372,18 @@ export class Waitscreen extends Phaser.Scene {
   }
 
   start(lijst, level) {
+    if (this.vertrekt) return;
+    this.vertrekt = true;
+    this.laden = true;
     document.getElementById("template").hidden = true;
-    document.body.classList.remove("wacht");
     stuur({ type: "status", bezig: true });
-    this.scene.start("game", { tekeningen: lijst, level });
+    naLaden(this, () => {
+      document.body.classList.remove("wacht");
+      this.label.hidden = true;
+      this.cameras.main.fadeOut(UITFADEN, ...PAPIER_KLEUR);
+      this.cameras.main.once("camerafadeoutcomplete", () =>
+        this.scene.start("game", { tekeningen: lijst, level }),
+      );
+    });
   }
 }

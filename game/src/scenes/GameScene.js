@@ -28,8 +28,8 @@ import { Ballon } from "../silhouet/ballon.js";
 import { silhouetSpelers } from "../silhouet/spelers.js";
 import { Puntje } from "../puntje.js";
 import { Regie } from "../onboarding/regie.js";
+import { laadSpelBestanden } from "../laden.js";
 import {
-  laadAchtergrond,
   toonAchtergrond,
   maakLijn,
   boogHoogte,
@@ -89,7 +89,8 @@ const SPRONG_LANDING = 80;
 const LANDING = 250;
 const MERK_BOVEN = 26;
 const BORD_VOORUIT = 250;
-const GELUIDEN = ["sprong", "buk", "vullen", "foutje", "deur"];
+const INFADEN = 450;
+const PAPIER_KLEUR = [244, 239, 230];
 const POTLODEN = [
   { van: 0, tot: 1 / 3, lager: 24 },
   { van: 1 / 3, tot: 2 / 3, lager: 0 },
@@ -108,15 +109,12 @@ export class GameScene extends Phaser.Scene {
   }
 
   preload() {
-    laadAchtergrond(this);
-    this.load.image("papier", "tutorial/papier.jpg");
-    // Krabbel-Theme (lus van 32 s); bron: src/Krabbel-Theme.aif, omgezet met afconvert naar AAC
-    this.load.audio("muziek", "geluid/krabbel-theme.m4a");
-    GELUIDEN.forEach((naam) => this.load.audio(naam, `geluid/${naam}.mp3`));
+    laadSpelBestanden(this);
   }
 
   create() {
     const { height } = SIZE;
+    this.cameras.main.fadeIn(INFADEN, ...PAPIER_KLEUR);
 
     this.block = this.add
       .rectangle(40, height - 100, 40, 40, 0xe4572e)
