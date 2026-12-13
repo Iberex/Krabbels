@@ -2,8 +2,8 @@ import * as Phaser from "phaser";
 import { Waitscreen } from "./scenes/Waitscreen.js";
 import { GameScene } from "./scenes/GameScene.js";
 import { EndScene } from "./scenes/EndScene.js";
-import "./beweging/mediapipe.js";
 import { maakSpel } from "./scherm.js";
+import { BRON } from "./config.js";
 const config = {
   type: Phaser.AUTO,
   backgroundColor: "#c1e3eb",
@@ -15,3 +15,5 @@ const config = {
 };
 
 maakSpel(config);
+
+if (BRON === "mediapipe") import("./beweging/mediapipe.js");
