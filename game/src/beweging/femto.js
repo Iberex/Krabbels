@@ -1,5 +1,6 @@
 import { gebaren, leesGebaren } from "./gebaren.js";
 import { BRON } from "../config.js";
+import { maakVasthouder } from "./vasthouden.js";
 
 const ADRES = "ws://localhost:8765";
 const OPNIEUW_NA = 500;
@@ -12,6 +13,16 @@ export const femto = {
   // camerabeeld was toen de brug het verstuurde, en het langste gat tussen twee berichten.
   meting: { berichten: 0, leeftijd: null, tussenMax: 0, toestand: "-" },
 };
+
+const houdVast = maakVasthouder();
+
+export function zetSpelers(nieuw, nu) {
+  const lijst = houdVast(nieuw, nu);
+  femto.spelers = lijst.map(({ speler }) => speler);
+  lijst.forEach(({ speler, vers }, s) => {
+    if (vers) leesGebaren(gebaren[s], speler, nu);
+  });
+}
 
 const teller = { start: 0, aantal: 0, leeftijd: 0, metLeeftijd: 0, vorige: 0, tussenMax: 0 };
 
@@ -43,8 +54,7 @@ function verbind() {
 
   socket.addEventListener("close", () => {
     femto.verbonden = false;
-    femto.spelers = [null, null];
-    gebaren.forEach((staat) => leesGebaren(staat, null));
+    zetSpelers([null, null], Infinity);
     setTimeout(verbind, OPNIEUW_NA);
   });
 
@@ -53,8 +63,7 @@ function verbind() {
     const bericht = JSON.parse(event.data);
     const nu = performance.now();
     femto.fps = bericht.fps;
-    femto.spelers = bericht.spelers;
-    femto.spelers.forEach((speler, s) => leesGebaren(gebaren[s], speler, nu));
+    zetSpelers(bericht.spelers, nu);
     meet(bericht, nu);
   });
 }

@@ -1,7 +1,6 @@
 import { FilesetResolver, PoseLandmarker } from "@mediapipe/tasks-vision";
 import { BRON } from "../config.js";
-import { femto } from "./femto.js";
-import { gebaren, leesGebaren } from "./gebaren.js";
+import { femto, zetSpelers } from "./femto.js";
 
 const MAP = "/mediapipe";
 const MODEL = `${MAP}/pose_landmarker_lite.task`;
@@ -64,8 +63,7 @@ async function start() {
     const gevonden = resultaat.landmarks
       .map((punten) => naarSpeler(punten, video))
       .sort((a, b) => a.gewrichten.bekken[0] - b.gewrichten.bekken[0]);
-    femto.spelers = [gevonden[0] ?? null, gevonden[1] ?? null];
-    femto.spelers.forEach((speler, s) => leesGebaren(gebaren[s], speler, nu));
+    zetSpelers([gevonden[0] ?? null, gevonden[1] ?? null], nu);
     video.requestVideoFrameCallback(kijk);
   };
   video.requestVideoFrameCallback(kijk);

@@ -19,6 +19,8 @@ const OMTREK_DUUR = 3000;
 const KLEUR_DUUR = 600;
 const NADRUK = { beurt: 0.92, wacht: 0.38 };
 const NADRUK_SNELHEID = 5;
+const VERVAAG = 0.45;
+const VERSCHIJN = 0.25;
 
 export class Silhouet {
   constructor(scene, speler, achter) {
@@ -42,6 +44,7 @@ export class Silhouet {
     this.nadruk = null;
     this.dekking = DEKKING;
     this.plek = null;
+    this.zicht = 0;
     if (scene.textures.exists(sleutel)) scene.textures.remove(sleutel);
     this.doek = scene.textures.createCanvas(
       sleutel,
@@ -84,6 +87,7 @@ export class Silhouet {
   toonDirect() {
     this.fase = "levend";
     this.intekening = null;
+    this.zicht = 1;
     this.beeld.setAlpha(this.dekking);
     this.stap = null;
   }
@@ -212,13 +216,27 @@ export class Silhouet {
 
     const nummer = kiesSpeler(femto.spelers, this.speler);
     const speler = femto.spelers[nummer];
-    if (speler === null || !figuurKlaar() || this.fase === "verborgen") {
+    if (!figuurKlaar() || this.fase === "verborgen") {
+      this.beeld.setVisible(false);
+      this.zicht = 0;
+      return this.vergeet();
+    }
+    if (speler === null) return this.vervaag(dt);
+    if (this.fase === "wacht") return this.startIntekenen(speler, nummer, dt);
+
+    this.zicht = Math.min(1, this.zicht + dt / VERSCHIJN);
+    this.beweeg(speler, nummer, dt);
+    this.beeld.setAlpha(this.dekking * this.zicht);
+    this.zetPlek();
+  }
+
+  vervaag(dt) {
+    this.zicht = Math.max(0, this.zicht - dt / VERVAAG);
+    if (this.zicht === 0 || this.x === null) {
       this.beeld.setVisible(false);
       return this.vergeet();
     }
-    if (this.fase === "wacht") return this.startIntekenen(speler, nummer, dt);
-
-    this.beweeg(speler, nummer, dt);
+    this.beeld.setAlpha(this.dekking * this.zicht);
     this.zetPlek();
   }
 }
