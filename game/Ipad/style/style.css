@@ -483,12 +483,42 @@ body[data-stap="0"] header nav {
   pointer-events: none;
 }
 
-body[data-stap="wacht"] #gereedschap,
-body[data-stap="wacht"] #keuzes,
-body[data-stap="wacht"] #kleuren,
-body[data-stap="wacht"] header nav {
-  opacity: 0.35;
+body.leeft #gereedschap,
+body[data-stap="wacht"] #gereedschap {
+  transform: translateX(-140%);
+  opacity: 0;
   pointer-events: none;
+}
+
+body.leeft #keuzes,
+body.leeft #kies-lijf,
+body[data-stap="wacht"] #keuzes,
+body[data-stap="wacht"] #kies-lijf {
+  transform: translateX(140%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.leeft #kleuren,
+body[data-stap="wacht"] #kleuren {
+  transform: translateY(140%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.leeft header nav,
+body[data-stap="wacht"] header nav {
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.leeft .groot {
+  transform: scale(0.6);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.3s ease,
+    opacity 0.3s ease;
 }
 
 #lijfknop {
@@ -595,8 +625,4 @@ body.weg #doek {
   transition: transform 0.5s cubic-bezier(0.45, 0, 0.8, 0.4);
 }
 
-body.leeft .paneel:not(#vlak),
-body.leeft .groot,
-body.leeft header nav {
-  visibility: hidden;
-}
+
