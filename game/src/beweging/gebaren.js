@@ -4,6 +4,8 @@ export const GEBAAR = {
   ladderHoek: 50,
   bukIn: 0.45,
   bukUit: 0.38,
+  bukOp: 0.3,
+  bukOpDeel: 0.4,
   // Zo lang moet je laag zitten voor het als bukken telt. Landen na een sprong
   // wordt al apart tegengehouden door landTijd, dus dit mag kort zijn.
   bukTijd: 250,
@@ -36,6 +38,7 @@ export function maakGebaren() {
     normaal: null,
     gezienSinds: 0,
     buktSinds: 0,
+    diepste: 0,
     laagSinds: null,
     anker: null,
     stilSinds: null,
@@ -96,11 +99,23 @@ export function leesGebaren(staat, speler, nu) {
     staat.hoogte < -GEBAAR.bukIn && nu - staat.luchtAt > GEBAAR.landTijd;
   staat.laagSinds = laag ? (staat.laagSinds ?? nu) : null;
 
+  if (staat.bukt) staat.diepste = Math.max(staat.diepste, schouders);
+  const diepte = (staat.diepste - staat.normaal) / breedte;
+  const opgestaan =
+    (staat.diepste - schouders) / breedte >
+    Math.max(GEBAAR.bukOp, GEBAAR.bukOpDeel * diepte);
+
   if (!staat.bukt && laag && nu - staat.laagSinds >= GEBAAR.bukTijd) {
     staat.bukt = true;
     staat.buktSinds = nu;
-  } else if (staat.bukt && staat.hoogte > -GEBAAR.bukUit) {
+    staat.diepste = schouders;
+  } else if (staat.bukt && (staat.hoogte > -GEBAAR.bukUit || opgestaan)) {
     staat.bukt = false;
+    if (staat.hoogte <= -GEBAAR.bukUit) {
+      staat.normaal = schouders;
+      staat.hoogte = 0;
+      staat.laagSinds = null;
+    }
   }
 
   const armenOmhoog = polsL.y < hoofd.y && polsR.y < hoofd.y;

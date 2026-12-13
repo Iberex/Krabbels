@@ -75,3 +75,31 @@ test("bewegen zet stil staan terug op nul", () => {
   houd(-80, 100);
   assert.ok(nu - staat.stilSinds < 5500);
 });
+
+test("na bukken rechtop staan stopt het bukken meteen", () => {
+  houd(200, 700);
+  houd(0, 66);
+  assert.equal(staat.bukt, false);
+});
+
+test("opstaan telt ook als de rustlijn verschoven is", () => {
+  houd(320, 700);
+  assert.equal(staat.bukt, true);
+  houd(180, 66);
+  assert.equal(staat.bukt, false);
+  houd(180, 1000);
+  assert.equal(staat.bukt, false);
+  assert.equal(staat.springt, false);
+});
+
+test("wat wiebelen in de hurkzit blijft bukken", () => {
+  houd(300, 700);
+  houd(260, 300);
+  assert.equal(staat.bukt, true);
+});
+
+test("een schok in een diepe hurkzit is nog geen opstaan", () => {
+  houd(400, 700);
+  houd(260, 33);
+  assert.equal(staat.bukt, true);
+});
