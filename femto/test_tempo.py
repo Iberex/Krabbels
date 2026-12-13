@@ -73,9 +73,18 @@ class TestTempo(unittest.TestCase):
             self.assertNotEqual(self.tempo.toestand, RUST)
 
     def test_actief_fps_begrenst(self):
-        tempo = Tempo(actief_fps=15, klok=self.klok)
-        tempo.resultaat(True, 0.0)
-        self.assertEqual(camera(tempo, self.klok, 2), 30)
+        for fps, verwacht in ((15, 30), (20, 40), (10, 20)):
+            klok = Klok()
+            tempo = Tempo(actief_fps=fps, klok=klok)
+            tempo.resultaat(True, 0.0)
+            self.assertIn(camera(tempo, klok, 2), range(verwacht - 1, verwacht + 2), f"{fps} fps")
+
+    def test_na_rust_meteen_het_volgende_beeld(self):
+        self.tempo.resultaat(False, 2.0)
+        self.klok.nu = 2.0
+        camera(self.tempo, self.klok, 0.1)  # plant het volgende rustbeeld ~200 ms verder
+        self.tempo.resultaat(True, self.klok.nu)
+        self.assertTrue(self.tempo.mag_volgen(self.klok.nu + 1 / 30))
 
 
 if __name__ == "__main__":

@@ -31,7 +31,7 @@ class Tempo:
         nu = klok()
         self.toestand = KWIJT
         self.sinds = nu
-        self.laatst_gestart = None
+        self.volgende = None
 
     def interval(self):
         if self.toestand == RUST:
@@ -42,12 +42,18 @@ class Tempo:
 
     def mag_volgen(self, nu):
         """Mag dit camerabeeld naar de tracker? Wordt per camerabeeld gevraagd."""
-        if self.laatst_gestart is None:
+        if self.volgende is None:
             return True
-        return nu - self.laatst_gestart >= self.interval() - SPELING
+        return nu >= self.volgende - SPELING
 
     def gestart(self, nu):
-        self.laatst_gestart = nu
+        """Plan het volgende beeld op een vast ritme, zodat bv. 20/s uit een camera van 30/s
+        afwisselend 33 en 67 ms wordt (en niet altijd 67 ms = 15/s)."""
+        interval = self.interval()
+        if self.volgende is None or interval == 0:
+            self.volgende = nu + interval
+        else:
+            self.volgende = max(self.volgende + interval, nu + interval / 2)
 
     def resultaat(self, iemand, nu=None):
         """Verwerk een tracker-resultaat. Geeft een logregel terug als de toestand verandert."""
@@ -71,3 +77,5 @@ class Tempo:
     def _wordt(self, toestand, nu):
         self.toestand = toestand
         self.sinds = nu
+        if toestand == ACTIEF:
+            self.volgende = None  # niet wachten op het trage rust-ritme: het volgende beeld meteen

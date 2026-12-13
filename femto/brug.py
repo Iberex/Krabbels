@@ -36,6 +36,8 @@ WACHT_MS = 50
 STIL_MELDING = 5.0
 # Hoeveel tracker-resultaten per seconde als er iemand speelt. Leeg = elk camerabeeld (30).
 ACTIEF_FPS = float(os.environ.get("KRABBELS_FEMTO_FPS") or 0) or None
+# Na hoeveel seconden zonder iemand de tracker gaat rusten.
+RUST_NA = float(os.environ.get("KRABBELS_FEMTO_RUST_NA") or 1.5)
 
 GEWRICHTEN = {
     "hoofd": pykinect.K4ABT_JOINT_HEAD,
@@ -280,7 +282,7 @@ print("Femto starten...")
 device, tracker = start_femto(kleur=False)
 print(f"Femto gestart (serienummer {device.get_serialnum()}). Druk op q of Esc in het venster om te stoppen.")
 status = Status()
-tempo = Tempo(actief_fps=ACTIEF_FPS)
+tempo = Tempo(actief_fps=ACTIEF_FPS, wachttijd=RUST_NA)
 stroom = Stroom(device, tracker, tempo)
 meting = Meting(stroom, tempo)
 print(f"Tracker: {f'{ACTIEF_FPS:g} keer per seconde' if ACTIEF_FPS else 'elk camerabeeld'} als er iemand speelt.")

@@ -38,23 +38,24 @@ def cpu_seconden(pid):
         kernel32.CloseHandle(handle)
 
 
-def gpu_metingen(stop, uit):
+def start_gpu_meting():
     try:
-        proces = subprocess.Popen(
+        return subprocess.Popen(
             ["nvidia-smi", "--query-gpu=utilization.gpu", "--format=csv,noheader,nounits", "-lms", "500"],
             stdout=subprocess.PIPE,
+            stdin=subprocess.DEVNULL,
             text=True,
         )
     except OSError:
-        return
+        return None
+
+
+def lees_gpu(proces, uit):
     for regel in proces.stdout:
-        if stop.is_set():
-            break
         try:
             uit.append(float(regel.strip()))
         except ValueError:
             pass
-    proces.kill()
 
 
 def kwantiel(waarden, q):
@@ -73,30 +74,36 @@ def main():
         del args[i : i + 2]
     duur = float(args[0]) if args else 30.0
 
-    gpu, stop = [], threading.Event()
-    threading.Thread(target=gpu_metingen, args=(stop, gpu), daemon=True).start()
+    gpu = []
+    nvidia = start_gpu_meting()
+    if nvidia:
+        threading.Thread(target=lees_gpu, args=(nvidia, gpu), daemon=True).start()
 
     aankomst, verwerking, leeftijd, toestanden, spelers = [], [], [], {}, 0
     cpu_start = cpu_seconden(pid) if pid else None
     start = time.perf_counter()
-    with connect(ADRES, open_timeout=5) as socket:
-        while time.perf_counter() - start < duur:
-            try:
-                tekst = socket.recv(timeout=1)
-            except TimeoutError:
-                continue
-            aankomst.append(time.perf_counter())
-            bericht = json.loads(tekst)
-            if "ms" in bericht:
-                verwerking.append(bericht["ms"])
-            if "t" in bericht:
-                leeftijd.append(bericht["t"])
-            toestand = bericht.get("toestand", "-")
-            toestanden[toestand] = toestanden.get(toestand, 0) + 1
-            spelers += any(bericht.get("spelers", []))
+    try:
+        with connect(ADRES, open_timeout=5) as socket:
+            while time.perf_counter() - start < duur:
+                try:
+                    tekst = socket.recv(timeout=1)
+                except TimeoutError:
+                    continue
+                aankomst.append(time.perf_counter())
+                bericht = json.loads(tekst)
+                if "ms" in bericht:
+                    verwerking.append(bericht["ms"])
+                if "t" in bericht:
+                    leeftijd.append(bericht["t"])
+                toestand = bericht.get("toestand", "-")
+                toestanden[toestand] = toestanden.get(toestand, 0) + 1
+                spelers += any(bericht.get("spelers", []))
+    finally:
+        if nvidia:
+            nvidia.kill()
+            nvidia.wait()
     wand = time.perf_counter() - start
     cpu_eind = cpu_seconden(pid) if pid else None
-    stop.set()
 
     tussen = [(b - a) * 1000 for a, b in zip(aankomst, aankomst[1:])]
     print(f"duur {wand:.1f} s, {len(aankomst)} berichten = {len(aankomst) / wand:.1f}/s, met speler: {spelers}")
