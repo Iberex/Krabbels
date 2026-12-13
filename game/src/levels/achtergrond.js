@@ -63,6 +63,8 @@ const ANKER_ONDER = 5;
 const ANKER = { straal: 14, rand: 8, binnen: 0xffe482, buiten: 0xff821c };
 const TUTORIAL_X = -(TUTORIAL.length + 1) * SIZE.width;
 const TUTORIAL_DIEPTE = -7.6;
+const SPIEGEL_Y = [-1080, 1080];
+const DEKBLAD = { bestand: "12-backdrop.svg", diepte: -2.55 };
 const TUTORIAL_LAGEN = tutorialLagen
   .filter((laag) => laag.bestand in TUTORIAL_SVG)
   .map((laag) => ({
@@ -356,6 +358,33 @@ function verlengRanden(scene, laag, container, links) {
   });
 }
 
+function vulLaag(scene, laag, container) {
+  for (let i = 0; i < aantalTegels(laag); i++) {
+    container.add(
+      scene.add.image(i * TEGEL, 0, sleutel(laag, i), "__BASE").setOrigin(0),
+    );
+    if (!laag.tutorial) continue;
+    SPIEGEL_Y.forEach((y) => {
+      container.add(
+        scene.add
+          .image(i * TEGEL, y, sleutel(laag, i), "__BASE")
+          .setOrigin(0)
+          .setFlipY(true),
+      );
+    });
+  }
+}
+
+function knipRechts(container) {
+  container.each((beeld) => {
+    const links = container.x + beeld.x * SCHAAL;
+    const breedte = beeld.frame.width;
+    const vanaf = Math.min(breedte, Math.max(0, -links / SCHAAL));
+    beeld.setVisible(vanaf < breedte);
+    beeld.setCrop(vanaf, 0, breedte - vanaf, 1080);
+  });
+}
+
 function knipAf(container) {
   container.each((beeld) => {
     const links = container.x + beeld.x * SCHAAL;
@@ -373,16 +402,19 @@ export function toonAchtergrond(scene) {
       .container(laag.x - laag.extra * SCHAAL, 0)
       .setScale(SCHAAL)
       .setDepth(laag.diepte);
-    for (let i = 0; i < aantalTegels(laag); i++) {
-      container.add(
-        scene.add.image(i * TEGEL, 0, sleutel(laag, i), "__BASE").setOrigin(0),
-      );
-    }
+    vulLaag(scene, laag, container);
     if (DOORTREKKEN.includes(laag.bestand)) {
       verlengRanden(scene, laag, container, randLinks);
     }
     return { laag, container };
   });
+  const dekLaag = TUTORIAL_LAGEN.find((laag) => laag.bestand === DEKBLAD.bestand);
+  const dekblad = scene.add.container(0, 0).setScale(SCHAAL).setDepth(DEKBLAD.diepte);
+  vulLaag(scene, dekLaag, dekblad);
+  const plaats = (laag, links) => {
+    const f = 1 - 0.08 * laag.stap;
+    return laag.x - laag.extra * SCHAAL + (1 - f) * (links - laag.midden);
+  };
 
   return () => {
     const camera = scene.cameras.main;
@@ -390,13 +422,15 @@ export function toonAchtergrond(scene) {
     const tutorial = scene.tutorialInBeeld();
     const levels = scene.level >= 1;
     lagenInBeeld.forEach(({ laag, container }) => {
-      const f = 1 - 0.08 * laag.stap;
-      container.x =
-        laag.x - laag.extra * SCHAAL + (1 - f) * (links - laag.midden);
+      container.x = plaats(laag, links);
       container.setVisible(laag.tutorial ? tutorial : levels);
       if (laag.tutorial) knipAf(container);
     });
     randLinks.forEach((rand) => rand.setVisible(!tutorial));
+    const zicht = scene.dekbladZicht ?? 1;
+    dekblad.x = plaats(dekLaag, links);
+    dekblad.setVisible(tutorial && zicht > 0).setAlpha(zicht);
+    if (dekblad.visible) knipRechts(dekblad);
   };
 }
 

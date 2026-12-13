@@ -79,6 +79,8 @@ const MUZIEK_VOLUME = 0.4;
 const BLOK_DIEPTE = -5;
 const PAPIERRAND = 14;
 const PAPIERRAND_DIEPTE = -2.5;
+const PAPIER_BUITEN = 250;
+const DEKBLAD_WEG = 450;
 const OVERGANG_X = 640;
 const OVERGANG_REM = 0.01;
 const OVERGANG_WACHT = 1000;
@@ -140,6 +142,7 @@ export class GameScene extends Phaser.Scene {
     this.startTijd = null;
     this.overgang = null;
     this.overslaan = false;
+    this.dekbladZicht = 1;
 
     this.beweegAchtergrond = toonAchtergrond(this);
     this.tutorialBlokken = [];
@@ -273,6 +276,12 @@ export class GameScene extends Phaser.Scene {
   springNaarWereld() {
     this.overgang = "springen";
     this.sound.play("sprong");
+    this.dekbladTween = this.tweens.add({
+      targets: this,
+      dekbladZicht: 0,
+      duration: DEKBLAD_WEG,
+      ease: "Sine.easeIn",
+    });
     this.block.body.setAllowGravity(false);
     this.block.body.setVelocity(0, 0);
     this.level = 1;
@@ -355,6 +364,8 @@ export class GameScene extends Phaser.Scene {
     this.stopAftellen();
     this.overgang = null;
     this.sprong?.remove();
+    this.dekbladTween?.remove();
+    this.dekbladZicht = 1;
     this.block.body.setAllowGravity(true);
     if (level >= 1) this.startTijd ??= this.time.now;
     this.silhouetten.forEach((silhouet) => silhouet.toonDirect());
@@ -474,9 +485,9 @@ export class GameScene extends Phaser.Scene {
       if (tutorial) {
         this.tekenBlok(
           center - 130 * scale,
-          -10,
+          -PAPIER_BUITEN,
           260 * scale,
-          ceiling.bottom + 10,
+          ceiling.bottom + PAPIER_BUITEN,
         );
       }
     });
@@ -545,11 +556,17 @@ export class GameScene extends Phaser.Scene {
       else samen.push(stuk);
     });
     samen.forEach(({ x, w, top }) => {
-      this.tekenBlok(x, top, w, height + 20 - top);
+      this.tekenBlok(x, top, w, height + PAPIER_BUITEN - top);
     });
     if (KAAL) return;
     this.tutorialBlokken.push(
-      maakPapier(this, -PAPIERRAND, -20, PAPIERRAND + 3, height + 40).setDepth(
+      maakPapier(
+        this,
+        -PAPIERRAND,
+        -PAPIER_BUITEN,
+        PAPIERRAND + 3,
+        height + 2 * PAPIER_BUITEN,
+      ).setDepth(
         PAPIERRAND_DIEPTE,
       ),
     );
