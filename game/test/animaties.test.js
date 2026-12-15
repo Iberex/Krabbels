@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { voordoenFiguren, ANIMATIE } from "../src/silhouet/animaties.js";
+import { BALLON } from "../src/silhouet/instellingen.js";
 
 const gat = (van, naar) => ({ soort: "gat", links: 0, rechts: 120, van, naar });
 
@@ -35,9 +36,19 @@ test("ladder = armen omhoog, samenbrug = twee figuren met de armen wijd", () => 
   });
 });
 
-test("een houding die je moet vasthouden blijft staan, ze gaat niet terug naar rust", () => {
+test("herhaalt: de houding wordt lang genoeg stil aangehouden en begint dan opnieuw", () => {
+  const inst = { ...BALLON, houding: "herhaalt", houdTijd: 3 };
+  const arm = (t) => voordoenFiguren({ soort: "samenbrug" }, t, 0, inst).figuren[0].pose.sR;
+  const bereikt = 0.42 * inst.wijdDuur;
+  for (let t = bereikt; t < bereikt + 3; t += 0.1) assert.ok(Math.abs(arm(t)) < 3, `${t}: ${arm(t)}`);
+  const ronde = 0.58 * inst.wijdDuur + 3 + inst.houdRust;
+  assert.ok(arm(ronde) < -60, "terug in rust");
+});
+
+test("blijft: de houding blijft staan, ze gaat niet terug naar rust", () => {
+  const inst = { ...BALLON, houding: "blijft" };
   for (const obstakel of [gat(300, 300), gat(350, 300), { soort: "ladder" }, { soort: "samenbrug" }]) {
-    const armen = [2, 3, 5, 10, 30].map((t) => voordoenFiguren(obstakel, t).figuren[0].pose.sR);
+    const armen = [2, 3, 5, 10, 30].map((t) => voordoenFiguren(obstakel, t, 0, inst).figuren[0].pose.sR);
     assert.ok(Math.max(...armen) - Math.min(...armen) < 0.5, `${obstakel.soort}: ${armen}`);
   }
 });

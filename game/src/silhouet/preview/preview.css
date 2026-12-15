@@ -1,0 +1,39 @@
+* { box-sizing: border-box; }
+body { margin: 0; padding: 16px; background: #f4efe4; color: #24367e; font: 16px/1.4 ui-rounded, system-ui, sans-serif; }
+main { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); gap: 16px; max-width: 1500px; margin: auto; align-items: start; }
+#links { display: grid; gap: 16px; position: sticky; top: 16px; }
+.kaart { position: relative; overflow: hidden; border: 0; padding: 0; border-radius: 14px; background: #c1e3eb; container-type: inline-size; }
+#groot { aspect-ratio: 16 / 10; max-height: 56vh; width: 100%; }
+#kaarten { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+#kaarten button.kaart { aspect-ratio: 1 / 1.15; cursor: pointer; }
+#kaarten .kaart.aan { outline: 4px solid #ff821c; outline-offset: -4px; }
+.kaart b { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 13px; color: #24367e; z-index: 5; }
+#groot b { left: 18px; right: auto; bottom: auto; top: 12px; font-size: 20px; }
+/* 1em = 1 pixel van het spel, zoals zetOpScherm() doet */
+.plek { position: absolute; left: 50%; top: 100%; font-size: 1px; }
+.ballon { position: absolute; left: 0; top: 0; width: 210em; height: 196em; transform: translate(-31.5em, -178.5em); background: url("/ballon/ballon.png") center / 100% 100% no-repeat; transition: opacity 0.25s; }
+.ballon canvas { position: absolute; left: 40.1em; top: 4em; width: 134em; height: 122em; }
+.paneel, fieldset { background: #fffdf8; border: 0; border-radius: 14px; padding: 14px 16px; margin: 0; min-width: 0; }
+#rechts { display: grid; gap: 16px; }
+.rij { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#klok { font-variant-numeric: tabular-nums; font-weight: 700; }
+#t { display: block; width: 100%; margin: 12px 0 0; }
+button { font: inherit; color: #24367e; background: #e6e9f6; border: 0; border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+button.vol { color: #fff; background: #24367e; }
+button.aan:not(.kaart) { background: #ff821c; color: #24183a; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #ff821c; outline-offset: 2px; }
+legend { font-weight: 700; float: left; width: 100%; margin-bottom: 10px; padding: 0; }
+legend + * { clear: both; }
+label { display: block; margin-bottom: 10px; }
+label span { float: right; font-variant-numeric: tabular-nums; }
+label.anders span { color: #b34700; font-weight: 700; }
+input[type="range"] { accent-color: #ff821c; }
+label input[type="range"] { display: block; width: 100%; margin-top: 3px; }
+.keuze { margin-bottom: 12px; }
+.keuze p { margin: 0 0 4px; }
+textarea { display: block; width: 100%; margin-top: 4px; font: 14px/1.4 ui-monospace, monospace; color: #24367e; border: 2px solid #c6d4ff; border-radius: 10px; padding: 8px; resize: vertical; }
+@media (max-width: 900px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  #links { position: static; }
+  #kaarten { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
