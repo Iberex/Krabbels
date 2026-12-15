@@ -30,31 +30,191 @@ body {
   opacity: 1;
 }
 
+/* Aftellen zoals in Senne's demo (aftellen.js): papieren rondjes, ontworpen op 1920x1080, midden op y 400 */
 #aftellen {
+  --px: min(calc(100vw / 1920), calc(100vh / 1080));
   position: fixed;
-  top: 50%;
+  top: calc(100vh * 400 / 1080);
   left: 50%;
-  transform: translate(-50%, -50%);
-  font-family: "Schabo", sans-serif;
-  font-size: 160px;
-  color: #f4efe6;
-  -webkit-text-stroke: 12px #333333;
-  paint-order: stroke fill;
+  width: 0;
+  height: 0;
   pointer-events: none;
   z-index: 5;
 }
 
-#tijd {
-  position: fixed;
-  top: 56px;
-  left: 56px;
-  font-family: "Schabo", sans-serif;
-  font-size: 28px;
-  letter-spacing: 4px;
-  color: #333333;
-  opacity: 0.7;
+.aftel-bol {
+  position: absolute;
+  left: calc(var(--px) * -150);
+  top: calc(var(--px) * -150);
+  width: calc(var(--px) * 300);
+  height: calc(var(--px) * 300);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fdefd4 calc(var(--px) * 128.5), #24367e calc(var(--px) * 129), #24367e calc(var(--px) * 135.5), #fffdf6 calc(var(--px) * 136));
+  box-shadow: calc(var(--px) * 8) calc(var(--px) * 10) calc(var(--px) * 4) rgba(0, 0, 0, 0.4);
+  color: #24367e;
+  font: 600 calc(var(--px) * 210) / calc(var(--px) * 300) "Fredoka", ui-rounded, system-ui, sans-serif;
+  text-align: center;
+  padding-top: calc(var(--px) * 24);
+  box-sizing: border-box;
+  line-height: calc(var(--px) * 276);
+  transform: scale(0);
+}
+
+.aftel-bol.nul {
+  background: radial-gradient(circle, #ff821c calc(var(--px) * 128.5), #24367e calc(var(--px) * 129), #24367e calc(var(--px) * 135.5), #fffdf6 calc(var(--px) * 136));
+  color: #fffdf6;
+}
+
+/* Wereld-HUD (Figma JEF26-DESIGN "Frame 163", ontworpen op 1920x1080): enkel in de echte wereld */
+@font-face {
+  font-family: "Fredoka";
+  src: url("Fredoka-Bold.woff2") format("woff2");
+  font-weight: 700;
+}
+#hud {
+  --u: min(100vw / 1920, 100vh / 1080);
+  display: none;
   pointer-events: none;
+}
+body.wereld #hud {
+  display: block;
+}
+#hud > * {
+  position: fixed;
+  top: calc(28 * var(--u));
   z-index: 5;
+}
+body.wereld #hud > * {
+  animation:
+    hud-in 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    hud-zweef 3.2s ease-in-out 0.8s infinite;
+}
+body.wereld #klok {
+  animation-delay: 0.12s, 0.92s;
+}
+@keyframes hud-in {
+  from { transform: translateY(calc(-260 * var(--u))) rotate(-2deg); }
+  to { transform: translateY(0) rotate(0); }
+}
+@keyframes hud-zweef {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(calc(5 * var(--u))) rotate(0.4deg); }
+}
+
+#levelbalk {
+  left: calc(50% - 347 * var(--u));
+  width: calc(653.74 * var(--u));
+  height: calc(119 * var(--u));
+}
+#levelbalk .verbinding,
+#levelbalk .bol {
+  --midden: calc((68.6 + var(--k) * 140.15) * var(--u));
+  position: absolute;
+}
+#levelbalk .verbinding {
+  left: var(--midden);
+  top: calc(35.88 * var(--u));
+  width: calc(140.15 * var(--u));
+  height: calc(26.33 * var(--u));
+  box-sizing: border-box;
+  border: calc(8.171 * var(--u)) solid #24367e;
+  background: #fff;
+}
+#levelbalk .verbinding.gehaald {
+  background: #ffd8b0;
+}
+#levelbalk .verbinding.gehaald::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #ff821c;
+  mask: url("/hud/arcering.svg") no-repeat;
+  mask-size: calc(507.146 * var(--u)) calc(107 * var(--u));
+  /* zelfde plek als in Figma; het laatste stuk hergebruikt de arcering van het derde */
+  mask-position: calc((-78.27 - min(var(--k), 2) * 140.15) * var(--u)) calc(-30.55 * var(--u));
+}
+#levelbalk .bol {
+  left: var(--midden);
+  top: calc(49 * var(--u));
+  width: 0;
+  height: 0;
+}
+#levelbalk .bol img {
+  position: absolute;
+  display: none;
+}
+/* elke afbeelding gecentreerd op het midden van zijn cirkel (cx/cy uit de svg) */
+#levelbalk .bol img.gehaald { left: calc(-33.42 * var(--u)); top: calc(-33.83 * var(--u)); width: calc(66.65 * var(--u)); }
+#levelbalk .bol img.nu { left: calc(-39.05 * var(--u)); top: calc(-39.01 * var(--u)); width: calc(78.25 * var(--u)); }
+#levelbalk .bol img.open { left: calc(-29.45 * var(--u)); top: calc(-29.13 * var(--u)); width: calc(58.71 * var(--u)); }
+#levelbalk .bol img.vinkje { left: calc(-17.37 * var(--u)); top: calc(-12.83 * var(--u)); width: calc(33.62 * var(--u)); }
+#levelbalk .bol img.oog { top: calc(-19.97 * var(--u)); width: calc(22.5 * var(--u)); }
+#levelbalk .bol img.oog.links { left: calc(-24.51 * var(--u)); }
+#levelbalk .bol img.oog.rechts { left: calc(1.82 * var(--u)); }
+#levelbalk .bol[data-staat="gehaald"] :is(img.gehaald, img.vinkje),
+#levelbalk .bol[data-staat="nu"] :is(img.nu, img.oog),
+#levelbalk .bol[data-staat="open"] img.open {
+  display: block;
+}
+
+#klok {
+  right: calc(34 * var(--u));
+  width: calc(345 * var(--u));
+  height: calc(167 * var(--u));
+  filter: drop-shadow(calc(6 * var(--u)) calc(7 * var(--u)) 0 #0e132d);
+}
+#klok .kaart {
+  position: absolute;
+  left: calc(11.064 * var(--u));
+  top: calc(13 * var(--u));
+  width: calc(321.866 * var(--u));
+  height: calc(142 * var(--u));
+  box-sizing: border-box;
+  background: #fdefd4;
+  border: calc(4 * var(--u)) solid #24367e;
+  border-radius: calc(34 * var(--u));
+}
+#klok .stuk {
+  position: absolute;
+  display: block;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: calc(var(--b) * var(--u));
+  height: auto;
+}
+#klok svg.stuk {
+  height: calc(85.5 * var(--u));
+}
+#klok .streep {
+  transform: rotate(33.76deg);
+}
+#klok-tijd,
+#klok-record {
+  position: absolute;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  line-height: normal;
+  text-align: center;
+  white-space: nowrap;
+}
+#klok-tijd {
+  left: calc(173 * var(--u));
+  top: calc(19 * var(--u));
+  width: calc(134 * var(--u));
+  font-size: calc(70 * var(--u));
+  color: #24367e;
+}
+#klok-record {
+  left: calc(233 * var(--u));
+  top: calc(91 * var(--u));
+  width: calc(74 * var(--u));
+  font-size: calc(40 * var(--u));
+  color: #ffc93c;
+  -webkit-text-stroke: calc(5 * var(--u)) #24367e;
+  paint-order: stroke fill;
+}
+#klok.zonder-record .record {
+  display: none;
 }
 
 #femto {
@@ -90,21 +250,22 @@ body {
   display: none;
 }
 
+/* Tekstballon van Puntje: de papieren ballon uit Senne's demo (design/tekstballon.svg, 300 x 280, 2x).
+   1 px van de svg = 0,7em. Het element hangt aan de punt van het staartje (45, 255), die naar Puntje wijst;
+   het silhouet staat in het midden van de ballon (153, 115). .links: gespiegeld (bij de rechterrand). */
 #ballon {
   position: fixed;
-  transform: translate(-50%, calc(-100% - 22em));
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  min-width: 112em;
-  min-height: 80em;
-  padding: 10em 16em 8em;
-  box-sizing: border-box;
-  filter: drop-shadow(3em 5em 0 rgba(70, 50, 25, 0.18));
+  width: 210em;
+  height: 196em;
+  transform: translate(-31.5em, -178.5em);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.25s;
   z-index: 4;
+}
+
+#ballon.links {
+  transform: translate(-178.5em, -178.5em);
 }
 
 #ballon.zichtbaar {
@@ -114,24 +275,24 @@ body {
 #ballon::before {
   content: "";
   position: absolute;
-  inset: -10em -12em -6em;
+  inset: 0;
   z-index: -1;
-  background: #fffdf6;
-  border-radius: 50%;
+  background: url("/ballon/ballon.png") center / 100% 100% no-repeat;
 }
 
-#ballon::after {
-  content: "";
-  position: absolute;
-  left: calc(50% - 8em);
-  bottom: -20em;
-  border-left: 8em solid transparent;
-  border-right: 8em solid transparent;
-  border-top: 16em solid #fffdf6;
+#ballon.links::before {
+  transform: scaleX(-1);
 }
 
 #ballon canvas {
+  position: absolute;
+  left: 62.1em;
+  top: 31.5em;
   display: block;
+}
+
+#ballon.links canvas {
+  left: 57.9em;
 }
 
 #puntje {
@@ -258,3 +419,38 @@ body.wacht #title {
   z-index: 6;
 }
 #ondertitel:empty { display: none; }
+
+/* "Ben je er nog?": de Femto ziet al 5 s niemand (afwezig.js). Papieren kaartje zoals het logo. */
+#nogdaar {
+  position: fixed;
+  left: 50%;
+  top: 38%;
+  transform: translate(-50%, -50%) rotate(-2deg) scale(0.9);
+  padding: 0.5em 1.1em;
+  font: 600 min(5.5vw, 9.8vh) / 1.1 "Fredoka", ui-rounded, system-ui, sans-serif;
+  color: #24367e;
+  background: #fdefd4;
+  border: min(0.45vw, 0.8vh) solid #24367e;
+  border-radius: 1em;
+  outline: min(0.9vw, 1.6vh) solid #fffdf6;
+  box-shadow: min(0.6vw, 1vh) min(0.8vw, 1.4vh) 0 min(0.9vw, 1.6vh) rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s, transform 0.3s;
+  z-index: 7;
+}
+
+#nogdaar.zichtbaar {
+  opacity: 1;
+  transform: translate(-50%, -50%) rotate(-2deg) scale(1);
+}
+
+#nogdaar.zichtbaar span {
+  display: inline-block;
+  animation: nogdaar-wiebel 1.6s ease-in-out infinite;
+}
+
+@keyframes nogdaar-wiebel {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(3deg); }
+}

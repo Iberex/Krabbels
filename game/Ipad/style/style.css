@@ -128,14 +128,8 @@ header {
   margin-top: 11px;
 }
 
-#status {
-  margin: 30px auto 0 20px;
-  font-size: 13px;
-  color: #ffffff;
-  opacity: 0.5;
-}
-
 header nav {
+  margin-left: auto;
   display: flex;
   gap: 14px;
 }
@@ -236,18 +230,6 @@ header .knop {
   background: url("../assets/lijn.png") repeat-x 0 0 / 300px 8px;
 }
 
-.rij.gekozen {
-  background: #d4dfff;
-  border-radius: 16px;
-}
-
-.rij.gekozen::before,
-.rij.gekozen + .rij::before {
-  display: none;
-}
-
-
-
 .rij canvas {
   width: 110px;
   height: 110px;
@@ -342,12 +324,11 @@ header .knop {
 
 #startscherm {
   position: fixed;
-  inset: 0;
   z-index: 2;
 }
 
 html:has(#startscherm:not([hidden])) {
-  background: #979797 url("../assets/start-achtergrond.png") center / cover;
+  background: #979797 url("../assets/start-achtergrond.webp") center / cover;
 }
 
 body:has(#startscherm:not([hidden])) > :not(#startscherm) {
@@ -376,12 +357,13 @@ body:has(#startscherm:not([hidden])) > :not(#startscherm) {
   inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: cover;
   visibility: hidden;
 }
 
-body[data-rand="1"] #start-kook canvas:nth-child(1),
-body[data-rand="2"] #start-kook canvas:nth-child(2),
-body[data-rand="3"] #start-kook canvas:nth-child(3) {
+body[data-kook="1"] #start-kook canvas:nth-child(1),
+body[data-kook="2"] #start-kook canvas:nth-child(2),
+body[data-kook="3"] #start-kook canvas:nth-child(3) {
   visibility: visible;
 }
 
@@ -395,16 +377,16 @@ body[data-rand="3"] #start-kook canvas:nth-child(3) {
 @keyframes leef {
   0%,
   100% {
-    transform: rotate(-3deg) scale(1);
+    transform: rotate(-1.5deg) scale(1);
   }
   25% {
-    transform: rotate(2deg) scale(1.06);
+    transform: rotate(1deg) scale(1.02);
   }
   50% {
-    transform: rotate(3deg) scale(1);
+    transform: rotate(1.5deg) scale(1);
   }
   75% {
-    transform: rotate(-2deg) scale(1.06);
+    transform: rotate(-1deg) scale(1.02);
   }
 }
 
@@ -546,9 +528,15 @@ body.leeft .groot {
   margin-right: 22px;
 }
 
+header #lijfknop {
+  grid-auto-flow: column;
+  gap: 8px;
+  width: 128px;
+}
+
 #lijfknop canvas {
-  width: 64px;
-  height: 64px;
+  width: 42px;
+  height: 42px;
 }
 
 @keyframes hint {
@@ -557,7 +545,7 @@ body.leeft .groot {
     transform: scale(1);
   }
   50% {
-    transform: scale(1.18);
+    transform: scale(1.06);
   }
 }
 
@@ -577,44 +565,12 @@ body[data-hint="versturen"] #versturen {
     transform: none;
   }
   40% {
-    transform: scale(1.15) rotate(-4deg);
+    transform: scale(1.04) rotate(-1deg);
   }
 }
 
-.lijf .rij canvas.wip {
-  animation: wip 0.35s ease-out;
-}
-
-body[data-rand="2"] .paneel::after {
-  border-image-source: url("../assets/rand-paneel-2.png");
-}
-
-body[data-rand="2"] .knop::after {
-  border-image-source: url("../assets/rand-knop-2.png");
-}
-
-body[data-rand="2"] .groot::after {
-  border-image-source: url("../assets/rand-groot-2.png");
-}
-
-body[data-rand="2"] #kleuren button::after {
-  border-image-source: url("../assets/rand-potlood-2.png");
-}
-
-body[data-rand="3"] .paneel::after {
-  border-image-source: url("../assets/rand-paneel-3.png");
-}
-
-body[data-rand="3"] .knop::after {
-  border-image-source: url("../assets/rand-knop-3.png");
-}
-
-body[data-rand="3"] .groot::after {
-  border-image-source: url("../assets/rand-groot-3.png");
-}
-
-body[data-rand="3"] #kleuren button::after {
-  border-image-source: url("../assets/rand-potlood-3.png");
+.rij canvas.wip {
+  animation: wip 0.25s ease-out;
 }
 
 #puntje {
@@ -638,7 +594,7 @@ body[data-rand="3"] #kleuren button::after {
 }
 
 body.weg #doek {
-  transform: translate(40vw, -110vh) rotate(18deg) scale(0.6);
+  transform: translate(40vw, -110vh) scale(0.6);
 }
 
 #puntje.weg {
@@ -819,4 +775,90 @@ body[data-verzend="wacht"] #vriend {
   fill: #ff6b5b;
   stroke: #24367e;
   stroke-width: 2;
+}
+
+/* De actieve rij: het hele vak zachtblauw tot aan de binnenkant van het paneel. */
+.rij::after {
+  content: "";
+  position: absolute;
+  inset: 0 -18px;
+  z-index: -1;
+  display: none;
+  background: #c6d4ff;
+}
+
+#keuzes .rij:first-child::after {
+  top: -20px;
+  border-radius: 25px 25px 0 0;
+}
+
+#keuzes .rij:last-child::after {
+  bottom: -20px;
+  border-radius: 0 0 25px 25px;
+}
+
+#kies-lijf .rij:first-child::after {
+  top: -18px;
+  bottom: -16px;
+  border-radius: 25px 25px 0 0;
+}
+
+.rij.gekozen::after,
+body[data-hint="benen"] [data-rij="benen"]::after {
+  display: block;
+}
+
+.rij.gekozen::before,
+.rij.gekozen + .rij::before,
+body[data-hint="benen"] [data-rij="benen"] + .rij::before {
+  display: none;
+}
+
+/* "Ben je er nog?": 15 s niet aangeraakt (ipad.js, wachtOpKind). Tikken = weg, anders terug naar start. */
+#nogdaar {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: rgba(253, 239, 212, 0.86);
+  color: #24367e;
+  font-weight: 800;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.3s, visibility 0s 0.3s;
+}
+
+#nogdaar.zichtbaar {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.3s;
+}
+
+#nogdaar span {
+  font-size: 64px;
+  padding: 18px 42px;
+  background: #fffdf6;
+  border: 6px solid #24367e;
+  border-radius: 40px;
+  transform: rotate(-2deg);
+  box-shadow: 8px 10px 0 rgba(0, 0, 0, 0.2);
+}
+
+#nogdaar.zichtbaar span {
+  animation: nogdaar-wiebel 1.6s ease-in-out infinite;
+}
+
+#nogdaar small {
+  font-size: 28px;
+}
+
+@keyframes nogdaar-wiebel {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
 }

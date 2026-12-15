@@ -87,7 +87,7 @@ export function tekenKrabbel(krabbel, plek, seconden, loopt) {
     doek.height - voetY,
   );
   ctx.translate(0, -been.hoogte);
-  tekenBenen(ctx, soort, fase, loopt ? 1 : 0, wip);
+  tekenBenen(ctx, soort, fase, loopt ? 1 : 0, wip, "#24367e");
   doek.refresh();
   benen.setPosition(plek.x, plek.y);
 

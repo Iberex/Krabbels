@@ -5,24 +5,31 @@ import { leesGebaren, gebaren } from "../src/beweging/gebaren.js";
 const staat = gebaren[0];
 let nu = 0;
 
-function lichaam(schouders) {
+// romp (nek tot bekken) = 500
+function lichaam(schouders, { half = 200, x = 0, onzeker = [] } = {}) {
   return {
     gewrichten: {
-      hoofd: [0, schouders - 250],
-      schouder_links: [-200, schouders],
-      schouder_rechts: [200, schouders],
-      pols_links: [-220, schouders + 300],
-      pols_rechts: [220, schouders + 300],
+      hoofd: [x, schouders - 250],
+      nek: [x, schouders - 40],
+      bekken: [x, schouders + 460],
+      schouder_links: [x - half, schouders],
+      schouder_rechts: [x + half, schouders],
+      pols_links: [x - half - 20, schouders + 300],
+      pols_rechts: [x + half + 20, schouders + 300],
     },
+    onzeker,
   };
 }
 
-function houd(schouders, ms) {
+function houd(schouders, ms, opties) {
   const einde = nu + ms;
+  let gebeurd = false;
   while (nu < einde) {
     nu += 33;
-    leesGebaren(staat, lichaam(schouders), nu);
+    leesGebaren(staat, lichaam(schouders, opties), nu);
+    gebeurd ||= staat.springt || staat.bukt;
   }
+  return gebeurd;
 }
 
 beforeEach(() => {
@@ -37,31 +44,31 @@ test("rechtop staan is geen sprong en geen buk", () => {
 });
 
 test("schouders omhoog is een sprong", () => {
-  houd(-80, 100);
+  houd(-140, 100);
   assert.equal(staat.springt, true);
   assert.equal(staat.bukt, false);
 });
 
 test("lang laag blijven is bukken", () => {
-  houd(200, 700);
+  houd(300, 700);
   assert.equal(staat.bukt, true);
   assert.equal(staat.springt, false);
 });
 
 test("bukken telt binnen 300 ms", () => {
-  houd(200, 300);
+  houd(300, 450);
   assert.equal(staat.bukt, true);
 });
 
 test("heel even door de knieën is nog geen buk", () => {
-  houd(200, 150);
+  houd(300, 150);
   houd(0, 300);
   assert.equal(staat.bukt, false);
 });
 
 test("landen na een sprong is geen buk", () => {
-  houd(-80, 200);
-  houd(200, 700);
+  houd(-140, 200);
+  houd(300, 700);
   assert.equal(staat.bukt, false);
 });
 
@@ -72,12 +79,12 @@ test("5,5 seconden stil staan telt als stil", () => {
 
 test("bewegen zet stil staan terug op nul", () => {
   houd(0, 5600);
-  houd(-80, 100);
+  houd(-140, 100);
   assert.ok(nu - staat.stilSinds < 5500);
 });
 
 test("na bukken rechtop staan stopt het bukken meteen", () => {
-  houd(200, 700);
+  houd(300, 700);
   houd(0, 66);
   assert.equal(staat.bukt, false);
 });
@@ -102,4 +109,50 @@ test("een schok in een diepe hurkzit is nog geen opstaan", () => {
   houd(400, 700);
   houd(260, 33);
   assert.equal(staat.bukt, true);
+});
+
+test("stilstaan met ruis triggert niets", () => {
+  let gebeurd = false;
+  for (let i = 0; i < 200; i++) gebeurd = houd((i % 5) * 16 - 32, 33) || gebeurd;
+  assert.equal(gebeurd, false);
+});
+
+test("wiegen en wat door de knieën veren triggert niets", () => {
+  let gebeurd = false;
+  for (let i = 0; i < 100; i++) {
+    gebeurd = houd(Math.round(Math.sin(i / 8) * 80), 66, { x: Math.sin(i / 11) * 120 }) || gebeurd;
+  }
+  assert.equal(gebeurd, false);
+});
+
+test("zijwaarts draaien triggert niets", () => {
+  assert.equal(houd(30, 1500, { half: 40 }), false);
+});
+
+test("één uitschieter is geen sprong", () => {
+  assert.equal(houd(-200, 33), false);
+  assert.equal(houd(0, 500), false);
+});
+
+test("onzekere schouders triggeren niets", () => {
+  const onzeker = ["schouder_links", "schouder_rechts"];
+  assert.equal(houd(-200, 500, { onzeker }), false);
+  assert.equal(houd(350, 800, { onzeker }), false);
+});
+
+test("in beeld komen is geen sprong of buk", () => {
+  leesGebaren(staat, null);
+  let gebeurd = false;
+  for (let s = 400; s > 0; s -= 20) gebeurd = houd(s, 33) || gebeurd;
+  gebeurd = houd(0, 1500) || gebeurd;
+  assert.equal(gebeurd, false);
+  assert.equal(houd(-140, 200), true);
+});
+
+test("meteen na een sprong springt hij niet opnieuw", () => {
+  houd(-140, 200);
+  houd(0, 100);
+  assert.equal(houd(-140, 200), false);
+  houd(0, 800);
+  assert.equal(houd(-140, 200), true);
 });

@@ -1,10 +1,11 @@
 import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { readFileSync, writeFileSync } from "node:fs";
 import { extname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { networkInterfaces } from "node:os";
 import { WebSocketServer, WebSocket } from "ws";
+import { kleurVanTekening, stuurLicht } from "./licht.js";
 
 const POORT = Number(process.env.POORT ?? 3000);
 const MAX_BEURT = 30000;
@@ -21,23 +22,38 @@ const TYPES = {
   ".js": "text/javascript",
   ".css": "text/css",
   ".png": "image/png",
+  ".webp": "image/webp",
+  ".wav": "audio/wav",
+  ".json": "application/json",
+  ".webmanifest": "application/manifest+json",
   ".svg": "image/svg+xml",
   ".otf": "font/otf",
   ".m4a": "audio/mp4",
 };
 
-async function stuurBestand(antwoord, map, pad) {
+// Beelden en geluid mag de iPad een dag houden; de rest vraagt hij na met de ETag (304 = niets opnieuw).
+const LANG_BEWAREN = new Set([".png", ".webp", ".svg", ".otf", ".m4a", ".wav"]);
+
+async function stuurBestand(vraag, antwoord, map, pad) {
   const bestand = join(map, pad.endsWith("/") ? pad + "index.html" : pad);
   if (!bestand.startsWith(map + sep)) {
     antwoord.writeHead(404).end("Niet gevonden");
     return;
   }
   try {
+    const info = await stat(bestand);
+    const soort = extname(bestand);
+    const kop = {
+      "Cache-Control": LANG_BEWAREN.has(soort) ? "max-age=86400" : "no-cache",
+      ETag: `"${info.size}-${Math.round(info.mtimeMs)}"`,
+    };
+    if (vraag.headers["if-none-match"] === kop.ETag) {
+      antwoord.writeHead(304, kop).end();
+      return;
+    }
     const inhoud = await readFile(bestand);
-    const type = TYPES[extname(bestand)] ?? "application/octet-stream";
-    antwoord
-      .writeHead(200, { "Content-Type": type, "Cache-Control": "no-cache" })
-      .end(inhoud);
+    const type = TYPES[soort] ?? "application/octet-stream";
+    antwoord.writeHead(200, { ...kop, "Content-Type": type }).end(inhoud);
   } catch {
     antwoord.writeHead(404).end("Niet gevonden");
   }
@@ -59,15 +75,15 @@ const server = createServer((vraag, antwoord) => {
     return;
   }
   if (pad.startsWith("/ipad/onboarding/")) {
-    stuurBestand(antwoord, ONBOARDING, pad.slice("/ipad/onboarding".length));
+    stuurBestand(vraag, antwoord, ONBOARDING, pad.slice("/ipad/onboarding".length));
     return;
   }
   if (pad.startsWith("/ipad/stem/")) {
-    stuurBestand(antwoord, STEM, pad.slice("/ipad/stem".length));
+    stuurBestand(vraag, antwoord, STEM, pad.slice("/ipad/stem".length));
     return;
   }
   if (pad.startsWith("/ipad/")) {
-    stuurBestand(antwoord, IPAD, pad.slice("/ipad".length));
+    stuurBestand(vraag, antwoord, IPAD, pad.slice("/ipad".length));
     return;
   }
   antwoord.writeHead(404).end("Niet gevonden");
@@ -217,6 +233,12 @@ function verwerk(socket, bericht) {
     if (socket.rol === "launcher") stuurAantal();
     if (socket.rol === "ipad") {
       socket.send(JSON.stringify({ type: "status", bezig }));
+      // Na een herlaad leeft de oude verbinding soms nog: die mag Puntje niet blokkeren.
+      wss.clients.forEach((client) => {
+        if (client !== socket && client.rol === "ipad" && client.speler === socket.speler) {
+          laatLos(client);
+        }
+      });
       const dubbel = [...wss.clients].some(
         (client) =>
           client !== socket &&
@@ -253,6 +275,12 @@ function verwerk(socket, bericht) {
     socket.klaarVoor = null;
     stuurNaar("spel", { type: "gestopt", speler: socket.speler });
     regelAftellen();
+  }
+
+  if (bericht.type === "start" && socket.rol === "ipad") {
+    stuurLicht("start", socket.speler).then((ok) =>
+      console.log(`Start van iPad ${socket.speler}: licht ${ok ? "verstuurd" : "NIET aangenomen (ledserver weg?)"}`),
+    );
   }
 
   if (bericht.type === "klaar" && socket.rol === "ipad") {
@@ -314,6 +342,7 @@ function verwerk(socket, bericht) {
       benen: bericht.benen,
     });
     socket.send(JSON.stringify({ type: "ontvangen" }));
+    stuurLicht("tekening", socket.speler, kleurVanTekening(bericht));
   }
 
   if (bericht.type === "wereld" && socket.rol === "spel") {

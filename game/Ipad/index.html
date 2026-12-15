@@ -7,9 +7,18 @@
       content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
     />
     <title>Krabbels iPad</title>
+    <!-- Fullscreen: Safari > Deel > Zet op beginscherm geeft een app zonder balken -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Krabbels" />
+    <meta name="theme-color" content="#fdefd4" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="assets/icoon-180.png" />
     <link rel="stylesheet" href="style/style.css" />
   </head>
 <body data-stap="0">
+  <div id="nogdaar" role="alertdialog"><span>Ben je er nog?</span><small>Tik op het scherm!</small></div>
   <div id="startscherm">
     <div id="start-kook" aria-hidden="true"></div>
     <button id="start"><img src="assets/start-knop.png" alt="Start" /></button>
@@ -18,9 +27,11 @@
 
   <header>
     <img id="logo" src="assets/logo.png" alt="Krabbels" />
-    <p id="status">iPad</p>
     <nav>
-      <button id="lijfknop" class="knop" data-stap="1"><canvas width="128" height="128" aria-label="Benen en armen"></canvas></button>
+      <button id="lijfknop" class="knop" data-stap="1">
+        <img src="assets/ongedaan-oranje.svg" alt="" />
+        <canvas width="128" height="128" aria-label="Terug naar benen en armen"></canvas>
+      </button>
       <button id="ongedaan" class="knop"><img src="assets/ongedaan.svg" alt="Ongedaan" /></button>
       <button id="opnieuw" class="knop"><img src="assets/ongedaan.svg" alt="Opnieuw" /></button>
       <button id="wissen" class="knop"><img src="assets/prullenbak.svg" alt="Wissen" /><span></span></button>

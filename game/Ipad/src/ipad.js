@@ -6,6 +6,8 @@ import {
   DIKTE,
 } from "./benen.js";
 import { STICKERS } from "./stickers.js";
+import { meestZichtbaar } from "./kleurtelling.js";
+import { maakStartWacht } from "./startwacht.js";
 import { knipUit, PAPIER_MARGE, BEELDEN } from "./papier.js";
 import {
   zetMelder,
@@ -19,19 +21,17 @@ import {
   zegNu,
   hoorBeurt,
   verbindingWeg,
+  praatNu,
 } from "./puntje.js";
 import { brabbel, toonVoor } from "../onboarding/krabbelstem.js";
 import { praat } from "../onboarding/stem.js";
+import { tik as klik, plof, startKras, kras, stopKras, rekToon } from "./geluidjes.js";
 
 const LEVEN = {
-  oogDicht: 0.12,
-  tik: 0.08,
   sprong: 0.5,
   ster: { aantal: 14, duur: 0.7, kleur: "#ff821c" },
-  wiebel: 0.06,
   hop: 0.05,
   praat: 0.12,
-  trappel: 12,
   wegVliegen: 500,
 };
 const AFTEL = {
@@ -46,30 +46,33 @@ const AFTEL = {
 const speler = Number(new URLSearchParams(location.search).get("speler") ?? 1);
 let socket = null;
 let bezig = false;
-let dubbel = false;
 let wachtend = null;
 let vliegKlaar = Promise.resolve();
 let verzend = null;
+
+const startWacht = maakStartWacht();
+
+function stuurStart() {
+  startWacht.verstuurd(stuur({ type: "start" }), performance.now());
+}
 
 function verbind() {
   socket = new WebSocket(`ws://${location.host}`);
   socket.addEventListener("open", () => {
     stuur({ type: "hallo", rol: "ipad", speler });
+    if (startWacht.naVerbinden(performance.now())) stuur({ type: "start" });
     if (pingTimer) stuur({ type: "tekent", speler });
     vraagAftellen();
-    zetStatus();
   });
   socket.addEventListener("close", () => {
     verbindingWeg();
     verbindingKwijt();
-    zetStatus();
     setTimeout(verbind, 2000);
   });
   socket.addEventListener("message", (event) => {
     const bericht = JSON.parse(event.data);
     if (bericht.type === "status") {
       bezig = bericht.bezig;
-      zetStatus();
       if (!bezig && wachtend) stuur(wachtend);
     }
     if (bericht.type === "bezig") laatWachten();
@@ -78,10 +81,6 @@ function verbind() {
     if (bericht.type === "beurt") hoorBeurt(bericht);
     if (bericht.type === "aftelwacht") hoorWacht(bericht);
     if (bericht.type === "aftellen") hoorAftellen(bericht);
-    if (bericht.type === "dubbel") {
-      dubbel = true;
-      zetStatus();
-    }
   });
 }
 
@@ -109,14 +108,6 @@ function meldGestopt() {
   stuur({ type: "gestopt", speler });
 }
 
-function zetStatus() {
-  const verbonden = socket.readyState === WebSocket.OPEN;
-  let tekst = `iPad ${speler}: ${verbonden ? "verbonden" : "niet verbonden"}`;
-  if (bezig) tekst += ", er wordt gespeeld ⏳";
-  if (dubbel) tekst += `, let op: er is nog een iPad ${speler}`;
-  document.getElementById("status").textContent = tekst;
-}
-
 const doek = document.getElementById("doek");
 const context = doek.getContext("2d");
 const RIJEN = {
@@ -131,9 +122,11 @@ const MIDDEN_Y = 210;
 const BLAUW = "#24367e";
 const LICHTBLAUW = "#8fa8ff";
 const HANDPALM = 60;
-const STIL = 60000;
+// 15 s niet aangeraakt: "Ben je er nog?" (VRAAG_DUUR lang), daarna terug naar het startscherm.
+// Een aanraking tijdens de vraag annuleert. Zolang Puntje praat, telt de stilte niet.
+const STIL = 15000;
+const VRAAG_DUUR = 8000;
 const KNIPPER = { min: 2000, max: 5000, duur: 160 };
-const LOOP_TEMPO = 0.5;
 const KLAAR_NA = 5000;
 const KEUZE_BRABBEL = {
   benen: "Hihi!",
@@ -143,6 +136,11 @@ const KEUZE_BRABBEL = {
   extra: "Wauw!",
 };
 const PIJLEN_NA = 4000;
+// Na Start loopt eerst het lichtje naar de iPad; Puntje komt binnen als de kop van het lichtje het einde bereikt:
+// 500 ms vertraging + 2364 ms (kop aan de laatste led, bij 2500 ms) + ±35 ms (één beeld en usb).
+// Zie startVertraging en ms in game/licht.js.
+const PUNTJE_NA = 2900;
+const REK = { stap: 0.08, pauze: 90 };
 
 let stap = 0;
 let kleur = "#2b2e3f";
@@ -157,16 +155,14 @@ let stilTimer = null;
 let breedte = GROOTTE;
 let geplakt = null;
 let actief = null;
-let tik = null;
+let versleep = null;
 let sleep = null;
 const vingers = new Map();
 let knijp = null;
 let knipperOp = performance.now() + KNIPPER.min;
 let oog = 1;
-let fase = 0;
 let lijnen = 0;
 let leven = null;
-let telOp = null;
 let wakker = null;
 let praatPuls = null;
 let lijfGezegd = false;
@@ -174,6 +170,7 @@ let klaarTimer = null;
 let klaarGezegd = false;
 let keuzeBrabbel = false;
 let hintTimer = null;
+let puntjeTimer = null;
 const gekozenRijen = new Set();
 
 function straal(item) {
@@ -379,19 +376,18 @@ function tekenRegenboog(ctx, punten) {
     ctx.stroke();
   });
 }
-function tekenSticker(ctx, item, open = 1) {
+function tekenSticker(ctx, item) {
   const [x, y] = item.punt;
   ctx.save();
   ctx.translate(x, y);
   const schaal = EENHEID * (item.schaal ?? 1);
   const sticker = STICKERS[item.sticker];
-  const plat = item.sticker.startsWith("oog_") && !sticker.knippert;
-  ctx.scale(schaal, schaal * (plat ? open : 1));
+  ctx.scale(schaal, schaal);
   ctx.strokeStyle = item.kleur ?? "#222222";
   ctx.lineWidth = DIKTE / schaal;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  sticker.teken(ctx, x < breedte / 2 ? -1 : 1, open);
+  sticker.teken(ctx, x < breedte / 2 ? -1 : 1);
   ctx.restore();
 }
 
@@ -428,20 +424,18 @@ function tekenFiguur(doel, opDoek, armen = true) {
   doel.drawImage(lijnenLaag, 0, 0);
   doel.restore();
 
+  (armen ? metArmen() : items)
+    .filter((item) => item.soort === "sticker")
+    .forEach((item) => tekenSticker(doel, { ...item, kleur: BLAUW }));
+
+  // Benen bovenop en in rust, net als op het grote scherm.
   if (opDoek) {
     doel.save();
     doel.translate(breedte / 2, MIDDEN_Y + EENHEID);
     doel.scale(EENHEID, EENHEID);
-    benenOpDoek(doel, gekozen("benen"), fase, 1, 0, BLAUW);
+    benenOpDoek(doel, gekozen("benen"), 0, 0, 0, BLAUW);
     doel.restore();
   }
-  (armen ? metArmen() : items)
-    .filter((item) => item.soort === "sticker")
-    .forEach((item) =>
-      opDoek
-        ? tekenSticker(doel, { ...item, kleur: BLAUW }, oog)
-        : tekenSticker(doel, item),
-    );
 }
 
 function tekenSter(t) {
@@ -467,43 +461,35 @@ function tekenSter(t) {
   context.restore();
 }
 
-function levenOog(nu) {
-  if (wakker === null) return 0.08;
-  const t = (nu - wakker) / 1000;
-  const open =
-    t < LEVEN.oogDicht ? 0.08 : Math.min(1.15, 0.08 + (t - LEVEN.oogDicht) * 6);
-  return open > 1 ? 2.15 - open : open;
-}
-
 function tekenLeven() {
-  const nu = performance.now();
-  const voet = [breedte / 2, MIDDEN_Y + EENHEID];
   context.save();
   context.setTransform(1, 0, 0, 1, 0, 0);
   context.clearRect(0, 0, doek.width, doek.height);
   context.restore();
   context.save();
-  if (wakker === null) {
-    const sinds = telOp === null ? 9 : (nu - telOp) / 1000;
-    const tik = LEVEN.tik * Math.exp(-sinds * 9) * Math.cos(sinds * 30);
-    const wieg = verzend?.fase === "wacht" ? Math.sin((nu / 1000) * 2.4) * LEVEN.wiebel : 0;
-    context.translate(voet[0], voet[1]);
-    context.rotate(wieg);
-    context.scale(1 + tik, 1 - tik);
-  } else {
-    const t = (nu - wakker) / 1000;
+  if (wakker !== null) {
+    const t = (performance.now() - wakker) / 1000;
     const praat = (praatPuls?.() ?? 0) * LEVEN.praat;
     const hop = Math.abs(Math.sin(t * 5)) * LEVEN.hop * Math.min(1, t);
     const s = Math.min(1, t / 0.5);
     const sprong = t < 0.5 ? 4 * s * (1 - s) * LEVEN.sprong : 0;
     tekenSter(t);
-    context.translate(voet[0], voet[1] - (hop + sprong + praat * 0.6) * EENHEID);
-    context.rotate(Math.sin(t * 7) * LEVEN.wiebel);
-    context.scale(1 + hop - praat * 0.5, 1 - hop + praat);
+    context.translate(0, -(hop + sprong + praat * 0.6) * EENHEID);
   }
-  context.translate(-voet[0], -voet[1]);
   lijnenVuil = true;
   tekenFiguur(context, true);
+  if (wakker === null) tekenSjabloon();
+  context.restore();
+}
+
+function tekenSjabloon() {
+  context.save();
+  context.strokeStyle = BLAUW;
+  context.lineWidth = 4;
+  context.setLineDash([8, 8]);
+  context.beginPath();
+  context.arc(breedte / 2, MIDDEN_Y, EENHEID, 0, Math.PI * 2);
+  context.stroke();
   context.restore();
 }
 
@@ -515,12 +501,8 @@ function teken(nieuweLijnen = true) {
   context.clearRect(0, 0, doek.width, doek.height);
   context.restore();
   tekenFiguur(context, true);
-  context.strokeStyle = BLAUW;
-  context.lineWidth = 4;
+  tekenSjabloon();
   context.setLineDash([8, 8]);
-  context.beginPath();
-  context.arc(breedte / 2, MIDDEN_Y, EENHEID, 0, Math.PI * 2);
-  context.stroke();
   if (actief) {
     context.strokeStyle = LICHTBLAUW;
     context.lineWidth = 3;
@@ -577,6 +559,25 @@ function maakPng() {
   };
 }
 
+// De penkleur die het meest te zien is op de tekening (weggegumd telt niet), voor het lichtje.
+const TEL_MAAT = 400;
+const PALET = [...document.querySelectorAll("#kleuren [data-kleur]")]
+  .map((knop) => knop.dataset.kleur)
+  .filter((kleur) => /^#[0-9a-f]{6}$/i.test(kleur));
+function zichtbareKleur() {
+  const schaal = TEL_MAAT / Math.max(breedte, GROOTTE);
+  const tel = document.createElement("canvas");
+  tel.width = Math.max(1, Math.round(breedte * schaal));
+  tel.height = Math.max(1, Math.round(GROOTTE * schaal));
+  const ctx = tel.getContext("2d", { willReadFrequently: true });
+  ctx.setTransform(schaal, 0, 0, schaal, 0, 0);
+  items
+    .filter((item) => item.soort === "lijn")
+    // regenboog is geen penkleur, maar bedekt wel wat eronder ligt
+    .forEach((lijn) => tekenLijn(ctx, lijn.kleur === "regenboog" ? { ...lijn, kleur: "#ff00ff" } : lijn));
+  return meestZichtbaar(ctx.getImageData(0, 0, tel.width, tel.height).data, PALET);
+}
+
 const vlak = document.getElementById("vlak");
 
 function pas() {
@@ -601,14 +602,17 @@ function startKnijp() {
     .sort((x, y) => afstand(x) - afstand(y))[0];
   if (!doelwit) return;
   if (huidige) items.splice(items.indexOf(huidige), 1);
+  eindeStreep();
   huidige = null;
   geplakt = null;
-  tik = null;
+  versleep = null;
   kiesSticker(doelwit);
   knijp = {
     item: doelwit,
     afstand: Math.hypot(a[0] - b[0], a[1] - b[1]),
     schaal: doelwit.schaal ?? 1,
+    klonk: doelwit.schaal ?? 1,
+    tijd: 0,
   };
   teken();
 }
@@ -625,14 +629,21 @@ doek.addEventListener("pointerdown", (event) => {
   if (huidige || knijp) return;
   const plek = punt(event);
   const geraakt = stickerOp(plek);
-  if (gereedschap === "sticker") {
-    if (!geraakt) {
-      loslatenSticker();
-      return;
-    }
+  if (geraakt) {
+    versleep = {
+      vorig: gereedschap,
+      punt: geraakt.punt,
+      x: event.clientX,
+      y: event.clientY,
+      beweegt: false,
+    };
     kiesSticker(geraakt);
     geplakt = geraakt;
     vinger = event.pointerId;
+    return;
+  }
+  if (gereedschap === "sticker") {
+    loslatenSticker();
     return;
   }
   weg = [];
@@ -641,9 +652,9 @@ doek.addEventListener("pointerdown", (event) => {
     kleur: gereedschap === "gom" ? "gom" : kleur,
     punten: [plek],
   };
-  tik = geraakt ? { item: geraakt, tijd: performance.now() } : null;
   vinger = event.pointerId;
   items.push(huidige);
+  beginStreep();
   teken();
 });
 
@@ -657,35 +668,81 @@ doek.addEventListener("pointermove", (event) => {
       2.5,
       Math.max(0.5, (knijp.schaal * afstand) / knijp.afstand),
     );
+    const nu = performance.now();
+    const verschil = knijp.item.schaal - knijp.klonk;
+    if (Math.abs(verschil) >= REK.stap && nu - knijp.tijd >= REK.pauze) {
+      rekToon(knijp.item.schaal, verschil > 0);
+      knijp.klonk = knijp.item.schaal;
+      knijp.tijd = nu;
+    }
     teken();
     return;
   }
   if (event.pointerId !== vinger) return;
-  if (geplakt) geplakt.punt = punt(event);
-  else if (huidige) huidige.punten.push(punt(event));
-  else return;
+  if (geplakt) {
+    versleep.beweegt ||= Math.hypot(event.clientX - versleep.x, event.clientY - versleep.y) > 8;
+    if (!versleep.beweegt) return;
+    geplakt.punt = punt(event);
+  } else if (huidige) {
+    const vorig = huidige.punten.at(-1);
+    const nieuw = punt(event);
+    huidige.punten.push(nieuw);
+    kras(Math.hypot(nieuw[0] - vorig[0], nieuw[1] - vorig[1]) / 24);
+  } else return;
   teken();
+});
+
+function beginStreep() {
+  startKras(gereedschap === "gom" ? "gom" : "pen");
+}
+
+function eindeStreep() {
+  stopKras();
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) eindeStreep();
 });
 
 function loslaten(event) {
   vingers.delete(event.pointerId);
   if (vingers.size < 2) knijp = null;
   if (event.pointerId !== vinger) return;
-  if (
-    tik &&
-    huidige &&
-    huidige.punten.length <= 3 &&
-    performance.now() - tik.tijd < 300
-  ) {
-    items.splice(items.indexOf(huidige), 1);
-    kiesSticker(tik.item);
-  }
+  eindeStreep();
+  if (geplakt) eindeVerslepen(event);
   const nieuweLijn =
     huidige && huidige.kleur !== "gom" && items.includes(huidige);
-  tik = null;
   huidige = null;
   geplakt = null;
+  versleep = null;
   if (nieuweLijn) telLijn();
+}
+
+function opBlad(event) {
+  const rand = doek.getBoundingClientRect();
+  return (
+    event.clientX > rand.left &&
+    event.clientX < rand.right &&
+    event.clientY > rand.top &&
+    event.clientY < rand.bottom
+  );
+}
+
+function eindeVerslepen(event) {
+  if (!versleep.beweegt) return;
+  if (event.type === "pointercancel") geplakt.punt = versleep.punt;
+  else if (!opBlad(event)) items.splice(items.indexOf(geplakt), 1);
+  else plof();
+  // Kwam je uit pen of gom, dan kan je na het slepen meteen verder tekenen.
+  if (versleep.vorig !== "sticker") {
+    actief = null;
+    gereedschap = versleep.vorig;
+    kiesGereedschap(document.querySelector(`[data-gereedschap="${gereedschap}"]`));
+  } else if (!items.includes(actief)) {
+    loslatenSticker();
+  }
+  teken();
+  planKlaar();
 }
 
 function heeftGezicht() {
@@ -771,8 +828,7 @@ wissen.addEventListener("pointerdown", () => {
 ["gesturestart", "dblclick", "contextmenu"].forEach((soort) => {
   document.addEventListener(soort, (event) => event.preventDefault());
 });
-function tekenVoorbeeld(rij) {
-  const voorbeeld = document.querySelector(`[data-rij="${rij}"] canvas`);
+function tekenVoorbeeld(rij, voorbeeld = document.querySelector(`[data-rij="${rij}"] canvas`)) {
   const ctx = voorbeeld.getContext("2d");
   const maat = voorbeeld.width;
   const naam = gekozen(rij);
@@ -834,6 +890,7 @@ document.querySelectorAll(".rij").forEach((element) => {
   tekenVoorbeeld(rij);
   element.querySelectorAll("[data-richting]").forEach((pijl) => {
     pijl.addEventListener("click", () => {
+      klik();
       const aantal = RIJEN[rij].length;
       keuze[rij] = (keuze[rij] + Number(pijl.dataset.richting) + aantal) % aantal;
       tekenVoorbeeld(rij);
@@ -867,10 +924,7 @@ document.addEventListener("pointermove", (event) => {
   }
   if (!sleep.beweegt) return;
   if (zweef.hidden) {
-    const voorbeeld = document.querySelector(`[data-rij="${sleep.rij}"] canvas`);
-    const ctx = zweef.getContext("2d");
-    ctx.clearRect(0, 0, zweef.width, zweef.height);
-    ctx.drawImage(voorbeeld, 0, 0, zweef.width, zweef.height);
+    tekenVoorbeeld(sleep.rij, zweef);
     zweef.hidden = false;
   }
   const scherm = document.body.getBoundingClientRect();
@@ -881,13 +935,7 @@ document.addEventListener("pointermove", (event) => {
 
 document.addEventListener("pointerup", (event) => {
   if (!sleep) return;
-  const rand = doek.getBoundingClientRect();
-  const opDoek =
-    event.clientX > rand.left &&
-    event.clientX < rand.right &&
-    event.clientY > rand.top &&
-    event.clientY < rand.bottom;
-  if (!sleep.beweegt || opDoek) {
+  if (!sleep.beweegt || opBlad(event)) {
     const naam = gekozen(sleep.rij);
     const item = {
       soort: "sticker",
@@ -897,6 +945,7 @@ document.addEventListener("pointerup", (event) => {
     weg = [];
     items.push(item);
     kiesSticker(item);
+    plof();
     planKlaar();
   }
   zweef.hidden = true;
@@ -907,12 +956,29 @@ document.addEventListener("pointercancel", () => {
   zweef.hidden = true;
   sleep = null;
 });
+// Extra bij de eerste tap: echt fullscreen als de browser het kan (Safari in een tab kan het meestal niet;
+// daarvoor dient "Zet op beginscherm", zie index.html en manifest.webmanifest).
+function vraagFullscreen() {
+  const el = document.documentElement;
+  if (document.fullscreenElement || document.webkitFullscreenElement) return;
+  const vraag = el.requestFullscreen ?? el.webkitRequestFullscreen;
+  try {
+    vraag?.call(el)?.catch?.(() => {});
+  } catch {
+    // geen fullscreen: geen probleem
+  }
+}
+document.addEventListener("pointerdown", vraagFullscreen, { once: true });
+
 function melding(tekst) {
   document.getElementById("melding").textContent = tekst;
 }
 
 function naarStart(tekst) {
+  eindeStreep();
+  clearTimeout(puntjeTimer);
   clearTimeout(stilTimer);
+  toonVraag(false);
   clearTimeout(klaarTimer);
   clearTimeout(hintTimer);
   gekozenRijen.clear();
@@ -932,12 +998,25 @@ function naarStart(tekst) {
   document.getElementById("startscherm").hidden = false;
 }
 
+function toonVraag(zien) {
+  document.getElementById("nogdaar").classList.toggle("zichtbaar", zien);
+}
+
 function wachtOpKind() {
   clearTimeout(stilTimer);
-  stilTimer = setTimeout(() => {
-    meldGestopt();
-    ga();
-    naarStart("");
+  toonVraag(false);
+  stilTimer = setTimeout(function stil() {
+    if (praatNu()) {
+      stilTimer = setTimeout(stil, 1000);
+      return;
+    }
+    toonVraag(true);
+    stilTimer = setTimeout(() => {
+      toonVraag(false);
+      meldGestopt();
+      ga();
+      naarStart("");
+    }, VRAAG_DUUR);
   }, STIL);
 }
 
@@ -950,23 +1029,28 @@ function kiesWillekeurig() {
 }
 
 document.getElementById("start").addEventListener("click", () => {
+  stuurStart(); // lichtje van het grote scherm naar deze iPad (ook als de verbinding net weg was)
   kiesWillekeurig();
   document.getElementById("startscherm").hidden = true;
-  kom();
   zetHint(null);
   gekozenRijen.clear();
   const toonPijlen = () => {
     if (stap === 0 && hint() === null) zetHint(volgendeHint());
   };
   clearTimeout(hintTimer);
-  hintTimer = setTimeout(toonPijlen, PIJLEN_NA);
-  zeg(
-    "ipadStart",
-    (id) => {
-      if (id === "i4") toonPijlen();
-    },
-    () => stap === 0 && leven === null,
-  ).then(toonPijlen);
+  clearTimeout(puntjeTimer);
+  puntjeTimer = setTimeout(() => {
+    puntjeTimer = null;
+    kom();
+    hintTimer = setTimeout(toonPijlen, PIJLEN_NA);
+    zeg(
+      "ipadStart",
+      (id) => {
+        if (id === "i4") toonPijlen();
+      },
+      () => stap === 0 && leven === null,
+    ).then(toonPijlen);
+  }, PUNTJE_NA);
   meldTekenen();
   wachtOpKind();
 });
@@ -981,6 +1065,7 @@ document.addEventListener("pointerup", () => {
 
 function laatWachten() {
   clearTimeout(stilTimer);
+  toonVraag(false);
   document.body.dataset.stap = "wacht";
   melding("Het spel is nog bezig. Je Krabbel vertrekt vanzelf.");
 }
@@ -1001,7 +1086,6 @@ function stopLeven() {
   leven = null;
   praatPuls = null;
   zetAntwoorder(null);
-  telOp = null;
   wakker = null;
   document.body.classList.remove("leeft", "weg");
 }
@@ -1015,6 +1099,8 @@ function nieuweRonde() {
 }
 
 function maakKlaar() {
+  eindeStreep();
+  clearTimeout(puntjeTimer);
   clearTimeout(stilTimer);
   clearTimeout(klaarTimer);
   clearTimeout(hintTimer);
@@ -1023,7 +1109,6 @@ function maakKlaar() {
   melding("");
   document.body.classList.add("leeft");
   leven = performance.now();
-  telOp = null;
   wakker = null;
   kom();
   verzend = { ronde: nieuweRonde(), fase: "vraag", timer: null };
@@ -1085,7 +1170,6 @@ function toonGetal(getal) {
   bord.classList.remove("pop");
   bord.offsetWidth;
   bord.classList.add("pop");
-  telOp = performance.now();
   zegNu([AFTEL.stem[getal]]);
 }
 
@@ -1127,6 +1211,7 @@ function verstuur() {
     speler,
     ...maakPng(),
     lijnen: items.filter((item) => item.soort === "lijn"),
+    kleur: zichtbareKleur(),
     stickers: metArmen().filter((item) => item.soort === "sticker"),
     benen: gekozen("benen"),
   };
@@ -1153,6 +1238,13 @@ function pasScherm() {
   const x = (innerWidth - 1180 * schaal) / 2;
   const y = (innerHeight - 820 * schaal) / 2;
   document.body.style.transform = `translate(${x}px, ${y}px) scale(${schaal})`;
+  // body is geschaald en gecentreerd; het startscherm rekent dat terug en bedekt het hele scherm
+  Object.assign(document.getElementById("startscherm").style, {
+    left: `${-x / schaal}px`,
+    top: `${-y / schaal}px`,
+    width: `${innerWidth / schaal}px`,
+    height: `${innerHeight / schaal}px`,
+  });
 }
 
 function pasLater() {
@@ -1174,17 +1266,14 @@ function knipper(nu) {
 }
 
 function leef(nu) {
-  if (leven !== null) {
-    oog = levenOog(nu);
-    fase = wakker === null ? 0 : ((nu - wakker) / 1000) * LEVEN.trappel;
-  } else {
-    oog = knipper(nu);
-    fase = (nu / 1000) * BENEN[gekozen("benen")].stappen * LOOP_TEMPO * Math.PI * 2;
-  }
+  oog = knipper(nu);
   teken(false);
   tekenVoorbeeld("ogen");
   requestAnimationFrame(leef);
 }
+
+// Hoe hard het startscherm "kookt": verschuiving in px, maat van de vlekken en tijd per beeld.
+const KOOK = { sprong: 0.6, cel: 40, tijd: 300 };
 
 function kookAchtergrond() {
   const beeld = new Image();
@@ -1198,8 +1287,7 @@ function kookAchtergrond() {
     bctx.drawImage(beeld, 0, 0, breed, hoog);
     const pixels = bctx.getImageData(0, 0, breed, hoog).data;
     const houder = document.getElementById("start-kook");
-    const CEL = 22;
-    const SPRONG = 1.6;
+    const { cel: CEL, sprong: SPRONG } = KOOK;
     for (let k = 0; k < 3; k++) {
       const kols = Math.ceil(breed / CEL) + 2;
       const rijen = Math.ceil(hoog / CEL) + 2;
@@ -1236,16 +1324,17 @@ function kookAchtergrond() {
       houder.appendChild(uit);
     }
   };
-  beeld.src = "assets/start-achtergrond.png";
+  beeld.src = "assets/start-achtergrond.webp";
 }
 
 kookAchtergrond();
 
-let rand = 1;
+let beeldje = 1;
+document.body.dataset.kook = beeldje;
 setInterval(() => {
-  rand = (rand % 3) + 1;
-  document.body.dataset.rand = rand;
-}, 120);
+  beeldje = (beeldje % 3) + 1;
+  document.body.dataset.kook = beeldje;
+}, KOOK.tijd);
 
 toonStap();
 

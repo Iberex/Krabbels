@@ -2,6 +2,7 @@
 // Zo test je het spel met twee spelers zonder camera.
 //
 //   node test/nepfemto.js samenbrug [uitstel-ms]   (een vast verloop voor het samenwerklevel)
+//   node test/nepfemto.js vertrek      (iemand gaat weg: "Ben je er nog?" en terug naar het begin)
 //   node test/nepfemto.js             (met de hand: toetsen hieronder)
 //
 // Met de hand: q/w/e/r = speler 1 rust/recht/schuin/weg, a/s/d/f = speler 2. Ctrl+C stopt.
@@ -28,6 +29,10 @@ const VERLOOP = {
     { tot: 5000, spelers: ["recht", null], uitleg: "armen recht" },
     { tot: 8000, spelers: ["schuin", null], uitleg: "armen schuin" },
     { tot: Infinity, spelers: ["rust", null], uitleg: "rust" },
+  ],
+  vertrek: [
+    { tot: 4000, spelers: ["rust", null], uitleg: "één speler staat in beeld" },
+    { tot: Infinity, spelers: [null, null], uitleg: "iedereen weg: na 5 s de vraag, na 15 s terug naar het begin" },
   ],
   weg: [
     { tot: 4000, spelers: ["recht", null], uitleg: "speler 1 bouwt, speler 2 is uit beeld" },

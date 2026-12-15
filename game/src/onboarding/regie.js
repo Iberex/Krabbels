@@ -11,7 +11,7 @@ import {
 import { brabbel, laadKrabbelStem, toonVoor } from "./krabbelstem.js";
 import { ZINNEN, GROEPEN } from "./script.js";
 import { LEVELS } from "../levels/levels.js";
-import { SIZE } from "../config.js";
+import { toonDroomballon } from "./droomballon.js";
 import { femto } from "../beweging/femto.js";
 
 const TUSSENDOOR_ELKE = 3;
@@ -80,26 +80,9 @@ export class Regie {
     return this.eenmaal(af ? "silhouetNa" : "zonderSilhouet");
   }
 
+  // De droomballon met de eindwereld erin (droomballon.js): "daar gaan we naartoe".
   toonWei() {
-    const { scene } = this;
-    const x = scene.pageX + SIZE.width - 150;
-    const wei = scene.add.container(x, 110).setDepth(20);
-    const vorm = scene.add.graphics();
-    vorm.fillStyle(0xffffff, 0.92).fillRoundedRect(-110, -55, 220, 110, 24);
-    vorm.lineStyle(3, 0x3a3836).strokeRoundedRect(-110, -55, 220, 110, 24);
-    vorm.fillStyle(0x9ccf6a).fillRoundedRect(-95, 5, 190, 38, 14);
-    const tekst = scene.add
-      .text(0, -22, "Kladland\n(placeholder)", {
-        fontFamily: "Schabo, sans-serif",
-        fontSize: "20px",
-        color: "#3a3836",
-        align: "center",
-      })
-      .setOrigin(0.5);
-    wei.add([vorm, tekst]);
-    wei.setAlpha(0);
-    scene.tweens.add({ targets: wei, alpha: 1, duration: 400, delay: 2500 });
-    this.wei = wei;
+    this.wei = toonDroomballon(this.scene);
   }
 
   update(obstakel, wacht) {
@@ -110,7 +93,10 @@ export class Regie {
     this.vorige = obstakel ?? null;
 
     if (wacht && obstakel && !obstakel.klaar) {
-      const groep = obstakel.soort === "gat" ? "eersteGat" : obstakel.soort;
+      // De lange brug in het intro (twee spelers) is het eerste gat: zelfde uitleg.
+      const eersteGat =
+        obstakel.soort === "gat" || (obstakel.soort === "samenbrug" && obstakel.level < 1);
+      const groep = eersteGat ? "eersteGat" : obstakel.soort;
       const bestaat = GROEPEN[groep];
       if (bestaat && !this.gezegd.has(groep) && !verteller.bezig) this.eenmaal(groep);
     }

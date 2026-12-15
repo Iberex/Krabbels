@@ -4,6 +4,8 @@ import { GameScene } from "./scenes/GameScene.js";
 import { EndScene } from "./scenes/EndScene.js";
 import { maakSpel } from "./scherm.js";
 import { BRON } from "./config.js";
+import { meet } from "./meten.js";
+meet("alle modules geladen");
 const config = {
   type: Phaser.AUTO,
   backgroundColor: "#c1e3eb",
@@ -12,6 +14,7 @@ const config = {
     arcade: { gravity: { y: 900 } },
   },
   scene: [Waitscreen, GameScene, EndScene],
+  callbacks: { postBoot: () => meet("phaser opgestart") },
 };
 
 maakSpel(config);

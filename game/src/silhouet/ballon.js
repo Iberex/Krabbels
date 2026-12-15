@@ -1,19 +1,45 @@
-import { KRABBEL_MAAT } from "../config.js";
+// De ballon met de voordoe-animatie hoort bij Puntje (de mascotte), niet bij de Krabbel:
+// hij hangt boven Puntje en toont het silhouet uit silhouet-lab 2 dat de beweging voordoet.
 import { GEBAAR } from "../beweging/gebaren.js";
 import { zetOpScherm } from "../scherm.js";
 import { figuurKlaar, tekenFiguur } from "./figuur.js";
-import { STAND } from "./pose.js";
-import { voordoenPose, wieIsAanDeBeurt, meng } from "./voordoen.js";
-import { spelerVan } from "./spelers.js";
+import { KR } from "./skelet.js";
+import { voordoenFiguren } from "./animaties.js";
+import { wieIsAanDeBeurt } from "./voordoen.js";
+import { spelerVan, INKT } from "./spelers.js";
 
-const BOVEN_KRABBEL = 4;
+const BOVEN_PUNTJE = 68;
 const BREED = 90;
-const HOOG = 84;
-const VOET_Y = 80;
+const HOOG = 98;
+const VOET_Y = 94;
 const FIGUUR = 0.11;
+const FIGUUR_DUO = 0.085;
+const DUO_AFSTAND = 196;
 const SCHERPTE = 4;
-const DUUR = 1200;
-const BEELDEN_PER_SECONDE = 15;
+const BEELDEN_PER_SECONDE = 20;
+// hoe ver de papieren ballon rechts van de punt van zijn staartje uitsteekt (zie #ballon in style.css)
+const RECHTS_VAN_PUNT = 178.5;
+const MARGE = 8;
+
+// Tekent de voordoe-animatie voor dit obstakel op tijdstip t (s) in een doek van BREED x HOOG.
+export function tekenVoordoen(ctx, obstakel, t, speler = 0) {
+  const { figuren, balk } = voordoenFiguren(obstakel, t, speler);
+  const k = figuren.length > 1 ? FIGUUR_DUO : FIGUUR;
+  if (balk > 0) {
+    // de balk waaronder je bukt (zoals in het lab: even hoog als bij het bordje)
+    ctx.globalAlpha = balk;
+    ctx.fillStyle = INKT;
+    ctx.beginPath();
+    ctx.roundRect(BREED / 2 - 170 * k, VOET_Y - 610 * KR * k - 10 * k, 340 * k, 18 * k, 9 * k);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  for (const { pose, kant, speler: wieDit } of figuren) {
+    tekenFiguur(ctx, pose, BREED / 2 + kant * DUO_AFSTAND * k, VOET_Y, k, spelerVan(wieDit).kleur);
+  }
+}
+
+export { BREED, HOOG };
 
 export class Ballon {
   constructor(scene) {
@@ -36,26 +62,21 @@ export class Ballon {
     const ctx = this.doek.getContext("2d");
     ctx.setTransform(SCHERPTE, 0, 0, SCHERPTE, 0, 0);
     ctx.clearRect(0, 0, BREED, HOOG);
-    const tijd = this.scene.time.now / DUUR;
-    const deel = (1 - Math.cos(tijd * Math.PI * 2)) / 2;
     const wie = wieIsAanDeBeurt(obstakel);
     const speler = wie.find((s) => !obstakel.brug?.houdt[s]) ?? wie[0] ?? 0;
-    const pose = meng(STAND, voordoenPose(obstakel, speler), deel);
-    tekenFiguur(ctx, pose, BREED / 2, VOET_Y, FIGUUR, spelerVan(speler).kleur);
+    tekenVoordoen(ctx, obstakel, this.scene.time.now / 1000, speler);
   }
 
   update(obstakel, stil) {
-    const { block } = this.scene;
-    const zien = stil >= GEBAAR.ballonTijd && figuurKlaar();
+    const { puntje } = this.scene;
+    const zien = stil >= GEBAAR.ballonTijd && figuurKlaar() && puntje?.x != null;
     this.toon(zien);
     if (!zien) return;
 
-    zetOpScherm(
-      this.scene,
-      this.element,
-      block.x,
-      block.y - KRABBEL_MAAT - BOVEN_KRABBEL,
-    );
+    // zoals in Senne's demo: past de ballon niet meer rechts van Puntje, dan staat hij gespiegeld links
+    const rand = this.scene.cameras.main.worldView.right - MARGE;
+    this.element.classList.toggle("links", puntje.x + RECHTS_VAN_PUNT > rand);
+    zetOpScherm(this.scene, this.element, puntje.x, puntje.y - BOVEN_PUNTJE);
 
     const stap = Math.floor((this.scene.time.now / 1000) * BEELDEN_PER_SECONDE);
     if (stap === this.stap) return;

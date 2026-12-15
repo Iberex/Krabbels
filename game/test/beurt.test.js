@@ -66,3 +66,11 @@ test("een tweede iPad met hetzelfde spelernummer krijgt een waarschuwing", async
   const nog = await ipad(1);
   assert.ok(nog.binnen.some((m) => m.type === "dubbel"));
 });
+
+test("na een herlaad blokkeert de oude verbinding Puntje niet", async () => {
+  const oud = await ipad(2);
+  await oud.stuur({ type: "beurt", vraag: 1 });
+  const nieuw = await ipad(2);
+  await nieuw.stuur({ type: "beurt", vraag: 1 });
+  assert.deepEqual(nieuw.beurten().at(-1), { type: "beurt", id: 1, krijg: true });
+});

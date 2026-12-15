@@ -56,27 +56,42 @@ export const LEVELS = [
   },
 ];
 
+// Het intro (grijze papierwereld), volgens Figma JEF26-DESIGN node 249:6837.
+// Elk obstakel komt er maar één keer in, zodat kinderen elke beweging één keer leren:
+// brug, helling (op en af), muur, plafond (bukken, niet in Figma maar wel in de echte wereld), ladder.
+const INTRO_SOLO = {
+  ground: [
+    { x: 0, w: 250, top: LOW },
+    { x: 375, w: 175, top: LOW },
+    { x: 675, w: 125, top: MID },
+  ],
+};
+
+// Met twee spelers: één lange brug die ze samen tekenen (zoals de samenbrug in level 4).
+const INTRO_SAMEN = {
+  ground: [
+    { x: 0, w: 140, top: LOW },
+    { x: 565, w: 235, top: MID },
+  ],
+  samenbrug: true,
+};
+
 export const TUTORIAL = [
+  INTRO_SOLO,
   {
     ground: [
-      { x: 0, w: 250, top: LOW },
-      { x: 375, w: 175, top: LOW },
-      { x: 675, w: 125, top: MID },
+      { x: 0, w: 165, top: MID },
+      { x: 290, w: 510, top: LOW },
     ],
+    walls: [{ x: 540, w: 92, h: 69, top: LOW }],
   },
   {
-    ground: [{ x: 0, w: 800, top: MID }],
-    walls: [
-      { x: 250, w: 92, h: 69, top: MID },
-      { x: 550, w: 92, h: 69, top: MID },
+    ground: [
+      { x: 0, w: 490, top: LOW },
+      { x: 490, w: 310, top: HIGH },
     ],
-  },
-  {
-    ground: [{ x: 0, w: 800, top: MID }],
-    ceilings: [
-      { x: 220, w: 80, bottom: MID - 57 },
-      { x: 520, w: 80, bottom: MID - 57 },
-    ],
+    ceilings: [{ x: 200, w: 80, bottom: LOW - 57 }],
+    ladders: [{ x: 450, top: HIGH - 45, bottom: LOW }],
   },
 ];
 
@@ -84,6 +99,7 @@ export const EERSTE = 1 - TUTORIAL.length;
 
 export function kiesSpelers(aantal) {
   LEVELS[3] = aantal > 1 ? VIER_SAMEN : VIER_SOLO;
+  TUTORIAL[0] = aantal > 1 ? INTRO_SAMEN : INTRO_SOLO;
 }
 
 export function samenSpelen() {

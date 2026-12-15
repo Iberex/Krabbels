@@ -1,0 +1,14 @@
+{
+  "name": "Krabbels",
+  "short_name": "Krabbels",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#fdefd4",
+  "theme_color": "#fdefd4",
+  "icons": [
+    { "src": "assets/icoon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "assets/icoon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

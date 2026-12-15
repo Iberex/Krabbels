@@ -1,4 +1,5 @@
 import { SIZE, RESOLUTION, KAAL, KAAL_KLEUR } from "../config.js";
+import { meet } from "../meten.js";
 import { LEVELS, TUTORIAL, samenSpelen } from "./levels.js";
 import lagen from "../../wereld-export/levels/lagen.json";
 import geometrie from "../../wereld-export/geometrie.json";
@@ -64,7 +65,6 @@ const ANKER = { straal: 14, rand: 8, binnen: 0xffe482, buiten: 0xff821c };
 const TUTORIAL_X = -(TUTORIAL.length + 1) * SIZE.width;
 const TUTORIAL_DIEPTE = -7.6;
 const SPIEGEL_Y = [-1080, 1080];
-const DEKBLAD = { bestand: "12-backdrop.svg", diepte: -2.55 };
 const TUTORIAL_LAGEN = tutorialLagen
   .filter((laag) => laag.bestand in TUTORIAL_SVG)
   .map((laag) => ({
@@ -76,40 +76,56 @@ const TUTORIAL_LAGEN = tutorialLagen
     diepte: TUTORIAL_DIEPTE - laag.stap / 100,
     tutorial: true,
   }));
-const BEWAAR = { naam: "krabbels-achtergrond-1", pad: "/achtergrond/", tussen: 60 };
+const BEWAAR = { naam: "krabbels-achtergrond-1", pad: "/achtergrond/", tegelijk: 3 };
+meet("achtergrond-cache lezen begint");
 const bewaard = await leesBewaard();
-let bewaarRij = Promise.resolve();
+meet("achtergrond-cache gelezen");
+const teBewaren = [];
+let bezigMetBewaren = 0;
 
 async function leesBewaard() {
   const kaart = new Map();
   if (!("caches" in window)) return kaart;
   try {
     const cache = await caches.open(BEWAAR.naam);
-    for (const vraag of await cache.keys()) {
-      const antwoord = await cache.match(vraag);
-      const code = decodeURIComponent(new URL(vraag.url).pathname.split("/").pop());
-      kaart.set(code, URL.createObjectURL(await antwoord.blob()));
-    }
+    await Promise.all(
+      (await cache.keys()).map(async (vraag) => {
+        const antwoord = await cache.match(vraag);
+        const code = decodeURIComponent(new URL(vraag.url).pathname.split("/").pop());
+        kaart.set(code, URL.createObjectURL(await antwoord.blob()));
+      }),
+    );
   } catch {
     kaart.clear();
   }
   return kaart;
 }
 
+// Meteen bewaren (een paar tegelijk), zodat een snelle herlaad de tegels al uit de cache haalt.
 function bewaar(scene, naam, code, vak) {
   if (!("caches" in window)) return;
-  bewaarRij = bewaarRij.then(async () => {
-    await new Promise((r) => setTimeout(r, BEWAAR.tussen));
+  teBewaren.push(async () => {
     if (!scene.textures.exists(naam)) return;
-    const doek = document.createElement("canvas");
-    doek.width = vak.breedte;
-    doek.height = vak.hoogte;
+    const doek = new OffscreenCanvas(vak.breedte, vak.hoogte);
     doek.getContext("2d").drawImage(scene.textures.get(naam).getSourceImage(), 0, 0);
-    const blob = await new Promise((r) => doek.toBlob(r, "image/webp", 0.92));
-    if (!blob) return;
+    const blob = await doek.convertToBlob({ type: "image/webp", quality: 0.92 });
     const cache = await caches.open(BEWAAR.naam);
     await cache.put(BEWAAR.pad + encodeURIComponent(code), new Response(blob));
-  }).catch(() => {});
+  });
+  bewaarVolgende();
+}
+
+function bewaarVolgende() {
+  while (bezigMetBewaren < BEWAAR.tegelijk && teBewaren.length > 0) {
+    bezigMetBewaren += 1;
+    teBewaren
+      .shift()()
+      .catch(() => {})
+      .finally(() => {
+        bezigMetBewaren -= 1;
+        bewaarVolgende();
+      });
+  }
 }
 
 const VARIANTEN = {
@@ -194,6 +210,15 @@ function laadUitsnede(scene, naam, tekening, laag, vak) {
   });
 }
 
+// Het wachtscherm toont alleen de brug: die tegel eerst, de rest kan daarna.
+export function laadWachtAchtergrond(scene) {
+  if (KAAL) return;
+  Object.values(VARIANTEN).forEach(({ vormen, vakken, lijnSvg, voor }) => {
+    const i = vormen.findIndex((vorm) => vorm.soort === "brug");
+    laadUitsnede(scene, `${voor}lijn_${i}`, lijnSvg, LIJNLAAG, vakken[i]);
+  });
+}
+
 export function laadAchtergrond(scene) {
   if (KAAL) return;
   Object.values(VARIANTEN).forEach(({ lagen: alleLagen, vakken, lijnSvg, voor }) => {
@@ -228,9 +253,9 @@ export function boogHoogte(links, rechts, tutorial) {
   return boog ? (boog + BOOG_BOVENOP) * SCHAAL : 0;
 }
 
-function maakLadder(scene, i, vak) {
+function maakLadder(scene, i, vak, plek = GEEN_PLEK) {
   const beeld = scene.add
-    .image(vak.x * SCHAAL, vak.y * SCHAAL, lijnSleutel(i))
+    .image(vak.x * SCHAAL + plek.dx, vak.y * SCHAAL + plek.dy, lijnSleutel(i))
     .setOrigin(0)
     .setScale(SCHAAL)
     .setDepth(-parseInt(LIJNLAAG.bestand, 10));
@@ -241,7 +266,7 @@ function maakLadder(scene, i, vak) {
       beeld.setVisible(d > 0);
       const rand = d < 1 ? vak.hoogte - LIJNRUIMTE - binnenH * d : 0;
       beeld.setCrop(0, rand, vak.breedte, vak.hoogte - rand);
-      lijn.y = (vak.y + rand + (d < 1 ? 0 : LIJNRUIMTE)) * SCHAAL;
+      lijn.y = (vak.y + rand + (d < 1 ? 0 : LIJNRUIMTE)) * SCHAAL + plek.dy;
     },
   };
   return lijn;
@@ -319,12 +344,20 @@ function maakBrug(scene, i, vak, { van, tot, boog = 0 }, plek = GEEN_PLEK) {
   return lijn;
 }
 
-function tutorialVorm({ van, naar }) {
-  const soort = van === naar ? "brug" : "helling";
+function tutorialVorm({ van, naar, lang }) {
   const { vormen } = variant();
-  const i = vormen.findIndex((l) => l.soort === soort);
-  const vorm = vormen[i];
-  return { i, vorm, spiegel: naar < van };
+  const breedte = (l) => Math.abs(l.tot[0] - l.van[0]);
+  const soort = lang || van === naar ? "brug" : "helling";
+  const passend = vormen.filter((l) => l.soort === soort);
+  // De lange samenbrug (twee spelers) = de breedste brug uit het design.
+  const vorm = lang
+    ? passend.reduce((a, b) => (breedte(b) > breedte(a) ? b : a))
+    : passend[0];
+  const i = vormen.indexOf(vorm);
+  // Spiegelen als de vorm de andere kant op loopt dan het gat (vorm zakt, gat stijgt of omgekeerd).
+  const zakt = vorm.tot[1] > vorm.van[1];
+  const spiegel = zakt ? naar < van : naar > van;
+  return { i, vorm, spiegel };
 }
 
 function tekenAnker(scene, x, y) {
@@ -357,8 +390,22 @@ function maakTutorialBrug(scene, links, rechts, gat) {
   return lijn;
 }
 
+// Ladder in het intro: de ladder uit het design, verschoven naar de plek van de ladder in het intro.
+// Zelfde hoogte (LOW naar HIGH) als de ladder in level 2, dus enkel horizontaal verschuiven.
+function maakTutorialLadder(scene, ladder) {
+  const { vormen, vakken } = variant();
+  const i = vormen.findIndex((l) => l.soort === "ladder");
+  const vorm = vormen[i];
+  const midden = ((vorm.x[0] + vorm.x[1]) / 2) * SCHAAL;
+  const plek = { dx: (ladder.links + ladder.rechts) / 2 - midden, dy: 0 };
+  const lijn = maakLadder(scene, i, vakken[i], plek);
+  lijn.zet(0);
+  return lijn;
+}
+
 export function maakLijn(scene, links, rechts, tutorial, obstakel) {
   if (KAAL && obstakel) return kaleLijn(scene, obstakel);
+  if (tutorial && obstakel?.soort === "ladder") return maakTutorialLadder(scene, obstakel);
   if (tutorial) return maakTutorialBrug(scene, links, rechts, tutorial);
   const i = vindLijn(links, rechts);
   if (i === -1) {
@@ -450,30 +497,38 @@ export function toonAchtergrond(scene) {
     }
     return { laag, container };
   });
-  const dekLaag = TUTORIAL_LAGEN.find((laag) => laag.bestand === DEKBLAD.bestand);
-  const dekblad = scene.add.container(0, 0).setScale(SCHAAL).setDepth(DEKBLAD.diepte);
-  vulLaag(scene, dekLaag, dekblad);
   const plaats = (laag, links) => {
     const f = 1 - 0.08 * laag.stap;
     return laag.x - laag.extra * SCHAAL + (1 - f) * (links - laag.midden);
   };
 
+  // Zoals Senne's demo (BAP-DEMO/demo/wereld/lagen-v2.js): grijs en kleur liggen naast elkaar met een naad
+  // op x = 0. De tutoriallagen worden rechts van de naad afgeknipt, de levellagen links ervan; tijdens de
+  // overgang schuift het grijs zo uit beeld en de kleur ernaast binnen (niets vervaagt).
   return () => {
     const camera = scene.cameras.main;
     const links = camera.scrollX + camera.width / 2 - SIZE.width / 2;
     const tutorial = scene.tutorialInBeeld();
     const levels = scene.level >= 1;
-    lagenInBeeld.forEach(({ laag, container }) => {
+    lagenInBeeld.forEach((stuk) => {
+      const { laag, container } = stuk;
       container.x = plaats(laag, links);
       container.setVisible(laag.tutorial ? tutorial : levels);
-      if (laag.tutorial) knipAf(container);
+      if (!container.visible) return;
+      if (laag.tutorial) return knipAf(container);
+      if (tutorial) knipRechts(container);
+      else if (stuk.geknipt) heelLaag(container);
+      stuk.geknipt = tutorial;
     });
     randLinks.forEach((rand) => rand.setVisible(!tutorial));
-    const zicht = scene.dekbladZicht ?? 1;
-    dekblad.x = plaats(dekLaag, links);
-    dekblad.setVisible(tutorial && zicht > 0).setAlpha(zicht);
-    if (dekblad.visible) knipRechts(dekblad);
   };
+}
+
+function heelLaag(container) {
+  container.each((beeld) => {
+    beeld.setVisible(true);
+    beeld.setCrop();
+  });
 }
 
 function kaleLijn(scene, o) {

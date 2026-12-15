@@ -54,6 +54,8 @@ export async function zeg(groep, bijZin) {
     if (zin.krabbel && antwoorder) {
       rig?.houding("rust");
       await wacht(120);
+      // tijdens het wachten kan de scene gestopt zijn (zwijg + zetAntwoorder(null))
+      if (mijn !== beurt || !antwoorder) return false;
       await antwoorder(zin.krabbel);
       if (mijn !== beurt) return false;
     }

@@ -9,6 +9,7 @@ import { brabbel, toonVoor } from "../onboarding/krabbelstem.js";
 const NA_EINDE = 2500;
 const VEILIG = 15000;
 const PUNTJE = { x: 520, y: 360, grootte: 1.4 };
+const DEUR_BEELD = "laatsteBeeld";
 
 export class EndScene extends Phaser.Scene {
   constructor() {
@@ -17,8 +18,11 @@ export class EndScene extends Phaser.Scene {
 
   init(data) {
     this.tekeningen = data?.tekeningen ?? [];
+    this.beeld = data?.beeld ?? null;
   }
 
+  // De Krabbel is door de deur en woont nu in de gedeelde wereld (wereld.html), dus hier is hij niet meer te zien.
+  // Achtergrond = het laatste beeld van het spel (de deur, zonder Krabbel); Puntje juicht nog even.
   create() {
     launcher.scene = "end";
     const { width, height } = SIZE;
@@ -26,34 +30,24 @@ export class EndScene extends Phaser.Scene {
     title.textContent = "";
     title.classList.remove("end");
 
-    this.add.rectangle(0, 0, width, height, 0xc1e3eb).setOrigin(0);
-    this.add.rectangle(0, 330, width, height - 330, 0x9ccf6a).setOrigin(0);
-    this.add
-      .text(width / 2, 70, "Kladland (placeholder)", {
-        fontFamily: "Schabo, sans-serif",
-        fontSize: "40px",
-        color: "#3a3836",
-      })
-      .setOrigin(0.5)
-      .setAlpha(0.6);
     this.krabbels = [];
-    this.tekeningen.forEach((tekening, i) => {
-      const sleutel = `krabbel${tekening.speler}`;
-      if (!this.textures.exists(sleutel)) return;
-      const krabbel = this.add.image(300 + i * 90, 335, sleutel).setOrigin(0.5, 1);
-      krabbel.setScale(80 / Math.max(krabbel.width, krabbel.height));
-      this.krabbels.push({ beeld: krabbel, schaal: krabbel.scaleX, tekening, puls: null });
-      this.tweens.add({
-        targets: krabbel,
-        y: 315,
-        duration: 260,
-        yoyo: true,
-        repeat: -1,
-        ease: "Sine.easeOut",
-        delay: i * 120,
-      });
-    });
     volgScherm(this, () => width / 2);
+    if (this.beeld) {
+      if (this.textures.exists(DEUR_BEELD)) this.textures.remove(DEUR_BEELD);
+      this.textures.addImage(DEUR_BEELD, this.beeld);
+      const camera = this.cameras.main;
+      const achtergrond = this.add.image(width / 2, height / 2, DEUR_BEELD).setScrollFactor(0);
+      const pas = () => {
+        const { width: w, height: h } = this.scale.gameSize;
+        achtergrond.setDisplaySize(w / camera.zoom, h / camera.zoom);
+        achtergrond.setPosition(camera.width / 2, camera.height / 2);
+      };
+      pas();
+      this.scale.on("resize", pas);
+      this.events.once("shutdown", () => this.scale.off("resize", pas));
+    } else {
+      this.add.rectangle(0, 0, width, height, 0xc1e3eb).setOrigin(0);
+    }
 
     const vak = document.getElementById("startpuntje");
     const rig = maakRig(vak, { grootte: PUNTJE.grootte });

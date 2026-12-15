@@ -21,10 +21,34 @@ function maakContext() {
   analyser.connect(context.destination);
 }
 
+// Op iOS blijft resume() soms eeuwig hangen (na slaapstand of lang stilstaan): dan blijft die iPad stil tot je herlaadt.
+// Lukt het niet, dan maakt de volgende tik een nieuwe context. Dat mag alleen tijdens een tik.
+const RESUME_GEDULD = 400;
+let vastgelopen = false;
+
+function vervangContext() {
+  const oud = context;
+  context = null;
+  vastgelopen = false;
+  maakContext();
+  oud?.close().catch(() => {});
+}
+
+function bewaak(deze) {
+  setTimeout(() => {
+    if (deze === context && deze.state !== "running") vastgelopen = true;
+  }, RESUME_GEDULD);
+}
+
 function ontgrendel() {
   maakContext();
-  if (context.state === "running") return;
-  context.resume();
+  if (context.state === "running") {
+    vastgelopen = false;
+    return;
+  }
+  if (vastgelopen || context.state === "closed") vervangContext();
+  context.resume().catch(() => {});
+  bewaak(context);
   const stil = context.createBufferSource();
   stil.buffer = context.createBuffer(1, 1, context.sampleRate);
   stil.connect(context.destination);
@@ -35,12 +59,26 @@ ONTGRENDEL.forEach((soort) =>
   window.addEventListener(soort, ontgrendel, { capture: true }),
 );
 
+// iPad Safari zet het geluid op pauze na slaapstand of terugbladeren.
+function hervat() {
+  if (context && context.state !== "running") context.resume().catch(() => {});
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") hervat();
+});
+window.addEventListener("pageshow", hervat);
+
+async function haal(id) {
+  const antwoord = await fetch(`stem/${id}.m4a`);
+  if (!antwoord.ok) throw new Error(`stem ${id}: ${antwoord.status}`);
+  return context.decodeAudioData(await antwoord.arrayBuffer());
+}
+
 function laad(id) {
   maakContext();
   if (!buffers.has(id)) {
-    const belofte = fetch(`stem/${id}.m4a`)
-      .then((r) => r.arrayBuffer())
-      .then((ruw) => context.decodeAudioData(ruw))
+    const belofte = haal(id)
+      .catch(() => new Promise((r) => setTimeout(r, 400)).then(() => haal(id)))
       .catch(() => {
         buffers.delete(id);
         return null;
@@ -50,8 +88,15 @@ function laad(id) {
   return buffers.get(id);
 }
 
-export function laadStem() {
-  return Promise.all(Object.keys(ZINNEN).map(laad));
+const TEGELIJK = 4;
+
+// Eerst de zinnen die meteen nodig zijn, daarna rustig de rest. speel() laadt zelf wat nog ontbreekt.
+export async function laadStem(eerst = []) {
+  await Promise.all(eerst.map(laad));
+  const rest = Object.keys(ZINNEN).filter((id) => !eerst.includes(id));
+  for (let i = 0; i < rest.length; i += TEGELIJK) {
+    await Promise.all(rest.slice(i, i + TEGELIJK).map(laad));
+  }
 }
 
 export function zetSamen(waarde) {
@@ -76,7 +121,12 @@ export async function speel(id) {
     huidig = null;
     return;
   }
-  if (context.state !== "running") context.resume();
+  if (context.state !== "running") {
+    // resume() blijft op iOS soms hangen, dus wacht er niet eindeloos op
+    await Promise.race([context.resume().catch(() => {}), new Promise((r) => setTimeout(r, 500))]);
+    if (huidig !== mijn) return;
+    if (context.state !== "running") vastgelopen = true;
+  }
   const bron = context.createBufferSource();
   bron.buffer = buffer;
   bron.connect(analyser);

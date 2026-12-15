@@ -7,7 +7,7 @@ import { laadKrabbelStem } from "../onboarding/krabbelstem.js";
 
 const houder = document.getElementById("puntje");
 const rig = maakRig(houder);
-laadStem();
+laadStem(GROEPEN.ipadStart);
 laadKrabbelStem();
 
 // wie er op een zin van Puntje antwoordt (de levende Krabbel, zie ipad.js), of null
@@ -28,6 +28,7 @@ const MAX_WACHTEN = 8000;
 const VOORRANG = 200;
 const VERGETEN = 12000;
 const GEEN_ANTWOORD = 1000;
+const GEEN_BEURT = 1500;
 const wachtOpServer = new Map();
 let serverBeurten = null;
 
@@ -60,8 +61,16 @@ export function verbindingWeg() {
   wachtOpServer.clear();
 }
 
+let praatAan = false;
+
 function meld(aan, groep, af = false) {
+  praatAan = aan;
   melder?.({ type: "praat", aan, groep, af });
+}
+
+// Praat Puntje nu? (dan telt de iPad de stilte niet: het kind luistert)
+export function praatNu() {
+  return praatAan;
 }
 
 function anderPraat() {
@@ -81,6 +90,18 @@ function vraagServer(mijn) {
       klaar(null);
       return;
     }
+    // Geen beurt, maar de andere iPad praat ook niet: dan hangt de beurt vast, dus toch praten.
+    const begin = performance.now();
+    const kijk = () => {
+      if (!wachtOpServer.has(mijn)) return;
+      if ((serverBeurten && !anderPraat()) || performance.now() - begin > MAX_WACHTEN) {
+        wachtOpServer.delete(mijn);
+        klaar(true);
+        return;
+      }
+      setTimeout(kijk, 500);
+    };
+    setTimeout(kijk, GEEN_BEURT);
     if (serverBeurten) return;
     setTimeout(() => {
       if (!wachtOpServer.has(mijn) || serverBeurten) return;

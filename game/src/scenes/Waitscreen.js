@@ -2,7 +2,7 @@ import * as Phaser from "phaser";
 import { ipads, stuur, launcher } from "../verbinding.js";
 import { AFTELLEN, TEST, SIZE } from "../config.js";
 import { maakLijn, boogHoogte } from "../levels/achtergrond.js";
-import { laadSpelBestanden, naLaden } from "../laden.js";
+import { laadSpelBestanden, laadWachtBestanden, naLaden } from "../laden.js";
 import { maakPapier } from "../levels/papier.js";
 import { maakKrabbel, tekenKrabbel } from "../krabbel.js";
 import { knipUit, PAPIER_MARGE, BEELDEN } from "../../Ipad/src/papier.js";
@@ -10,6 +10,9 @@ import { volgScherm, zetOpScherm } from "../scherm.js";
 import { femto } from "../beweging/femto.js";
 import { maakRig } from "../onboarding/rig.js";
 import { laadStem, zetSamen } from "../onboarding/stem.js";
+import { meet, meetKlaar } from "../meten.js";
+import { GROEPEN } from "../onboarding/script.js";
+import { toonHud } from "../hud.js";
 import {
   zeg,
   zwijg,
@@ -102,8 +105,15 @@ export class Waitscreen extends Phaser.Scene {
     this.brug = { deel: 0, nodig: false, leegSinds: 0 };
     this.brugLijn = null;
     this.vertrekt = false;
-    laadSpelBestanden(this);
-    naLaden(this, () => this.bouwWereld());
+    meet("wachtscherm create");
+    laadWachtBestanden(this);
+    naLaden(this, () => {
+      this.bouwWereld();
+      this.events.once("postupdate", () => {
+        meet("eerste beeld met wereld");
+        this.laadRest();
+      });
+    });
     this.maakPuntje();
     ipads.tekeningen.clear();
     stuur({ type: "status", bezig: false });
@@ -117,11 +127,20 @@ export class Waitscreen extends Phaser.Scene {
       naLaden(this, () => this.laadTemplate(aantal));
     }
     document.getElementById("title").classList.remove("end");
-    document.getElementById("tijd").textContent = "";
+    toonHud(false);
     document.body.classList.add("wacht");
     const knop = document.getElementById("template");
     knop.hidden = !TEST;
     knop.onclick = () => this.laadTemplate();
+  }
+
+  // De levels in de achtergrond laden; het wachtscherm staat er dan al.
+  laadRest() {
+    laadSpelBestanden(this);
+    naLaden(this, () => {
+      meet("alle spelbestanden geladen");
+      meetKlaar();
+    });
   }
 
   bouwWereld() {
@@ -135,7 +154,7 @@ export class Waitscreen extends Phaser.Scene {
   }
 
   maakPuntje() {
-    laadStem();
+    laadStem(GROEPEN.hallo).then(() => meet("stem geladen"));
     this.label = document.getElementById("wachtlabel");
     this.puntjeVak = document.getElementById("startpuntje");
     this.rig = maakRig(this.puntjeVak, { grootte: PUNTJE.grootte });

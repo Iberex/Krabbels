@@ -29,6 +29,8 @@ import { silhouetSpelers } from "../silhouet/spelers.js";
 import { Puntje } from "../puntje.js";
 import { Regie } from "../onboarding/regie.js";
 import { laadSpelBestanden } from "../laden.js";
+import { AFTEL, toonAftelCijfer, zetAftelStand } from "../aftelbol.js";
+import { maakAfwezig } from "../beweging/afwezig.js";
 import {
   toonAchtergrond,
   maakLijn,
@@ -58,6 +60,7 @@ import {
 import { SamenbrugBeeld } from "../levels/samenbrugBeeld.js";
 import { Spelermerken } from "../levels/spelermerken.js";
 import { wieIsAanDeBeurt } from "../silhouet/voordoen.js";
+import * as hud from "../hud.js";
 
 const LOOP_SNELHEID = 200;
 const INTRO_START = -80;
@@ -73,25 +76,19 @@ const KLIM_SNELHEID = 150;
 const WACHT_AFSTAND = 10;
 const MUUR_AFSTAND = 60;
 const TOETS_GELDIG = 500;
-const AFTEL_VAN = 3;
-const AFTEL_STAP = 800;
 const MUZIEK_VOLUME = 0.4;
 const BLOK_DIEPTE = -5;
 const PAPIERRAND = 14;
 const PAPIERRAND_DIEPTE = -2.5;
 const PAPIER_BUITEN = 250;
-const DEKBLAD_WEG = 450;
-const OVERGANG_X = 640;
-const OVERGANG_REM = 0.01;
-const OVERGANG_WACHT = 1000;
-const AANLOOP = 250;
-const SPRONG_DUUR = 1500;
-const SPRONG_HOOGTE = 150;
-const SPRONG_LANDING = 80;
-const LANDING = 250;
+// zoals VAN_TUT in BAP-DEMO/demo/wereld/wereld.js: de camera vertrekt 380 px (van 1920) voor de papierrand
+const VAN_TUT = (380 / 1920) * SIZE.width;
+const GLIJ_DUUR = 1700;
+const AFTEL_X = 17;
 const MERK_BOVEN = 26;
 const BORD_VOORUIT = 250;
 const INFADEN = 450;
+const DOOR_DEUR = 700;
 const PAPIER_KLEUR = [244, 239, 230];
 const POTLODEN = [
   { van: 0, tot: 1 / 3, lager: 24 },
@@ -139,10 +136,19 @@ export class GameScene extends Phaser.Scene {
     this.obstakels = [];
     this.bukTot = -Infinity;
     this.gate = null;
+    this.doorDeur = false;
     this.startTijd = null;
+    this.gesprongen = false;
+    hud.zetTijd(0);
+    hud.zetRecord(hud.leesRecord());
+    this.afwezig = maakAfwezig();
+    this.events.once("shutdown", () => {
+      hud.toonHud(false);
+      document.getElementById("nogdaar").classList.remove("zichtbaar");
+      toonAftelCijfer(document.getElementById("aftellen"), null, 0);
+    });
     this.overgang = null;
     this.overslaan = false;
-    this.dekbladZicht = 1;
 
     this.beweegAchtergrond = toonAchtergrond(this);
     this.tutorialBlokken = [];
@@ -172,7 +178,9 @@ export class GameScene extends Phaser.Scene {
     this.ballon = new Ballon(this);
     this.puntje = new Puntje(this);
 
-    volgScherm(this, () => (this.level - 1) * SIZE.width + SIZE.width / 2);
+    volgScherm(this, () => (this.level - 1) * SIZE.width + SIZE.width / 2, {
+      vullen: true,
+    });
 
     this.muziek = this.sound.add("muziek", {
       loop: true,
@@ -191,9 +199,7 @@ export class GameScene extends Phaser.Scene {
       this.input.keyboard.on("keydown-W", () =>
         stuur({ type: "wereld", tekeningen: this.tekeningen }),
       );
-      this.input.keyboard.on("keydown-E", () =>
-        this.scene.start("end", { tekeningen: this.tekeningen }),
-      );
+      this.input.keyboard.on("keydown-E", () => this.doorDeDeur());
     }
   }
 
@@ -239,8 +245,10 @@ export class GameScene extends Phaser.Scene {
     return tekent?.tekenPunt ?? null;
   }
 
+  // tijdens de overgang enkel zolang de camera nog glijdt (zoals Senne: daarna is het grijs uit beeld)
   tutorialInBeeld() {
-    return this.level < 1 || this.overgang !== null;
+    if (this.level < 1) return true;
+    return this.overgang !== null && this.cameras.main.panEffect.isRunning;
   }
 
   toonTutorial() {
@@ -248,76 +256,33 @@ export class GameScene extends Phaser.Scene {
     this.tutorialBlokken.forEach((blok) => blok.setVisible(zien));
   }
 
+  // Overgang intro -> echte wereld, zoals in Senne's demo (BAP-DEMO/demo/wereld/wereld.js, maakCamera):
+  // de Krabbel loopt gewoon door over de papierrand, de camera glijdt in één zachte beweging (1,7 s)
+  // naar level 1 zodra hij de rand nadert (VAN_TUT). Grijs en kleur liggen naast elkaar met een naad
+  // (zie toonAchtergrond): het grijs schuift uit beeld, er vervaagt niets. Net voorbij de rand blijft hij staan en telt het spel af.
   startOvergang() {
-    this.overgang = "wachten";
-    this.springOp = this.time.now + OVERGANG_WACHT;
+    this.overgang = "glijden";
+    this.regie.overgang();
+    this.level = 1;
+    this.showPage(GLIJ_DUUR, "Cubic.easeInOut");
   }
 
   speelOvergang() {
-    const nu = this.time.now;
-    if (this.overgang === "wachten") {
-      const dt = this.game.loop.delta / 1000;
-      const { velocity } = this.block.body;
-      this.block.body.setVelocityX(velocity.x * OVERGANG_REM ** dt);
-      const magSpringen = this.regie.overgang();
-      if (nu > this.springOp && magSpringen) this.springNaarWereld();
-    }
-    if (this.overgang === "klaar" && this.regie.overgangKlaar()) {
-      this.overgang = null;
-      this.toonTutorial();
-      this.startAftellen();
-    }
-    const aanloop = this.overgang === "wachten" && nu > this.springOp - AANLOOP;
-    this.volgKrabbels(aanloop || this.overgang === "landen");
+    this.regie.overgang();
+    const aftelX = this.pageX + pagina(1).ground[0].x + AFTEL_X;
+    const daar = this.block.x >= aftelX;
+    this.block.body.setVelocityX(daar ? 0 : LOOP_SNELHEID);
+    this.volgKrabbels(false);
     this.ballon.update(undefined, 0);
     this.puntje.update(null);
-  }
-
-  springNaarWereld() {
-    this.overgang = "springen";
-    this.sound.play("sprong");
-    this.dekbladTween = this.tweens.add({
-      targets: this,
-      dekbladZicht: 0,
-      duration: DEKBLAD_WEG,
-      ease: "Sine.easeIn",
-    });
-    this.block.body.setAllowGravity(false);
-    this.block.body.setVelocity(0, 0);
-    this.level = 1;
-    const camera = this.cameras.main;
-    const start = pagina(1).ground[0];
-    const van = { x: this.block.x, y: this.block.y, camera: camera.midPoint.x };
-    const naar = {
-      x: start.x + SPRONG_LANDING,
-      y: start.top,
-      camera: SIZE.width / 2,
-    };
-    this.sprong = this.tweens.addCounter({
-      from: 0,
-      to: 1,
-      duration: SPRONG_DUUR,
-      ease: "Sine.easeInOut",
-      onUpdate: (tween) => {
-        const t = tween.getValue();
-        const boog = SPRONG_HOOGTE * 4 * t * (1 - t);
-        this.block.body.reset(
-          Phaser.Math.Linear(van.x, naar.x, t),
-          Phaser.Math.Linear(van.y, naar.y, t) - boog,
-        );
-        camera.centerOnX(Phaser.Math.Linear(van.camera, naar.camera, t));
-      },
-      onComplete: () => this.landInWereld(),
-    });
-  }
-
-  landInWereld() {
-    this.overgang = "landen";
-    this.block.body.setAllowGravity(true);
-    this.showPage(0);
-    this.time.delayedCall(LANDING, () => {
-      if (this.overgang === "landen") this.overgang = "klaar";
-    });
+    this.toonTutorial();
+    const camera = this.cameras.main.panEffect.isRunning;
+    if (daar && !camera && this.regie.overgangKlaar()) {
+      this.overgang = null;
+      this.toonTutorial();
+      this.toonHud();
+      this.startAftellen();
+    }
   }
 
   stopIntro() {
@@ -327,14 +292,16 @@ export class GameScene extends Phaser.Scene {
 
   startAftellen() {
     this.regie.aftellen();
-    this.aftellen = AFTEL_VAN;
+    this.aftellen = AFTEL.van;
+    this.aftelStap = 0;
     this.toonAftellen();
     this.aftelKlok = this.time.addEvent({
-      delay: AFTEL_STAP,
-      repeat: AFTEL_VAN,
+      delay: AFTEL.stap,
+      repeat: AFTEL.van,
       callback: () => {
         this.aftellen -= 1;
-        if (this.aftellen === 0) this.startTijd = this.time.now;
+        this.aftelStap += 1;
+        if (this.aftellen < 0) this.startTijd = this.time.now;
         this.toonAftellen();
       },
     });
@@ -346,16 +313,31 @@ export class GameScene extends Phaser.Scene {
     this.toonAftellen();
   }
 
+  aanHetAftellen() {
+    return (this.aftellen ?? -1) >= 0;
+  }
+
   toonAftellen() {
-    this.zetTekst("aftellen", this.aftellen < 0 ? "" : String(this.aftellen));
+    const element = document.getElementById("aftellen");
+    toonAftelCijfer(element, this.aanHetAftellen() ? this.aftellen : null, this.aftelStap ?? 0);
+  }
+
+  tekenAftellen() {
+    if (!this.aanHetAftellen() || !this.aftelKlok) return;
+    // de klok van het aftellen zelf: loopt gelijk met de stappen, ook als het spel hapert
+    const u = this.aftelKlok.getElapsed() / 1000;
+    zetAftelStand(document.getElementById("aftellen"), u);
   }
 
   toonTijd() {
     if (this.startTijd === null) return;
-    const seconden = Math.floor((this.time.now - this.startTijd) / 1000);
-    const minuten = Math.floor(seconden / 60);
-    const rest = String(seconden % 60).padStart(2, "0");
-    this.zetTekst("tijd", `${minuten}:${rest}`);
+    hud.zetTijd(this.time.now - this.startTijd);
+  }
+
+  // HUD enkel in de echte wereld: niet in het intro en niet tijdens de sprong erheen.
+  toonHud() {
+    hud.toonHud(this.level >= 1 && this.overgang === null);
+    hud.zetLevel(this.level);
   }
 
   goToLevel(level) {
@@ -363,11 +345,11 @@ export class GameScene extends Phaser.Scene {
     this.puntje.vergeet();
     this.stopAftellen();
     this.overgang = null;
-    this.sprong?.remove();
-    this.dekbladTween?.remove();
-    this.dekbladZicht = 1;
     this.block.body.setAllowGravity(true);
-    if (level >= 1) this.startTijd ??= this.time.now;
+    if (level >= 1) {
+      this.startTijd ??= this.time.now;
+      this.gesprongen = true;
+    }
     this.silhouetten.forEach((silhouet) => silhouet.toonDirect());
     this.level = level;
     const { width } = SIZE;
@@ -422,7 +404,7 @@ export class GameScene extends Phaser.Scene {
     const x = i * width;
     const tutorial = i < 0;
     const eerste = this.obstakels.length;
-    if (level.samenbrug) this.addSamenbrug(level, x);
+    if (level.samenbrug) this.addSamenbrug(level, x, tutorial);
 
     level.ground.forEach((ground, j) => {
       this.addSolid(x + ground.x, ground.top, ground.w, height - ground.top);
@@ -499,6 +481,7 @@ export class GameScene extends Phaser.Scene {
       const boven = level.ground.find((g) => g.x + g.w > ladder.x + 40);
       this.addObstakel("ladder", x + ladder.x, x + ladder.x + 40, {
         rect,
+        tutorial,
         naar: boven.top,
         merk: { x: x + ladder.x + 20, y: (ladder.top + ladder.bottom) / 2 },
       });
@@ -512,12 +495,14 @@ export class GameScene extends Phaser.Scene {
     this.obstakels.slice(eerste).forEach((o) => (o.level = i + 1));
   }
 
-  addSamenbrug(level, x) {
+  // In het intro (tutorial) = de lange papieren brug voor twee spelers.
+  addSamenbrug(level, x, tutorial = false) {
     const [gat] = gatenVan(level);
     const links = x + gat.links;
     const rechts = x + gat.rechts;
-    const lijn = maakLijn(this, links, rechts, false);
-    const brug = maakSamenbrug({ ...gat, links, rechts });
+    const extra = tutorial ? { tutorial: true, lang: true } : {};
+    const lijn = maakLijn(this, links, rechts, tutorial && { ...gat, ...extra });
+    const brug = maakSamenbrug({ ...gat, ...extra, links, rechts });
     brug.delen.forEach((deel) => {
       const midden = lijn.punt((deel.van + deel.tot) / 2);
       deel.plekX = midden.x;
@@ -802,7 +787,7 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  showPage(duur = 600) {
+  showPage(duur = 600, ease = "Sine.easeInOut") {
     const { width, height } = SIZE;
     this.pageX = (this.level - 1) * width;
     launcher.scene = "game";
@@ -815,7 +800,7 @@ export class GameScene extends Phaser.Scene {
         this.pageX + width / 2,
         height / 2,
         duur,
-        "Sine.easeInOut",
+        ease,
         true,
       );
     }
@@ -832,11 +817,10 @@ export class GameScene extends Phaser.Scene {
 
     const title = document.getElementById("title");
     title.textContent =
-      this.level < 1
-        ? `Tutorial ${this.level - EERSTE + 1}`
-        : `Level ${this.level}`;
+      this.level < 1 ? `Tutorial ${this.level - EERSTE + 1}` : "";
     title.classList.remove("end");
     this.toonTutorial();
+    this.toonHud();
   }
 
   voerOpdrachtenUit() {
@@ -848,7 +832,47 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  // De Krabbel stapt de deur in en is weg van dit scherm: hij gaat wonen in de gedeelde wereld (wereld.html).
+  doorDeDeur() {
+    this.doorDeur = true;
+    this.block.body.setVelocity(0, 0).setAllowGravity(false);
+    const delen = [this.block, ...this.krabbels.flatMap((krabbel) => [krabbel.lijf, krabbel.benen])];
+    this.tweens.add({
+      targets: delen,
+      alpha: 0,
+      duration: DOOR_DEUR,
+      onComplete: () => {
+        this.game.renderer.snapshot((beeld) => {
+          if (this.scene.isActive()) this.scene.start("end", { tekeningen: this.tekeningen, beeld });
+        });
+      },
+    });
+  }
+
+  // Ziet de Femto niemand: na 5 s "Ben je er nog?", na 15 s terug naar het wachtscherm (afwezig.js).
+  // Enkel met een Femto: zonder (toetsen, test) is er niemand te zien.
+  letOpAfwezig() {
+    this.afwezig ??= maakAfwezig();
+    const element = document.getElementById("nogdaar");
+    if (!femto.verbonden) {
+      this.afwezig.reset();
+      element.classList.remove("zichtbaar");
+      return false;
+    }
+    const fase = this.afwezig.stap(femto.spelers.some(Boolean), this.time.now);
+    element.firstElementChild.textContent =
+      this.tekeningen.length > 1 ? "Zijn jullie er nog?" : "Ben je er nog?";
+    element.classList.toggle("zichtbaar", fase === "vraag");
+    if (fase !== "terug") return false;
+    element.classList.remove("zichtbaar");
+    this.scene.start("wait");
+    return true;
+  }
+
   update() {
+    if (this.doorDeur) return;
+    if (this.letOpAfwezig()) return;
+    this.tekenAftellen();
     this.voerOpdrachtenUit();
     this.beweegAchtergrond();
     const grond = this.silhouetGrond();
@@ -862,7 +886,7 @@ export class GameScene extends Phaser.Scene {
     this.toonTijd();
     if (this.intro) return this.speelIntro();
     if (this.overgang) return this.speelOvergang();
-    if (this.level === 0 && this.block.x > this.pageX + OVERGANG_X) {
+    if (this.level === 0 && this.block.x > this.pageX + SIZE.width - VAN_TUT) {
       return this.startOvergang();
     }
     const obstakel = this.volgendObstakel();
@@ -892,7 +916,7 @@ export class GameScene extends Phaser.Scene {
     }
 
     const stilstaan =
-      (wacht && !obstakel.klaar) || ladder?.klaar || this.aftellen > 0;
+      (wacht && !obstakel.klaar) || ladder?.klaar || this.aanHetAftellen();
     this.block.body.setVelocityX(stilstaan ? 0 : LOOP_SNELHEID);
     const roomToStand =
       this.physics.overlapRect(
@@ -922,8 +946,11 @@ export class GameScene extends Phaser.Scene {
     }
     if (this.gate && this.block.x > this.gate.x + 20) {
       this.sound.play("deur");
+      if (!this.gesprongen && this.startTijd !== null) {
+        hud.bewaarRecord(this.time.now - this.startTijd);
+      }
       stuur({ type: "wereld", tekeningen: this.tekeningen });
-      this.scene.start("end", { tekeningen: this.tekeningen });
+      this.doorDeDeur();
       return;
     }
 

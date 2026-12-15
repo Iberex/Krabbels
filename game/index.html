@@ -29,11 +29,46 @@
     </div>
     <div id="title"></div>
     <div id="aftellen"></div>
-    <div id="tijd"></div>
+    <div id="hud" aria-hidden="true">
+      <div id="levelbalk">
+        <div class="verbinding" style="--k: 0"></div>
+        <div class="verbinding" style="--k: 1"></div>
+        <div class="verbinding" style="--k: 2"></div>
+        <div class="verbinding" style="--k: 3"></div>
+        <div class="bol" style="--k: 0"><img class="gehaald" src="/hud/bol-gehaald.svg" alt="" /><img class="nu" src="/hud/bol-nu.svg" alt="" /><img class="open" src="/hud/bol-wit.svg" alt="" /><img class="vinkje" src="/hud/vinkje.svg" alt="" /><img class="oog links" src="/hud/oog-links.svg" alt="" /><img class="oog rechts" src="/hud/oog-rechts.svg" alt="" /></div>
+        <div class="bol" style="--k: 1"><img class="gehaald" src="/hud/bol-gehaald.svg" alt="" /><img class="nu" src="/hud/bol-nu.svg" alt="" /><img class="open" src="/hud/bol-wit.svg" alt="" /><img class="vinkje" src="/hud/vinkje.svg" alt="" /><img class="oog links" src="/hud/oog-links.svg" alt="" /><img class="oog rechts" src="/hud/oog-rechts.svg" alt="" /></div>
+        <div class="bol" style="--k: 2"><img class="gehaald" src="/hud/bol-gehaald.svg" alt="" /><img class="nu" src="/hud/bol-nu.svg" alt="" /><img class="open" src="/hud/bol-wit.svg" alt="" /><img class="vinkje" src="/hud/vinkje.svg" alt="" /><img class="oog links" src="/hud/oog-links.svg" alt="" /><img class="oog rechts" src="/hud/oog-rechts.svg" alt="" /></div>
+        <div class="bol" style="--k: 3"><img class="gehaald" src="/hud/bol-gehaald.svg" alt="" /><img class="nu" src="/hud/bol-nu.svg" alt="" /><img class="open" src="/hud/bol-wit.svg" alt="" /><img class="vinkje" src="/hud/vinkje.svg" alt="" /><img class="oog links" src="/hud/oog-links.svg" alt="" /><img class="oog rechts" src="/hud/oog-rechts.svg" alt="" /></div>
+        <div class="bol" style="--k: 4"><img class="gehaald" src="/hud/bol-gehaald.svg" alt="" /><img class="nu" src="/hud/bol-nu.svg" alt="" /><img class="open" src="/hud/bol-wit.svg" alt="" /><img class="vinkje" src="/hud/vinkje.svg" alt="" /><img class="oog links" src="/hud/oog-links.svg" alt="" /><img class="oog rechts" src="/hud/oog-rechts.svg" alt="" /></div>
+      </div>
+      <div id="klok">
+        <div class="kaart"></div>
+        <img class="stuk" style="--x: 42.346; --y: 34; --b: 100.583" src="/hud/klok-vlak.svg" alt="" />
+        <img class="stuk" style="--x: 41.851; --y: 33.5; --b: 101.571" src="/hud/klok-rand1.svg" alt="" />
+        <!-- taartpunt: vorm, arcering en rand uit klok-taart-*.svg / klok-clip*.svg, maar de hoek volgt de tijd -->
+        <svg class="stuk" style="--x: 51.66; --y: 41.25; --b: 83.95" viewBox="-1.75 -1.75 83.9498 85.5" overflow="visible">
+          <defs><mask id="taartmasker" maskUnits="userSpaceOnUse" x="-2" y="-2" width="86" height="88"><path class="taart" fill="white" /></mask></defs>
+          <path class="taart" fill="#FFD8B0" />
+          <g mask="url(#taartmasker)" stroke="#FF821C" stroke-width="3" stroke-linecap="round" fill="none">
+            <path opacity="0.8" d="M-111.647 93L-7.04082 -11M-104.506 93L0.100555 -11M-98.0685 93L6.5379 -11M-89.8208 93L14.7857 -11M-83.6851 93L20.9213 -11M-77.0466 93L27.5598 -11M-69.3018 93L35.3046 -11M-61.8586 93L42.7478 -11M-55.9242 93L48.6822 -11M-48.6822 93L55.9242 -11M-40.2332 93L64.3732 -11M-33.8965 93L70.71 -11M-27.258 93L77.3484 -11M-20.1166 93L84.4898 -11M-13.8805 93L90.7259 -11M-6.63846 93L97.9679 -11M0.704029 93L105.31 -11M8.24776 93L112.854 -11M14.5845 93L119.191 -11M21.5248 93L126.131 -11M28.2638 93L132.87 -11M36.5117 93L141.118 -11M42.7478 93L147.354 -11M51.0963 93L155.703 -11M58.0364 93L162.643 -11M63.4679 93L168.074 -11M70.9111 93L175.517 -11M78.7566 93L183.363 -11M84.8921 93L189.499 -11" />
+            <path opacity="0.8" d="M-111.41 93L-6.80374 -11M-104.269 93L0.33763 -11M-97.8314 93L6.77497 -11M-89.5837 93L15.0227 -11M-83.448 93L21.1584 -11M-76.8095 93L27.7969 -11M-69.0647 93L35.5417 -11M-61.6215 93L42.9849 -11M-55.6871 93L48.9193 -11M-48.4452 93L56.1612 -11M-39.9962 93L64.6102 -11M-33.6594 93L70.947 -11M-27.0209 93L77.5855 -11M-19.8795 93L84.7269 -11M-13.6434 93L90.963 -11M-6.40139 93L98.205 -11M0.941104 93L105.548 -11M8.48484 93L113.091 -11M14.8216 93L119.428 -11M21.7619 93L126.368 -11M28.5009 93L133.107 -11M36.7488 93L141.355 -11M42.9849 93L147.591 -11M51.3333 93L155.94 -11M58.2735 93L162.88 -11M63.705 93L168.311 -11M71.1481 93L175.755 -11M78.9937 93L183.6 -11M85.1292 93L189.736 -11" />
+          </g>
+          <path class="taart" fill="none" stroke="#FF821C" stroke-width="3.5" stroke-linejoin="round" />
+        </svg>
+        <img class="stuk" style="--x: 40.245; --y: 32.408; --b: 103.982" src="/hud/klok-rand2.svg" alt="" />
+        <img class="stuk" style="--x: 41.778; --y: 32.765; --b: 102.304" src="/hud/klok-rand3.svg" alt="" />
+        <img class="stuk" style="--x: 85.596; --y: 77; --b: 14.082" src="/hud/klok-as.svg" alt="" />
+        <img class="stuk record streep" style="--x: 237.51; --y: 98.88; --b: 8.275" src="/hud/kroon-streep.svg" alt="" />
+        <div id="klok-tijd">0:00</div>
+        <div id="klok-record" class="record"></div>
+        <img class="stuk record" style="--x: 171.457; --y: 98.457; --b: 47.825" src="/hud/kroon.svg" alt="" />
+      </div>
+    </div>
     <div id="ballon"><canvas></canvas></div>
     <div id="puntje"></div>
     <div id="startpuntje"></div>
     <div id="ondertitel"></div>
+    <div id="nogdaar"><span>Ben je er nog?</span></div>
     <div id="femto"></div>
     <div id="wacht">
       <div id="wacht-logo" role="img" aria-label="Krabbels"></div>

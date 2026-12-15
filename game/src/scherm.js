@@ -23,11 +23,14 @@ export function maakSpel(config) {
   });
 }
 
-export function volgScherm(scene, middenX) {
+// vullen: het beeld vult altijd het hele scherm (zoals Senne's demo, #stage = max(100vw, 177.78vh));
+// op een scherm dat niet 16:9 is valt er dan een randje weg, in plaats van dat je naast het beeld kijkt.
+export function volgScherm(scene, middenX, { vullen = false } = {}) {
   const pas = () => {
     const { width, height } = scene.scale.gameSize;
+    const passen = vullen ? Math.max : Math.min;
     scene.cameras.main.setZoom(
-      Math.min(width / SIZE.width, height / SIZE.height),
+      passen(width / SIZE.width, height / SIZE.height),
     );
     scene.cameras.main.centerOn(middenX(), SIZE.height / 2);
   };
