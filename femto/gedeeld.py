@@ -24,11 +24,14 @@ ZONE_ACHTER = 3000
 ZONE_BREEDTE = 2000
 VLOER_METINGEN = 60
 BEKKEN_BOVEN_VLOER = 950
+VOET_METINGEN = 5  # mediaan van de laatste 5 enkel-afstanden: weg met ruis, nauwelijks vertraging
+MEET_BLOK = 4  # meten op de vloer: mediaan van een blokje van 9x9 dieptepixels
 
 plaatsen = [None] * MAX_SPELERS
 kalibratie = Kalibratie()
 camera = {"calibratie": None}
 vloeren = {}
+voeten = {}
 
 
 def in_zone(pos):
@@ -40,9 +43,13 @@ def kant(pos):
     return 0 if pos[0] > 0 else 1
 
 
-def zone_van(pos, punt, ruim=False):
+def zone_van(pos, punt, z=None, ruim=False):
+    """Welke speler deze persoon mag zijn: zijn vloerpunt in een gebied EN z binnen de dieptegrenzen."""
     if kalibratie.klaar():
-        return kalibratie.zone_van(punt, ruim)
+        zone = kalibratie.zone_van(punt, ruim)
+        if zone is None or not kalibratie.diepte_ok(zone, z, ruim):
+            return None
+        return zone
     return kant(pos) if in_zone(pos) else None
 
 
@@ -77,10 +84,57 @@ def vloer_van(id, enkels, bekken_y):
     return float(np.median(metingen))
 
 
+def voet_z_van(id, enkels_z, bekken_z):
+    """Hoe ver de voeten van deze persoon van de camera staan (mm).
+
+    Dat is hetzelfde getal als de diepte van de vloer waar hij staat, dus te vergelijken
+    met de bolletjes uit de launcher. Het bekken kan dat niet: bij een schuine camera
+    ligt het bekken tot 25 cm dichterbij dan de voeten. Ziet de tracker de enkels even
+    niet, dan het bekken min het verschil dat we eerder zagen.
+    """
+    metingen = voeten.setdefault(id, {"z": deque(maxlen=VOET_METINGEN), "verschil": deque(maxlen=VLOER_METINGEN)})
+    if enkels_z:
+        enkel = sum(enkels_z) / len(enkels_z)
+        metingen["z"].append(enkel)
+        metingen["verschil"].append(enkel - bekken_z)
+        return float(np.median(metingen["z"]))
+    if metingen["verschil"]:
+        return bekken_z + float(np.median(metingen["verschil"]))
+    return bekken_z
+
+
 def vergeet_vloeren(aanwezig):
-    for id in list(vloeren):
-        if id not in aanwezig:
-            del vloeren[id]
+    for lijst in (vloeren, voeten):
+        for id in list(lijst):
+            if id not in aanwezig:
+                del lijst[id]
+
+
+def diepte_op_kleurpunt(diepte_handle, diepte, u, v):
+    """De afstand (mm) van de vloer op punt (u, v) van het camerabeeld: voor de bolletjes in de launcher."""
+    calibratie = camera["calibratie"]
+    if calibratie is None or diepte is None:
+        return None
+    bron = pykinect.k4a_float2_t((u * (BREEDTE - 1), v * (HOOGTE - 1)))
+    doel = pykinect.k4a_float2_t()
+    geldig = ctypes.c_int()
+    resultaat = _k4a.k4a_calibration_color_2d_to_depth_2d(calibratie._handle, bron, diepte_handle, doel, geldig)
+    if resultaat != _k4a.K4A_RESULT_SUCCEEDED or not geldig.value:
+        return None
+    return mediaan_rond(diepte, doel.xy.x, doel.xy.y)
+
+
+def mediaan_rond(diepte, x, y, blok=MEET_BLOK):
+    """De mediaan van de geldige dieptes (> 0) in een blokje rond (x, y), of None."""
+    x, y = round(x), round(y)
+    hoogte, breedte = diepte.shape[:2]
+    if not (0 <= x < breedte and 0 <= y < hoogte):
+        return None
+    stuk = diepte[max(0, y - blok) : y + blok + 1, max(0, x - blok) : x + blok + 1]
+    geldig = stuk[stuk > 0]
+    if geldig.size < stuk.size // 3:
+        return None
+    return float(np.median(geldig))
 
 
 def kleur_resolutie(aan):
@@ -186,7 +240,7 @@ def alle_mensen(body_frame, diepte, body_map):
         gewrichten = body_frame.get_body_skeleton(i).joints
         bekken = gewrichten[pykinect.K4ABT_JOINT_PELVIS].position.xyz
         enkels = [
-            gewrichten[j].position.xyz.y
+            gewrichten[j].position.xyz
             for j in (pykinect.K4ABT_JOINT_ANKLE_LEFT, pykinect.K4ABT_JOINT_ANKLE_RIGHT)
             if gewrichten[j].confidence_level >= pykinect.K4ABT_JOINT_CONFIDENCE_LOW
         ]
@@ -196,7 +250,8 @@ def alle_mensen(body_frame, diepte, body_map):
             "afstand": np.median(pixels),
             "pos": (bekken.x, bekken.z),
             "bekken": (bekken.x, bekken.y, bekken.z),
-            "vloer": vloer_van(id, enkels, bekken.y),
+            "vloer": vloer_van(id, [e.y for e in enkels], bekken.y),
+            "z": voet_z_van(id, [e.z for e in enkels], bekken.z),
         }
 
     vergeet_vloeren(mensen)
@@ -204,10 +259,22 @@ def alle_mensen(body_frame, diepte, body_map):
         punt, rand = op_beeld(in_beeld(vloerpunt(mens["bekken"], mens["vloer"])) or in_beeld(mens["bekken"]))
         mens["punt"] = punt
         mens["rand"] = rand
-        mens["zone"] = zone_van(mens["pos"], punt)
-        mens["ruim"] = zone_van(mens["pos"], punt, ruim=True)
+        beoordeel(mens)
 
     return mensen
+
+
+def beoordeel(mens):
+    """Zet zone (nieuwe speler), ruim (wie al speelt) en de reden als de diepte niet klopt."""
+    punt, z = mens["punt"], mens.get("z")
+    mens["zone"] = zone_van(mens["pos"], punt, z)
+    mens["ruim"] = zone_van(mens["pos"], punt, z, ruim=True)
+    mens["diepte_fout"] = None
+    if kalibratie.klaar():
+        gebied = kalibratie.zone_van(punt, ruim=True)
+        if gebied is not None and mens["zone"] is None:
+            mens["diepte_fout"] = kalibratie.diepte_fout(gebied, z, ruim=mens["ruim"] is None)
+    return mens
 
 
 def afstand_tussen(a, b):

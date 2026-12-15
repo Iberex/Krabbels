@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 const WINDOWS = process.platform === "win32";
 const GAME = fileURLToPath(new URL("../game", import.meta.url));
 const FEMTO = fileURLToPath(new URL("../femto", import.meta.url));
+const LEDSTRIP = fileURLToPath(new URL("../ledstrip", import.meta.url));
 const VENV = fileURLToPath(new URL("../femto/.venv/Scripts/python.exe", import.meta.url));
 
 export const PROCESSEN = {
@@ -18,6 +19,7 @@ export const PROCESSEN = {
     poort: 8765,
     alleenWindows: true,
   },
+  ledstrip: { naam: "Ledstrip", map: LEDSTRIP, commando: "node", args: ["server.mjs"], poort: 8090 },
   tests: { naam: "Tests", map: GAME, commando: "npm", args: ["test"] },
 };
 

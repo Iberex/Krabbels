@@ -23,7 +23,7 @@ from gedeeld import (
     werk_plaatsen_bij,
     zet_kleur,
 )
-from diagnose import Status, kalibratie_tekst
+from diagnose import Status, kalibratie_tekst, reden
 from stroom import Stroom
 from tempo import Tempo
 from voorbeeld import maak_kleurbeeld
@@ -62,6 +62,7 @@ GEWRICHTEN = {
 verbindingen = set()
 volgers = set()
 opdrachten = queue.Queue()
+te_meten = []
 
 
 def lees_opdracht(websocket, tekst):
@@ -150,12 +151,33 @@ def maak_bericht(body_frame, mensen, fps):
 
 
 def voer_opdracht_uit(bericht):
+    if bericht.get("actie") == "meet":
+        te_meten.append(bericht)
+        return
     if bericht.get("actie") != "bewaar" or not isinstance(bericht.get("vormen"), list):
         return
     kalibratie = gedeeld.kalibratie
-    kalibratie.zet_vormen(bericht["vormen"])
+    kalibratie.zet_vormen(bericht["vormen"], diepte=bericht.get("diepte"))
     plaatsen[:] = [None] * MAX_SPELERS
     meld("Opgeslagen. " + kalibratie_tekst(kalibratie), "gelukt")
+
+
+def meet_vloer(lichamen):
+    """Bolletjes uit de launcher: hoe ver ligt de vloer op dat punt van het camerabeeld?"""
+    while te_meten:
+        vraag = te_meten.pop(0)
+        try:
+            u, v = float(vraag["u"]), float(vraag["v"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        mm = lichamen.met_diepte(lambda handle, diepte: gedeeld.diepte_op_kleurpunt(handle, diepte, u, v))
+        antwoord = {"type": "kalibratie-meting", "id": vraag.get("id"), "mm": None if mm is None else round(mm)}
+        if mm is None:
+            antwoord["fout"] = (
+                "Daar meet de Femto geen diepte (te ver, glimmend of buiten het dieptebeeld). "
+                "Klik iets anders op de vloer, of laat iemand er staan en klik op zijn stip."
+            )
+        stuur(volgers, json.dumps(antwoord))
 
 
 def toegewezen(mensen):
@@ -169,8 +191,20 @@ def stuur_voorbeeld(lichamen, alle, mensen, fps):
         "fps": round(fps),
         "vormen": gedeeld.kalibratie.als_dict()["vormen"],
         "klaar": gedeeld.kalibratie.klaar(),
+        "diepte": gedeeld.kalibratie.als_dict()["diepte"],
         "spelers": [id is not None for id in spelers],
         "genegeerd": sum(1 for id in alle if id not in spelers),
+        "mensen": [
+            {
+                "u": round(mens["punt"][0], 4),
+                "v": round(mens["punt"][1], 4),
+                "z": None if mens.get("z") is None else round(mens["z"]),
+                "speler": spelers.index(id) if id in spelers else None,
+                "reden": reden(id, mens, spelers, gedeeld.kalibratie.klaar()),
+            }
+            for id, mens in alle.items()
+            if mens.get("punt") is not None
+        ],
     }
     ret_kleur, kleur = lichamen.get_color_image()
     if ret_kleur and kleur is not None:
@@ -252,6 +286,8 @@ def verwerk(lichamen, nu):
     if not (ret_diepte and ret_map):
         return
 
+    if te_meten:
+        meet_vloer(lichamen)
     alle = alle_mensen(lichamen, diepte, body_map)
     mensen = {id: mens for id, mens in alle.items() if mens["ruim"] is not None}
     werk_plaatsen_bij(mensen, nu)

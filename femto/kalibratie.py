@@ -14,6 +14,10 @@ HOOGTE = 720
 MARGE = 30
 RAND = 0.08
 GEEN = 0
+DIEPTE_MARGE = 150  # mm: wie al speelt, mag zo ver over de voor- of achtergrens
+MIN_DIEPTE = 300
+MAX_DIEPTE = 10000
+VOOR, ACHTER = 0, 1
 
 
 def geldige_vorm(vorm):
@@ -36,6 +40,35 @@ def naar_rand(waarde):
     return waarde
 
 
+def geldige_grens(grens):
+    """Een dieptegrens: {"mm": afstand tot de camera, "punt": [u, v] waar hij gezet is}."""
+    if not isinstance(grens, dict):
+        return None
+    try:
+        mm = float(grens["mm"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    if not MIN_DIEPTE <= mm <= MAX_DIEPTE:
+        return None
+    punt = grens.get("punt")
+    try:
+        punt = [round(min(1.0, max(0.0, float(punt[0]))), 4), round(min(1.0, max(0.0, float(punt[1]))), 4)]
+    except (TypeError, ValueError, IndexError):
+        punt = None
+    return {"mm": round(mm), "punt": punt}
+
+
+def geldige_diepte(speler):
+    """[voor, achter] voor een speler. Staan ze verkeerd om, dan worden ze omgedraaid."""
+    if not isinstance(speler, (list, tuple)):
+        return [None, None]
+    grenzen = [geldige_grens(g) for g in list(speler[:2]) + [None] * (2 - len(speler[:2]))]
+    voor, achter = grenzen
+    if voor and achter and voor["mm"] > achter["mm"]:
+        voor, achter = achter, voor
+    return [voor, achter]
+
+
 class Kalibratie:
     """Per speler een of meer vormen op het camerabeeld (u, v tussen 0 en 1).
 
@@ -48,6 +81,7 @@ class Kalibratie:
         self.bestand = bestand
         self.masker_beeld = masker_beeld
         self.vormen = [[] for _ in range(MAX_SPELERS)]
+        self.diepte = [[None, None] for _ in range(MAX_SPELERS)]
         self.maak_maskers()
         self.laad()
 
@@ -60,7 +94,7 @@ class Kalibratie:
         except (OSError, ValueError):
             print("kalibratie.json is kapot, ik begin zonder kalibratie")
             return
-        self.zet_vormen(data.get("vormen", []), bewaar=False)
+        self.zet_vormen(data.get("vormen", []), bewaar=False, diepte=data.get("diepte"))
 
     def bewaar(self):
         if not self.bestand:
@@ -73,12 +107,16 @@ class Kalibratie:
     def als_dict(self):
         return {
             "vormen": [[[[round(u, 4), round(v, 4)] for u, v in vorm] for vorm in speler] for speler in self.vormen],
+            "diepte": [[dict(g) if g else None for g in speler] for speler in self.diepte],
         }
 
     def klaar(self):
         return any(self.vormen)
 
-    def zet_vormen(self, vormen, bewaar=True):
+    def zet_vormen(self, vormen, bewaar=True, diepte=None):
+        """Nieuwe gebieden en dieptegrenzen. Zonder diepte (oude kalibratie.json) is er geen grens."""
+        diepte = diepte if isinstance(diepte, list) else []
+        self.diepte = [geldige_diepte(diepte[p]) if p < len(diepte) else [None, None] for p in range(MAX_SPELERS)]
         nieuw = [[] for _ in range(MAX_SPELERS)]
         for p, speler in enumerate(vormen[:MAX_SPELERS]):
             for vorm in speler or []:
@@ -113,3 +151,30 @@ class Kalibratie:
         masker = self.ruim if ruim else self.masker
         waarde = masker[round(v * (HOOGTE - 1)), round(u * (BREEDTE - 1))]
         return None if waarde == GEEN else int(waarde) - 1
+
+    def grenzen(self, p):
+        """(voor, achter) in mm voor speler p; None = geen grens aan die kant."""
+        if p is None or not 0 <= p < MAX_SPELERS:
+            return None, None
+        return tuple(g["mm"] if g else None for g in self.diepte[p])
+
+    def diepte_fout(self, p, z, ruim=False):
+        """None als z binnen de dieptegrenzen van speler p ligt, anders "te dichtbij" of "te ver".
+
+        z is de afstand van de voeten tot de camera (mm). Heeft p grenzen maar is z
+        onbekend, dan telt dat als fout: liever niemand volgen dan de verkeerde.
+        """
+        voor, achter = self.grenzen(p)
+        if voor is None and achter is None:
+            return None
+        if z is None:
+            return "diepte onbekend"
+        marge = DIEPTE_MARGE if ruim else 0
+        if voor is not None and z < voor - marge:
+            return "te dichtbij"
+        if achter is not None and z > achter + marge:
+            return "te ver"
+        return None
+
+    def diepte_ok(self, p, z, ruim=False):
+        return self.diepte_fout(p, z, ruim) is None

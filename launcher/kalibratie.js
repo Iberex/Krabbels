@@ -5,6 +5,13 @@ import {
   vormOnder,
   voegToeAanPad,
   kopie,
+  legeDiepte,
+  kopieDiepte,
+  netteDiepte,
+  orden,
+  meter,
+  dieptebereik,
+  dichtsteBij,
 } from "./teken.js";
 
 const BRUG = "ws://localhost:8765";
@@ -17,6 +24,10 @@ const SLUIT_AFSTAND = 14;
 const GUM_MARGE = 12;
 const MAX_STAPPEN = 50;
 const KLEUREN = ["#ff8c00", "#50dc50"];
+const SNAP = 28;
+const MEET_WACHT = 4000;
+const KANT = { voor: 0, achter: 1 };
+const KANT_NAAM = ["voor", "achter"];
 const DONKER = "rgba(15, 18, 30, 0.6)";
 
 const processen = await window.launcher.processen();
@@ -39,6 +50,9 @@ let brugStand = "uit";
 let meldingKlok = null;
 
 let vormen = [[], []];
+let diepte = legeDiepte();
+let mensen = [];
+let metingNummer = 0;
 let bewaard = null;
 let verwacht = null;
 let open = null;
@@ -87,6 +101,7 @@ function verbind() {
   socket.addEventListener("message", (event) => {
     const bericht = JSON.parse(event.data);
     if (bericht.type === "kalibratie") toonStand(bericht);
+    if (bericht.type === "kalibratie-meting") ontvangMeting(bericht);
     if (bericht.type === "kalibratie-melding") toonMelding(bericht);
   });
 }
@@ -130,13 +145,18 @@ function toonStand(stand) {
     leeg.hidden = true;
   }
 
-  const vanBrug = JSON.stringify(stand.vormen);
-  const wachtOpOpslaan = verwacht !== null && vanBrug !== verwacht.vormen && Date.now() < verwacht.tot;
+  const vanBrug = JSON.stringify({ vormen: stand.vormen, diepte: netteDiepte(stand.diepte) });
+  const wachtOpOpslaan = verwacht !== null && vanBrug !== verwacht.stand && Date.now() < verwacht.tot;
   if (!wachtOpOpslaan) {
     verwacht = null;
-    if (bewaard === null || !gewijzigd()) vormen = JSON.parse(vanBrug);
+    if (bewaard === null || !gewijzigd()) {
+      const nieuw = JSON.parse(vanBrug);
+      vormen = nieuw.vormen;
+      diepte = nieuw.diepte;
+    }
     bewaard = vanBrug;
   }
+  mensen = (stand.mensen ?? []).filter((mens) => mens.z != null);
   toonBewaard();
   tekenAlles();
 
@@ -144,6 +164,7 @@ function toonStand(stand) {
     document.getElementById(`kal-speler-${p}`).textContent = inBeeld ? "in beeld" : "niet in beeld";
   });
   document.getElementById("kal-genegeerd").textContent = stand.genegeerd;
+  toonDiepte();
   document.getElementById("kal-fps").textContent = `${stand.fps} fps`;
 }
 
@@ -157,8 +178,23 @@ function toonMelding({ tekst, soort }) {
 
 // ---------- opslaan ----------
 
+function huidig() {
+  return JSON.stringify({ vormen, diepte });
+}
+
+function aanHetMeten() {
+  return diepte.some((speler) => speler.some((grens) => grens && grens.mm == null));
+}
+
 function gewijzigd() {
-  return open !== null || (bewaard !== null && JSON.stringify(vormen) !== bewaard);
+  return open !== null || aanHetMeten() || (bewaard !== null && huidig() !== bewaard);
+}
+
+function toonDiepte() {
+  diepte.forEach((speler, p) => {
+    const tekst = document.getElementById(`kal-diepte-${p}`);
+    if (tekst) tekst.textContent = dieptebereik(speler);
+  });
 }
 
 function toonBewaard() {
@@ -169,6 +205,9 @@ function toonBewaard() {
   } else if (gewijzigd()) {
     tekst.textContent = "Niet opgeslagen";
     tekst.dataset.stand = "gewijzigd";
+  } else if (aanHetMeten()) {
+    tekst.textContent = "Diepte meten…";
+    tekst.dataset.stand = "gewijzigd";
   } else if (!vormen.some((s) => s.length > 0)) {
     tekst.textContent = "Nog niets getekend";
     tekst.dataset.stand = "leeg";
@@ -176,25 +215,96 @@ function toonBewaard() {
     tekst.textContent = "Opgeslagen ✓";
     tekst.dataset.stand = "bewaard";
   }
-  opslaan.disabled = !verbonden() || !gewijzigd();
+  opslaan.disabled = !verbonden() || !gewijzigd() || aanHetMeten();
+  const heeftDiepte = (p) => diepte[p].some(Boolean);
   document.getElementById("kal-terug").disabled = stappen.length === 0;
-  document.getElementById("kal-wis-speler").disabled = vormen[speler].length === 0 && open?.speler !== speler;
-  document.getElementById("kal-wis-alles").disabled = !vormen.some((s) => s.length > 0) && open === null;
+  document.getElementById("kal-wis-speler").disabled =
+    vormen[speler].length === 0 && open?.speler !== speler && !heeftDiepte(speler);
+  document.getElementById("kal-wis-alles").disabled =
+    !vormen.some((s) => s.length > 0) && open === null && !heeftDiepte(0) && !heeftDiepte(1);
+  toonDiepte();
 }
 
 function bewaar() {
+  if (aanHetMeten()) return;
   sluitOpen();
-  stuur({ actie: "bewaar", vormen });
-  bewaard = JSON.stringify(vormen);
-  verwacht = { vormen: bewaard, tot: Date.now() + 3000 };
+  stuur({ actie: "bewaar", vormen, diepte });
+  bewaard = huidig();
+  verwacht = { stand: bewaard, tot: Date.now() + 3000 };
   toonBewaard();
   tekenAlles();
+}
+
+// ---------- diepte: bolletjes voor de voor- en achtergrens ----------
+
+function zoekMeting(id) {
+  for (const [p, speler] of diepte.entries()) {
+    for (const [kant, grens] of speler.entries()) {
+      if (grens?.meting === id) return { p, kant, grens };
+    }
+  }
+  return null;
+}
+
+function zetGrens(punt) {
+  const kant = KANT[gereedschap];
+  const { breedte, hoogte } = maat();
+  onthoud();
+  const persoon = dichtsteBij(mensen.map((mens) => [mens.u, mens.v]), punt, breedte, hoogte, SNAP);
+  if (persoon !== null) {
+    // Op iemands stip geklikt: zijn voeten zijn de grens. Even precies als meten op de vloer.
+    const mens = mensen[persoon];
+    diepte[speler][kant] = { mm: Math.round(mens.z), punt: [mens.u, mens.v] };
+    diepte[speler] = orden(diepte[speler]);
+    return klaarMetWijziging();
+  }
+  const meting = ++metingNummer;
+  diepte[speler][kant] = { mm: null, punt, meting };
+  stuur({ actie: "meet", id: meting, u: punt[0], v: punt[1] });
+  setTimeout(() => {
+    const gevonden = zoekMeting(meting);
+    if (!gevonden || gevonden.grens.mm != null) return;
+    diepte[gevonden.p][gevonden.kant] = null;
+    toonMelding({ tekst: "De brug antwoordt niet op de meting. Staat er iemand voor de camera, of draait de brug nog?", soort: "fout" });
+    klaarMetWijziging();
+  }, MEET_WACHT);
+  klaarMetWijziging();
+}
+
+function ontvangMeting({ id, mm, fout }) {
+  const gevonden = zoekMeting(id);
+  if (!gevonden) return;
+  const { p, kant, grens } = gevonden;
+  if (mm == null) {
+    diepte[p][kant] = null;
+    toonMelding({ tekst: fout ?? "Daar kan de Femto niet meten.", soort: "fout" });
+  } else {
+    diepte[p][kant] = { mm, punt: grens.punt };
+    diepte[p] = orden(diepte[p]);
+  }
+  klaarMetWijziging();
+}
+
+function gumGrens(punt) {
+  const { breedte, hoogte } = maat();
+  for (const [p, speler] of diepte.entries()) {
+    const kant = dichtsteBij(speler.map((grens) => grens?.punt), punt, breedte, hoogte, GUM_MARGE * 1.5);
+    if (kant !== null) {
+      diepte[p][kant] = null;
+      return true;
+    }
+  }
+  return false;
 }
 
 // ---------- tekenen ----------
 
 function huidigeStap() {
-  return { vormen: kopie(vormen), open: open && { speler: open.speler, punten: open.punten.map((p) => [...p]) } };
+  return {
+    vormen: kopie(vormen),
+    diepte: kopieDiepte(diepte),
+    open: open && { speler: open.speler, punten: open.punten.map((p) => [...p]) },
+  };
 }
 
 function onthoud() {
@@ -206,6 +316,7 @@ function terug() {
   const stap = stappen.pop();
   if (!stap) return;
   vormen = stap.vormen;
+  diepte = stap.diepte;
   open = stap.open;
   klaarMetWijziging();
 }
@@ -269,6 +380,7 @@ function klik(punt) {
 
 function gum(punt) {
   const { breedte, hoogte } = maat();
+  if (gumGrens(punt)) return true;
   if (open && open.punten.some((p) => schermAfstand(p, punt, breedte, hoogte) < GUM_MARGE)) {
     open = null;
     return true;
@@ -283,6 +395,7 @@ teken.addEventListener("pointerdown", (event) => {
   if (event.button !== 0 || !verbonden()) return;
   teken.setPointerCapture(event.pointerId);
   const punt = puntVan(event);
+  if (gereedschap in KANT) return zetGrens(punt);
   slepen = { start: [event.clientX, event.clientY], pad: [punt], gesleept: false, voor: null };
   if (gereedschap === "gum") {
     slepen.voor = huidigeStap();
@@ -402,6 +515,21 @@ function tekenAlles() {
     });
   }
 
+  tekenGrenzen(breedte, hoogte);
+
+  if (muis && gereedschap in KANT) {
+    const persoon = dichtsteBij(mensen.map((mens) => [mens.u, mens.v]), muis, breedte, hoogte, SNAP);
+    const [x, y] = naarScherm(persoon !== null ? [mensen[persoon].u, mensen[persoon].v] : muis, breedte, hoogte);
+    pen.beginPath();
+    pen.arc(x, y, persoon !== null ? SNAP : 7, 0, Math.PI * 2);
+    pen.lineWidth = 2;
+    pen.setLineDash(persoon !== null ? [] : [4, 4]);
+    pen.strokeStyle = KLEUREN[speler];
+    pen.stroke();
+    pen.setLineDash([]);
+    if (persoon !== null) label(`${KANT_NAAM[KANT[gereedschap]]}grens = ${meter(mensen[persoon].z)}`, x + SNAP + 6, y, KLEUREN[speler]);
+  }
+
   if (muis && gereedschap === "gum") {
     const [x, y] = naarScherm(muis, breedte, hoogte);
     pen.beginPath();
@@ -411,8 +539,13 @@ function tekenAlles() {
     pen.stroke();
   }
 
-  if (alleVormen.length === 0 && !open && !slepen) {
-    const zin = `Teken op de vloer waar speler ${speler + 1} mag staan`;
+  const geenGrens = !diepte[speler].some(Boolean);
+  const zinDiepte =
+    gereedschap in KANT && geenGrens
+      ? `Klik op de vloer waar de ${KANT_NAAM[KANT[gereedschap]]}grens van speler ${speler + 1} ligt, of op de stip van iemand die daar staat`
+      : null;
+  if (zinDiepte || (alleVormen.length === 0 && !open && !slepen)) {
+    const zin = zinDiepte ?? `Teken op de vloer waar speler ${speler + 1} mag staan`;
     pen.font = "600 20px system-ui, sans-serif";
     const breed = pen.measureText(zin).width;
     pen.fillStyle = "rgba(15, 18, 30, 0.7)";
@@ -422,6 +555,45 @@ function tekenAlles() {
     pen.fillText(zin, breedte / 2, 45);
     pen.textAlign = "start";
   }
+}
+
+function label(tekst, x, y, kleur) {
+  pen.font = "600 14px system-ui, sans-serif";
+  const breed = pen.measureText(tekst).width;
+  const links = Math.min(x, maat().breedte - breed - 14);
+  pen.fillStyle = "rgba(15, 18, 30, 0.8)";
+  pen.fillRect(links, y - 11, breed + 12, 22);
+  pen.fillStyle = kleur;
+  pen.fillText(tekst, links + 6, y + 5);
+}
+
+// Een grens is een stippellijn dwars over het beeld op de hoogte van het bolletje. Bij een schuine
+// camera loopt de echte lijn van gelijke diepte iets schuin: de meter is exact, de lijn een hulp.
+function tekenGrenzen(breedte, hoogte) {
+  diepte.forEach((grenzen, p) => {
+    grenzen.forEach((grens, kant) => {
+      if (!grens?.punt) return;
+      const [x, y] = naarScherm(grens.punt, breedte, hoogte);
+      pen.beginPath();
+      pen.moveTo(0, y);
+      pen.lineTo(breedte, y);
+      pen.lineWidth = 2;
+      pen.setLineDash(kant === 0 ? [12, 6] : [3, 5]);
+      pen.strokeStyle = KLEUREN[p];
+      pen.globalAlpha = p === speler ? 0.9 : 0.4;
+      pen.stroke();
+      pen.setLineDash([]);
+      pen.globalAlpha = 1;
+      pen.beginPath();
+      pen.arc(x, y, 9, 0, Math.PI * 2);
+      pen.fillStyle = KLEUREN[p];
+      pen.fill();
+      pen.lineWidth = 3;
+      pen.strokeStyle = "#fff";
+      pen.stroke();
+      label(`S${p + 1} ${KANT_NAAM[kant]} ${meter(grens.mm)}`, x + 14, y - 16, KLEUREN[p]);
+    });
+  });
 }
 
 // ---------- grootte: het doek heeft altijd dezelfde verhouding als het camerabeeld ----------
@@ -460,6 +632,7 @@ document.getElementById("kal-wis-speler").onclick = () => {
   onthoud();
   if (open?.speler === speler) open = null;
   vormen[speler] = [];
+  diepte[speler] = [null, null];
   klaarMetWijziging();
 };
 
@@ -479,6 +652,7 @@ wisAlles.onclick = () => {
   onthoud();
   open = null;
   vormen = [[], []];
+  diepte = legeDiepte();
   klaarMetWijziging();
 };
 
@@ -507,6 +681,8 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "1" || event.key === "2") kiesSpeler(Number(event.key) - 1);
   if (event.key.toLowerCase() === "p") kiesGereedschap("pen");
   if (event.key.toLowerCase() === "g") kiesGereedschap("gum");
+  if (event.key.toLowerCase() === "v") kiesGereedschap("voor");
+  if (event.key.toLowerCase() === "a") kiesGereedschap("achter");
 });
 
 window.launcher.opMelding(({ id, soort, tekst }) => {

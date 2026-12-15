@@ -28,7 +28,8 @@ function: ob_device_set_structured_data, exception: 7
 - De camera blijft dan op zijn standaard staan: één camera zonder sync-kabel. Dat is precies wat wij willen.
 - Er wordt niets anders teruggezet of overgeslagen: in alle testruns vandaag liep de diepte op 30 beelden per
   seconde en werkte de body tracking. De meldingen veranderen dus niets aan snelheid, stabiliteit of tracking.
-- Daarom worden ze **niet** verborgen, maar ook niet "opgelost": er valt aan onze kant niets te repareren.
+- Er valt aan onze kant niets te repareren. Ze staan nog in de log van de Femto-brug in de launcher, maar sinds
+  14 december 2026 niet meer in de lijst "Fouten" (`launcher/meldingen.js`).
 
 **Wanneer ze verschijnen**
 

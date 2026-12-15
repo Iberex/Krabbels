@@ -26,6 +26,19 @@ class TestDiagnose(unittest.TestCase):
         self.assertEqual(reden(5, mens(), [3, None], True), "wacht, plek 1 is bezet")
         self.assertEqual(reden(6, mens(zone=None, ruim=None), [None, None], False), "genegeerd, buiten de oude speelzone")
 
+    def test_redenen_diepte(self):
+        te_ver = {**mens(zone=None, ruim=None), "diepte_fout": "te ver", "z": 3520}
+        self.assertEqual(reden(4, te_ver, [None, None], True), "genegeerd, te ver (voeten op 3.52 m)")
+        net = {**mens(zone=None, ruim=0), "diepte_fout": "te dichtbij", "z": 1450}
+        self.assertEqual(reden(4, net, [None, None], True), "genegeerd, net te dichtbij (voeten op 1.45 m)")
+
+    def test_kalibratie_tekst_met_diepte(self):
+        kalibratie = Kalibratie(bestand=None, masker_beeld=None)
+        kalibratie.zet_vormen([[VIERKANT], [VIERKANT]], bewaar=False, diepte=[[{"mm": 1500}, {"mm": 2800}], None])
+        tekst = kalibratie_tekst(kalibratie)
+        self.assertIn("speler 1: 1 gebied(en), 1.50 m tot 2.80 m", tekst)
+        self.assertIn("speler 2: 1 gebied(en), geen dieptegrens", tekst)
+
     def test_statusregel(self):
         tekst = status_tekst(29.6, {3: mens()}, [3, None], 1, True)
         self.assertEqual(tekst, "brug 30 fps | 1 in beeld (id 3 2.0 m: speler 1) | naar 1 game(s): speler 1 ja, speler 2 nee")

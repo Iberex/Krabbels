@@ -1,8 +1,9 @@
+import json
 import os
 import tempfile
 import unittest
 
-from kalibratie import Kalibratie
+from kalibratie import DIEPTE_MARGE, Kalibratie
 
 LINKS = [[0.1, 0.6], [0.4, 0.6], [0.4, 0.9], [0.1, 0.9]]
 RECHTS = [[0.6, 0.6], [0.9, 0.6], [0.9, 0.9], [0.6, 0.9]]
@@ -85,6 +86,69 @@ class TestKalibratie(unittest.TestCase):
         kalibratie.zet_vormen([[], []])
         self.assertFalse(kalibratie.klaar())
         self.assertIsNone(kalibratie.zone_van((0.75, 0.75)))
+
+
+def grens(mm, punt=(0.5, 0.8)):
+    return {"mm": mm, "punt": list(punt)}
+
+
+class TestDiepte(unittest.TestCase):
+    def test_zonder_grenzen_mag_elke_afstand(self):
+        kalibratie = getekend()
+        self.assertTrue(kalibratie.diepte_ok(0, 9000))
+        self.assertTrue(kalibratie.diepte_ok(0, None))
+
+    def test_strikt_binnen_voor_en_achter(self):
+        kalibratie = Kalibratie(bestand=None, masker_beeld=None)
+        kalibratie.zet_vormen([[RECHTS], [LINKS]], bewaar=False, diepte=[[grens(1500), grens(2800)], None])
+        self.assertTrue(kalibratie.diepte_ok(0, 2000))
+        self.assertEqual(kalibratie.diepte_fout(0, 1400), "te dichtbij")
+        self.assertEqual(kalibratie.diepte_fout(0, 2900), "te ver")
+        self.assertTrue(kalibratie.diepte_ok(1, 9000))
+
+    def test_wie_al_speelt_krijgt_marge(self):
+        kalibratie = Kalibratie(bestand=None, masker_beeld=None)
+        kalibratie.zet_vormen([[RECHTS], []], bewaar=False, diepte=[[grens(1500), grens(2800)]])
+        self.assertFalse(kalibratie.diepte_ok(0, 2900))
+        self.assertTrue(kalibratie.diepte_ok(0, 2900, ruim=True))
+        self.assertFalse(kalibratie.diepte_ok(0, 2800 + DIEPTE_MARGE + 1, ruim=True))
+        self.assertTrue(kalibratie.diepte_ok(0, 1500 - DIEPTE_MARGE, ruim=True))
+
+    def test_onbekende_afstand_met_grens_telt_niet(self):
+        kalibratie = Kalibratie(bestand=None, masker_beeld=None)
+        kalibratie.zet_vormen([[RECHTS], []], bewaar=False, diepte=[[None, grens(2800)]])
+        self.assertFalse(kalibratie.diepte_ok(0, None))
+        self.assertTrue(kalibratie.diepte_ok(0, 500))
+
+    def test_verkeerd_om_wordt_omgedraaid(self):
+        kalibratie = Kalibratie(bestand=None, masker_beeld=None)
+        kalibratie.zet_vormen([[RECHTS], []], bewaar=False, diepte=[[grens(3000), grens(1200)]])
+        self.assertEqual(kalibratie.grenzen(0), (1200, 3000))
+
+    def test_kapotte_grenzen_vallen_weg(self):
+        kalibratie = Kalibratie(bestand=None, masker_beeld=None)
+        kalibratie.zet_vormen([[RECHTS], []], bewaar=False, diepte=[[{"mm": "x"}, grens(50)], "kapot"])
+        self.assertEqual(kalibratie.grenzen(0), (None, None))
+        self.assertEqual(kalibratie.grenzen(1), (None, None))
+
+    def test_bewaren_en_laden_met_diepte(self):
+        with tempfile.TemporaryDirectory() as map:
+            bestand = os.path.join(map, "kalibratie.json")
+            kalibratie = Kalibratie(bestand, None)
+            kalibratie.zet_vormen([[RECHTS], [LINKS]], diepte=[[grens(1500), grens(2800)], [None, grens(3100)]])
+            geladen = Kalibratie(bestand, None)
+            self.assertEqual(geladen.grenzen(0), (1500, 2800))
+            self.assertEqual(geladen.grenzen(1), (None, 3100))
+            self.assertEqual(geladen.als_dict(), kalibratie.als_dict())
+
+    def test_oude_kalibratie_zonder_diepte_laadt(self):
+        with tempfile.TemporaryDirectory() as map:
+            bestand = os.path.join(map, "kalibratie.json")
+            with open(bestand, "w", encoding="utf-8") as f:
+                json.dump({"vormen": [[RECHTS], [LINKS]]}, f)
+            geladen = Kalibratie(bestand, None)
+            self.assertTrue(geladen.klaar())
+            self.assertEqual(geladen.grenzen(0), (None, None))
 
 
 if __name__ == "__main__":

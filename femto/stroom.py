@@ -64,6 +64,21 @@ class Lichamen:
         finally:
             _k4a.k4a_capture_release(capture)
 
+    def met_diepte(self, doe):
+        """doe(handle, dieptebeeld) met het dieptebeeld van dit resultaat; geeft terug wat doe teruggeeft."""
+        capture = _k4abt.k4abt_frame_get_capture(self._handle)
+        if not capture:
+            return None
+        try:
+            handle = _k4a.k4a_capture_get_depth_image(capture)
+            if not handle:
+                return None
+            beeld = Image(handle)  # geeft het handle zelf vrij
+            gelukt, diepte = beeld.to_numpy()
+            return doe(handle, diepte) if gelukt else None
+        finally:
+            _k4a.k4a_capture_release(capture)
+
     def get_depth_image(self):
         return self._beeld(_k4a.k4a_capture_get_depth_image)
 
@@ -91,6 +106,7 @@ class Stroom:
         self.oud = 0  # weggegooid omdat er al een nieuwer klaarlag
         self.overgeslagen = 0  # niet naar de tracker omdat die vol zat
         self.fouten = 0
+        self.zonder_diepte = 0  # alleen kleur, niet naar de tracker
         self._thread = threading.Thread(target=self._lees, name="femto-camera", daemon=True)
 
     def start(self):
@@ -129,6 +145,11 @@ class Stroom:
             self.overgeslagen += 1
             return
         sleutel = _bijhouden_tijd(capture)
+        if sleutel is None:
+            # Met de kleurcamera aan komt soms een beeld met alleen kleur. De tracker heeft diepte
+            # nodig en meldt anders "Get depth buffer from the capture handle failed!".
+            self.zonder_diepte += 1
+            return
         resultaat = _k4abt.k4abt_tracker_enqueue_capture(self.tracker, capture, 0)
         if resultaat != _k4a.K4A_WAIT_RESULT_SUCCEEDED:
             self.overgeslagen += 1

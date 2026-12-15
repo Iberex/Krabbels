@@ -1,5 +1,7 @@
 import unittest
 
+import numpy as np
+
 import gedeeld
 from kalibratie import Kalibratie
 
@@ -9,14 +11,15 @@ LINKS = [[0.1, 0.6], [0.4, 0.6], [0.4, 0.9], [0.1, 0.9]]
 
 def mens(punt, x=0, z=2000, afstand=None):
     pos = (x, z)
-    return {
-        "index": 0,
-        "afstand": afstand if afstand is not None else z,
-        "pos": pos,
-        "punt": punt,
-        "zone": gedeeld.zone_van(pos, punt),
-        "ruim": gedeeld.zone_van(pos, punt, ruim=True),
-    }
+    return gedeeld.beoordeel(
+        {
+            "index": 0,
+            "afstand": afstand if afstand is not None else z,
+            "pos": pos,
+            "punt": punt,
+            "z": z,
+        }
+    )
 
 
 class TestPlaatsen(unittest.TestCase):
@@ -85,6 +88,89 @@ class TestPlaatsen(unittest.TestCase):
         gedeeld.kalibratie = Kalibratie(bestand=None, masker_beeld=None)
         gedeeld.werk_plaatsen_bij({1: mens(None, x=300), 2: mens(None, x=-300)}, 0)
         self.assertEqual(self.toegewezen(), [1, 2])
+
+
+def grens(mm):
+    return {"mm": mm, "punt": [0.5, 0.8]}
+
+
+class TestDiepte(unittest.TestCase):
+    """Speler 1 mag van 1,5 tot 2,8 m staan. Iemand ervoor of erachter, in hetzelfde gebied, nooit."""
+
+    def setUp(self):
+        gedeeld.kalibratie = Kalibratie(bestand=None, masker_beeld=None)
+        gedeeld.kalibratie.zet_vormen([[RECHTS], [LINKS]], bewaar=False, diepte=[[grens(1500), grens(2800)], None])
+        gedeeld.plaatsen[:] = [None, None]
+
+    def toegewezen(self):
+        return [plaats and plaats["id"] for plaats in gedeeld.plaatsen]
+
+    def test_iemand_erachter_wordt_geen_speler(self):
+        gedeeld.werk_plaatsen_bij({9: mens((0.8, 0.8), z=3500, afstand=100)}, 0)
+        self.assertEqual(self.toegewezen(), [None, None])
+        self.assertEqual(mens((0.8, 0.8), z=3500)["diepte_fout"], "te ver")
+
+    def test_iemand_ervoor_wordt_geen_speler(self):
+        gedeeld.werk_plaatsen_bij({9: mens((0.8, 0.8), z=900)}, 0)
+        self.assertEqual(self.toegewezen(), [None, None])
+        self.assertEqual(mens((0.8, 0.8), z=900)["diepte_fout"], "te dichtbij")
+
+    def test_juiste_persoon_ook_als_iemand_dichterbij_staat(self):
+        gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8), z=2000), 2: mens((0.75, 0.85), z=1000)}, 0)
+        self.assertEqual(self.toegewezen(), [1, None])
+
+    def test_speler_blijft_net_over_de_grens(self):
+        gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8), z=2700)}, 0)
+        gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8), z=2900)}, 0.1)
+        self.assertEqual(self.toegewezen(), [1, None])
+
+    def test_speler_die_echt_te_ver_gaat_valt_weg(self):
+        gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8), z=2700)}, 0)
+        gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8), z=3200)}, gedeeld.WACHTTIJD + 0.1)
+        self.assertEqual(self.toegewezen(), [None, None])
+
+    def test_iemand_erachter_neemt_de_plek_niet_over(self):
+        gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8), z=2000)}, 0)
+        gedeeld.werk_plaatsen_bij({9: mens((0.8, 0.8), z=3500)}, 0.1)
+        gedeeld.werk_plaatsen_bij({9: mens((0.8, 0.8), z=3500)}, gedeeld.WACHTTIJD + 0.5)
+        self.assertEqual(self.toegewezen(), [None, None])
+
+    def test_speler_2_zonder_grens_mag_overal_in_zijn_gebied(self):
+        gedeeld.werk_plaatsen_bij({5: mens((0.2, 0.8), z=4000)}, 0)
+        self.assertEqual(self.toegewezen(), [None, 5])
+
+
+class TestVoetZ(unittest.TestCase):
+    def setUp(self):
+        gedeeld.voeten.clear()
+
+    def test_enkels_geven_de_afstand(self):
+        self.assertEqual(gedeeld.voet_z_van(1, [2000, 2100], 1800), 2050)
+
+    def test_zonder_enkels_bekken_plus_eerder_verschil(self):
+        gedeeld.voet_z_van(1, [2200], 2000)
+        self.assertEqual(gedeeld.voet_z_van(1, [], 2500), 2700)
+
+    def test_zonder_enkels_en_geschiedenis_het_bekken(self):
+        self.assertEqual(gedeeld.voet_z_van(2, [], 1900), 1900)
+
+    def test_een_rare_meting_verandert_weinig(self):
+        for _ in range(4):
+            gedeeld.voet_z_van(1, [2000], 1800)
+        self.assertEqual(gedeeld.voet_z_van(1, [3500], 1800), 2000)
+
+
+class TestMediaanRond(unittest.TestCase):
+    def test_mediaan_van_geldige_pixels(self):
+        diepte = np.full((20, 20), 2000, dtype=np.uint16)
+        diepte[10, 10] = 0
+        self.assertEqual(gedeeld.mediaan_rond(diepte, 10, 10), 2000)
+
+    def test_te_veel_gaten_geeft_niets(self):
+        self.assertIsNone(gedeeld.mediaan_rond(np.zeros((20, 20), dtype=np.uint16), 10, 10))
+
+    def test_buiten_het_beeld_geeft_niets(self):
+        self.assertIsNone(gedeeld.mediaan_rond(np.full((20, 20), 2000, dtype=np.uint16), 30, 5))
 
 
 class TestOpBeeld(unittest.TestCase):

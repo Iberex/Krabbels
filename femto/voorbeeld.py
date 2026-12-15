@@ -36,12 +36,14 @@ def maak_kleurbeeld(kleur, mensen, toegewezen):
             continue
         punt = (round(u * BREEDTE), round(v * hoogte))
         speler = toegewezen.index(mens["id"]) if mens["id"] in toegewezen else None
+        afstand = f" {mens['z'] / 1000:.2f} m" if mens.get("z") is not None else ""
         if speler is None:
+            woord = mens.get("diepte_fout") or "genegeerd"
             cv2.drawMarker(beeld, punt, GENEGEERD, cv2.MARKER_TILTED_CROSS, 28, 4, cv2.LINE_AA)
-            tekst(beeld, "genegeerd", (punt[0] + 20, punt[1] + 6), GENEGEERD)
+            tekst(beeld, woord + afstand, (punt[0] + 20, punt[1] + 6), GENEGEERD)
         else:
             cv2.circle(beeld, punt, 13, SPELER_KLEUREN[speler], -1, cv2.LINE_AA)
             cv2.circle(beeld, punt, 13, (255, 255, 255), 3, cv2.LINE_AA)
-            tekst(beeld, f"speler {speler + 1}", (punt[0] + 20, punt[1] + 6), SPELER_KLEUREN[speler])
+            tekst(beeld, f"speler {speler + 1}" + afstand, (punt[0] + 20, punt[1] + 6), SPELER_KLEUREN[speler])
 
     return als_jpeg(beeld)

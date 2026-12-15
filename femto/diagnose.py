@@ -9,10 +9,24 @@ def kalibratie_tekst(kalibratie):
     delen = []
     for p, vormen in enumerate(kalibratie.vormen):
         if vormen:
-            delen.append(f"speler {p + 1}: {len(vormen)} gebied(en)")
+            delen.append(f"speler {p + 1}: {len(vormen)} gebied(en), {diepte_tekst(*kalibratie.grenzen(p))}")
         else:
             delen.append(f"speler {p + 1}: GEEN gebied, speler {p + 1} wordt nooit gevolgd")
     return "Kalibratie: " + ", ".join(delen) + "."
+
+
+def meter(mm):
+    return f"{mm / 1000:.2f} m"
+
+
+def diepte_tekst(voor, achter):
+    if voor is None and achter is None:
+        return "geen dieptegrens"
+    if achter is None:
+        return f"vanaf {meter(voor)}"
+    if voor is None:
+        return f"tot {meter(achter)}"
+    return f"{meter(voor)} tot {meter(achter)}"
 
 
 def reden(id, mens, spelers, gekalibreerd):
@@ -23,11 +37,19 @@ def reden(id, mens, spelers, gekalibreerd):
             return "genegeerd, buiten de oude speelzone"
         if mens.get("punt") is None:
             return "genegeerd, geen vloerpunt"
+        if mens.get("diepte_fout"):
+            return f"genegeerd, {mens['diepte_fout']}{voeten(mens)}"
         rand = " (voeten onder het beeld)" if mens.get("rand") else ""
         return f"genegeerd, buiten de gebieden{rand}"
     if mens.get("zone") is None:
+        if mens.get("diepte_fout"):
+            return f"genegeerd, net {mens['diepte_fout']}{voeten(mens)}"
         return "genegeerd, net buiten een gebied"
     return f"wacht, plek {mens['zone'] + 1} is bezet"
+
+
+def voeten(mens):
+    return f" (voeten op {meter(mens['z'])})" if mens.get("z") is not None else ""
 
 
 def status_tekst(fps, alle, spelers, games, gekalibreerd):

@@ -1,7 +1,8 @@
+import { isFout } from "./meldingen.js";
+
 const SERVER = "ws://localhost:3000";
 const SPEL = "http://localhost:5173";
 const MAX_REGELS = 2000;
-const FOUT = /error|fout|exception|traceback|in gebruik/i;
 const STAND_TEKST = {
   aan: "Draait",
   uit: "Uit",
@@ -175,7 +176,7 @@ window.launcher.opMelding(({ id, soort, tekst, tijd }) => {
     .split(/\r?\n/)
     .filter((regel) => regel.trim() !== "")
     .forEach((regel) => {
-      const fout = soort === "fout" || FOUT.test(regel);
+      const fout = isFout(soort, regel);
       voegRegelToe(id, { tekst: regel, fout, tijd });
       if (fout) voegFoutToe(naam(id), regel, tijd);
     });
