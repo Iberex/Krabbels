@@ -1,5 +1,6 @@
 import * as Phaser from "phaser";
 import { ipads, stuur, launcher } from "../verbinding.js";
+import { speelMuziek, demper } from "../muziek.js";
 import { zetWereldfase } from "../wereldfase.js";
 import { AFTELLEN, TEST, SIZE } from "../config.js";
 import { maakLijn, boogHoogte } from "../levels/achtergrond.js";
@@ -167,7 +168,7 @@ export class Waitscreen extends Phaser.Scene {
     this.puntjeVak = document.getElementById("startpuntje");
     this.rig = maakRig(this.puntjeVak, { grootte: PUNTJE.grootte });
     zetRig(this.rig);
-    zetMuziek(null);
+    zetMuziek(demper);
     this.puntjeStaat = "rond";
     this.gezegdOp = 0;
     this.herinnerd = 0;
@@ -299,6 +300,7 @@ export class Waitscreen extends Phaser.Scene {
     else this.klaarSinds ??= performance.now();
 
     const bezig = klaar || ipads.tekenaars.size > 0;
+    speelMuziek(this, bezig ? "teken" : "begin");
     this.zetLabel(bezig);
     this.beweegPuntje(bezig);
     this.nodigUit();
@@ -434,6 +436,7 @@ export class Waitscreen extends Phaser.Scene {
     this.vertrekt = true;
     this.laden = true;
     zwijg();
+    speelMuziek(this, null);
     document.getElementById("template").hidden = true;
     stuur({ type: "status", bezig: true });
     stuur({ type: "uitnodiging", aan: false });

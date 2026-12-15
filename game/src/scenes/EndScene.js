@@ -6,6 +6,7 @@ import { maakRig } from "../onboarding/rig.js";
 import { zeg, zwijg, zetRig, zetMuziek, verteller } from "../onboarding/verteller.js";
 import { maakEinde } from "../einde/einde.js";
 import { EINDE } from "../einde/instellingen.js";
+import { speelMuziek, demper } from "../muziek.js";
 import { zetWereldfase } from "../wereldfase.js";
 
 const DEUR_BEELD = "laatsteBeeld";
@@ -51,7 +52,7 @@ export class EndScene extends Phaser.Scene {
     this.einde = maakEinde(vak);
     this.rig = maakRig(this.einde.puntje, { grootte: 1 });
     zetRig(this.rig);
-    zetMuziek(null);
+    zetMuziek(demper);
     this.t = 0;
     this.gepraat = null;
     this.gewezen = false;
@@ -79,6 +80,7 @@ export class EndScene extends Phaser.Scene {
   }
 
   update(_, delta) {
+    speelMuziek(this, "einde");
     this.t += Math.min(delta, 100) / 1000;
     if (this.t >= EINDE.feest) this.gepraat ??= zeg("einde");
     if (this.t >= EINDE.wijs && !this.gewezen) {

@@ -11,6 +11,8 @@ export function laadSpelBestanden(scene) {
   laadAchtergrond(scene);
   scene.load.image("papier", "tutorial/papier.jpg");
   scene.load.audio("muziek", "geluid/krabbel-theme.m4a");
+  scene.load.audio("muziek-teken", "geluid/muziek-teken.m4a");
+  scene.load.audio("muziek-einde", "geluid/muziek-einde.m4a");
   GELUIDEN.forEach((naam) => scene.load.audio(naam, `geluid/${naam}.mp3`));
 }
 
