@@ -6,8 +6,8 @@ export function maakSamenbrug(gat) {
   return {
     gat,
     delen: [
-      { speler: 0, houding: HOUDING.recht, vast: 0, van: 0, tot: 0.5 },
-      { speler: 1, houding: HOUDING.schuin, vast: 0, van: 1, tot: 0.5 },
+      { speler: 0, houding: HOUDING.brug, vast: 0, van: 0, tot: 0.5 },
+      { speler: 1, houding: HOUDING.brug, vast: 0, van: 1, tot: 0.5 },
     ],
     fase: "bouwen",
     houdt: [false, false],
@@ -35,7 +35,8 @@ export function stapSamenbrug(brug, houdt, ms, alleen = false) {
   if (brug.fase === "klaar") return null;
   brug.houdt = [0, 1].map((s) => houdt(s, deelVan(brug, s)));
   brug.delen.forEach((deel) => {
-    if (alleen && deel.vast >= HELFT_DUUR) return;
+    // Een volle helft blijft vol: de twee kinderen hoeven niet tegelijk klaar te zijn.
+    if (deel.vast >= HELFT_DUUR) return;
     const doet = alleen ? [0, 1].some((s) => houdt(s, deel)) : houdt(deel.speler, deel);
     deel.vast = Math.min(HELFT_DUUR, vulLijn(deel.vast, doet, ms));
   });

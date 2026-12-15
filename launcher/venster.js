@@ -330,21 +330,27 @@ document.querySelectorAll("[data-bron]").forEach((knop) => {
     stuur({ type: "bestuur", actie: "invoer", bron: knop.dataset.bron });
 });
 
-const leegmaken = document.getElementById("leegmaken");
-leegmaken.onclick = () => {
-  if (leegmaken.dataset.zeker) {
-    stuur({ type: "leegmaken" });
-    delete leegmaken.dataset.zeker;
-    leegmaken.textContent = "Wereld leegmaken";
-    return;
-  }
-  leegmaken.dataset.zeker = "ja";
-  leegmaken.textContent = "Klik nog eens om te wissen";
-  setTimeout(() => {
-    delete leegmaken.dataset.zeker;
-    leegmaken.textContent = "Wereld leegmaken";
-  }, 3000);
-};
+// Twee tikken om te wissen, zodat een misklik niets kost.
+function gevaarKnop(id, bericht) {
+  const knop = document.getElementById(id);
+  const tekst = knop.textContent;
+  knop.onclick = () => {
+    if (knop.dataset.zeker) {
+      stuur(bericht);
+      delete knop.dataset.zeker;
+      knop.textContent = tekst;
+      return;
+    }
+    knop.dataset.zeker = "ja";
+    knop.textContent = "Klik nog eens om te wissen";
+    setTimeout(() => {
+      delete knop.dataset.zeker;
+      knop.textContent = tekst;
+    }, 3000);
+  };
+}
+gevaarKnop("leegmaken", { type: "leegmaken" });
+gevaarKnop("scoreswissen", { type: "scoreswissen" });
 
 async function tekenLinks() {
   const adressen = await window.launcher.adressen();

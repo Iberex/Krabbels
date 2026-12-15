@@ -7,6 +7,7 @@ export const ipads = {
   tekenaars: new Set(),
   tekeningen: new Map(),
   bewoners: [],
+  scorebord: null,
 };
 
 export const launcher = {
@@ -18,22 +19,32 @@ export const launcher = {
 let socket = null;
 const wachtrij = [];
 
-function verbind() {
-  socket = new WebSocket(SERVER);
+const STIL_NA = 9000;
+let laatsteBericht = 0;
 
-  socket.addEventListener("open", () => {
+function verbind() {
+  const mijn = new WebSocket(SERVER);
+  socket = mijn;
+  laatsteBericht = Date.now();
+
+  mijn.addEventListener("open", () => {
+    if (socket !== mijn) return;
     ipads.verbonden = true;
+    laatsteBericht = Date.now();
     stuur({ type: "hallo", rol: "spel" });
     wachtrij.splice(0).forEach(stuur);
   });
 
-  socket.addEventListener("close", () => {
+  mijn.addEventListener("close", () => {
+    if (socket !== mijn) return;
     ipads.verbonden = false;
     ipads.tekenaars.clear();
     setTimeout(verbind, 2000);
   });
 
-  socket.addEventListener("message", (event) => {
+  mijn.addEventListener("message", (event) => {
+    if (socket !== mijn) return;
+    laatsteBericht = Date.now();
     const bericht = JSON.parse(event.data);
     if (bericht.type === "tekent") ipads.tekenaars.add(bericht.speler);
     if (bericht.type === "gestopt" || bericht.type === "weg") {
@@ -45,8 +56,23 @@ function verbind() {
     }
     if (bericht.type === "bestuur") voerUit(bericht);
     if (bericht.type === "bewoners") ipads.bewoners = bericht.lijst;
+    if (bericht.type === "scorebord") ipads.scorebord = bericht;
   });
 }
+
+// De server stuurt elke paar seconden een hartslag. Blijft het stil, dan is het netwerk
+// weg zonder melding: laat die verbinding los en bouw een nieuwe op.
+setInterval(() => {
+  if (!socket || Date.now() - laatsteBericht < STIL_NA) return;
+  const oud = socket;
+  ipads.verbonden = false;
+  ipads.tekenaars.clear();
+  socket = null;
+  try {
+    oud.close();
+  } catch {}
+  verbind();
+}, 1000);
 
 function voerUit(bericht) {
   if (bericht.actie === "herladen") location.reload();

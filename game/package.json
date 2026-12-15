@@ -7,7 +7,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "server": "node server.js",
-    "test": "node --test test/*.test.js",
+    "test": "node --test --test-concurrency=1 test/*.test.js",
     "stem": "node --env-file=.env tools/stem-maken.mjs",
     "stem:knip": "node --env-file=.env tools/stem-knippen.mjs"
   },

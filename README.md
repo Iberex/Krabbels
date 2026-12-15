@@ -76,14 +76,14 @@ Met twee tekeningen spelen twee kinderen samen. Elk kind heeft een eigen kleur, 
   blauwe stippelspoor is de linkerhelft (speler 1), het oranje de rechterhelft (speler 2). Elk kind tekent zijn
   helft vanaf zijn eigen kant naar het midden:
   - speler 1 houdt de armen **recht** opzij (0°): de brug groeit vanaf het linkerplatform;
-  - speler 2 houdt de armen **schuin** (links hoog, rechts laag, -30°): de brug groeit vanaf het rechterplatform.
+  - speler 2 doet precies hetzelfde, armen wijd: de brug groeit vanaf het rechterplatform.
 
-  Wie loslaat, ziet zijn helft terugzakken. Na elkaar lukt dus niet: pas als beide helften tegelijk vol zijn, raken
-  ze elkaar in het midden, wordt de brug goud en lopen de Krabbels erover. De silhouetten staan boven hun eigen
+  Een halve helft zakt terug als het kind loslaat, maar een volle helft blijft vol: ze hoeven dus niet tegelijk klaar
+  te zijn. Zodra beide helften vol zijn, raken ze elkaar in het midden, wordt de brug goud en lopen de Krabbels erover. De silhouetten staan boven hun eigen
   helft, met hun vorm erbij, en de helft van wie goed vasthoudt, gloeit in zijn kleur. Met één speler blijft een
   volle helft staan en bouwt die speler beide helften na elkaar.
 - **Herkenning** (`game/src/beweging/gebaren.js`, `game/src/levels/obstakels.js`). De hoek is die van de lijn van pols
-  naar pols. Recht = 0° ± 20°, schuin = -30° ± 20°. Een hapering van de camera tot 300 ms breekt het vasthouden niet.
+  naar pols. Recht = 0° ± 20°; voor de brug met twee geldt 0° ± 35°. Een hapering van de camera tot 300 ms breekt het vasthouden niet.
   Zijn beide polsen geraden (Femto: vertrouwen lager dan *medium*), dan telt het niet. De armen van speler 1 komen
   alleen uit `spelers[0]` en die van speler 2 uit `spelers[1]`; de brug geeft één persoon nooit aan beide plekken.
 - **Toetsen** (zonder Femto): `1` = speler 1 houdt vast, `2` = speler 2, `B` = beide.
@@ -97,7 +97,7 @@ Met twee tekeningen spelen twee kinderen samen. Elk kind heeft een eigen kleur, 
   met de hand: `q/w/e/r` = speler 1 rust/recht/schuin/weg, `a/s/d/f` = speler 2. Niet samen met `brug.py`
   (zelfde poort).
 - Met de echte Femto: start `femto/brug.py` en dan `node test/armenmeter.js` in `game/`. Je ziet per speler de
-  armhoek en of het spel `recht` of `schuin` herkent.
+  armhoek en of het spel `recht` of `brug` herkent.
 
 ## Stem van de Krabbel
 

@@ -1,7 +1,6 @@
 // Wereld-HUD (Figma JEF26-DESIGN, "Frame 163"): levelbalk + klok met record.
 // Enkel zichtbaar in de echte wereld (level >= 1), niet in het intro.
 
-export const RECORD_SLEUTEL = "krabbels-record";
 const TAART = { cx: 39.2274, cy: 41, r: 41 };
 
 export function tijdTekst(ms) {
@@ -28,24 +27,15 @@ export function minuutDeel(ms) {
   return (Math.max(0, Math.floor(ms / 1000)) % 60) / 60;
 }
 
-export function isNieuwRecord(ms, record) {
-  return Number.isFinite(ms) && ms > 0 && (record === null || ms < record);
-}
-
 export function staatVan(bol, level) {
   if (bol < level) return "gehaald";
   return bol === level ? "nu" : "open";
 }
 
-export function leesRecord(opslag = globalThis.localStorage) {
-  const waarde = Number(opslag?.getItem(RECORD_SLEUTEL));
-  return waarde > 0 ? waarde : null;
-}
-
-export function bewaarRecord(ms, opslag = globalThis.localStorage) {
-  if (!isNieuwRecord(ms, leesRecord(opslag))) return false;
-  opslag.setItem(RECORD_SLEUTEL, String(Math.round(ms)));
-  return true;
+// Het record is de snelste tijd op het scorebord van de server, zodat klok en tweede scherm hetzelfde tonen.
+export function recordVan(scorebord) {
+  const tijd = scorebord?.top?.[0]?.tijd;
+  return Number.isFinite(tijd) && tijd > 0 ? tijd : null;
 }
 
 const $ = (id) => document.getElementById(id);
