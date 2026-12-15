@@ -1,0 +1,119 @@
+/* Het winmoment (einde.js), ontworpen op 1920 x 1080. --u = 1 ontwerp-px, gemeten op het vak zelf. */
+.einde, .scorebord-laag {
+  container-type: size;
+  overflow: hidden;
+  pointer-events: none;
+  color: #24367e;
+  font-family: "Fredoka", ui-rounded, system-ui, sans-serif;
+  font-weight: 700;
+}
+.einde > *, .scorebord-laag > * {
+  --u: min(100cqw / 1920, 100cqh / 1080);
+  position: absolute;
+}
+/* in het spel vullen ze het hele scherm; in de preview blijven ze in hun vak */
+body > :is(#einde, #bord) { position: fixed; inset: 0; z-index: 3; }
+#einde[hidden] { display: none; }
+body > #zwart { position: fixed; inset: 0; z-index: 4; background: #000; opacity: 0; transition: opacity 0.6s; pointer-events: none; }
+body > #zwart.aan { opacity: 1; }
+
+/* gescheurd wit papier met de blauwe pennenlijn, zoals de panelen op de iPad */
+.papier {
+  position: relative;
+  isolation: isolate;
+  background: #fdefd4;
+  border-radius: calc(46 * var(--u));
+  box-shadow: calc(10 * var(--u)) calc(14 * var(--u)) calc(8 * var(--u)) rgba(0, 0, 0, 0.4);
+}
+.papier::after {
+  content: "";
+  position: absolute;
+  inset: calc(-14 * var(--u));
+  z-index: -1;
+  border: calc(66 * var(--u)) solid transparent;
+  border-image: url("../../Ipad/assets/rand-paneel.png") 80 / calc(66 * var(--u)) round;
+}
+.einde-donker { inset: 0; background: #16182a; opacity: 0; }
+.einde-confetti { inset: 0; width: 100%; height: 100%; z-index: 4; }
+
+.einde-kaart { left: 57%; top: 45%; z-index: 2; }
+.einde.links .einde-kaart { left: 43%; }
+.einde-vel {
+  display: flex;
+  align-items: center;
+  gap: calc(56 * var(--u));
+  padding: calc(70 * var(--u)) calc(100 * var(--u)) calc(70 * var(--u)) calc(90 * var(--u));
+}
+.einde-klok { width: calc(250 * var(--u)); overflow: visible; flex: none; }
+.einde-tijd {
+  min-width: calc(540 * var(--u));
+  font-size: calc(330 * var(--u));
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: #ff821c;
+  -webkit-text-stroke: calc(22 * var(--u)) #24367e;
+  paint-order: stroke fill;
+}
+.einde-vink { display: none; width: calc(420 * var(--u)); margin: calc(20 * var(--u)) calc(60 * var(--u)); }
+.einde.zonder-tijd :is(.einde-klok, .einde-tijd) { display: none; }
+.einde.zonder-tijd .einde-vink { display: block; filter: brightness(0) saturate(100%) invert(58%) sepia(69%) saturate(1800%) hue-rotate(346deg); }
+.einde-plaats { position: absolute; right: calc(-120 * var(--u)); top: calc(-190 * var(--u)); width: calc(310 * var(--u)); z-index: 2; filter: drop-shadow(calc(7 * var(--u)) calc(9 * var(--u)) 0 rgba(0, 0, 0, 0.35)); }
+.einde-plaats[hidden] { display: none; }
+.kroon { display: block; width: 100%; overflow: visible; stroke-linejoin: round; }
+.kroon .rand { fill: #fffdf8; stroke: #fffdf8; stroke-width: 17; }
+.kroon .vul { fill: #c6d4ff; stroke: #24367e; stroke-width: 6; }
+.kroon[data-rang="1"] .vul { fill: #ffc93c; }
+.kroon[data-rang="2"] .vul { fill: #d3d8e4; }
+.kroon[data-rang="3"] .vul { fill: #e8a063; }
+.kroon text { fill: #24367e; }
+.einde.record .einde.record .einde-vel { background: #ffe9ad; }
+
+.einde-puntje { left: 14%; bottom: calc(40 * var(--u)); width: 0; height: 0; z-index: 3; font-size: calc(620 / 71 * var(--puntje, 1) * var(--u)); }
+.einde.links .einde-puntje { left: 86%; }
+.einde-pijl { right: calc(70 * var(--u)); bottom: calc(60 * var(--u)); width: calc(400 * var(--u)); z-index: 3; overflow: visible; stroke-linejoin: round; }
+.einde.links .einde-pijl { right: auto; left: calc(70 * var(--u)); }
+.einde-pijl .schaduw { fill: rgba(0, 0, 0, 0.35); stroke: rgba(0, 0, 0, 0.35); stroke-width: 20; transform: translate(6px, 9px); }
+.einde-pijl .rand { fill: #fffdf8; stroke: #fffdf8; stroke-width: 22; }
+.einde-pijl .vul { fill: #ff821c; stroke: #24367e; stroke-width: 7; }
+
+/* Het scorebord op het tweede scherm (wereld/scorebord.js) */
+.scorebord {
+  --rij: calc(var(--rijmaat, 130) * var(--u));
+  top: 50%;
+  right: calc(90 * var(--u));
+  width: calc(880 * var(--u));
+  box-sizing: border-box;
+  padding: calc(46 * var(--u)) calc(44 * var(--u));
+  transform-origin: 100% 50%;
+}
+.scorebord.papier { position: absolute; }
+.scorebord.midden { right: calc(520 * var(--u)); transform-origin: 50% 50%; }
+.scorebord.links { right: calc(950 * var(--u)); transform-origin: 0 50%; }
+.score {
+  position: relative;
+  display: grid;
+  grid-template-columns: calc(var(--rij) * 1.05) minmax(0, 1fr) auto;
+  grid-template-rows: 100%;
+  align-items: center;
+  gap: calc(var(--rij) * 0.12);
+  height: var(--rij);
+  box-sizing: border-box;
+  padding: 0 calc(var(--rij) * 0.22) 0 calc(var(--rij) * 0.1);
+  border-radius: calc(var(--rij) * 0.26);
+}
+.score + .score::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(var(--rij) * 0.1) auto;
+  border-top: calc(4 * var(--u)) dashed rgba(36, 54, 126, 0.28);
+}
+.score.hun::before, .score.hun + .score::before { display: none; }
+.score .plek .kroon { width: calc(var(--rij) * 0.94); margin: auto; }
+.score .wie { display: flex; gap: calc(var(--rij) * 0.08); height: 86%; min-height: 0; align-items: flex-end; justify-content: center; }
+.score .wie > * { display: block; height: 100%; min-width: 0; max-width: calc(var(--rij) * 1.12); object-fit: contain; transform-origin: 50% 100%; }
+.score b { font-size: calc(var(--rij) * 0.66); line-height: 1; font-variant-numeric: tabular-nums; }
+.score.hun { background: #ffc98f; z-index: 1; outline: calc(7 * var(--u)) solid #ff821c; }
+.score.hun.los { margin-top: calc(var(--rij) * 0.3); }
+.score.leeg { opacity: 0.45; }
+.score.leeg .wie::before { content: ""; width: calc(var(--rij) * 0.72); height: calc(var(--rij) * 0.72); align-self: center; box-sizing: border-box; border: calc(6 * var(--u)) dashed #24367e; border-radius: 50%; }

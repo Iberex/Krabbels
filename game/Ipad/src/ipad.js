@@ -1316,12 +1316,15 @@ function pasScherm() {
   document.documentElement.style.height = `${hoog}px`;
   const schaal = Math.min(breed / 1180, hoog / 820);
   const x = (breed - 1180 * schaal) / 2;
-  const y = (hoog - 820 * schaal) / 2;
-  document.body.style.transform = `translate(${x}px, ${y}px) scale(${schaal})`;
-  // body is geschaald en gecentreerd; het startscherm rekent dat terug en bedekt het hele scherm
+  // Niet elke iPad is 1180 x 820 (4:3 is hoger): de hoogte rekt mee, zodat potloden en Puntje altijd tegen de onderrand staan
+  const hoogte = Math.max(820, hoog / schaal);
+  document.body.style.height = `${hoogte}px`;
+  document.body.style.setProperty("--extra", `${hoogte - 820}px`);
+  document.body.style.transform = `translate(${x}px, 0px) scale(${schaal})`;
+  // body is geschaald; het startscherm rekent dat terug en bedekt het hele scherm
   Object.assign(document.getElementById("startscherm").style, {
     left: `${-x / schaal}px`,
-    top: `${-y / schaal}px`,
+    top: "0px",
     width: `${breed / schaal}px`,
     height: `${hoog / schaal}px`,
   });

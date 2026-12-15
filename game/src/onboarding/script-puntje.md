@@ -92,5 +92,6 @@ Tips voor de opnames (bv. ElevenLabs):
 | d2 | Komop, je bent er bijna! |
 | f1 | Wauuuw! |
 | f2 | Goed gedaan, het is je gelukt! |
+| f3 | Kijk! Daar is je Krabbel! |
 
-53 zinnen.
+54 zinnen.

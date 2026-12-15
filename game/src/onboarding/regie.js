@@ -11,7 +11,7 @@ import {
 import { brabbel, laadKrabbelStem, toonVoor } from "./krabbelstem.js";
 import { ZINNEN, GROEPEN } from "./script.js";
 import { LEVELS } from "../levels/levels.js";
-import { toonDroomballon } from "./droomballon.js";
+import { zetWereldfase } from "../wereldfase.js";
 import { femto } from "../beweging/femto.js";
 
 const TUSSENDOOR_ELKE = 3;
@@ -65,8 +65,11 @@ export class Regie {
   // 2A, en daarna (als er iemand voor de camera staat) 2A+: "Wacht, eerst teken ik jou erbij!".
   // true = klaar, het silhouet mag getekend worden.
   intro() {
-    if (!this.gezegd.has("aankomst")) this.toonWei();
-    if (!this.eenmaal("aankomst", () => this.wei?.destroy())) return false;
+    // Bij a2 begint Puntje over Krabbelland: dan gaat het tweede scherm aan.
+    const bijZin = (id) => {
+      if (id === "a2") zetWereldfase("krabbelland");
+    };
+    if (!this.eenmaal("aankomst", null, bijZin)) return false;
     const iemand = femto.spelers.some(Boolean);
     if (!iemand && !this.gezegd.has("silhouetVoor")) return true;
     return this.eenmaal("silhouetVoor");
@@ -77,12 +80,7 @@ export class Regie {
   naSilhouet(af) {
     if (this.gezegd.has("zonderSilhouet"))
       return this.klaar.zonderSilhouet === true;
-    return this.eenmaal(af ? "silhouetNa" : "zonderSilhouet");
-  }
-
-  // De droomballon met de eindwereld erin (droomballon.js): "daar gaan we naartoe".
-  toonWei() {
-    this.wei = toonDroomballon(this.scene);
+    return this.eenmaal(af ? "silhouetNa" : "zonderSilhouet", () => zetWereldfase("zwart"));
   }
 
   update(obstakel, wacht) {
@@ -103,6 +101,7 @@ export class Regie {
 
     if (scene.level !== this.level) {
       this.level = scene.level;
+      zetWereldfase("zwart");
       if (this.level === LEVELS.length - 1) zeg("t4");
       if (this.level === LEVELS.length) this.eenmaal("deur");
     }

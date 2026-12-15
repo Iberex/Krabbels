@@ -200,6 +200,11 @@ export const ZINNEN = {
     samen: "Goed gedaan, het is jullie gelukt!",
     houding: "zwaaien",
   },
+  f3: {
+    tekst: "Kijk! Daar is je Krabbel!",
+    samen: "Kijk! Daar zijn jullie Krabbels!",
+    houding: "wijzen",
+  },
 };
 
 export const GROEPEN = {
@@ -217,6 +222,7 @@ export const GROEPEN = {
   aftellen: ["e4"],
   deur: ["d1", "d2"],
   einde: ["f1", "f2"],
+  kijk: ["f3"],
   tussendoor: ["t1", "t2", "t3"],
   // iPad
   ipadStart: ["i1", "i2", "i3", "i4"],

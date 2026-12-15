@@ -1,28 +1,28 @@
 import * as Phaser from "phaser";
-import { launcher } from "../verbinding.js";
+import { ipads, launcher } from "../verbinding.js";
 import { SIZE } from "../config.js";
-import { volgScherm, zetOpScherm } from "../scherm.js";
+import { volgScherm } from "../scherm.js";
 import { maakRig } from "../onboarding/rig.js";
-import { zeg, zwijg, zetRig, zetMuziek, zetAntwoorder } from "../onboarding/verteller.js";
-import { brabbel, toonVoor } from "../onboarding/krabbelstem.js";
+import { zeg, zwijg, zetRig, zetMuziek, verteller } from "../onboarding/verteller.js";
+import { maakEinde } from "../einde/einde.js";
+import { EINDE } from "../einde/instellingen.js";
+import { speelMuziek, demper } from "../muziek.js";
+import { zetWereldfase } from "../wereldfase.js";
 
-const NA_EINDE = 2500;
-const VEILIG = 15000;
-const PUNTJE = { x: 520, y: 360, grootte: 1.4 };
 const DEUR_BEELD = "laatsteBeeld";
 
+// Het winmoment. De Krabbel is door de deur en woont nu in Krabbelland (wereld.html), dus hier is hij niet meer te zien.
+// Achtergrond = het laatste beeld van het spel; de rest zit in einde/einde.js, de tijden in einde/instellingen.js.
 export class EndScene extends Phaser.Scene {
   constructor() {
     super("end");
   }
 
   init(data) {
-    this.tekeningen = data?.tekeningen ?? [];
     this.beeld = data?.beeld ?? null;
+    this.tijd = data?.tijd ?? null;
   }
 
-  // De Krabbel is door de deur en woont nu in de gedeelde wereld (wereld.html), dus hier is hij niet meer te zien.
-  // Achtergrond = het laatste beeld van het spel (de deur, zonder Krabbel); Puntje juicht nog even.
   create() {
     launcher.scene = "end";
     const { width, height } = SIZE;
@@ -30,7 +30,6 @@ export class EndScene extends Phaser.Scene {
     title.textContent = "";
     title.classList.remove("end");
 
-    this.krabbels = [];
     volgScherm(this, () => width / 2);
     if (this.beeld) {
       if (this.textures.exists(DEUR_BEELD)) this.textures.remove(DEUR_BEELD);
@@ -49,46 +48,49 @@ export class EndScene extends Phaser.Scene {
       this.add.rectangle(0, 0, width, height, 0xc1e3eb).setOrigin(0);
     }
 
-    const vak = document.getElementById("startpuntje");
-    const rig = maakRig(vak, { grootte: PUNTJE.grootte });
-    zetRig(rig);
-    zetMuziek(null);
-    // de Krabbels brabbelen terug op Puntje ("Wauw!"), en rekken zich daarbij uit
-    zetAntwoorder(({ tekst, stemming }) =>
-      Promise.all(
-        this.krabbels.map(async (k, i) => {
-          await new Promise((r) => setTimeout(r, i * 180));
-          const stem = brabbel(tekst, { toon: toonVoor(k.tekening.benen, k.tekening.speler), stemming });
-          k.puls = stem.puls;
-          await stem.klaar;
-          k.puls = null;
-        }),
-      ),
-    );
-    const plaats = () => zetOpScherm(this, vak, PUNTJE.x, PUNTJE.y);
-    plaats();
-    vak.classList.add("zichtbaar");
-    this.scale.on("resize", plaats);
-
-    const terug = () => {
-      if (this.scene.isActive()) this.scene.start("wait");
-    };
-    zeg("einde").then(() => this.time.delayedCall(NA_EINDE, terug));
-    this.time.delayedCall(VEILIG, terug);
+    const vak = document.getElementById("einde");
+    this.einde = maakEinde(vak);
+    this.rig = maakRig(this.einde.puntje, { grootte: 1 });
+    zetRig(this.rig);
+    zetMuziek(demper);
+    this.t = 0;
+    this.gepraat = null;
+    this.gewezen = false;
+    vak.hidden = false;
+    this.teken();
 
     this.events.once("shutdown", () => {
-      zetAntwoorder(null);
       zwijg();
-      rig.weg();
-      vak.classList.remove("zichtbaar");
-      this.scale.off("resize", plaats);
+      this.rig.weg();
+      this.einde.weg();
+      vak.hidden = true;
     });
   }
 
-  update() {
-    for (const k of this.krabbels ?? []) {
-      const praat = k.puls?.() ?? 0;
-      k.beeld.setScale(k.schaal * (1 - praat * 0.08), k.schaal * (1 + praat * 0.14));
+  // Hun plaats komt van de server, net na de deur. Zonder tijd is er geen score.
+  uitslag() {
+    const laatste = ipads.scorebord?.laatste;
+    const plaats = this.tijd && laatste?.tijd === this.tijd ? laatste.plaats : null;
+    return { tijd: this.tijd, plaats, record: plaats === 1 };
+  }
+
+  teken() {
+    this.einde.toon(this.t, this.uitslag());
+    if (!verteller.bezig) this.rig.houding(this.t < EINDE.feest ? "rust" : this.einde.houding(this.t));
+  }
+
+  update(_, delta) {
+    speelMuziek(this, "einde");
+    this.t += Math.min(delta, 100) / 1000;
+    if (this.t >= EINDE.feest) this.gepraat ??= zeg("einde");
+    if (this.t >= EINDE.wijs && !this.gewezen) {
+      this.gewezen = true;
+      zetWereldfase("einde");
+      this.gepraat.then(() => {
+        if (this.scene.isActive()) zeg("kijk");
+      });
     }
+    this.teken();
+    if (this.t >= EINDE.terug) this.scene.start("wait");
   }
 }

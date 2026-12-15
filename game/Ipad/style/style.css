@@ -14,7 +14,7 @@ html {
 body {
   display: grid;
   grid-template-columns: 174fr 40fr 634fr 40fr 292fr;
-  grid-template-rows: 115fr 540fr 45fr 120fr;
+  grid-template-rows: calc(115px + var(--extra, 0px) * 0.4) 540px 1fr 120px;
   grid-template-areas:
     "kop kop kop kop kop"
     "links . doek . rechts"
