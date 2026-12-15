@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="nl">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Opnames beluisteren</title>
+  <style>
+    body { margin: 0 auto; padding: 24px; max-width: 760px; background: #f4efe4; color: #24367e; font: 17px/1.4 ui-rounded, system-ui, sans-serif; }
+    button { display: block; width: 100%; margin: 6px 0; padding: 10px 14px; text-align: left; font: inherit; color: inherit; background: #fffdf8; border: 0; border-radius: 10px; cursor: pointer; }
+    button.aan { background: #ff821c; color: #24183a; }
+    code { display: inline-block; width: 160px; opacity: 0.75; }
+    #alles { background: #24367e; color: #fff; text-align: center; }
+  </style>
+  <h1>Opnames beluisteren</h1>
+  <button id="alles">Speel alles na elkaar</button>
+  <div id="lijst"></div>
+  <script type="module">
+    import { ZINNEN } from "/src/onboarding/script.js";
+    const K = {
+      k1: "Van wie is deze Krabbel? Steek je hand op!",
+      k2: "En van wie is deze Krabbel? Steek je hand op!",
+      k3: "Aha, jij bent het!",
+      k4: "Ik zie nog geen hand. Steek ze eens heel hoog!",
+    };
+    const NIEUW = ["n1", "n2", "a2", "d1", "c_samenbrug", "r_samenbrug", "f3"].map((id) => [id, ZINNEN[id].tekst]);
+    const DUO = Object.entries(ZINNEN).filter(([, z]) => z.samen).map(([id, z]) => [`${id}_samen`, z.samen]);
+    const geluid = new Audio();
+    const knoppen = [...NIEUW, ...Object.entries(K), ...DUO].map(([id, tekst]) => {
+      const knop = document.createElement("button");
+      knop.innerHTML = `<code>${id}</code>${tekst}`;
+      knop.onclick = () => { rij = []; speel(knop); };
+      knop.dataset.id = id;
+      document.getElementById("lijst").append(knop);
+      return knop;
+    });
+    let rij = [];
+    function speel(knop) {
+      knoppen.forEach((k) => k.classList.toggle("aan", k === knop));
+      geluid.src = `/stem/${knop.dataset.id}.m4a`;
+      geluid.play();
+    }
+    geluid.onended = () => setTimeout(() => (rij.length ? speel(rij.shift()) : knoppen.forEach((k) => k.classList.remove("aan"))), 400);
+    document.getElementById("alles").onclick = () => { rij = knoppen.slice(1); speel(knoppen[0]); };
+  </script>
+</html>
