@@ -28,6 +28,10 @@ Mooi zeg!
 
 Nog wat kleur?
 
+Ben je er nog?
+
+Tik op het scherm!
+
 Eén...
 
 twee...
@@ -42,7 +46,7 @@ Kom, we brengen hem naar het grote scherm!
 
 Dag lieve Krabbel!
 
-Heb je al eens gehoord van Kladland?
+Heb je al eens gehoord van Krabbelland?
 
 Daar wonen allemaal Krabbels, net zoals jij!
 
@@ -64,6 +68,8 @@ Kom, we gaan!
 
 Armen wijd!
 
+Nu samen! Allebei jullie armen wijd!
+
 Springen!
 
 Bukken!
@@ -71,6 +77,8 @@ Bukken!
 Armen omhoog!
 
 Yes! Het werkt!
+
+Wauw, dat hebben jullie samen gedaan!
 
 Hop, erover!
 
@@ -96,7 +104,7 @@ Weet je wat? Jij doet verder, en we kijken hoe snel je het kan!
 
 3, 2, 1... start!
 
-Daar is de deur naar Kladland!
+Daar is de deur naar Krabbelland!
 
 Komop, je bent er bijna!
 

@@ -90,6 +90,7 @@ const server = createServer((vraag, antwoord) => {
 });
 const wss = new WebSocketServer({ server });
 let bezig = false;
+let uitnodiging = false; // Puntje heeft iemand gezien en is uitgepraat: de startpijl mag op de iPads
 let bewoners = laadWereld();
 const beurt = { spreker: null, id: null, sinds: 0, rij: [] };
 
@@ -233,6 +234,7 @@ function verwerk(socket, bericht) {
     if (socket.rol === "launcher") stuurAantal();
     if (socket.rol === "ipad") {
       socket.send(JSON.stringify({ type: "status", bezig }));
+      socket.send(JSON.stringify({ type: "uitnodiging", aan: uitnodiging }));
       // Na een herlaad leeft de oude verbinding soms nog: die mag Puntje niet blokkeren.
       wss.clients.forEach((client) => {
         if (client !== socket && client.rol === "ipad" && client.speler === socket.speler) {
@@ -308,6 +310,11 @@ function verwerk(socket, bericht) {
   if (bericht.type === "status" && socket.rol === "spel") {
     bezig = bericht.bezig;
     stuurNaar("ipad", { type: "status", bezig });
+  }
+
+  if (bericht.type === "uitnodiging" && socket.rol === "spel") {
+    uitnodiging = bericht.aan === true;
+    stuurNaar("ipad", { type: "uitnodiging", aan: uitnodiging });
   }
 
   if (bericht.type === "bestuur" && socket.rol === "launcher") {
@@ -399,6 +406,11 @@ wss.on("connection", (socket) => {
     }
     if (socket.rol === "spel") {
       console.log("Spel weg");
+      // Bij herladen verbindt het nieuwe spel soms al voor het oude weg is: dan de pijl laten staan.
+      if (![...wss.clients].some((c) => c !== socket && c.rol === "spel" && open(c))) {
+        uitnodiging = false;
+        stuurNaar("ipad", { type: "uitnodiging", aan: uitnodiging });
+      }
       stuurNaar("launcher", { type: "stand", scene: null });
     }
     if (socket.rol === "launcher") console.log("Launcher weg");

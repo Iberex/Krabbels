@@ -1,7 +1,9 @@
 // De voordoe-animaties in de ballon boven Puntje: de pictogram-tijdlijnen uit silhouet-lab 2
 // (BAP-DEMO/demo/lib/silhouet-lab/anims.js), dezelfde rig en dezelfde silhouet.json als het spel.
 // Per obstakel: brug = armen wijd, helling = armen schuin, ladder = armen omhoog,
-// muur = springen, plafond = bukken (met de balk erboven), samenbrug = twee figuren hand in hand.
+// muur = springen, plafond = bukken (met de balk erboven), samenbrug = twee figuren naast elkaar, armen wijd.
+// Een houding die je moet vasthouden (blijf) doet het figuur één keer voor en houdt ze dan aan: in een lus
+// dachten kinderen dat ze moesten flapperen. Springen en bukken herhalen wel, met een rustpauze ertussen.
 
 const P = (o) => ({ b: 0, n: 0, sR: 0, eR: 0, sL: 0, eL: 0, hR: 0, kR: 0, hL: 0, kL: 0, lift: 0, ...o });
 const STAND = P({ sR: -65, eR: -10, sL: 65, eL: 10, hR: 10, hL: -10 });
@@ -16,11 +18,13 @@ export const ANIMATIE = {
       ? {
           dur: 2.8,
           hold: [0.42, 0.84],
+          blijf: true,
           keys: [[0, STAND], [0.12, STAND], [0.34, WIJD(6)], [0.42, WIJD(0)], [0.84, WIJD(0)], [1, STAND]],
         }
       : {
           dur: 3.2,
-          hold: [0.52, 0.86],
+          hold: [0.54, 0.86],
+          blijf: true,
           keys: [
             [0, STAND], [0.1, STAND], [0.3, WIJD(0)], [0.36, WIJD(0)],
             [0.48, WIJD(a * 1.12)], [0.54, WIJD(a)], [0.86, WIJD(a)], [1, STAND],
@@ -28,11 +32,13 @@ export const ANIMATIE = {
         },
   ladder: () => ({
     dur: 2.8,
-    hold: [0.46, 0.84],
+    hold: [0.47, 0.84],
+    blijf: true,
     keys: [[0, STAND], [0.12, STAND], [0.28, OP(28, 28)], [0.4, OP(66, 16)], [0.47, OP(60, 20)], [0.84, OP(60, 20)], [1, STAND]],
   }),
   springen: () => ({
-    dur: 2.4,
+    dur: 2.8,
+    rust: 1.2,
     hold: null,
     keys: [
       [0, STAND], [0.12, STAND],
@@ -46,28 +52,14 @@ export const ANIMATIE = {
     ],
   }),
   bukken: () => ({
-    dur: 2.8,
-    hold: [0.44, 0.82],
+    dur: 3.4,
+    rust: 1,
+    hold: [0.46, 0.82],
     keys: [
       [0, STAND], [0.12, STAND], [0.3, HURK(48, 92, -30, -12)], [0.4, HURK(64, 122, -18, -16)],
       [0.46, HURK(60, 115, -20, -15)], [0.82, HURK(60, 115, -20, -15)], [0.94, HURK(8, 14, -60, -10)], [1, STAND],
     ],
   }),
-  duo: (a = 0) => {
-    const reikA = P({ sR: -40, sL: 30, hR: 10, hL: -10 });
-    const reikB = P({ sR: -30, sL: 40, hR: 10, hL: -10 });
-    const handA = P({ sR: -30, sL: a, hR: 12, hL: -12 });
-    const handB = P({ sR: a, sL: 30, hR: 12, hL: -12 });
-    return {
-      dur: 3,
-      hold: [0.5, 0.84],
-      keys: [
-        [0, [STAND, STAND]], [0.12, [STAND, STAND]], [0.32, [reikA, reikB]],
-        [0.44, [P({ sR: -26, sL: a + 4, hR: 12, hL: -12 }), P({ sR: a + 4, sL: 26, hR: 12, hL: -12 })]],
-        [0.5, [handA, handB]], [0.84, [handA, handB]], [1, [STAND, STAND]],
-      ],
-    };
-  },
 };
 
 // Monotone kubische curve door de sleutels, per kanaal, in een lus (zoals rig.js / anims.js).
@@ -92,13 +84,23 @@ function curve(ks, u, ch) {
   return (2 * f3 - 3 * f2 + 1) * p1[1] + (f3 - 2 * f2 + f) * m1 + (-2 * f3 + 3 * f2) * p2[1] + (f3 - f2) * m2;
 }
 
-function ruwePose(tl, t, kies) {
-  const neem = (v) => (kies == null ? v : v[kies]);
-  const ks = tl.keys.map(([u, v]) => [u, neem(v)]);
-  const u = (((t / tl.dur) % 1) + 1) % 1;
+// Plaats in de tijdlijn (0..1) op tijdstip t, met t = 0 als de ballon verschijnt.
+function plaats(tl, t) {
+  if (tl.blijf) return Math.min(tl.hold[0], Math.max(0, t / tl.dur));
+  const ronde = tl.dur + (tl.rust ?? 0);
+  return Math.min(1, (((t % ronde) + ronde) % ronde) / tl.dur);
+}
+
+function ruwePose(tl, t) {
+  const ks = tl.keys;
+  const u = plaats(tl, t);
   const r = {};
   for (const ch in ks[0][1]) r[ch] = curve(ks, u, ch);
-  if (tl.hold && u > tl.hold[0] && u < tl.hold[1]) {
+  if (tl.blijf) {
+    // rustig ademen zolang de houding aangehouden wordt; de armen blijven stil
+    const w = Math.min(1, Math.max(0, t - tl.hold[0] * tl.dur));
+    r.lift += (0.5 - 0.5 * Math.cos(t * 2.4)) * 3 * w;
+  } else if (tl.hold && u > tl.hold[0] && u < tl.hold[1]) {
     // ademen terwijl een houding vastgehouden wordt
     const w = Math.sin(((u - tl.hold[0]) / (tl.hold[1] - tl.hold[0])) * Math.PI) ** 2;
     const s = Math.sin(t * 2.6) * w;
@@ -109,9 +111,9 @@ function ruwePose(tl, t, kies) {
 }
 
 // naslepen: onderarmen volgen de bovenarmen, het hoofd volgt het lijf, wat rek bij snelle bewegingen
-export function poseOp(tl, t, kies = null) {
-  const nu = ruwePose(tl, t, kies), laat = ruwePose(tl, t - 0.07, kies), e = 0.03;
-  const vLift = (ruwePose(tl, t + e, kies).lift - ruwePose(tl, t - e, kies).lift) / (2 * e);
+export function poseOp(tl, t) {
+  const nu = ruwePose(tl, t), laat = ruwePose(tl, t - 0.07), e = 0.03;
+  const vLift = (ruwePose(tl, t + e).lift - ruwePose(tl, t - e).lift) / (2 * e);
   return {
     ...nu,
     eR: laat.eR + (laat.sR - nu.sR) * 0.35,
@@ -123,14 +125,14 @@ export function poseOp(tl, t, kies = null) {
 
 const hoekVan = (gat) => (Math.atan2(gat.van - gat.naar, gat.rechts - gat.links) * 180) / Math.PI;
 
-// Wat de ballon toont op tijdstip t (seconden): figuren (pose, kant -1/0/1, speler) en de balk (0..1).
+// Wat de ballon toont, t seconden nadat hij verscheen: figuren (pose, kant -1/0/1, speler) en de balk (0..1).
 export function voordoenFiguren(obstakel, t, speler = 0) {
   if (obstakel.soort === "samenbrug") {
-    const tl = ANIMATIE.duo(0);
+    const pose = poseOp(ANIMATIE.verbinden(0), t);
     return {
       figuren: [
-        { pose: poseOp(tl, t, 0), kant: -1, speler: 0 },
-        { pose: poseOp(tl, t, 1), kant: 1, speler: 1 },
+        { pose, kant: -1, speler: 0 },
+        { pose, kant: 1, speler: 1 },
       ],
       balk: 0,
     };

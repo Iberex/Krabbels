@@ -158,10 +158,15 @@ export function draagWeg() {
   houder.classList.add("weg");
 }
 
+// "Ben je er nog?": Puntje komt groot naar voren, en gaat daarna terug naar zijn plek.
+export function naarVoren(aan) {
+  houder.classList.toggle("voren", aan);
+}
+
 // Na het versturen: Puntje meteen (zonder animatie) terug buiten beeld, klaar voor het volgende kind.
 export function zetTerug() {
   houder.style.transition = "none";
-  houder.classList.remove("binnen", "weg");
+  houder.classList.remove("binnen", "weg", "voren");
   houder.offsetWidth;
   houder.style.transition = "";
 }

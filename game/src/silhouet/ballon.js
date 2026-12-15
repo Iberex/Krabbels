@@ -9,19 +9,19 @@ import { wieIsAanDeBeurt } from "./voordoen.js";
 import { spelerVan, INKT } from "./spelers.js";
 
 const BOVEN_PUNTJE = 68;
-const BREED = 90;
-const HOOG = 98;
-const VOET_Y = 94;
-const FIGUUR = 0.11;
-const FIGUUR_DUO = 0.085;
-const DUO_AFSTAND = 196;
+const BREED = 134;
+const HOOG = 122;
+const VOET_Y = 118;
+const FIGUUR = 0.155;
+const FIGUUR_DUO = 0.135;
+const DUO_AFSTAND = 236; // zo ver uiteen dat de handen elkaar net niet raken
 const SCHERPTE = 4;
 const BEELDEN_PER_SECONDE = 20;
 // hoe ver de papieren ballon rechts van de punt van zijn staartje uitsteekt (zie #ballon in style.css)
 const RECHTS_VAN_PUNT = 178.5;
 const MARGE = 8;
 
-// Tekent de voordoe-animatie voor dit obstakel op tijdstip t (s) in een doek van BREED x HOOG.
+// Tekent de voordoe-animatie voor dit obstakel t seconden nadat de ballon verscheen, in een doek van BREED x HOOG.
 export function tekenVoordoen(ctx, obstakel, t, speler = 0) {
   const { figuren, balk } = voordoenFiguren(obstakel, t, speler);
   const k = figuren.length > 1 ? FIGUUR_DUO : FIGUUR;
@@ -45,6 +45,8 @@ export class Ballon {
   constructor(scene) {
     this.scene = scene;
     this.stap = null;
+    this.sinds = null;
+    this.obstakel = null;
     this.element = document.getElementById("ballon");
     this.doek = this.element.querySelector("canvas");
     this.doek.width = BREED * SCHERPTE;
@@ -64,14 +66,23 @@ export class Ballon {
     ctx.clearRect(0, 0, BREED, HOOG);
     const wie = wieIsAanDeBeurt(obstakel);
     const speler = wie.find((s) => !obstakel.brug?.houdt[s]) ?? wie[0] ?? 0;
-    tekenVoordoen(ctx, obstakel, this.scene.time.now / 1000, speler);
+    tekenVoordoen(ctx, obstakel, (this.scene.time.now - this.sinds) / 1000, speler);
   }
 
   update(obstakel, stil) {
     const { puntje } = this.scene;
     const zien = stil >= GEBAAR.ballonTijd && figuurKlaar() && puntje?.x != null;
     this.toon(zien);
-    if (!zien) return;
+    if (!zien) {
+      this.sinds = null;
+      return;
+    }
+    // elke keer dat de ballon verschijnt, begint het voordoen opnieuw
+    if (this.sinds === null || this.obstakel !== obstakel) {
+      this.sinds = this.scene.time.now;
+      this.obstakel = obstakel;
+      this.stap = null;
+    }
 
     // zoals in Senne's demo: past de ballon niet meer rechts van Puntje, dan staat hij gespiegeld links
     const rand = this.scene.cameras.main.worldView.right - MARGE;

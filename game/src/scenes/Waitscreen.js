@@ -117,6 +117,7 @@ export class Waitscreen extends Phaser.Scene {
     this.maakPuntje();
     ipads.tekeningen.clear();
     stuur({ type: "status", bezig: false });
+    this.uitgenodigd = null;
     this.klaarSinds = null;
     this.laden = false;
     if (TEST) this.input.keyboard.once("keydown-S", () => this.start([]));
@@ -246,6 +247,19 @@ export class Waitscreen extends Phaser.Scene {
     );
   }
 
+  // De startpijl staat pas op de iPads als Puntje iemand ziet en uitgepraat is. Tekent er al iemand ("weg"),
+  // dan blijft hij staan voor de tweede speler. Na een herverbinding sturen we hem opnieuw.
+  nodigUit() {
+    if (!ipads.verbonden) {
+      this.uitgenodigd = null;
+      return;
+    }
+    const aan = ["wacht", "weg"].includes(this.puntjeStaat);
+    if (this.uitgenodigd === aan) return;
+    this.uitgenodigd = aan;
+    stuur({ type: "uitnodiging", aan });
+  }
+
   zetLabel(tekent) {
     const staat = tekent ? "teken" : "tik";
     if (this.label.dataset.staat !== staat) this.label.dataset.staat = staat;
@@ -280,6 +294,7 @@ export class Waitscreen extends Phaser.Scene {
     const bezig = klaar || ipads.tekenaars.size > 0;
     this.zetLabel(bezig);
     this.beweegPuntje(bezig);
+    this.nodigUit();
     this.zetTitel(klaar);
     if (klaar && performance.now() - this.klaarSinds > AFTELLEN) {
       this.laadTekeningen();
@@ -414,6 +429,7 @@ export class Waitscreen extends Phaser.Scene {
     zwijg();
     document.getElementById("template").hidden = true;
     stuur({ type: "status", bezig: true });
+    stuur({ type: "uitnodiging", aan: false });
     naLaden(this, () => {
       document.body.classList.remove("wacht");
       this.label.hidden = true;

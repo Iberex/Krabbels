@@ -17,6 +17,8 @@ import {
   zeg,
   draagWeg,
   zetTerug,
+  naarVoren,
+  zwijg,
   zetAntwoorder,
   zegNu,
   hoorBeurt,
@@ -73,8 +75,13 @@ function verbind() {
     const bericht = JSON.parse(event.data);
     if (bericht.type === "status") {
       bezig = bericht.bezig;
+      opWeg(false);
       if (!bezig && wachtend) stuur(wachtend);
     }
+    if (bericht.type === "uitnodiging") {
+      document.body.classList.toggle("uitgenodigd", bericht.aan);
+    }
+    if (bericht.type === "uitslag") toonUitslag(bericht);
     if (bericht.type === "bezig") laatWachten();
     if (bericht.type === "ontvangen") verstuurd();
     if (bericht.type === "praat") hoorAnder(bericht);
@@ -140,6 +147,7 @@ const PIJLEN_NA = 4000;
 // 500 ms vertraging + 2364 ms (kop aan de laatste led, bij 2500 ms) + ±35 ms (één beeld en usb).
 // Zie startVertraging en ms in game/licht.js.
 const PUNTJE_NA = 2900;
+const ONDERWEG = 15000; // begint het spel niet na een tekening, dan komt Start zo lang later terug
 const REK = { stap: 0.08, pauze: 90 };
 
 let stap = 0;
@@ -171,6 +179,8 @@ let klaarGezegd = false;
 let keuzeBrabbel = false;
 let hintTimer = null;
 let puntjeTimer = null;
+let onderweg = false;
+let onderwegTimer = null;
 const gekozenRijen = new Set();
 
 function straal(item) {
@@ -977,6 +987,8 @@ function melding(tekst) {
 function naarStart(tekst) {
   eindeStreep();
   clearTimeout(puntjeTimer);
+  puntjeTimer = null;
+  zetZandloper(false);
   clearTimeout(stilTimer);
   toonVraag(false);
   clearTimeout(klaarTimer);
@@ -998,8 +1010,58 @@ function naarStart(tekst) {
   document.getElementById("startscherm").hidden = false;
 }
 
+// Tussen de tik op Start en Puntje loopt het lichtje naar de iPad: de startknop wordt een zandloper
+// die net dan leegloopt, en aanraken doet niets.
+function zetZandloper(aan) {
+  document.body.classList.toggle("zandloper", aan);
+  document.body.style.setProperty("--zand", `${PUNTJE_NA}ms`);
+}
+
+// Tijdens het spel kan je op het startscherm niet opnieuw beginnen. Wie nog aan het tekenen is, mag verder doen.
+function toonBezet() {
+  document.body.classList.toggle("bezet", bezig || onderweg);
+  document.getElementById("uitslag").hidden = true;
+}
+
+// De tekening is weg, maar het spel is nog niet begonnen: Start blijft dan al dicht.
+function opWeg(aan) {
+  clearTimeout(onderwegTimer);
+  onderweg = aan;
+  if (aan) onderwegTimer = setTimeout(() => opWeg(false), ONDERWEG);
+  toonBezet();
+}
+
+function toonUitslag({ tijd, plaats }) {
+  if (!Number.isFinite(tijd)) return;
+  const seconden = Math.floor(tijd / 1000);
+  document.getElementById("uitslag-tijd").textContent =
+    `${Math.floor(seconden / 60)}:${String(seconden % 60).padStart(2, "0")}`;
+  document.getElementById("uitslag-plaats").hidden = !plaats;
+  document.querySelector("#uitslag-plaats i").textContent = plaats ?? "";
+  document.getElementById("uitslag").hidden = false;
+}
+
+// Puntje komt zelf vragen of er nog iemand is: hij klopt op het scherm, zwaait en zegt het.
+let vraagTimers = [];
 function toonVraag(zien) {
-  document.getElementById("nogdaar").classList.toggle("zichtbaar", zien);
+  const bord = document.getElementById("nogdaar");
+  const was = bord.classList.contains("zichtbaar");
+  if (was === zien) return;
+  vraagTimers.forEach(clearTimeout);
+  vraagTimers = [];
+  bord.classList.toggle("zichtbaar", zien);
+  naarVoren(zien);
+  if (!zien) {
+    zwijg();
+    return;
+  }
+  const klop = () => {
+    plof();
+    vraagTimers.push(setTimeout(plof, 180));
+  };
+  klop();
+  zeg("ipadNogDaar");
+  vraagTimers.push(setTimeout(klop, VRAAG_DUUR - 2000));
 }
 
 function wachtOpKind() {
@@ -1029,9 +1091,10 @@ function kiesWillekeurig() {
 }
 
 document.getElementById("start").addEventListener("click", () => {
+  if (bezig || onderweg || puntjeTimer) return;
+  zetZandloper(true);
   stuurStart(); // lichtje van het grote scherm naar deze iPad (ook als de verbinding net weg was)
   kiesWillekeurig();
-  document.getElementById("startscherm").hidden = true;
   zetHint(null);
   gekozenRijen.clear();
   const toonPijlen = () => {
@@ -1041,6 +1104,8 @@ document.getElementById("start").addEventListener("click", () => {
   clearTimeout(puntjeTimer);
   puntjeTimer = setTimeout(() => {
     puntjeTimer = null;
+    zetZandloper(false);
+    document.getElementById("startscherm").hidden = true;
     kom();
     hintTimer = setTimeout(toonPijlen, PIJLEN_NA);
     zeg(
@@ -1075,6 +1140,7 @@ async function verstuurd() {
   wachtend = null;
   stopMelden();
   await vliegKlaar;
+  if (!bezig) opWeg(true);
   naarStart("");
 }
 
@@ -1233,17 +1299,31 @@ function verstuur() {
   melding("Versturen...");
 }
 
+// Vanaf het beginscherm geopend (zonder zoekbalk) geeft de iPad een hoogte zonder de statusbalk terug,
+// terwijl de pagina daar wel onder doorloopt: dan bleef er onderaan een grijze balk. Neem dan de echte schermhoogte.
+const STATUSBALK = 60;
+function schermMaat() {
+  const app = navigator.standalone || matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches;
+  if (!app) return [innerWidth, innerHeight];
+  const kanten = [screen.width, screen.height].sort((a, b) => a - b);
+  const hoogte = innerWidth > innerHeight ? kanten[0] : kanten[1];
+  const tekort = hoogte - innerHeight;
+  return [innerWidth, tekort > 0 && tekort <= STATUSBALK ? hoogte : innerHeight];
+}
+
 function pasScherm() {
-  const schaal = Math.min(innerWidth / 1180, innerHeight / 820);
-  const x = (innerWidth - 1180 * schaal) / 2;
-  const y = (innerHeight - 820 * schaal) / 2;
+  const [breed, hoog] = schermMaat();
+  document.documentElement.style.height = `${hoog}px`;
+  const schaal = Math.min(breed / 1180, hoog / 820);
+  const x = (breed - 1180 * schaal) / 2;
+  const y = (hoog - 820 * schaal) / 2;
   document.body.style.transform = `translate(${x}px, ${y}px) scale(${schaal})`;
   // body is geschaald en gecentreerd; het startscherm rekent dat terug en bedekt het hele scherm
   Object.assign(document.getElementById("startscherm").style, {
     left: `${-x / schaal}px`,
     top: `${-y / schaal}px`,
-    width: `${innerWidth / schaal}px`,
-    height: `${innerHeight / schaal}px`,
+    width: `${breed / schaal}px`,
+    height: `${hoog / schaal}px`,
   });
 }
 
