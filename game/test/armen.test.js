@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { leesGebaren, gebaren, houdtHoek } from "../src/beweging/gebaren.js";
 import { HOUDING, houdtHouding } from "../src/levels/obstakels.js";
 
+const SCHUIN = { hoek: -30, marge: 20 };
+
 let nu = 0;
 
 function lichaam(polsL, polsR, onzeker = []) {
@@ -45,13 +47,13 @@ test("armen recht opzij geeft een hoek van 0°", () => {
   houd(0, armen(0), 200);
   assert.ok(Math.abs(gebaren[0].armen) < 1);
   assert.equal(houdtHouding(0, HOUDING.recht, nu), true);
-  assert.equal(houdtHouding(0, HOUDING.schuin, nu), false);
+  assert.equal(houdtHouding(0, SCHUIN, nu), false);
 });
 
 test("armen schuin naar rechts omlaag is de schuine houding", () => {
   houd(1, armen(-30), 200);
   assert.ok(Math.abs(gebaren[1].armen + 30) < 1);
-  assert.equal(houdtHouding(1, HOUDING.schuin, nu), true);
+  assert.equal(houdtHouding(1, SCHUIN, nu), true);
   assert.equal(houdtHouding(1, HOUDING.recht, nu), false);
 });
 
@@ -59,21 +61,21 @@ test("een kind hoeft niet perfect te zijn: 15° ernaast telt nog", () => {
   houd(0, armen(15), 200);
   assert.equal(houdtHouding(0, HOUDING.recht, nu), true);
   houd(1, armen(-45), 200);
-  assert.equal(houdtHouding(1, HOUDING.schuin, nu), true);
+  assert.equal(houdtHouding(1, SCHUIN, nu), true);
 });
 
 test("te ver ernaast telt niet", () => {
   houd(0, armen(30), 200);
   assert.equal(houdtHouding(0, HOUDING.recht, nu), false);
   houd(1, armen(-60), 200);
-  assert.equal(houdtHouding(1, HOUDING.schuin, nu), false);
+  assert.equal(houdtHouding(1, SCHUIN, nu), false);
 });
 
 test("armen langs het lichaam is geen brug", () => {
   houd(0, ARMEN_OMLAAG, 200);
   assert.equal(gebaren[0].armen, null);
   assert.equal(houdtHouding(0, HOUDING.recht, nu), false);
-  assert.equal(houdtHouding(0, HOUDING.schuin, nu), false);
+  assert.equal(houdtHouding(0, SCHUIN, nu), false);
 });
 
 test("geraden polsen (allebei onzeker) tellen niet", () => {

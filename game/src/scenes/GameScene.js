@@ -599,7 +599,7 @@ export class GameScene extends Phaser.Scene {
         const hoek = staat.armen === null ? "-" : staat.armen.toFixed(0);
         tekst += [
           "",
-          `speler ${s + 1}: armen ${hoek}°, recht ${houdtHouding(s, HOUDING.recht) ? "ja" : "nee"}, schuin ${houdtHouding(s, HOUDING.schuin) ? "ja" : "nee"}, ladder ${staat.ladder ? "ja" : "nee"}`,
+          `speler ${s + 1}: armen ${hoek}°, recht ${houdtHouding(s, HOUDING.recht) ? "ja" : "nee"}, brug ${houdtHouding(s, HOUDING.brug) ? "ja" : "nee"}, ladder ${staat.ladder ? "ja" : "nee"}`,
           `hoogte ${staat.hoogte.toFixed(2)} (spring > ${GEBAAR.springIn}, buk < -${GEBAAR.bukIn}), bukt ${staat.bukt ? "ja" : "nee"}`,
         ].join("\n");
       });

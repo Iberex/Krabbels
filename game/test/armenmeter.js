@@ -9,7 +9,7 @@ import { HOUDING, houdtHouding } from "../src/levels/obstakels.js";
 
 const ADRES = "ws://localhost:8765";
 const duur = Number(process.argv[2] ?? Infinity) * 1000;
-const telling = [0, 1].map(() => ({ beelden: 0, recht: 0, schuin: 0, onzeker: 0 }));
+const telling = [0, 1].map(() => ({ beelden: 0, recht: 0, brug: 0, onzeker: 0 }));
 let berichten = 0;
 let fps = 0;
 
@@ -18,14 +18,14 @@ function regel(speler, s, nu) {
   const staat = gebaren[s];
   const hoek = staat.armen === null ? "  -" : `${staat.armen.toFixed(0).padStart(3)}°`;
   const recht = houdtHouding(s, HOUDING.recht, nu);
-  const schuin = houdtHouding(s, HOUDING.schuin, nu);
+  const brug = houdtHouding(s, HOUDING.brug, nu);
   const onzeker = speler.onzeker?.filter((naam) => naam.startsWith("pols")) ?? [];
   const t = telling[s];
   t.beelden += 1;
   if (recht) t.recht += 1;
-  if (schuin) t.schuin += 1;
+  if (brug) t.brug += 1;
   if (onzeker.length > 0) t.onzeker += 1;
-  return `speler ${s + 1}: armen ${hoek}  recht ${recht ? "JA " : "nee"}  schuin ${schuin ? "JA " : "nee"}${onzeker.length ? `  (onzeker: ${onzeker.join(", ")})` : ""}`;
+  return `speler ${s + 1}: armen ${hoek}  recht ${recht ? "JA " : "nee"}  brug ${brug ? "JA " : "nee"}${onzeker.length ? `  (onzeker: ${onzeker.join(", ")})` : ""}`;
 }
 
 function stop() {
@@ -33,7 +33,7 @@ function stop() {
   telling.forEach((t, s) => {
     const deel = (n) => (t.beelden ? `${Math.round((100 * n) / t.beelden)}%` : "-");
     console.log(
-      `speler ${s + 1}: ${t.beelden} beelden in beeld, recht ${deel(t.recht)}, schuin ${deel(t.schuin)}, polsen onzeker ${deel(t.onzeker)}`,
+      `speler ${s + 1}: ${t.beelden} beelden in beeld, recht ${deel(t.recht)}, brug ${deel(t.brug)}, polsen onzeker ${deel(t.onzeker)}`,
     );
   });
   process.exit(0);

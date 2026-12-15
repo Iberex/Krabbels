@@ -12,7 +12,8 @@ export const LIJN_DUUR = { gat: 1400, ladder: 1800 };
 
 export const HOUDING = {
   recht: { hoek: 0, marge: 20 },
-  schuin: { hoek: -30, marge: 20 },
+  // De brug met twee: allebei gewoon armen wijd, met meer ruimte dan een gewone houding.
+  brug: { hoek: 0, marge: 35 },
 };
 
 export function houdtHouding(speler, houding, nu = performance.now()) {

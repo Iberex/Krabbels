@@ -17,11 +17,11 @@ const HOEK = { recht: 0, schuin: -35 };
 const VERLOOP = {
   samenbrug: [
     { tot: 3000, spelers: ["rust", "rust"], uitleg: "beide spelers staan in rust" },
-    { tot: 4500, spelers: ["schuin", "recht"], uitleg: "allebei de verkeerde houding" },
+    { tot: 4500, spelers: ["schuin", "schuin"], uitleg: "allebei te schuin: niets" },
     { tot: 7000, spelers: ["recht", "rust"], uitleg: "speler 1 bouwt van links" },
-    { tot: 8500, spelers: ["rust", "rust"], uitleg: "speler 1 laat los: zijn helft zakt" },
-    { tot: 10000, spelers: ["rust", "schuin"], uitleg: "speler 2 bouwt van rechts" },
-    { tot: 13000, spelers: ["recht", "schuin"], uitleg: "samen vasthouden tot de helften elkaar raken" },
+    { tot: 8500, spelers: ["rust", "rust"], uitleg: "speler 1 laat los: een halve helft zakt" },
+    { tot: 10000, spelers: ["rust", "recht"], uitleg: "speler 2 bouwt van rechts" },
+    { tot: 13000, spelers: ["recht", "recht"], uitleg: "samen vasthouden tot de helften elkaar raken" },
     { tot: Infinity, spelers: ["rust", "rust"], uitleg: "rust" },
   ],
   alleen: [
@@ -37,7 +37,7 @@ const VERLOOP = {
   weg: [
     { tot: 4000, spelers: ["recht", null], uitleg: "speler 1 bouwt, speler 2 is uit beeld" },
     { tot: 6000, spelers: ["recht", "rust"], uitleg: "speler 2 komt in beeld" },
-    { tot: Infinity, spelers: ["recht", "schuin"], uitleg: "samen" },
+    { tot: Infinity, spelers: ["recht", "recht"], uitleg: "samen" },
   ],
 };
 
