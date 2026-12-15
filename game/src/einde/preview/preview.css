@@ -1,0 +1,35 @@
+@font-face { font-family: "Fredoka"; src: url("/style/Fredoka-Bold.woff2") format("woff2"); font-weight: 700; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 16px; background: #f4efe4; color: #24367e; font: 16px/1.4 ui-rounded, system-ui, sans-serif; }
+main { display: grid; gap: 16px; max-width: 1700px; margin: auto; }
+#schermen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+figure { margin: 0; }
+figcaption { font-weight: 700; margin-bottom: 6px; }
+.scherm { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 10px; background: #000; container-type: size; }
+.scherm > div, .scherm > .deur { position: absolute; inset: 0; width: 100%; height: 100%; }
+#zwart { background: #000; pointer-events: none; }
+#wachtbeeld { background: #979797 url("/Ipad/assets/start-achtergrond.webp") center / cover; }
+#wachtbeeld img { position: absolute; left: 22%; top: 6%; width: 56%; }
+#wereld { overflow: hidden; }
+#wereld .lucht { position: absolute; left: -0.21%; top: -0.37%; width: 100.42%; height: 100.74%; }
+#wereld .lijn { position: absolute; width: auto; height: auto; transform-origin: 0 0; }
+#wereld .krabbel { position: absolute; transform-origin: 50% 100%; }
+#tijd, fieldset { background: #fffdf8; border: 0; border-radius: 14px; padding: 14px 16px; margin: 0; min-width: 0; }
+#tijd input { display: block; width: 100%; margin: 12px 0; }
+.rij { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#klok { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 64px; }
+#zegt { color: #7a4a12; }
+button { font: inherit; color: #24367e; background: #e6e9f6; border: 0; border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+button.groot { color: #fff; background: #24367e; }
+button.aan { background: #ff821c; color: #24183a; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #ff821c; outline-offset: 2px; }
+#regelaars { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; align-items: start; }
+legend { font-weight: 700; float: left; width: 100%; margin-bottom: 10px; padding: 0; }
+legend + * { clear: both; }
+label { display: block; margin-bottom: 10px; }
+label span { float: right; font-variant-numeric: tabular-nums; }
+input[type="range"] { accent-color: #ff821c; }
+label input[type="range"] { display: block; width: 100%; margin-top: 3px; }
+.keuze { margin-bottom: 12px; }
+.keuze p { margin: 0 0 4px; }
+textarea { display: block; width: 100%; margin-top: 4px; font: 14px/1.4 ui-monospace, monospace; color: #24367e; border: 2px solid #c6d4ff; border-radius: 10px; padding: 8px; resize: vertical; }

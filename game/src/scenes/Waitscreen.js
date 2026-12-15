@@ -1,5 +1,6 @@
 import * as Phaser from "phaser";
 import { ipads, stuur, launcher } from "../verbinding.js";
+import { zetWereldfase } from "../wereldfase.js";
 import { AFTELLEN, TEST, SIZE } from "../config.js";
 import { maakLijn, boogHoogte } from "../levels/achtergrond.js";
 import { laadSpelBestanden, laadWachtBestanden, naLaden } from "../laden.js";
@@ -51,6 +52,7 @@ const BOOG = boogHoogte(BRUG.links, BRUG.rechts, GAT);
 const RAND = 40;
 const SNELHEID = { min: 40, max: 70 };
 const TEST_START = new URLSearchParams(location.search);
+let naarEinde = TEST && TEST_START.has("einde");
 const UITFADEN = 350;
 const PAPIER_KLEUR = [244, 239, 230];
 
@@ -117,11 +119,16 @@ export class Waitscreen extends Phaser.Scene {
     this.maakPuntje();
     ipads.tekeningen.clear();
     stuur({ type: "status", bezig: false });
+    zetWereldfase("wachten");
     this.uitgenodigd = null;
     this.klaarSinds = null;
     this.laden = false;
     if (TEST) this.input.keyboard.once("keydown-S", () => this.start([]));
     if (TEST) this.input.keyboard.once("keydown-T", () => this.laadTemplate(2));
+    if (naarEinde) {
+      const aantal = Number(TEST_START.get("spelers") ?? 1);
+      naLaden(this, () => this.laadTemplate(aantal));
+    }
     if (TEST && TEST_START.has("start")) {
       this.startLevel = Number(TEST_START.get("start"));
       const aantal = Number(TEST_START.get("spelers") ?? 2);
@@ -430,13 +437,26 @@ export class Waitscreen extends Phaser.Scene {
     document.getElementById("template").hidden = true;
     stuur({ type: "status", bezig: true });
     stuur({ type: "uitnodiging", aan: false });
+    zetWereldfase("zwart");
     naLaden(this, () => {
       document.body.classList.remove("wacht");
       this.label.hidden = true;
       this.cameras.main.fadeOut(UITFADEN, ...PAPIER_KLEUR);
-      this.cameras.main.once("camerafadeoutcomplete", () =>
-        this.scene.start("game", { tekeningen: lijst, level }),
-      );
+      this.cameras.main.once("camerafadeoutcomplete", () => {
+        if (naarEinde) this.startEinde(lijst);
+        else this.scene.start("game", { tekeningen: lijst, level });
+      });
     });
+  }
+
+  // Eén keer per keer laden: na het einde komt het gewone wachtscherm.
+  async startEinde(lijst) {
+    naarEinde = false;
+    const { laadDeur, testTijd } = await import("../einde/test.js");
+    const beeld = await laadDeur();
+    const tijd = testTijd();
+    zetSamen(lijst.length > 1);
+    stuur({ type: "wereld", tekeningen: lijst, tijd });
+    this.scene.start("end", { tekeningen: lijst, beeld, tijd });
   }
 }

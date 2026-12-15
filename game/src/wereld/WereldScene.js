@@ -2,6 +2,9 @@ import * as Phaser from "phaser";
 import { SIZE, TEST } from "../config.js";
 import { maakKrabbel, tekenKrabbel } from "../krabbel.js";
 import { verbindWereld, stuurWereld } from "./verbinding.js";
+import { maakFase, FEEST_DUUR } from "./fase.js";
+import { maakScorebord } from "./scorebord.js";
+import { EINDE } from "../einde/instellingen.js";
 import { PLATFORMS, DEUR, LIJNEN, route, kiesPlek, boog, opPad, padLengte } from "./plekken.js";
 
 // De gedeelde wereld: hier wonen de Krabbels nadat ze door de deur gegaan zijn.
@@ -12,8 +15,10 @@ const GROOTTE = 0.65; // t.o.v. de Krabbel in het spel
 const SNELHEID = 110; // design-px per seconde
 const SPRONG_DUUR = 0.55; // seconden, plus wat extra voor een verre sprong
 const VERSCHIJNEN = 500;
-const BUITEN = { x: 430, platform: "linksBoven" }; // net buiten de deur, waar hij even viert
+const BUITEN = { x: [480, 310], platform: "linksBoven" }; // net buiten de deur, waar ze vieren (met twee: naast elkaar)
 const VIEREN = 5000;
+const NA_LICHT = 700; // eerst gaat het scherm aan, dan komt hun Krabbel uit de deur
+const TUSSEN = 500;
 const ZWAAIEN = 2500;
 const RUST = { min: 1500, max: 5000 };
 const WANDEL_KANS = 0.85;
@@ -59,6 +64,14 @@ export class WereldScene extends Phaser.Scene {
     });
     this.krabbels = [];
     this.ids = new Set();
+    // Wie tijdens het spel door de deur gaat, wacht tot Puntje naar dit scherm wijst.
+    this.aanDeDeur = [];
+    this.fase = maakFase();
+    this.bord = maakScorebord(document.getElementById("bord"));
+    this.bordIn = 0;
+    this.scores = { top: [], laatste: null };
+    this.hun = null;
+    this.gevuld = null;
     verbindWereld((bericht) => this.ontvang(bericht));
     if (TEST) {
       this.input.keyboard.on("keydown-R", () => stuurWereld({ type: "leegmaken" }));
@@ -73,15 +86,50 @@ export class WereldScene extends Phaser.Scene {
         .forEach((krabbel) => this.vertrek(krabbel.id));
       bericht.lijst.forEach((tekening) => this.voegToe(tekening, false));
     }
-    if (bericht.type === "nieuw") this.voegToe(bericht.krabbel, true);
-    if (bericht.type === "vertrek") this.vertrek(bericht.id);
+    if (bericht.type === "nieuw") {
+      if (this.fase.stand(this.nu()).fase === "wachten") this.voegToe(bericht.krabbel, true);
+      else this.aanDeDeur.push(bericht.krabbel);
+    }
+    if (bericht.type === "vertrek") {
+      this.aanDeDeur = this.aanDeDeur.filter((tekening) => tekening.id !== bericht.id);
+      this.vertrek(bericht.id);
+    }
+    if (bericht.type === "scorebord") this.scores = bericht;
+    if (bericht.type === "wereldfase" && this.fase.ontvang(bericht.fase, this.nu())) this.nieuweFase(bericht.fase);
+  }
+
+  nu() {
+    return performance.now() / 1000;
+  }
+
+  nieuweFase(fase) {
+    if (fase !== "einde" && fase !== "wachten") return;
+    // de server wist "laatste" zodra het grote scherm weer wacht; het feest duurt hier langer, dus onthouden
+    if (fase === "einde") this.hun = this.scores;
+    this.aanDeDeur.splice(0).forEach((tekening, i) => {
+      this.time.delayedCall(NA_LICHT + i * TUSSEN, () => this.voegToe(tekening, true, fase === "einde" ? i : null));
+    });
+  }
+
+  toonFase(delta) {
+    const nu = this.nu();
+    const { zwart, feest, bord } = this.fase.stand(nu);
+    document.getElementById("zwart").classList.toggle("aan", zwart);
+    const scores = feest && this.hun ? this.hun : this.scores;
+    if (this.gevuld?.scores !== scores || this.gevuld.feest !== feest) {
+      this.gevuld = { scores, feest };
+      this.bord.vul(scores, { hun: feest });
+    }
+    this.bordIn = Phaser.Math.Clamp(this.bordIn + (bord ? 1 : -1) * (delta / 800), 0, 1);
+    this.bord.toon(this.bordIn, nu);
   }
 
   bezet(behalve) {
     return this.krabbels.filter((k) => k !== behalve && !k.vertrekt && k.plek).map((k) => k.plek);
   }
 
-  voegToe(tekening, binnenkomen) {
+  // feest = hun volgnummer als ze net gewonnen hebben (groter, en ze vieren tot het feest gedaan is), anders null
+  voegToe(tekening, binnenkomen, feest = null) {
     if (this.ids.has(tekening.id)) return;
     this.ids.add(tekening.id);
     const sleutel = `krabbel${tekening.id}`;
@@ -96,7 +144,11 @@ export class WereldScene extends Phaser.Scene {
         krabbel.richting = 1;
         krabbel.houder.setAlpha(0);
         this.tweens.add({ targets: krabbel.houder, alpha: 1, duration: VERSCHIJNEN });
-        this.ga(krabbel, route(DEUR.platform, DEUR.x, BUITEN.platform, BUITEN.x), () => this.vier(krabbel));
+        krabbel.feest = feest !== null;
+        if (krabbel.feest) this.maakGroter(krabbel);
+        const buiten = BUITEN.x[(feest ?? 0) % BUITEN.x.length];
+        const duur = krabbel.feest ? (FEEST_DUUR - 4) * 1000 : VIEREN;
+        this.ga(krabbel, route(DEUR.platform, DEUR.x, BUITEN.platform, buiten), () => this.vier(krabbel, duur));
       } else {
         const { platform, x } = krabbel.plek;
         krabbel.plaats = { x, y: PLATFORMS[platform].y, platform };
@@ -121,14 +173,20 @@ export class WereldScene extends Phaser.Scene {
   }
 
   // Net buiten de deur: hij springt van blijdschap en de anderen springen mee (zwaaien).
-  vier(krabbel) {
-    krabbel.zwaaiTot = this.time.now + VIEREN;
+  vier(krabbel, duur) {
+    krabbel.zwaaiTot = this.time.now + duur;
     this.krabbels.forEach((ander) => {
       if (ander !== krabbel && !ander.vertrekt && !ander.stappen) ander.zwaaiTot = this.time.now + ZWAAIEN;
     });
-    this.time.delayedCall(VIEREN, () => {
+    this.time.delayedCall(duur, () => {
+      if (krabbel.feest) this.tweens.add({ targets: krabbel.houder, scale: GROOTTE, duration: 600 });
+      krabbel.feest = false;
       if (!krabbel.vertrekt) this.naarPlek(krabbel);
     });
+  }
+
+  maakGroter(krabbel) {
+    this.tweens.add({ targets: krabbel.houder, scale: (GROOTTE * EINDE.krabbel) / 100, duration: 2400, ease: "Cubic.easeOut" });
   }
 
   rust(krabbel) {
@@ -218,6 +276,7 @@ export class WereldScene extends Phaser.Scene {
   }
 
   update(time, delta) {
+    this.toonFase(delta);
     const dt = Math.min(delta, 100) / 1000;
     const seconden = time / 1000;
     this.krabbels.forEach((krabbel) => {

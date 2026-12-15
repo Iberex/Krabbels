@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Preview: het einde</title>
+    <link rel="stylesheet" href="/src/einde/preview/preview.css" />
+  </head>
+  <body>
+    <main>
+      <section id="schermen">
+        <figure>
+          <figcaption>Groot scherm</figcaption>
+          <div class="scherm" id="groot">
+            <img class="deur" src="/src/einde/preview/deur.jpg" alt="" />
+            <div id="einde"></div>
+            <div id="wachtbeeld"><img src="/wacht/logo.png" alt="" /></div>
+          </div>
+        </figure>
+        <figure>
+          <figcaption>Tweede scherm</figcaption>
+          <div class="scherm" id="tv">
+            <div id="wereld">
+              <img class="lucht" src="/wereld/end_screen.png" alt="" />
+              <img class="lijn" style="left: 28.125%; top: 66.85%" src="/wereld/brug.png" alt="" />
+              <img class="lijn" style="left: 39.17%; top: 38.24%" src="/wereld/helling.png" alt="" />
+            </div>
+            <div id="bord"></div>
+            <div id="zwart"></div>
+          </div>
+        </figure>
+      </section>
+
+      <section id="tijd">
+        <div class="rij">
+          <button id="speel" class="groot">Speel af</button>
+          <output id="klok">0,0 s</output>
+          <output id="zegt"></output>
+        </div>
+        <input type="range" id="t" min="0" max="22" step="0.02" value="0" aria-label="Tijd" />
+        <div class="rij" id="fases"></div>
+      </section>
+
+      <section id="regelaars">
+        <fieldset id="situatie"><legend>Situatie</legend></fieldset>
+        <fieldset id="timing"><legend>Timing (seconden)</legend></fieldset>
+        <fieldset id="uitzicht"><legend>Uitzicht</legend></fieldset>
+        <fieldset>
+          <legend>Klaar?</legend>
+          <label>Opmerkingen<textarea id="nota" rows="3" placeholder="Wat wil je anders?"></textarea></label>
+          <label>Jouw instellingen<textarea id="uit" rows="6" readonly></textarea></label>
+          <button id="kopieer" class="groot">Kopieer voor Claude</button>
+          <button id="terug">Opnieuw</button>
+        </fieldset>
+      </section>
+    </main>
+    <script type="module" src="/src/einde/preview/preview.js"></script>
+  </body>
+</html>
