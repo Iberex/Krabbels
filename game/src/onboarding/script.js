@@ -77,6 +77,11 @@ export const ZINNEN = {
   },
 
   // deel 2A+ · Puntje tekent het silhouet van het kind
+  // van wie is welke Krabbel (handvraag.js)
+  k1: { tekst: "Van wie is deze Krabbel? Steek je hand op!", houding: "hand-op" },
+  k2: { tekst: "En van wie is deze Krabbel? Steek je hand op!", houding: "hand-op" },
+  k3: { tekst: "Aha, jij bent het!", houding: "juichen" },
+  k4: { tekst: "Ik zie nog geen hand. Steek ze eens heel hoog!", houding: "hand-op" },
   s1: {
     tekst: "Wacht, eerst teken ik jou erbij!",
     samen: "Wacht, eerst teken ik jullie erbij!",

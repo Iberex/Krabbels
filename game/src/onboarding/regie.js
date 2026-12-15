@@ -62,14 +62,18 @@ export class Regie {
     return false;
   }
 
-  // 2A, en daarna (als er iemand voor de camera staat) 2A+: "Wacht, eerst teken ik jou erbij!".
-  // true = klaar, het silhouet mag getekend worden.
+  // 2A: de aankomst. true = klaar, daarna volgt de vraag van wie de Krabbel is (handvraag.js).
   intro() {
     // Bij a2 begint Puntje over Krabbelland: dan gaat het tweede scherm aan.
     const bijZin = (id) => {
       if (id === "a2") zetWereldfase("krabbelland");
     };
-    if (!this.eenmaal("aankomst", null, bijZin)) return false;
+    return this.eenmaal("aankomst", null, bijZin);
+  }
+
+  // 2A+, enkel als er iemand voor de camera staat: "Wacht, eerst teken ik jou erbij!".
+  // true = klaar, het silhouet mag getekend worden.
+  voorSilhouet() {
     const iemand = femto.spelers.some(Boolean);
     if (!iemand && !this.gezegd.has("silhouetVoor")) return true;
     return this.eenmaal("silhouetVoor");

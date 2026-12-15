@@ -49,8 +49,16 @@ export function spelersVan(obstakel) {
   return beide ? [0, 1] : [obstakel.speler];
 }
 
+// Wie alleen speelt en zijn hand opstak, speelt: iemand anders in beeld telt dan niet mee.
+// Staat er niemand meer in dat slot (geen rusthouding), dan telt opnieuw iedereen, zodat het spel nooit vastloopt.
+let vastSlot = null;
+export function zetVasteSpeler(slot) {
+  vastSlot = slot;
+}
+
 function gedaan(obstakel, doet) {
-  const spelers = spelersVan(obstakel);
+  const eenSpeler = obstakel.speler === ALLEEN && vastSlot !== null && gebaren[vastSlot].normaal !== null;
+  const spelers = eenSpeler ? [vastSlot] : spelersVan(obstakel);
   return obstakel.speler === ALLEEN ? spelers.some(doet) : spelers.every(doet);
 }
 

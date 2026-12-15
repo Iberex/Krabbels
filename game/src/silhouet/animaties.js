@@ -54,6 +54,17 @@ export const ANIMATIE = {
       ],
     };
   },
+  // één hand omhoog: "Van wie is deze Krabbel?"
+  hand: (i = BALLON) => {
+    const s = stand(i);
+    const op = (hoek) => ({ ...s, sR: hoek, eR: 6 });
+    return {
+      ...houding(i),
+      dur: i.opDuur,
+      hold: [0.47, 0.84],
+      keys: [[0, s], [0.12, s], [0.4, op(88)], [0.47, op(82)], [0.84, op(82)], [1, s]],
+    };
+  },
   springen: (i = BALLON) => {
     const s = stand(i);
     const d = i.springDiep / 100;
@@ -179,6 +190,7 @@ export function voordoenFiguren(obstakel, t, speler = 0, inst = BALLON) {
   const tl = {
     gat: () => ANIMATIE.verbinden(hoekVan(obstakel), inst),
     ladder: () => ANIMATIE.ladder(inst),
+    hand: () => ANIMATIE.hand(inst),
     muur: () => ANIMATIE.springen(inst),
     plafond: () => ANIMATIE.bukken(inst),
   }[obstakel.soort]();

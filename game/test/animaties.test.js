@@ -6,7 +6,7 @@ import { BALLON } from "../src/silhouet/instellingen.js";
 const gat = (van, naar) => ({ soort: "gat", links: 0, rechts: 120, van, naar });
 
 test("elke beweging heeft een animatie uit het silhouet-lab", () => {
-  assert.deepEqual(Object.keys(ANIMATIE).sort(), ["bukken", "ladder", "springen", "verbinden"]);
+  assert.deepEqual(Object.keys(ANIMATIE).sort(), ["bukken", "hand", "ladder", "springen", "verbinden"]);
 });
 
 test("een brug doet armen wijd, een helling armen schuin", () => {

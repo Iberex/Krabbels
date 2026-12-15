@@ -15,16 +15,10 @@
   <div id="lijst"></div>
   <script type="module">
     import { ZINNEN } from "/src/onboarding/script.js";
-    const K = {
-      k1: "Van wie is deze Krabbel? Steek je hand op!",
-      k2: "En van wie is deze Krabbel? Steek je hand op!",
-      k3: "Aha, jij bent het!",
-      k4: "Ik zie nog geen hand. Steek ze eens heel hoog!",
-    };
-    const NIEUW = ["n1", "n2", "a2", "d1", "c_samenbrug", "r_samenbrug", "f3"].map((id) => [id, ZINNEN[id].tekst]);
+    const NIEUW = ["n1", "n2", "a2", "d1", "c_samenbrug", "r_samenbrug", "f3", "k1", "k2", "k3", "k4"].map((id) => [id, ZINNEN[id].tekst]);
     const DUO = Object.entries(ZINNEN).filter(([, z]) => z.samen).map(([id, z]) => [`${id}_samen`, z.samen]);
     const geluid = new Audio();
-    const knoppen = [...NIEUW, ...Object.entries(K), ...DUO].map(([id, tekst]) => {
+    const knoppen = [...NIEUW, ...DUO].map(([id, tekst]) => {
       const knop = document.createElement("button");
       knop.innerHTML = `<code>${id}</code>${tekst}`;
       knop.onclick = () => { rij = []; speel(knop); };

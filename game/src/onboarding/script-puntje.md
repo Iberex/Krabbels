@@ -52,6 +52,10 @@ Tips voor de opnames (bv. ElevenLabs):
 | a2 | Heb je al eens gehoord van Krabbelland? |
 | a3 | Daar wonen allemaal Krabbels, net zoals jij! |
 | a4 | Laten we erheen gaan! |
+| k1 | Van wie is deze Krabbel? Steek je hand op! |
+| k2 | En van wie is deze Krabbel? Steek je hand op! |
+| k3 | Aha, jij bent het! |
+| k4 | Ik zie nog geen hand. Steek ze eens heel hoog! |
 | s1 | Wacht, eerst teken ik jou erbij! |
 | s2 | Kijk, dat ben jij! |
 | s3 | Zwaai eens naar je Krabbel! |

@@ -6,6 +6,8 @@ import {
   vulLijn,
   verdeelBeurten,
   gebaarGelukt,
+  zetVasteSpeler,
+  ALLEEN,
 } from "../src/levels/obstakels.js";
 import { gebaren } from "../src/beweging/gebaren.js";
 
@@ -79,4 +81,19 @@ test("met één speler is ook de samenwerkbrug voor die ene speler", () => {
   const obstakels = [{ level: 4, soort: "samenbrug" }];
   verdeelBeurten(obstakels, 1);
   assert.equal(obstakels[0].speler, "alleen");
+});
+
+test("alleen: na de handvraag telt enkel nog wie zijn hand opstak, tot die weg is", () => {
+  const ladder = { soort: "ladder", speler: ALLEEN };
+  gebaren[0].normaal = 100;
+  gebaren[1].ladder = true;
+  zetVasteSpeler(0);
+  assert.equal(houdtVast(ladder), false, "iemand anders in beeld telt niet mee");
+  gebaren[0].normaal = null;
+  assert.equal(houdtVast(ladder), true, "de vaste speler is weg: iedereen telt weer");
+  zetVasteSpeler(null);
+  gebaren[0].normaal = 100;
+  assert.equal(houdtVast(ladder), true);
+  gebaren[0].normaal = null;
+  gebaren[1].ladder = false;
 });

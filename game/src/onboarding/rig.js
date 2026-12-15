@@ -28,6 +28,7 @@ const HOUDINGEN = {
   zweven: { L: [35, 25], R: [35, 25], ogen: 0.8, brauw: 0 },
   zwaaien: { L: [19, -13], R: [150, 30], zwaai: "R", ogen: 1, brauw: 6 },
   wijzen: { L: [19, -13], R: [80, 5], ogen: 0.9, brauw: 3, kijk: [1, 0] },
+  "hand-op": { L: [19, -13], R: [168, 4], ogen: 1, brauw: 6 },
   juichen: {
     L: [140, 25],
     R: [140, 25],

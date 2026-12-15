@@ -21,9 +21,11 @@ import {
 import { maakKrabbel, tekenKrabbel } from "../krabbel.js";
 import { femto } from "../beweging/femto.js";
 import { gebaren, GEBAAR } from "../beweging/gebaren.js";
-import { maakBevestiging, werkBij, isKlaar, vastSlot, statusVan } from "../beweging/bevestiging.js";
+import { maakBevestiging, statusVan } from "../beweging/bevestiging.js";
+import { maakHandvraag, stap } from "../onboarding/handvraag.js";
+import { zeg, verteller } from "../onboarding/verteller.js";
 import { stuur, launcher, ipads } from "../verbinding.js";
-import { volgScherm } from "../scherm.js";
+import { volgScherm, zetOpScherm } from "../scherm.js";
 import { Silhouet } from "../silhouet/silhouet.js";
 import { Ballon } from "../silhouet/ballon.js";
 import { silhouetSpelers } from "../silhouet/spelers.js";
@@ -49,6 +51,7 @@ import {
   houdtHouding,
   HOUDING,
   ALLEEN,
+  zetVasteSpeler,
   LIJN_DUUR,
 } from "../levels/obstakels.js";
 import {
@@ -66,6 +69,9 @@ import * as hud from "../hud.js";
 const LOOP_SNELHEID = 200;
 const INTRO_START = -80;
 const INTRO_STOP = 90;
+// Met twee dichter bij elkaar en iets verder, zodat ze in het intro allebei helemaal in beeld staan.
+const INTRO_STOP_DUO = 104;
+const VOLG_INTRO = 64;
 const INTRO_SNELHEID = 120;
 const HOP_DUUR = 700; // de Krabbel van wie zwaait springt even (handcheck)
 const HOP_HOOGTE = 70;
@@ -151,6 +157,7 @@ export class GameScene extends Phaser.Scene {
     this.events.once("shutdown", () => {
       hud.toonHud(false);
       document.getElementById("nogdaar").classList.remove("zichtbaar");
+      document.getElementById("wijspijl").classList.remove("zichtbaar");
       toonAftelCijfer(document.getElementById("aftellen"), null, 0);
     });
     this.overgang = null;
@@ -214,9 +221,12 @@ export class GameScene extends Phaser.Scene {
     this.aangekomenSinds = null;
     this.aftellen = null;
     this.bevestiging = maakBevestiging();
-    this.handKlaarSinds = null;
+    this.handvraag = null;
+    this.handKlaar = false;
+    this.handBallon = null;
+    this.tekenSinds = null;
+    zetVasteSpeler(null);
     this.hops = {};
-    this.laatsteHop = -Infinity;
     if (!this.intro) return;
     this.silhouetten.forEach((silhouet) => silhouet.verberg());
     const { top } = pagina(EERSTE).ground[0];
@@ -232,7 +242,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   speelIntro() {
-    const aangekomen = this.block.x >= this.pageX + INTRO_STOP;
+    const aangekomen = this.block.x >= this.pageX + (this.krabbels.length > 1 ? INTRO_STOP_DUO : INTRO_STOP);
     this.block.body.setVelocityX(aangekomen ? 0 : INTRO_SNELHEID);
     this.volgKrabbels(false);
     this.toonStatus(this.volgendObstakel());
@@ -240,61 +250,68 @@ export class GameScene extends Phaser.Scene {
     if (!aangekomen) return;
     this.aangekomenSinds ??= this.time.now;
     if (!this.regie.intro()) return;
-    // Eerst de handcheck: het silhouet wordt pas getekend op wie een hand omhoog stak.
+    // Eerst "Van wie is deze Krabbel?": het silhouet wordt pas getekend op wie een hand omhoog stak.
     if (!this.handGecontroleerd()) return;
+    if (!this.regie.voorSilhouet()) return;
+    this.tekenSinds ??= this.time.now;
     this.silhouetten.forEach((silhouet) => silhouet.magTekenen());
     if (this.silhouetten.some((silhouet) => silhouet.tekent)) return;
     const af = this.silhouetten.every((silhouet) => silhouet.af);
     const wacht = femto.verbonden && !af ? INTRO_MAX_WACHT : INTRO_WACHT;
-    const klaar = this.time.now - this.handKlaarSinds > wacht;
+    const klaar = this.time.now - this.tekenSinds > wacht;
     if (!af && !klaar) return;
     const getekend = this.silhouetten.some((silhouet) => silhouet.af);
     if (this.regie.naSilhouet(getekend)) this.stopIntro();
   }
 
-  // ======================================================================
-  // TODO STEM / TEKST: HIER MOET DE NIEUWE PUNTJE-OPNAME KOMEN!
-  // Puntje zegt s1 "Wacht, eerst teken ik jou erbij!" (onboarding/script.js),
-  // en daarna begint deze handcheck. Er is nog geen stem die vraagt om een
-  // hand omhoog. Nieuwe zin nodig, bv. "Wie heeft dit getekend? Steek een hand
-  // omhoog!" / samen: "Wie heeft dit getekend? Steek allebei een hand omhoog!"
-  // Tekst: Senne in script.js. Opname: Ibe (ElevenLabs). Zie taak 5.
-  // Tot dan staat de tijdelijke gele tekstbalk (#handcheck) op het scherm.
-  // ======================================================================
-  // Kalibratiecheck VOOR het intekenen. true = het silhouet mag getekend worden:
-  // iedereen die er staat stak een hand omhoog, of er stond niemand, of 10 s voorbij.
-  // Blokkeert dus nooit. Een bevestigde speler krijgt het silhouet vast.
+  // "Van wie is deze Krabbel?" VOOR het intekenen (onboarding/handvraag.js). true = het silhouet mag getekend worden.
+  // Blokkeert nooit. Wie alleen speelt en zijn hand opsteekt, houdt het silhouet en de besturing vast.
   handGecontroleerd() {
-    if (this.handKlaarSinds != null) return true;
-    const nu = performance.now();
+    if (this.handKlaar) return true;
     const aanwezig = femto.spelers.map(Boolean);
-    const niemand = !aanwezig.some(Boolean) && this.bevestiging.start === null;
-    if (this.time.now - this.laatsteHop < HOP_DUUR) return false; // laat de sprong zien
-    if (niemand || isKlaar(this.bevestiging, aanwezig, nu)) {
-      const slot = vastSlot(this.bevestiging);
-      if (slot !== null) this.silhouetten.forEach((silhouet) => silhouet.zetVast(slot));
-      this.zetHandTekst("");
-      this.handKlaarSinds = this.time.now;
-      return true;
+    if (!this.handvraag) {
+      this.handvraag = maakHandvraag(aanwezig.some(Boolean) ? this.krabbels.length : 0);
+      this.bevestiging.start = performance.now();
     }
-    const was = [...this.bevestiging.bevestigd];
-    werkBij(this.bevestiging, aanwezig, gebaren.map((g) => g.hand), nu);
-    // Wie net bevestigde: zijn Krabbel (iPad = slot + 1) springt.
-    this.bevestiging.bevestigd.forEach((ok, s) => {
-      if (!ok || was[s]) return;
-      this.hops[s + 1] = this.time.now;
-      this.laatsteHop = this.time.now;
+    const { zeg: zin, krabbel, slot } = stap(this.handvraag, {
+      aanwezig,
+      hand: gebaren.map((g) => g.hand),
+      spreekt: verteller.bezig,
+      nu: performance.now(),
     });
-    // TIJDELIJK: tekst op het scherm tot de nieuwe Puntje-stem er is (zie TODO hierboven).
-    const regels = [0, 1]
-      .filter((s) => aanwezig[s])
-      .map((s) => `Speler ${s + 1}: ${this.bevestiging.bevestigd[s] ? "OK" : "steek een hand omhoog"}`);
-    this.zetHandTekst(regels.length ? `WIE HEEFT DIT GETEKEND?\n${regels.join("\n")}` : "");
-    return false;
+    if (zin) zeg(zin);
+    if (slot !== undefined) {
+      this.hops[this.krabbels[krabbel].speler] = this.time.now;
+      this.bevestiging.bevestigd[slot] = true;
+      if (this.krabbels.length === 1) {
+        this.silhouetten.forEach((silhouet) => silhouet.zetVast(slot));
+        zetVasteSpeler(slot);
+      }
+    }
+    this.toonHandvraag();
+    this.handKlaar = this.handvraag.klaar;
+    return this.handKlaar;
   }
 
-  zetHandTekst(tekst) {
-    this.zetTekst("handcheck", tekst);
+  // De pijl boven de Krabbel waar het over gaat, en in Puntjes ballon een figuurtje dat zijn hand opsteekt.
+  toonHandvraag() {
+    const { vraag, fase } = this.handvraag;
+    const krabbel = fase === "vraagt" ? this.krabbels[vraag] : undefined;
+    if (krabbel && this.handBallon?.vraag !== vraag) {
+      this.handBallon = { soort: "hand", speler: ALLEEN, vraag };
+    }
+    this.ballon.update(krabbel && this.handBallon, krabbel ? Infinity : 0);
+    const pijl = document.getElementById("wijspijl");
+    pijl.classList.toggle("zichtbaar", Boolean(krabbel));
+    if (krabbel) {
+      const { x, y } = krabbel.lijf.getTopCenter();
+      zetOpScherm(this, pijl, x, y);
+    }
+  }
+
+  stopHandvraag() {
+    document.getElementById("wijspijl").classList.remove("zichtbaar");
+    this.ballon.update(undefined, 0);
   }
 
   tekenPunt() {
@@ -345,7 +362,7 @@ export class GameScene extends Phaser.Scene {
   stopIntro() {
     this.intro = false;
     this.bevestiging.afgesloten = true;
-    this.zetHandTekst("");
+    this.stopHandvraag();
     this.block.body.setCollideWorldBounds(true);
   }
 
@@ -427,6 +444,7 @@ export class GameScene extends Phaser.Scene {
   }
   volgKrabbels(crouch) {
     const { x, y } = this.block;
+    const volgAfstand = this.intro ? VOLG_INTRO : VOLG_AFSTAND;
     const kop = this.spoor[0];
     const verspringt = kop && Math.hypot(x - kop.x, y - kop.y) > SPRONG_SPOOR;
     if (!kop || verspringt) {
@@ -439,7 +457,7 @@ export class GameScene extends Phaser.Scene {
       }
       const rand = (this.level - 1) * SIZE.width + KRABBEL_MAAT / 2;
       const achteraan = Math.max(
-        x - VOLG_AFSTAND * (this.krabbels.length - 1),
+        x - volgAfstand * (this.krabbels.length - 1),
         this.intro ? -Infinity : rand,
       );
       this.spoor = [
@@ -456,7 +474,7 @@ export class GameScene extends Phaser.Scene {
     let weg = 0;
     let k = 0;
     this.krabbels.forEach((krabbel, i) => {
-      while (weg < i * VOLG_AFSTAND && k < this.spoor.length - 1) {
+      while (weg < i * volgAfstand && k < this.spoor.length - 1) {
         const a = this.spoor[k];
         const b = this.spoor[k + 1];
         weg += Math.hypot(b.x - a.x, b.y - a.y);
