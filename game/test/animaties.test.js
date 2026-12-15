@@ -5,7 +5,7 @@ import { voordoenFiguren, ANIMATIE } from "../src/silhouet/animaties.js";
 const gat = (van, naar) => ({ soort: "gat", links: 0, rechts: 120, van, naar });
 
 test("elke beweging heeft een animatie uit het silhouet-lab", () => {
-  assert.deepEqual(Object.keys(ANIMATIE).sort(), ["bukken", "duo", "ladder", "springen", "verbinden"]);
+  assert.deepEqual(Object.keys(ANIMATIE).sort(), ["bukken", "ladder", "springen", "verbinden"]);
 });
 
 test("een brug doet armen wijd, een helling armen schuin", () => {
@@ -17,17 +17,33 @@ test("een brug doet armen wijd, een helling armen schuin", () => {
 });
 
 test("muur = springen (komt los van de grond), plafond = bukken met balk", () => {
-  const sprong = voordoenFiguren({ soort: "muur" }, 2.4 * 0.52);
+  const sprong = voordoenFiguren({ soort: "muur" }, 2.8 * 0.52);
   assert.ok(sprong.figuren[0].pose.lift > 100);
-  const buk = voordoenFiguren({ soort: "plafond" }, 2.8 * 0.6);
+  const buk = voordoenFiguren({ soort: "plafond" }, 3.4 * 0.6);
   assert.ok(buk.balk > 0.9);
   assert.ok(buk.figuren[0].pose.kL > 80, "knieën gebogen");
 });
 
-test("ladder = armen omhoog, samenbrug = twee figuren hand in hand", () => {
+test("ladder = armen omhoog, samenbrug = twee figuren met de armen wijd", () => {
   const ladder = voordoenFiguren({ soort: "ladder" }, 2.8 * 0.6);
   assert.ok(ladder.figuren[0].pose.sR > 50);
   const samen = voordoenFiguren({ soort: "samenbrug" }, 3 * 0.6);
   assert.equal(samen.figuren.length, 2);
   assert.deepEqual(samen.figuren.map((f) => f.speler), [0, 1]);
+  samen.figuren.forEach(({ pose }) => {
+    assert.ok(Math.abs(pose.sR) < 3 && Math.abs(pose.sL) < 3, "allebei armen horizontaal");
+  });
+});
+
+test("een houding die je moet vasthouden blijft staan, ze gaat niet terug naar rust", () => {
+  for (const obstakel of [gat(300, 300), gat(350, 300), { soort: "ladder" }, { soort: "samenbrug" }]) {
+    const armen = [2, 3, 5, 10, 30].map((t) => voordoenFiguren(obstakel, t).figuren[0].pose.sR);
+    assert.ok(Math.max(...armen) - Math.min(...armen) < 0.5, `${obstakel.soort}: ${armen}`);
+  }
+});
+
+test("na een sprong staat het figuur even stil voor het opnieuw springt", () => {
+  for (const t of [2.9, 3.4, 3.9]) {
+    assert.ok(voordoenFiguren({ soort: "muur" }, t).figuren[0].pose.lift < 1);
+  }
 });

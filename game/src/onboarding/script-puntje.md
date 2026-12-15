@@ -8,7 +8,7 @@ Tips voor de opnames (bv. ElevenLabs):
 - Eén zin per bestand: het spel speelt ze los af, met een korte pauze ertussen.
 - `l1` tot `l4` (de tellen) elk apart, traag en ritmisch: bij elke tel tikt de Krabbel even.
 - Knip de stilte vooraan en achteraan weg, anders voelt het antwoord van de Krabbel traag aan.
-- Kies een Vlaamse/Nederlandse stem en check de uitspraak van "Kladland" en "Krabbel".
+- Kies een Vlaamse/Nederlandse stem en check de uitspraak van "Krabbelland" en "Krabbel".
 - Liever mp3 dan m4a? Dan moet `.m4a` in `stem.js` mee veranderen.
 
 ## Deel 1 · startscherm
@@ -35,6 +35,8 @@ Tips voor de opnames (bv. ElevenLabs):
 | i8 | Ooh! |
 | i9 | Mooi zeg! |
 | i10 | Nog wat kleur? |
+| n1 | Ben je er nog? |
+| n2 | Tik op het scherm! |
 | l1 | Eén... |
 | l2 | twee... |
 | l3 | drie... |
@@ -47,7 +49,7 @@ Tips voor de opnames (bv. ElevenLabs):
 | id | zin |
 | --- | --- |
 | a1 | Dag lieve Krabbel! |
-| a2 | Heb je al eens gehoord van Kladland? |
+| a2 | Heb je al eens gehoord van Krabbelland? |
 | a3 | Daar wonen allemaal Krabbels, net zoals jij! |
 | a4 | Laten we erheen gaan! |
 | s1 | Wacht, eerst teken ik jou erbij! |
@@ -63,10 +65,12 @@ Tips voor de opnames (bv. ElevenLabs):
 | id | zin |
 | --- | --- |
 | c_gat | Armen wijd! |
+| c_samenbrug | Nu samen! Allebei jullie armen wijd! |
 | c_muur | Springen! |
 | c_plafond | Bukken! |
 | c_ladder | Armen omhoog! |
 | r_gat | Yes! Het werkt! |
+| r_samenbrug | Wauw, dat hebben jullie samen gedaan! |
 | r_muur | Hop, erover! |
 | r_plafond | Goed gebukt, je kan erdoor! |
 | r_ladder | Klimmen maar! |
@@ -84,7 +88,7 @@ Tips voor de opnames (bv. ElevenLabs):
 
 | id | zin |
 | --- | --- |
-| d1 | Daar is de deur naar Kladland! |
+| d1 | Daar is de deur naar Krabbelland! |
 | d2 | Komop, je bent er bijna! |
 | f1 | Wauuuw! |
 | f2 | Goed gedaan, het is je gelukt! |

@@ -34,6 +34,8 @@ export const ZINNEN = {
   i8: { tekst: "Ooh!", houding: "rust" },
   i9: { tekst: "Mooi zeg!", houding: "rust" },
   i10: { tekst: "Nog wat kleur?", houding: "rust" },
+  n1: { tekst: "Ben je er nog?", houding: "zwaaien", pauze: 500 },
+  n2: { tekst: "Tik op het scherm!", houding: "wijzen", pauze: 900 },
   l1: { tekst: "Eén...", houding: "wijzen", pauze: 450 },
   l2: { tekst: "twee...", houding: "wijzen", pauze: 450 },
   l3: { tekst: "drie...", houding: "wijzen", pauze: 450 },
@@ -57,10 +59,10 @@ export const ZINNEN = {
     krabbel: { tekst: "Dag Puntje!", stemming: "blij" },
   },
   a2: {
-    tekst: "Heb je al eens gehoord van Kladland?",
-    samen: "Hebben jullie al eens gehoord van Kladland?",
+    tekst: "Heb je al eens gehoord van Krabbelland?",
+    samen: "Hebben jullie al eens gehoord van Krabbelland?",
     houding: "rust",
-    krabbel: { tekst: "Kladland? Wat is dat?", stemming: "vraag" },
+    krabbel: { tekst: "Krabbelland? Wat is dat?", stemming: "vraag" },
   },
   a3: {
     tekst: "Daar wonen allemaal Krabbels, net zoals jij!",
@@ -116,11 +118,17 @@ export const ZINNEN = {
 
   // deel 3 · leren bewegen
   c_gat: { tekst: "Armen wijd!", houding: "armen-wijd" },
+  c_samenbrug: { tekst: "Nu samen! Allebei jullie armen wijd!", houding: "armen-wijd" },
   c_muur: { tekst: "Springen!", houding: "springen" },
   c_plafond: { tekst: "Bukken!", houding: "bukken" },
   c_ladder: { tekst: "Armen omhoog!", houding: "armen-omhoog" },
   r_gat: {
     tekst: "Yes! Het werkt!",
+    houding: "juichen",
+    krabbel: { tekst: "Hoera!", stemming: "wow" },
+  },
+  r_samenbrug: {
+    tekst: "Wauw, dat hebben jullie samen gedaan!",
     houding: "juichen",
     krabbel: { tekst: "Hoera!", stemming: "wow" },
   },
@@ -173,7 +181,7 @@ export const ZINNEN = {
 
   // deel 4 · het einde
   d1: {
-    tekst: "Daar is de deur naar Kladland!",
+    tekst: "Daar is de deur naar Krabbelland!",
     houding: "wijzen",
     krabbel: { tekst: "Ooh, de deur!", stemming: "wow" },
   },
@@ -201,6 +209,7 @@ export const GROEPEN = {
   silhouetNa: ["s2", "s3", "a4"],
   zonderSilhouet: ["a4"],
   eersteGat: ["o1", "o2", "o3", "o4", "c_gat"],
+  samenbrug: ["c_samenbrug"],
   muur: ["c_muur"],
   plafond: ["c_plafond"],
   ladder: ["c_ladder"],
@@ -217,4 +226,5 @@ export const GROEPEN = {
   ipadMooi: ["i8", "i9"],
   ipadKleur: ["i10"],
   ipadLeeft: ["l5", "l6"],
+  ipadNogDaar: ["w1", "n1", "n2"],
 };
