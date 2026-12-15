@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Krabbels · ledstrips</title>
+<style>
+  :root { --oranje: #ff821c; --bg: #161412; --vak: #24201c; --tekst: #f4efe8; --zacht: #a59a8e; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; min-height: 100dvh; background: var(--bg); color: var(--tekst);
+         font: 17px/1.3 -apple-system, system-ui, sans-serif; padding: 20px 16px 32px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  #status { color: var(--zacht); font-size: 14px; margin-bottom: 20px; }
+  #status.ok::before { content: "● "; color: #5bd16b; }
+  #status.nee::before { content: "● "; color: #e5534b; }
+  .rij { background: var(--vak); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
+  .rij h2 { font-size: 15px; font-weight: 600; color: var(--zacht); margin: 0 0 10px; text-transform: uppercase; letter-spacing: .06em; }
+  .knoppen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  button { border: 0; border-radius: 12px; padding: 22px 0; font: 600 20px system-ui, sans-serif;
+           background: #3a332c; color: var(--tekst); touch-action: manipulation; }
+  button.in { background: var(--oranje); color: #1b1208; }
+  button:active { transform: scale(.97); filter: brightness(1.15); }
+  .kleuren { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .staal { width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 3px solid transparent; }
+  .staal.gekozen { border-color: var(--tekst); }
+  #eigen { width: 44px; height: 44px; border: 0; padding: 0; background: none; border-radius: 50%; }
+  #eigen::-webkit-color-swatch-wrapper { padding: 0; }
+  #eigen::-webkit-color-swatch { border: 3px dashed var(--zacht); border-radius: 50%; }
+  button.in { background: var(--kleur, var(--oranje)); }
+  .snelheid { display: flex; align-items: center; gap: 12px; color: var(--zacht); font-size: 15px; }
+  .snelheid input { flex: 1; accent-color: var(--oranje); }
+</style>
+</head>
+<body>
+  <h1>Ledstrips</h1>
+  <div id="status">Verbinding zoeken…</div>
+
+  <div class="rij"><h2>Strip 1</h2>
+    <div class="knoppen"><button class="in" data-s="0" data-r="in">In</button><button data-s="0" data-r="uit">Uit</button></div></div>
+  <div class="rij"><h2>Strip 2</h2>
+    <div class="knoppen"><button class="in" data-s="1" data-r="in">In</button><button data-s="1" data-r="uit">Uit</button></div></div>
+  <div class="rij"><h2>Samen</h2>
+    <div class="knoppen"><button class="in" data-s="0,1" data-r="in">In</button><button data-s="0,1" data-r="uit">Uit</button></div></div>
+
+  <div class="rij"><h2>Kleur</h2>
+    <div class="kleuren" id="kleuren">
+      <button class="staal gekozen" data-k="#ff821c" style="background:#ff821c" aria-label="oranje"></button>
+      <button class="staal" data-k="#ffffff" style="background:#ffffff" aria-label="wit"></button>
+      <button class="staal" data-k="#ff2d6e" style="background:#ff2d6e" aria-label="roze"></button>
+      <button class="staal" data-k="#2d7bff" style="background:#2d7bff" aria-label="blauw"></button>
+      <button class="staal" data-k="#2ee06a" style="background:#2ee06a" aria-label="groen"></button>
+      <button class="staal" data-k="#a54dff" style="background:#a54dff" aria-label="paars"></button>
+      <input id="eigen" type="color" value="#ffd400" aria-label="eigen kleur">
+    </div></div>
+
+  <div class="rij snelheid">Duur <input id="duur" type="range" min="500" max="5000" step="100" value="1500"> <span id="duurTekst">1,5 s</span></div>
+
+<script>
+  const duur = document.getElementById("duur");
+  const duurTekst = document.getElementById("duurTekst");
+  duur.oninput = () => duurTekst.textContent = (duur.value / 1000).toLocaleString("nl-BE") + " s";
+
+  let kleur = localStorage.getItem("ledkleur") || "#ff821c";
+  const stalen = document.querySelectorAll(".staal");
+  const eigen = document.getElementById("eigen");
+  function kies(k) {
+    kleur = k;
+    localStorage.setItem("ledkleur", k);
+    document.body.style.setProperty("--kleur", k);
+    stalen.forEach(s => s.classList.toggle("gekozen", s.dataset.k === k));
+  }
+  stalen.forEach(s => s.addEventListener("click", () => kies(s.dataset.k)));
+  eigen.addEventListener("input", () => kies(eigen.value));
+  kies(kleur);
+
+  document.querySelectorAll("button[data-r]").forEach(b => b.addEventListener("click", () => {
+    fetch("/licht", { method: "POST", body: JSON.stringify({ strips: b.dataset.s.split(","), richting: b.dataset.r, ms: Number(duur.value), kleur }) })
+      .catch(() => zetStatus(false));
+  }));
+
+  const status = document.getElementById("status");
+  function zetStatus(ok) {
+    status.className = ok ? "ok" : "nee";
+    status.textContent = ok ? "ESP32 verbonden" : "Geen ESP32 gevonden: kijk de usb-kabel na";
+  }
+  async function kijk() {
+    try { zetStatus((await (await fetch("/status")).json()).verbonden); }
+    catch { status.className = "nee"; status.textContent = "Laptop niet bereikbaar"; }
+  }
+  kijk(); setInterval(kijk, 3000);
+</script>
+
+</body>
+</html>
