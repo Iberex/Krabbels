@@ -26,6 +26,7 @@ export class Silhouet {
   constructor(scene, speler, achter) {
     this.scene = scene;
     this.speler = speler;
+    this.vast = null;
     this.achter = achter;
     const sleutel = `pop${speler ?? ""}`;
     this.px = SILHOUET_SCHAAL * RESOLUTION;
@@ -74,6 +75,11 @@ export class Silhouet {
   teken(pose) {
     tekenFiguur(this.wisDoek(), pose, ...this.maten(), this.kleur);
     this.doek.refresh();
+  }
+
+  // Na de handcheck: een silhouet zonder vaste speler blijft bij het slot dat zwaaide.
+  zetVast(slot) {
+    if (this.speler === null) this.vast = slot;
   }
 
   verberg() {
@@ -214,7 +220,7 @@ export class Silhouet {
     this.zetNadruk(nadruk, dt);
     if (this.tekent) return this.tekenIn();
 
-    const nummer = kiesSpeler(femto.spelers, this.speler);
+    const nummer = kiesSpeler(femto.spelers, this.speler ?? this.vast);
     const speler = femto.spelers[nummer];
     if (!figuurKlaar() || this.fase === "verborgen") {
       this.beeld.setVisible(false);

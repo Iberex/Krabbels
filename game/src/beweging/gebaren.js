@@ -7,12 +7,15 @@ export const GEBAAR = {
   ladderLos: 38,
   bukIn: 0.45, // zo ver moeten de schouders zakken om te bukken
   bukUit: 0.3,
+  // Echt bukken: schouders én bekken zakken samen. Zakken alleen de schouders (bukken om iets
+  // te pakken, voorover buigen, het hoofd laten hangen) en wordt de romp zo veel korter, dan is het geen buk.
+  bukRompKort: 0.25,
   bukOp: 0.25,
   bukOpDeel: 0.4,
   // Zo lang moet je laag zitten voor het als bukken telt. Landen na een sprong
   // wordt al apart tegengehouden door landTijd.
   bukTijd: 350,
-  landTijd: 900,
+  landTijd: 1300, // landen telt als springen, nooit als bukken (voorheen 900)
   springIn: 0.2, // zo ver moeten de schouders stijgen om te springen
   springUit: 0.08,
   springTijd: 80, // zo lang (en minstens 2 beelden) hoog blijven
@@ -42,6 +45,8 @@ export function maakGebaren() {
     luchtAt: -Infinity,
     hoogte: 0,
     normaal: null,
+    rompOffset: null,
+    rompKort: 0,
     gezienSinds: 0,
     geijkt: false,
     romp: 1,
@@ -68,7 +73,7 @@ function hoekTussen(u, v) {
 
 export function leesGebaren(staat, speler, nu) {
   if (!speler) {
-    Object.assign(staat, { armen: null, armenAt: -Infinity, armenLaatst: null, ladder: false, hand: false, bukt: false, springt: false, normaal: null, geijkt: false, hoogte: 0, hoogSinds: null, hoogBeelden: 0, vrijVanaf: -Infinity, laagSinds: null, anker: null, stilSinds: null });
+    Object.assign(staat, { armen: null, armenAt: -Infinity, armenLaatst: null, ladder: false, hand: false, bukt: false, springt: false, normaal: null, rompOffset: null, rompKort: 0, geijkt: false, hoogte: 0, hoogSinds: null, hoogBeelden: 0, vrijVanaf: -Infinity, laagSinds: null, anker: null, stilSinds: null });
     return;
   }
 
@@ -101,6 +106,14 @@ export function leesGebaren(staat, speler, nu) {
   const twijfel = onzeker("schouder_links") || onzeker("schouder_rechts");
   const armenOmhoog = polsL.y < hoofd.y && polsR.y < hoofd.y;
 
+  // Hoe veel korter de romp (schouders tot bekken) is dan in rust, als deel van de rompmaat.
+  const bekken = speler.gewrichten.bekken;
+  if (bekken && !onzeker("bekken") && staat.rompOffset !== null) {
+    staat.rompKort = (staat.rompOffset - (bekken[1] - schouders)) / staat.romp;
+  } else {
+    staat.rompKort = 0;
+  }
+
   if (!staat.geijkt) {
     ijk(staat, speler, punt, breedte, schouders, twijfel || onzeker("bekken"), nu);
   } else {
@@ -130,6 +143,10 @@ function ijk(staat, speler, punt, breedte, schouders, twijfel, nu) {
     staat.stilSinds = nu;
   }
   staat.normaal += (schouders - staat.normaal) * 0.25;
+  if (heeftRomp && !twijfel) {
+    const offset = speler.gewrichten.bekken[1] - schouders;
+    staat.rompOffset = staat.rompOffset === null ? offset : staat.rompOffset + (offset - staat.rompOffset) * 0.25;
+  }
   staat.romp += (romp - staat.romp) * 0.25;
   staat.hoogte = 0;
   const stil = !twijfel && nu - staat.stilSinds >= GEBAAR.leerTijd;
@@ -144,7 +161,8 @@ function volgHoogte(staat, schouders, twijfel, armenOmhoog, nu) {
   if (!twijfel) staat.hoogte = (staat.normaal - schouders) / staat.romp;
   const vrij = !twijfel && nu >= staat.vrijVanaf;
 
-  const laag = vrij && staat.hoogte < -GEBAAR.bukIn && nu - staat.luchtAt > GEBAAR.landTijd;
+  const gebogen = staat.rompKort > GEBAAR.bukRompKort;
+  const laag = vrij && !gebogen && staat.hoogte < -GEBAAR.bukIn && nu - staat.luchtAt > GEBAAR.landTijd;
   staat.laagSinds = laag ? (staat.laagSinds ?? nu) : null;
 
   if (staat.bukt && !twijfel) staat.diepste = Math.max(staat.diepste, schouders);
@@ -177,6 +195,8 @@ function volgHoogte(staat, schouders, twijfel, armenOmhoog, nu) {
     staat.springAt = nu;
   } else if (staat.springt && staat.hoogte < GEBAAR.springUit) {
     staat.springt = false;
+    // De sprong eindigt vaak al in de lucht: de landingsknik komt daarna. Reken de landtijd vanaf nu.
+    staat.luchtAt = nu;
     staat.vrijVanaf = nu + GEBAAR.afkoel;
   }
 
@@ -188,6 +208,7 @@ function volgHoogte(staat, schouders, twijfel, armenOmhoog, nu) {
 
   if (staat.springt && nu - staat.springAt > GEBAAR.maxSprong) {
     staat.springt = false;
+    staat.luchtAt = nu;
     staat.vrijVanaf = nu + GEBAAR.afkoel;
     staat.normaal = schouders;
   }

@@ -6,12 +6,12 @@ const staat = gebaren[0];
 let nu = 0;
 
 // romp (nek tot bekken) = 500
-function lichaam(schouders, { half = 200, x = 0, onzeker = [] } = {}) {
+function lichaam(schouders, { half = 200, x = 0, onzeker = [], bekken = schouders + 460 } = {}) {
   return {
     gewrichten: {
       hoofd: [x, schouders - 250],
       nek: [x, schouders - 40],
-      bekken: [x, schouders + 460],
+      bekken: [x, bekken],
       schouder_links: [x - half, schouders],
       schouder_rechts: [x + half, schouders],
       pols_links: [x - half - 20, schouders + 300],
@@ -155,4 +155,14 @@ test("meteen na een sprong springt hij niet opnieuw", () => {
   assert.equal(houd(-140, 200), false);
   houd(0, 800);
   assert.equal(houd(-140, 200), true);
+});
+
+test("alleen de schouders laten zakken (voorover buigen) is geen buk", () => {
+  houd(300, 1500, { bekken: 460 });
+  assert.equal(staat.bukt, false);
+});
+
+test("schouders en bekken samen omlaag blijft bukken", () => {
+  houd(300, 700);
+  assert.equal(staat.bukt, true);
 });

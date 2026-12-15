@@ -412,6 +412,26 @@ body.wacht #title {
 }
 #ondertitel:empty { display: none; }
 
+/* TIJDELIJK: handcheck-tekst (vervangen door Puntjes nieuwe stem) */
+#handcheck {
+  position: fixed;
+  left: 50%;
+  top: 8%;
+  transform: translateX(-50%);
+  padding: 10px 28px;
+  font-family: "Schabo", sans-serif;
+  font-size: 44px;
+  letter-spacing: 2px;
+  white-space: pre;
+  text-align: center;
+  color: #333;
+  background: #ffd447;
+  border: 4px solid #333;
+  pointer-events: none;
+  z-index: 7;
+}
+#handcheck:empty { display: none; }
+
 /* "Ben je er nog?": de Femto ziet al 5 s niemand (afwezig.js). Papieren kaartje zoals het logo. */
 #nogdaar {
   position: fixed;

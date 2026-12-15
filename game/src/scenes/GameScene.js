@@ -21,6 +21,7 @@ import {
 import { maakKrabbel, tekenKrabbel } from "../krabbel.js";
 import { femto } from "../beweging/femto.js";
 import { gebaren, GEBAAR } from "../beweging/gebaren.js";
+import { maakBevestiging, werkBij, isKlaar, vastSlot, statusVan } from "../beweging/bevestiging.js";
 import { stuur, launcher, ipads } from "../verbinding.js";
 import { volgScherm } from "../scherm.js";
 import { Silhouet } from "../silhouet/silhouet.js";
@@ -66,6 +67,8 @@ const LOOP_SNELHEID = 200;
 const INTRO_START = -80;
 const INTRO_STOP = 90;
 const INTRO_SNELHEID = 120;
+const HOP_DUUR = 700; // de Krabbel van wie zwaait springt even (handcheck)
+const HOP_HOOGTE = 70;
 const INTRO_WACHT = 1000;
 const INTRO_MAX_WACHT = 5000;
 const INTRO_GROND = 400;
@@ -210,6 +213,10 @@ export class GameScene extends Phaser.Scene {
     this.intro = this.level === EERSTE;
     this.aangekomenSinds = null;
     this.aftellen = null;
+    this.bevestiging = maakBevestiging();
+    this.handKlaarSinds = null;
+    this.hops = {};
+    this.laatsteHop = -Infinity;
     if (!this.intro) return;
     this.silhouetten.forEach((silhouet) => silhouet.verberg());
     const { top } = pagina(EERSTE).ground[0];
@@ -233,14 +240,61 @@ export class GameScene extends Phaser.Scene {
     if (!aangekomen) return;
     this.aangekomenSinds ??= this.time.now;
     if (!this.regie.intro()) return;
+    // Eerst de handcheck: het silhouet wordt pas getekend op wie een hand omhoog stak.
+    if (!this.handGecontroleerd()) return;
     this.silhouetten.forEach((silhouet) => silhouet.magTekenen());
     if (this.silhouetten.some((silhouet) => silhouet.tekent)) return;
     const af = this.silhouetten.every((silhouet) => silhouet.af);
     const wacht = femto.verbonden && !af ? INTRO_MAX_WACHT : INTRO_WACHT;
-    const klaar = this.time.now - this.aangekomenSinds > wacht;
+    const klaar = this.time.now - this.handKlaarSinds > wacht;
     if (!af && !klaar) return;
     const getekend = this.silhouetten.some((silhouet) => silhouet.af);
     if (this.regie.naSilhouet(getekend)) this.stopIntro();
+  }
+
+  // ======================================================================
+  // TODO STEM / TEKST: HIER MOET DE NIEUWE PUNTJE-OPNAME KOMEN!
+  // Puntje zegt s1 "Wacht, eerst teken ik jou erbij!" (onboarding/script.js),
+  // en daarna begint deze handcheck. Er is nog geen stem die vraagt om een
+  // hand omhoog. Nieuwe zin nodig, bv. "Wie heeft dit getekend? Steek een hand
+  // omhoog!" / samen: "Wie heeft dit getekend? Steek allebei een hand omhoog!"
+  // Tekst: Senne in script.js. Opname: Ibe (ElevenLabs). Zie taak 5.
+  // Tot dan staat de tijdelijke gele tekstbalk (#handcheck) op het scherm.
+  // ======================================================================
+  // Kalibratiecheck VOOR het intekenen. true = het silhouet mag getekend worden:
+  // iedereen die er staat stak een hand omhoog, of er stond niemand, of 10 s voorbij.
+  // Blokkeert dus nooit. Een bevestigde speler krijgt het silhouet vast.
+  handGecontroleerd() {
+    if (this.handKlaarSinds != null) return true;
+    const nu = performance.now();
+    const aanwezig = femto.spelers.map(Boolean);
+    const niemand = !aanwezig.some(Boolean) && this.bevestiging.start === null;
+    if (this.time.now - this.laatsteHop < HOP_DUUR) return false; // laat de sprong zien
+    if (niemand || isKlaar(this.bevestiging, aanwezig, nu)) {
+      const slot = vastSlot(this.bevestiging);
+      if (slot !== null) this.silhouetten.forEach((silhouet) => silhouet.zetVast(slot));
+      this.zetHandTekst("");
+      this.handKlaarSinds = this.time.now;
+      return true;
+    }
+    const was = [...this.bevestiging.bevestigd];
+    werkBij(this.bevestiging, aanwezig, gebaren.map((g) => g.hand), nu);
+    // Wie net bevestigde: zijn Krabbel (iPad = slot + 1) springt.
+    this.bevestiging.bevestigd.forEach((ok, s) => {
+      if (!ok || was[s]) return;
+      this.hops[s + 1] = this.time.now;
+      this.laatsteHop = this.time.now;
+    });
+    // TIJDELIJK: tekst op het scherm tot de nieuwe Puntje-stem er is (zie TODO hierboven).
+    const regels = [0, 1]
+      .filter((s) => aanwezig[s])
+      .map((s) => `Speler ${s + 1}: ${this.bevestiging.bevestigd[s] ? "OK" : "steek een hand omhoog"}`);
+    this.zetHandTekst(regels.length ? `WIE HEEFT DIT GETEKEND?\n${regels.join("\n")}` : "");
+    return false;
+  }
+
+  zetHandTekst(tekst) {
+    this.zetTekst("handcheck", tekst);
   }
 
   tekenPunt() {
@@ -290,6 +344,8 @@ export class GameScene extends Phaser.Scene {
 
   stopIntro() {
     this.intro = false;
+    this.bevestiging.afgesloten = true;
+    this.zetHandTekst("");
     this.block.body.setCollideWorldBounds(true);
   }
 
@@ -406,7 +462,10 @@ export class GameScene extends Phaser.Scene {
         weg += Math.hypot(b.x - a.x, b.y - a.y);
         k += 1;
       }
-      tekenKrabbel(krabbel, this.spoor[k], this.time.now / 1000, loopt);
+      const plek = this.spoor[k];
+      const sinds = this.time.now - (this.hops?.[krabbel.speler] ?? -Infinity);
+      const hop = sinds >= 0 && sinds < HOP_DUUR ? Math.sin((sinds / HOP_DUUR) * Math.PI) * HOP_HOOGTE : 0;
+      tekenKrabbel(krabbel, hop ? { ...plek, y: plek.y - hop } : plek, this.time.now / 1000, loopt);
     });
     this.spoor.length = Math.min(this.spoor.length, k + 2);
   }
@@ -595,12 +654,14 @@ export class GameScene extends Phaser.Scene {
       tekst += `\n\nbrug ${femto.fps} fps, beurt: ${obstakel?.speler ?? "-"}${obstakel?.brug ? ` (${obstakel.brug.fase})` : ""}, nodig: ${nodig}°`;
       const { berichten, leeftijd, tussenMax, toestand } = femto.meting;
       tekst += `\nontvangen ${berichten}/s (${toestand}), beeld ${leeftijd ?? "-"} ms oud, grootste gat ${tussenMax} ms`;
+      const nu = performance.now();
+      const aanwezig = femto.spelers.map(Boolean);
       gebaren.forEach((staat, s) => {
         const hoek = staat.armen === null ? "-" : staat.armen.toFixed(0);
         tekst += [
           "",
-          `speler ${s + 1}: armen ${hoek}°, recht ${houdtHouding(s, HOUDING.recht) ? "ja" : "nee"}, brug ${houdtHouding(s, HOUDING.brug) ? "ja" : "nee"}, ladder ${staat.ladder ? "ja" : "nee"}`,
-          `hoogte ${staat.hoogte.toFixed(2)} (spring > ${GEBAAR.springIn}, buk < -${GEBAAR.bukIn}), bukt ${staat.bukt ? "ja" : "nee"}`,
+          `speler ${s + 1} (hand-check: ${statusVan(this.bevestiging, s, aanwezig, nu)}, hand ${staat.hand ? "OMHOOG" : "laag"}): armen ${hoek}°, recht ${houdtHouding(s, HOUDING.recht) ? "ja" : "nee"}, brug ${houdtHouding(s, HOUDING.brug) ? "ja" : "nee"}, ladder ${staat.ladder ? "ja" : "nee"}`,
+          `hoogte ${staat.hoogte.toFixed(2)} (spring > ${GEBAAR.springIn}, buk < -${GEBAAR.bukIn}), bukt ${staat.bukt ? "ja" : "nee"}, romp korter ${staat.rompKort.toFixed(2)} (geen buk > ${GEBAAR.bukRompKort})`,
         ].join("\n");
       });
     }
