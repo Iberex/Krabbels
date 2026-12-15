@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Preview: de tekstballonnen</title>
+    <link rel="stylesheet" href="/src/silhouet/preview/preview.css" />
+  </head>
+  <body>
+    <main>
+      <section id="links">
+        <div id="groot" class="kaart"></div>
+        <div class="paneel">
+          <div class="rij">
+            <button id="speel" class="vol">Pauze</button>
+            <button id="begin">Vanaf het begin</button>
+            <button id="traag" aria-pressed="false">Halve snelheid</button>
+            <output id="klok"></output>
+          </div>
+          <input type="range" id="t" min="0" max="12" step="0.02" value="0" aria-label="Tijd" />
+        </div>
+        <div id="kaarten"></div>
+      </section>
+      <section id="rechts">
+        <fieldset id="eigen"><legend></legend><div></div></fieldset>
+        <fieldset id="algemeen"><legend>Alle ballonnen</legend><div></div></fieldset>
+        <fieldset>
+          <legend>Klaar?</legend>
+          <label>Opmerkingen<textarea id="nota" rows="3" placeholder="Wat wil je anders dat je hier niet kan instellen?"></textarea></label>
+          <label>Wat je veranderd hebt<textarea id="uit" rows="6" readonly></textarea></label>
+          <div class="rij">
+            <button id="kopieer" class="vol">Kopieer voor Claude</button>
+            <button id="terug">Alles terugzetten</button>
+          </div>
+        </fieldset>
+      </section>
+    </main>
+    <script type="module" src="/src/silhouet/preview/preview.js"></script>
+  </body>
+</html>
