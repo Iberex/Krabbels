@@ -56,3 +56,15 @@ test("valt het spel weg, dan zijn de iPads weer vrij", async () => {
   await wacht(200);
   assert.equal(ipad.binnen.filter((m) => m.type === "status").at(-1).bezig, false);
 });
+
+test("een druk spel dat een paar pings te laat beantwoordt, wordt niet meteen weggegooid", async () => {
+  // Het spel laadt soms seconden lang een level en antwoordt dan te laat op de ping.
+  const traag = await verbind("spel", { autoPong: false });
+  let pings = 0;
+  traag.ws.on("ping", () => {
+    pings += 1;
+    if (pings >= 3) traag.ws.pong();
+  });
+  await wacht(900);
+  assert.equal(traag.ws.readyState, 1, "verbinding is te snel opgeruimd");
+});

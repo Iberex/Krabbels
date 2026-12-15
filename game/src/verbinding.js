@@ -1,6 +1,8 @@
 import { SERVER, BRON } from "./config.js";
 import { femto } from "./beweging/femto.js";
 import { LEVELS, TUTORIAL, EERSTE } from "./levels/levels.js";
+import { maakUitgaand } from "./uitgaand.js";
+import { maakStilteWacht, STIL_NA } from "../Ipad/src/stilte.js";
 
 export const ipads = {
   verbonden: false,
@@ -17,22 +19,21 @@ export const launcher = {
 };
 
 let socket = null;
-const wachtrij = [];
+const uitgaand = maakUitgaand();
 
-const STIL_NA = 9000;
-let laatsteBericht = 0;
+const stilte = maakStilteWacht(STIL_NA);
 
 function verbind() {
   const mijn = new WebSocket(SERVER);
   socket = mijn;
-  laatsteBericht = Date.now();
+  stilte.gehoord(Date.now());
 
   mijn.addEventListener("open", () => {
     if (socket !== mijn) return;
     ipads.verbonden = true;
-    laatsteBericht = Date.now();
+    stilte.gehoord(Date.now());
     stuur({ type: "hallo", rol: "spel" });
-    wachtrij.splice(0).forEach(stuur);
+    uitgaand.naVerbinden().forEach(verstuur);
   });
 
   mijn.addEventListener("close", () => {
@@ -44,7 +45,7 @@ function verbind() {
 
   mijn.addEventListener("message", (event) => {
     if (socket !== mijn) return;
-    laatsteBericht = Date.now();
+    stilte.gehoord(Date.now());
     const bericht = JSON.parse(event.data);
     if (bericht.type === "tekent") ipads.tekenaars.add(bericht.speler);
     if (bericht.type === "gestopt" || bericht.type === "weg") {
@@ -63,7 +64,7 @@ function verbind() {
 // De server stuurt elke paar seconden een hartslag. Blijft het stil, dan is het netwerk
 // weg zonder melding: laat die verbinding los en bouw een nieuwe op.
 setInterval(() => {
-  if (!socket || Date.now() - laatsteBericht < STIL_NA) return;
+  if (!socket || !stilte.isStil(Date.now())) return;
   const oud = socket;
   ipads.verbonden = false;
   ipads.tekenaars.clear();
@@ -83,12 +84,13 @@ function voerUit(bericht) {
   launcher.opdrachten.push(bericht);
 }
 
+function verstuur(bericht) {
+  socket.send(JSON.stringify(bericht));
+}
+
 export function stuur(bericht) {
-  if (socket?.readyState === WebSocket.OPEN) {
-    socket.send(JSON.stringify(bericht));
-  } else if (bericht.type === "fout") {
-    wachtrij.push(bericht);
-  }
+  const open = socket?.readyState === WebSocket.OPEN;
+  if (uitgaand.stuur(bericht, open)) verstuur(bericht);
 }
 
 function stuurStand() {

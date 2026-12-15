@@ -7,11 +7,19 @@ import { networkInterfaces } from "node:os";
 import { WebSocketServer, WebSocket } from "ws";
 import { kleurVanTekening, stuurLicht } from "./licht.js";
 
+const logRegel = console.log.bind(console);
+console.log = (...delen) => logRegel(new Date().toLocaleTimeString("nl-BE"), ...delen);
+
 const POORT = Number(process.env.POORT ?? 3000);
 const MAX_BEURT = 30000;
 const TIME_OUT = 20000;
 const AFTEL_VOORSPRONG = 400;
 const HARTSLAG = Number(process.env.HARTSLAG_MS ?? 3000);
+// Een druk spel (level laden) of een iPad die even sluimert antwoordt soms seconden te laat op een ping.
+// Pas na zoveel gemiste pings op rij is een verbinding echt dood (3 s x 4 = 12 s).
+const MAX_GEMIST = 4;
+// Wie klaar is wacht op een vriend die nog tekent, maar nooit langer dan dit: een kind dat blijft tekenen mag de ander niet blokkeren.
+const AFTEL_WACHT_MAX = Number(process.env.AFTEL_WACHT_MS ?? 60000);
 const IPAD = fileURLToPath(new URL("./Ipad", import.meta.url));
 const ONBOARDING = fileURLToPath(new URL("./src/onboarding", import.meta.url));
 const STEM = fileURLToPath(new URL("./public/stem", import.meta.url));
@@ -227,12 +235,12 @@ function open(client) {
   return client.readyState === WebSocket.OPEN;
 }
 
-function regelAftellen() {
+function regelAftellen(forceer = false) {
   const ipads = [...wss.clients].filter((c) => c.rol === "ipad" && open(c));
   const klaar = ipads.filter((c) => c.klaarVoor);
   if (klaar.length === 0) return;
   const vrienden = ipads.filter((c) => !c.klaarVoor && c.laatstePing);
-  if (vrienden.length > 0) {
+  if (vrienden.length > 0 && !forceer) {
     klaar
       .filter((c) => !c.wachtGemeld)
       .forEach((c) => {
@@ -261,6 +269,7 @@ function vraagAftellen(socket, ronde) {
   if (ronde === undefined) return;
   if (socket.gestart === ronde || socket.klaarVoor === ronde) return;
   socket.klaarVoor = ronde;
+  socket.klaarSinds = Date.now();
   socket.wachtGemeld = false;
   regelAftellen();
 }
@@ -290,6 +299,9 @@ function verwerk(socket, bericht) {
       wss.clients.forEach((client) => {
         if (client !== socket && client.rol === "ipad" && client.speler === socket.speler) {
           laatLos(client);
+          // Een halfdode oude verbinding mag niet meer meetellen als "tekent" of "klaar".
+          client.laatstePing = null;
+          client.klaarVoor = null;
         }
       });
       const dubbel = [...wss.clients].some(
@@ -385,6 +397,12 @@ function verwerk(socket, bericht) {
     socket.klaarVoor = null;
     regelAftellen();
     if (bezig) {
+      socket.send(JSON.stringify({ type: "bezig" }));
+      return;
+    }
+    // Zonder spel zou de tekening in het niets verdwijnen en toch "ontvangen" heten: de iPad houdt ze vast en stuurt opnieuw.
+    if (![...wss.clients].some((c) => c.rol === "spel" && open(c))) {
+      console.log(`Tekening van iPad ${socket.speler} bewaard bij de iPad: het spel is niet verbonden`);
       socket.send(JSON.stringify({ type: "bezig" }));
       return;
     }
@@ -491,7 +509,11 @@ wss.on("connection", (socket) => {
     if (socket.rol === "ipad") {
       laatLos(socket);
       console.log(`iPad ${socket.speler} weg`);
-      stuurNaar("spel", { type: "weg", speler: socket.speler });
+      // Herlaadt of herverbindt de iPad, dan leeft zijn nieuwe verbinding al: het spel hoeft niets te weten.
+      const terug = [...wss.clients].some(
+        (c) => c !== socket && c.rol === "ipad" && c.speler === socket.speler && open(c),
+      );
+      if (!terug) stuurNaar("spel", { type: "weg", speler: socket.speler });
       regelAftellen();
     }
     if (socket.rol === "spel") {
@@ -523,6 +545,13 @@ setInterval(() => {
     stuurNaar("spel", { type: "weg", speler: client.speler });
     regelAftellen();
   });
+  const wachtTeLang = [...wss.clients].some(
+    (c) => c.rol === "ipad" && open(c) && c.klaarVoor && Date.now() - c.klaarSinds > AFTEL_WACHT_MAX,
+  );
+  if (wachtTeLang) {
+    console.log("Een iPad wachtte te lang op de andere: het aftellen begint nu");
+    regelAftellen(true);
+  }
 }, 1000);
 
 // Hartslag: wie niet antwoordt op een ping is weg (netwerk valt stil zonder melding) en wordt opgeruimd.
@@ -530,7 +559,8 @@ setInterval(() => {
 setInterval(() => {
   const tekst = JSON.stringify({ type: "hartslag" });
   wss.clients.forEach((client) => {
-    if (!client.leeft) {
+    client.gemist = client.leeft ? 0 : (client.gemist ?? 0) + 1;
+    if (client.gemist >= MAX_GEMIST) {
       console.log(`Verbinding zonder antwoord opgeruimd (${client.rol ?? "onbekend"})`);
       client.terminate();
       return;

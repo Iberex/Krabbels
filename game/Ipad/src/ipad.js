@@ -8,6 +8,7 @@ import {
 import { STICKERS } from "./stickers.js";
 import { meestZichtbaar } from "./kleurtelling.js";
 import { maakStartWacht } from "./startwacht.js";
+import { maakStilteWacht, ONTVANGST_NA } from "./stilte.js";
 import { knipUit, PAPIER_MARGE, BEELDEN } from "./papier.js";
 import {
   zetMelder,
@@ -58,25 +59,59 @@ function stuurStart() {
   startWacht.verstuurd(stuur({ type: "start" }), performance.now());
 }
 
+const stilte = maakStilteWacht();
+let ontvangTimer = null;
+
+// Een verbinding die de browser nog OPEN noemt maar waar niets meer door komt: weggooien en opnieuw beginnen.
+// Een tekening die nog niet bevestigd is, gaat vanzelf opnieuw mee zodra de server zijn status stuurt.
+function herverbind() {
+  const oud = socket;
+  socket = null;
+  try {
+    oud?.close();
+  } catch {}
+  verbindingWeg();
+  verbindingKwijt();
+  if (wachtend) melding("Verbinding zoeken...");
+  verbind();
+}
+
+setInterval(() => {
+  if (socket && stilte.isStil(performance.now())) herverbind();
+}, 1000);
+
+function stuurWachtend() {
+  clearTimeout(ontvangTimer);
+  if (!wachtend || !stuur(wachtend)) return;
+  ontvangTimer = setTimeout(herverbind, ONTVANGST_NA);
+}
+
 function verbind() {
-  socket = new WebSocket(`ws://${location.host}`);
+  const mijn = new WebSocket(`ws://${location.host}`);
+  socket = mijn;
+  stilte.gehoord(performance.now());
   socket.addEventListener("open", () => {
+    if (socket !== mijn) return;
+    stilte.gehoord(performance.now());
     stuur({ type: "hallo", rol: "ipad", speler });
     if (startWacht.naVerbinden(performance.now())) stuur({ type: "start" });
     if (pingTimer) stuur({ type: "tekent", speler });
     vraagAftellen();
   });
   socket.addEventListener("close", () => {
+    if (socket !== mijn) return;
     verbindingWeg();
     verbindingKwijt();
-    setTimeout(verbind, 2000);
+    setTimeout(() => socket === mijn && verbind(), 2000);
   });
   socket.addEventListener("message", (event) => {
+    if (socket !== mijn) return;
+    stilte.gehoord(performance.now());
     const bericht = JSON.parse(event.data);
     if (bericht.type === "status") {
       bezig = bericht.bezig;
       opWeg(false);
-      if (!bezig && wachtend) stuur(wachtend);
+      if (!bezig && wachtend) stuurWachtend();
     }
     if (bericht.type === "uitnodiging") {
       document.body.classList.toggle("uitgenodigd", bericht.aan);
@@ -1129,6 +1164,7 @@ document.addEventListener("pointerup", () => {
 });
 
 function laatWachten() {
+  clearTimeout(ontvangTimer);
   clearTimeout(stilTimer);
   toonVraag(false);
   document.body.dataset.stap = "wacht";
@@ -1136,6 +1172,7 @@ function laatWachten() {
 }
 
 async function verstuurd() {
+  clearTimeout(ontvangTimer);
   if (!wachtend) return;
   wachtend = null;
   stopMelden();
@@ -1297,6 +1334,8 @@ function verstuur() {
   }
   wachtend = tekening;
   melding("Versturen...");
+  clearTimeout(ontvangTimer);
+  ontvangTimer = setTimeout(herverbind, ONTVANGST_NA);
 }
 
 // Vanaf het beginscherm geopend (zonder zoekbalk) geeft de iPad een hoogte zonder de statusbalk terug,

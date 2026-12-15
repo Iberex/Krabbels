@@ -1,3 +1,5 @@
 wereld.json
 scores.json
 dist/
+server.log
+server.err.log
