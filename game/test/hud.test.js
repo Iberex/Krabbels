@@ -4,20 +4,9 @@ import {
   tijdTekst,
   taartPad,
   minuutDeel,
-  isNieuwRecord,
   staatVan,
-  leesRecord,
-  bewaarRecord,
-  RECORD_SLEUTEL,
+  recordVan,
 } from "../src/hud.js";
-
-const nepOpslag = () => {
-  const data = new Map();
-  return {
-    getItem: (k) => (data.has(k) ? data.get(k) : null),
-    setItem: (k, v) => data.set(k, String(v)),
-  };
-};
 
 test("tijd als m:ss", () => {
   assert.equal(tijdTekst(0), "0:00");
@@ -47,14 +36,9 @@ test("levelbalk: gehaald, nu, open", () => {
   );
 });
 
-test("record: enkel sneller wordt bewaard", () => {
-  const opslag = nepOpslag();
-  assert.equal(leesRecord(opslag), null);
-  assert.equal(bewaarRecord(200_000, opslag), true);
-  assert.equal(bewaarRecord(250_000, opslag), false);
-  assert.equal(leesRecord(opslag), 200_000);
-  assert.equal(bewaarRecord(150_000, opslag), true);
-  assert.equal(opslag.getItem(RECORD_SLEUTEL), "150000");
-  assert.equal(isNieuwRecord(0, null), false);
-  assert.equal(isNieuwRecord(NaN, null), false);
+test("record: de snelste tijd van het scorebord", () => {
+  assert.equal(recordVan(null), null);
+  assert.equal(recordVan({ top: [] }), null);
+  assert.equal(recordVan({ top: [{ tijd: 150_000 }, { tijd: 200_000 }] }), 150_000);
+  assert.equal(recordVan({ top: [{ tijd: 0 }] }), null);
 });

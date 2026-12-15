@@ -12,7 +12,8 @@ export const GROUND_DEPTH = 28;
 export const OBSTACLE_DEPTH = 17;
 export const SILHOUET_SCHAAL = 0.42;
 export const AFTELLEN = 1000;
-export const SERVER = `ws://${location.hostname}:3000`;
+// Spel en server draaien op dezelfde pc: localhost is niet afhankelijk van het netwerk.
+export const SERVER = `ws://${new URLSearchParams(location.search).get("server") ?? "localhost"}:3000`;
 export const KRABBEL_MAAT = 70;
 export const VOLG_AFSTAND = 100;
 export const TEST = new URLSearchParams(location.search).has("test");

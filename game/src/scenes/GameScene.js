@@ -21,7 +21,7 @@ import {
 import { maakKrabbel, tekenKrabbel } from "../krabbel.js";
 import { femto } from "../beweging/femto.js";
 import { gebaren, GEBAAR } from "../beweging/gebaren.js";
-import { stuur, launcher } from "../verbinding.js";
+import { stuur, launcher, ipads } from "../verbinding.js";
 import { volgScherm } from "../scherm.js";
 import { Silhouet } from "../silhouet/silhouet.js";
 import { Ballon } from "../silhouet/ballon.js";
@@ -139,8 +139,11 @@ export class GameScene extends Phaser.Scene {
     this.doorDeur = false;
     this.startTijd = null;
     this.gesprongen = false;
+    this.heeftOvergeslagen = false;
+    this.eindTijd = null;
+    this.record = undefined;
     hud.zetTijd(0);
-    hud.zetRecord(hud.leesRecord());
+    this.zetRecord();
     this.afwezig = maakAfwezig();
     this.events.once("shutdown", () => {
       hud.toonHud(false);
@@ -329,7 +332,16 @@ export class GameScene extends Phaser.Scene {
     zetAftelStand(document.getElementById("aftellen"), u);
   }
 
+  // Het record komt uit het scorebord van de server; verandert dat tijdens het spel, dan volgt de klok.
+  zetRecord() {
+    const record = hud.recordVan(ipads.scorebord);
+    if (record === this.record) return;
+    this.record = record;
+    hud.zetRecord(record);
+  }
+
   toonTijd() {
+    this.zetRecord();
     if (this.startTijd === null) return;
     hud.zetTijd(this.time.now - this.startTijd);
   }
@@ -827,7 +839,10 @@ export class GameScene extends Phaser.Scene {
     while (launcher.opdrachten.length > 0) {
       const opdracht = launcher.opdrachten.shift();
       if (opdracht.actie === "level") this.goToLevel(opdracht.level);
-      if (opdracht.actie === "overslaan") this.overslaan = true;
+      if (opdracht.actie === "overslaan") {
+        this.overslaan = true;
+        this.heeftOvergeslagen = true;
+      }
       if (opdracht.actie === "wachtscherm") this.scene.start("wait");
     }
   }
@@ -843,7 +858,9 @@ export class GameScene extends Phaser.Scene {
       duration: DOOR_DEUR,
       onComplete: () => {
         this.game.renderer.snapshot((beeld) => {
-          if (this.scene.isActive()) this.scene.start("end", { tekeningen: this.tekeningen, beeld });
+          if (this.scene.isActive()) {
+            this.scene.start("end", { tekeningen: this.tekeningen, beeld, tijd: this.eindTijd ?? null });
+          }
         });
       },
     });
@@ -946,10 +963,12 @@ export class GameScene extends Phaser.Scene {
     }
     if (this.gate && this.block.x > this.gate.x + 20) {
       this.sound.play("deur");
-      if (!this.gesprongen && this.startTijd !== null) {
-        hud.bewaarRecord(this.time.now - this.startTijd);
-      }
-      stuur({ type: "wereld", tekeningen: this.tekeningen });
+      // Geen tijd na een sprong via de launcher of een overgeslagen obstakel: dan komt er geen score bij.
+      this.eindTijd =
+        !this.gesprongen && !this.heeftOvergeslagen && this.startTijd !== null
+          ? Math.round(this.time.now - this.startTijd)
+          : null;
+      stuur({ type: "wereld", tekeningen: this.tekeningen, tijd: this.eindTijd });
       this.doorDeDeur();
       return;
     }

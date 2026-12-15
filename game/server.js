@@ -11,11 +11,14 @@ const POORT = Number(process.env.POORT ?? 3000);
 const MAX_BEURT = 30000;
 const TIME_OUT = 20000;
 const AFTEL_VOORSPRONG = 400;
+const HARTSLAG = Number(process.env.HARTSLAG_MS ?? 3000);
 const IPAD = fileURLToPath(new URL("./Ipad", import.meta.url));
 const ONBOARDING = fileURLToPath(new URL("./src/onboarding", import.meta.url));
 const STEM = fileURLToPath(new URL("./public/stem", import.meta.url));
-const WERELD = fileURLToPath(new URL("./wereld.json", import.meta.url));
+const WERELD = process.env.WERELD_BESTAND ?? fileURLToPath(new URL("./wereld.json", import.meta.url));
+const SCORES = process.env.SCORES_BESTAND ?? fileURLToPath(new URL("./scores.json", import.meta.url));
 const MAX_BEWONERS = 15;
+const TOP = 10;
 const LAATSTE = 3;
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -92,6 +95,10 @@ const wss = new WebSocketServer({ server });
 let bezig = false;
 let bewoners = laadWereld();
 const beurt = { spreker: null, id: null, sinds: 0, rij: [] };
+// scores.json staat los van wereld.json: de wereld houdt maar MAX_BEWONERS Krabbels bij, de scores blijven.
+let scores = laadScores();
+let laatste = null;
+let fase = "wachten";
 
 function laadWereld() {
   try {
@@ -107,6 +114,48 @@ function bewaarWereld() {
   } catch {
     console.log("wereld.json kon niet opgeslagen worden");
   }
+}
+
+function laadScores() {
+  try {
+    return JSON.parse(readFileSync(SCORES, "utf8"));
+  } catch {
+    return [];
+  }
+}
+
+function bewaarScores() {
+  try {
+    writeFileSync(SCORES, JSON.stringify(scores));
+  } catch {
+    console.log("scores.json kon niet opgeslagen worden");
+  }
+}
+
+// Alleen de top 10 en de laatste score houden hun Krabbels: de rest heeft enkel een tijd nodig voor de plaats.
+function snoeiScores() {
+  scores.sort((a, b) => a.tijd - b.tijd);
+  scores.forEach((score, i) => {
+    if (i >= TOP && score.id !== laatste?.id) delete score.krabbels;
+  });
+}
+
+function plaatsVan(id) {
+  return scores.findIndex((score) => score.id === id) + 1;
+}
+
+function scorebord() {
+  return {
+    type: "scorebord",
+    top: scores.slice(0, TOP),
+    laatste: laatste && { ...laatste, plaats: plaatsVan(laatste.id) },
+  };
+}
+
+function stuurScorebord() {
+  const bericht = scorebord();
+  stuurNaar("wereld", bericht);
+  stuurNaar("spel", bericht);
 }
 
 function stuurNaar(rol, bericht) {
@@ -229,6 +278,8 @@ function verwerk(socket, bericht) {
     console.log(`${namen[socket.rol]} verbonden`);
     if (socket.rol === "wereld") {
       socket.send(JSON.stringify({ type: "bewoners", lijst: bewoners }));
+      socket.send(JSON.stringify({ type: "wereldfase", fase }));
+      socket.send(JSON.stringify(scorebord()));
     }
     if (socket.rol === "launcher") stuurAantal();
     if (socket.rol === "ipad") {
@@ -256,6 +307,7 @@ function verwerk(socket, bericht) {
     if (socket.rol === "spel") {
       bezig = false;
       stuurLaatste();
+      socket.send(JSON.stringify(scorebord()));
       stuurNaar("ipad", { type: "status", bezig });
       wss.clients.forEach((client) => {
         if (client.rol === "ipad" && client.laatstePing) {
@@ -345,16 +397,27 @@ function verwerk(socket, bericht) {
     stuurLicht("tekening", socket.speler, kleurVanTekening(bericht));
   }
 
+  if (bericht.type === "wereldfase" && socket.rol === "spel") {
+    fase = bericht.fase;
+    stuurNaar("wereld", { type: "wereldfase", fase });
+    if (fase === "wachten" && laatste) {
+      laatste = null;
+      snoeiScores();
+      bewaarScores();
+      stuurScorebord();
+    }
+  }
+
   if (bericht.type === "wereld" && socket.rol === "spel") {
-    bericht.tekeningen.forEach((tekening) => {
-      const krabbel = {
-        id: `${Date.now()}-${tekening.speler}`,
-        png: tekening.png,
-        midden: tekening.midden,
-        rand: tekening.rand,
-        beelden: tekening.beelden,
-        benen: tekening.benen,
-      };
+    const krabbels = bericht.tekeningen.map((tekening) => ({
+      id: `${Date.now()}-${tekening.speler}`,
+      png: tekening.png,
+      midden: tekening.midden,
+      rand: tekening.rand,
+      beelden: tekening.beelden,
+      benen: tekening.benen,
+    }));
+    krabbels.forEach((krabbel) => {
       bewoners.push(krabbel);
       stuurNaar("wereld", { type: "nieuw", krabbel });
     });
@@ -366,6 +429,29 @@ function verwerk(socket, bericht) {
     stuurAantal();
     stuurLaatste();
     console.log(`${bewoners.length} Krabbels in de wereld`);
+
+    // Twee spelers samen zijn één score met twee Krabbels. Zonder tijd (level via de launcher, obstakel overgeslagen) geen score.
+    if (Number.isFinite(bericht.tijd) && bericht.tijd > 0) {
+      const score = { id: krabbels[0]?.id ?? `${Date.now()}`, tijd: Math.round(bericht.tijd), krabbels };
+      scores.push(score);
+      laatste = score;
+      snoeiScores();
+      bewaarScores();
+      stuurScorebord();
+      stuurNaar("ipad", { type: "uitslag", tijd: score.tijd, plaats: plaatsVan(score.id) });
+      console.log(`Score ${score.tijd} ms: plaats ${plaatsVan(score.id)} van ${scores.length}`);
+    }
+  }
+
+  if (
+    bericht.type === "scoreswissen" &&
+    (socket.rol === "wereld" || socket.rol === "launcher")
+  ) {
+    scores = [];
+    laatste = null;
+    bewaarScores();
+    stuurScorebord();
+    console.log("Scores gewist");
   }
 
   if (
@@ -382,6 +468,10 @@ function verwerk(socket, bericht) {
 }
 
 wss.on("connection", (socket) => {
+  socket.leeft = true;
+  socket.on("pong", () => {
+    socket.leeft = true;
+  });
   socket.on("message", (data) => {
     try {
       verwerk(socket, JSON.parse(data));
@@ -400,6 +490,11 @@ wss.on("connection", (socket) => {
     if (socket.rol === "spel") {
       console.log("Spel weg");
       stuurNaar("launcher", { type: "stand", scene: null });
+      const ander = [...wss.clients].some((c) => c !== socket && c.rol === "spel" && open(c));
+      if (!ander) {
+        bezig = false;
+        stuurNaar("ipad", { type: "status", bezig });
+      }
     }
     if (socket.rol === "launcher") console.log("Launcher weg");
     if (socket.rol === "wereld") console.log("Wereld weg");
@@ -417,6 +512,24 @@ setInterval(() => {
     regelAftellen();
   });
 }, 1000);
+
+// Hartslag: wie niet antwoordt op een ping is weg (netwerk valt stil zonder melding) en wordt opgeruimd.
+// Het bericht zelf laat spel, wereld en iPads merken dat de server nog leeft.
+setInterval(() => {
+  const tekst = JSON.stringify({ type: "hartslag" });
+  wss.clients.forEach((client) => {
+    if (!client.leeft) {
+      console.log(`Verbinding zonder antwoord opgeruimd (${client.rol ?? "onbekend"})`);
+      client.terminate();
+      return;
+    }
+    client.leeft = false;
+    if (open(client)) {
+      client.ping();
+      client.send(tekst);
+    }
+  });
+}, HARTSLAG);
 
 server.on("error", (fout) => {
   if (fout.code === "EADDRINUSE") {

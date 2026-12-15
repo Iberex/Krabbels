@@ -25,7 +25,7 @@ export const GEBAAR = {
   maxBuk: 6000,
   stilMarge: 0.1,
   voordoenTijd: 3000,
-  ballonTijd: 6000,
+  ballonTijd: 3500,
   armenGenade: 300,
 };
 
