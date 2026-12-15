@@ -157,9 +157,32 @@ test("meteen na een sprong springt hij niet opnieuw", () => {
   assert.equal(houd(-140, 200), true);
 });
 
-test("alleen de schouders laten zakken (voorover buigen) is geen buk", () => {
-  houd(300, 1500, { bekken: 460 });
-  assert.equal(staat.bukt, false);
+// Gemeten met de echte Femto: in een diepe buk lijkt de romp tot 80% korter (het bekken is dan onbetrouwbaar).
+test("een diepe buk met een sterk verkorte romp telt gewoon als buk", () => {
+  houd(300, 700, { bekken: 300 + 100 });
+  assert.equal(staat.bukt, true);
+});
+
+test("na een diepe buk snel overeind komen is geen sprong", () => {
+  houd(700, 800); // diepe buk (hoogte -1,4), zoals gemeten
+  assert.equal(staat.bukt, true);
+  let sprong = false;
+  // gemeten verloop: in 0,2 s van -1,4 naar -0,8, dan 0,3 s later rechtop
+  for (const [hoogte, ms] of [[420, 150], [250, 150], [100, 150], [0, 150], [0, 1500]]) {
+    const einde = nu + ms;
+    while (nu < einde) {
+      nu += 33;
+      leesGebaren(staat, lichaam(hoogte), nu);
+      sprong ||= staat.springt;
+    }
+  }
+  assert.equal(sprong, false, "opstaan werd gezien als sprong");
+});
+
+test("een echte sprong kort na een buk telt wel weer, als de rusthoogte terug is", () => {
+  houd(300, 700);
+  houd(0, 2500);
+  assert.equal(houd(-140, 100), true);
 });
 
 test("schouders en bekken samen omlaag blijft bukken", () => {

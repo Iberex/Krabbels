@@ -7,9 +7,6 @@ export const GEBAAR = {
   ladderLos: 38,
   bukIn: 0.45, // zo ver moeten de schouders zakken om te bukken
   bukUit: 0.3,
-  // Echt bukken: schouders én bekken zakken samen. Zakken alleen de schouders (bukken om iets
-  // te pakken, voorover buigen, het hoofd laten hangen) en wordt de romp zo veel korter, dan is het geen buk.
-  bukRompKort: 0.25,
   bukOp: 0.25,
   bukOpDeel: 0.4,
   // Zo lang moet je laag zitten voor het als bukken telt. Landen na een sprong
@@ -20,6 +17,7 @@ export const GEBAAR = {
   springUit: 0.08,
   springTijd: 80, // zo lang (en minstens 2 beelden) hoog blijven
   afkoel: 600, // rust na een sprong of buk
+  herstel: 1500, // zo lang stijgt de rusthoogte mee nadat je uit een diepe buk overeind komt
   leerTijd: 1000, // zo lang stilstaan voor de rusthouding
   ijkMax: 4000, // beweegt iemand voortdurend, neem de rusthouding dan toch
   volgSnel: 0.04,
@@ -47,6 +45,7 @@ export function maakGebaren() {
     normaal: null,
     rompOffset: null,
     rompKort: 0,
+    herstelTot: -Infinity,
     gezienSinds: 0,
     geijkt: false,
     romp: 1,
@@ -73,7 +72,7 @@ function hoekTussen(u, v) {
 
 export function leesGebaren(staat, speler, nu) {
   if (!speler) {
-    Object.assign(staat, { armen: null, armenAt: -Infinity, armenLaatst: null, ladder: false, hand: false, bukt: false, springt: false, normaal: null, rompOffset: null, rompKort: 0, geijkt: false, hoogte: 0, hoogSinds: null, hoogBeelden: 0, vrijVanaf: -Infinity, laagSinds: null, anker: null, stilSinds: null });
+    Object.assign(staat, { armen: null, armenAt: -Infinity, armenLaatst: null, ladder: false, hand: false, bukt: false, springt: false, normaal: null, rompOffset: null, rompKort: 0, herstelTot: -Infinity, geijkt: false, hoogte: 0, hoogSinds: null, hoogBeelden: 0, vrijVanaf: -Infinity, laagSinds: null, anker: null, stilSinds: null });
     return;
   }
 
@@ -157,12 +156,16 @@ function ijk(staat, speler, punt, breedte, schouders, twijfel, nu) {
 }
 
 function volgHoogte(staat, schouders, twijfel, armenOmhoog, nu) {
+  // Net overeind na een buk: de rusthoogte stond nog op de lage schouders. Laat hem meestijgen tot je rechtop staat,
+  // anders lijkt opstaan een sprong.
+  if (!twijfel && nu < staat.herstelTot && schouders < staat.normaal) staat.normaal = schouders;
   // Onzekere schouders: niets nieuws beslissen, de vorige stand blijft.
   if (!twijfel) staat.hoogte = (staat.normaal - schouders) / staat.romp;
   const vrij = !twijfel && nu >= staat.vrijVanaf;
 
-  const gebogen = staat.rompKort > GEBAAR.bukRompKort;
-  const laag = vrij && !gebogen && staat.hoogte < -GEBAAR.bukIn && nu - staat.luchtAt > GEBAAR.landTijd;
+  // Geen controle op een kortere romp: in een diepe buk lijkt de romp tot 80% korter en is het bekken onbetrouwbaar.
+  // Gemeten met de echte Femto: dat filter blokkeerde echte bukken.
+  const laag = vrij && staat.hoogte < -GEBAAR.bukIn && nu - staat.luchtAt > GEBAAR.landTijd;
   staat.laagSinds = laag ? (staat.laagSinds ?? nu) : null;
 
   if (staat.bukt && !twijfel) staat.diepste = Math.max(staat.diepste, schouders);
@@ -181,6 +184,7 @@ function volgHoogte(staat, schouders, twijfel, armenOmhoog, nu) {
     staat.vrijVanaf = nu + GEBAAR.afkoel;
     if (staat.hoogte <= -GEBAAR.bukUit) {
       staat.normaal = schouders;
+      staat.herstelTot = nu + GEBAAR.herstel;
       staat.hoogte = 0;
       staat.laagSinds = null;
     }

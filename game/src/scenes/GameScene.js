@@ -661,7 +661,7 @@ export class GameScene extends Phaser.Scene {
         tekst += [
           "",
           `speler ${s + 1} (hand-check: ${statusVan(this.bevestiging, s, aanwezig, nu)}, hand ${staat.hand ? "OMHOOG" : "laag"}): armen ${hoek}°, recht ${houdtHouding(s, HOUDING.recht) ? "ja" : "nee"}, brug ${houdtHouding(s, HOUDING.brug) ? "ja" : "nee"}, ladder ${staat.ladder ? "ja" : "nee"}`,
-          `hoogte ${staat.hoogte.toFixed(2)} (spring > ${GEBAAR.springIn}, buk < -${GEBAAR.bukIn}), bukt ${staat.bukt ? "ja" : "nee"}, romp korter ${staat.rompKort.toFixed(2)} (geen buk > ${GEBAAR.bukRompKort})`,
+          `hoogte ${staat.hoogte.toFixed(2)} (spring > ${GEBAAR.springIn}, buk < -${GEBAAR.bukIn}), bukt ${staat.bukt ? "ja" : "nee"}, romp korter ${staat.rompKort.toFixed(2)}`,
         ].join("\n");
       });
     }
