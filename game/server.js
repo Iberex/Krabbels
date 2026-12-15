@@ -406,8 +406,11 @@ wss.on("connection", (socket) => {
     }
     if (socket.rol === "spel") {
       console.log("Spel weg");
-      uitnodiging = false;
-      stuurNaar("ipad", { type: "uitnodiging", aan: uitnodiging });
+      // Bij herladen verbindt het nieuwe spel soms al voor het oude weg is: dan de pijl laten staan.
+      if (![...wss.clients].some((c) => c !== socket && c.rol === "spel" && open(c))) {
+        uitnodiging = false;
+        stuurNaar("ipad", { type: "uitnodiging", aan: uitnodiging });
+      }
       stuurNaar("launcher", { type: "stand", scene: null });
     }
     if (socket.rol === "launcher") console.log("Launcher weg");
