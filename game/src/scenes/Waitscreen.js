@@ -102,6 +102,7 @@ export class Waitscreen extends Phaser.Scene {
     launcher.scene = "wait";
     launcher.level = null;
     this.cameras.main.setBackgroundColor(GRIJS);
+    if (this.scene.settings.data?.zacht) this.cameras.main.fadeIn(900, 244, 239, 230); // na het eindscherm (Ibe)
     volgScherm(this, () => SIZE.width / 2);
     this.krabbels = [];
     this.bewoners = null;

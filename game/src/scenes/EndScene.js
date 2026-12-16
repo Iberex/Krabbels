@@ -10,6 +10,9 @@ import { speelMuziek, demper } from "../muziek.js";
 import { zetWereldfase } from "../wereldfase.js";
 
 const DEUR_BEELD = "laatsteBeeld";
+const UITFADEN = 1200; // ms: zacht terug naar het wachtscherm
+const MAX_NAPRATEN = 4; // s: zolang wachten we na EINDE.terug nog op Puntje
+const PAPIER_KLEUR = [244, 239, 230];
 
 // Het winmoment. De Krabbel is door de deur en woont nu in Krabbelland (wereld.html), dus hier is hij niet meer te zien.
 // Achtergrond = het laatste beeld van het spel; de rest zit in einde/einde.js, de tijden in einde/instellingen.js.
@@ -56,6 +59,7 @@ export class EndScene extends Phaser.Scene {
     this.t = 0;
     this.gepraat = null;
     this.gewezen = false;
+    this.weg = false;
     vak.hidden = false;
     this.teken();
 
@@ -64,6 +68,8 @@ export class EndScene extends Phaser.Scene {
       this.rig.weg();
       this.einde.weg();
       vak.hidden = true;
+      vak.style.transition = "";
+      vak.style.opacity = "";
     });
   }
 
@@ -91,6 +97,19 @@ export class EndScene extends Phaser.Scene {
       });
     }
     this.teken();
-    if (this.t >= EINDE.terug) this.scene.start("wait");
+    // Eerst het effect laten staan en Puntje laten uitpraten, dan zacht terug naar het wachtscherm.
+    const uitgepraat = !verteller.bezig || this.t >= EINDE.terug + MAX_NAPRATEN;
+    if (this.t >= EINDE.terug && uitgepraat && !this.weg) this.gaTerug();
+  }
+
+  gaTerug() {
+    this.weg = true;
+    const vak = document.getElementById("einde");
+    vak.style.transition = `opacity ${UITFADEN}ms ease`;
+    vak.style.opacity = "0";
+    this.cameras.main.fadeOut(UITFADEN, ...PAPIER_KLEUR);
+    this.cameras.main.once("camerafadeoutcomplete", () => {
+      if (this.scene.isActive()) this.scene.start("wait", { zacht: true });
+    });
   }
 }
