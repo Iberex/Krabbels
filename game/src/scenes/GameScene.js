@@ -943,8 +943,7 @@ export class GameScene extends Phaser.Scene {
     );
 
     const title = document.getElementById("title");
-    title.textContent =
-      this.level < 1 ? `Tutorial ${this.level - EERSTE + 1}` : "";
+    title.textContent = ""; // geen "Tutorial 1/2/3" meer in beeld (Ibe)
     title.classList.remove("end");
     this.toonTutorial();
     this.toonHud();
