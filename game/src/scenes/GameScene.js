@@ -39,7 +39,10 @@ import {
   toonAchtergrond,
   maakLijn,
   boogHoogte,
+  maakAnkers,
+  kleurAnker,
 } from "../levels/achtergrond.js";
+import { MET_ANKERS, ankerSpelers, koppelAnkers } from "../levels/ankers.js";
 import {
   OBSTAKEL_TOETS,
   OBSTAKEL_GELUID,
@@ -96,6 +99,7 @@ const VAN_TUT = (380 / 1920) * SIZE.width;
 const GLIJ_DUUR = 1700;
 const AFTEL_X = 17;
 const MERK_BOVEN = 26;
+const ANKER_MARGE = 60; // zo ver mag een anker van de rand van zijn obstakel liggen
 const BORD_VOORUIT = 250;
 const INFADEN = 450;
 const DOOR_DEUR = 700;
@@ -174,6 +178,7 @@ export class GameScene extends Phaser.Scene {
     this.obstakels.forEach((o) => o.beeld?.zetAlleen(o.speler === ALLEEN));
     this.spelermerken = new Spelermerken(this);
     this.obstakels.forEach((o) => this.spelermerken.voegToe(o));
+    this.kleurAnkers();
 
     this.toetsen = this.input.keyboard.addKeys("UP,DOWN,B,L,D,ONE,TWO");
     this.gedruktOp = {};
@@ -603,6 +608,23 @@ export class GameScene extends Phaser.Scene {
       lijn,
       beeld: new SamenbrugBeeld(this, brug, lijn),
       merk: lijn.punt(0.5),
+    });
+  }
+
+  // De ankers (begin en einde van een te tekenen lijn) in de kleur van wie daar tekent (levels/ankers.js).
+  // In het intro tekent elke lijn zijn eigen ankers; in de levels komen ze uit het design en horen ze
+  // bij het obstakel waar ze het dichtst bij liggen.
+  kleurAnkers() {
+    const metAnkers = this.obstakels.filter((o) => MET_ANKERS.includes(o.soort));
+    const zonderEigen = metAnkers.filter((o) => !o.tutorial && !o.lijn?.ankers);
+    const alle = maakAnkers(this);
+    const kaart = koppelAnkers(alle, zonderEigen, ANKER_MARGE);
+    // hoort een anker bij geen enkel obstakel, dan blijft het geel-oranje (zou 0 moeten zijn)
+    this.losseAnkers = alle.length - [...kaart.values()].flat().length;
+    metAnkers.forEach((o) => {
+      const ankers = o.lijn?.ankers ?? kaart.get(o) ?? [];
+      const wie = ankerSpelers(o);
+      ankers.forEach((anker, i) => kleurAnker(anker, wie[i === 0 ? 0 : 1]));
     });
   }
 

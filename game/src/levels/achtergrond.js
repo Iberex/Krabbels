@@ -1,6 +1,7 @@
 import { SIZE, RESOLUTION, KAAL, KAAL_KLEUR } from "../config.js";
 import { meet } from "../meten.js";
 import { LEVELS, TUTORIAL, samenSpelen } from "./levels.js";
+import { leesAnkers, ankerKleur } from "./ankers.js";
 import lagen from "../../wereld-export/levels/lagen.json";
 import geometrie from "../../wereld-export/geometrie.json";
 import backdrop from "../../wereld-export/levels/12-backdrop.svg?raw";
@@ -36,14 +37,14 @@ const SVG = {
   "06-obstakels.svg": obstakels,
   "05-grond.svg": grond,
   "04-gras.svg": gras,
-  "02-anchors.svg": ankers,
 };
 const SOLO_SVG = {
   "06-obstakels.svg": soloObstakels,
   "05-grond.svg": soloGrond,
   "04-gras.svg": soloGras,
-  "02-anchors.svg": soloAnkers,
 };
+// De ankers zijn geen vaste afbeelding meer: ze worden per obstakel getekend, in de kleur van de speler (maakAnkers).
+const ANKERLAAG = lagen.find((laag) => laag.bestand === "02-anchors.svg");
 const TUTORIAL_SVG = {
   "12-backdrop.svg": tutorialBackdrop,
   "10-bg-layer-3.svg": tutorialLaag3,
@@ -61,7 +62,7 @@ const PENSEEL_STAPPEN = 40;
 const PENSEEL_BREEDTE = 70;
 const GEEN_PLEK = { dx: 0, dy: 0, spiegel: false, naam: "" };
 const ANKER_ONDER = 5;
-const ANKER = { straal: 14, rand: 8, binnen: 0xffe482, buiten: 0xff821c };
+const ANKER = { straal: 14, rand: 8, binnen: 0xffe482, buiten: 0xff821c, schaduw: 0.16, schaduwY: 6 };
 const TUTORIAL_X = -(TUTORIAL.length + 1) * SIZE.width;
 const TUTORIAL_DIEPTE = -7.6;
 const SPIEGEL_Y = [-1080, 1080];
@@ -129,11 +130,11 @@ function bewaarVolgende() {
 }
 
 const VARIANTEN = {
-  samen: maakVariant("", {}, lijnen, geometrie),
-  solo: maakVariant("solo_", SOLO_SVG, soloLijnen, soloGeometrie),
+  samen: maakVariant("", {}, lijnen, geometrie, ankers),
+  solo: maakVariant("solo_", SOLO_SVG, soloLijnen, soloGeometrie, soloAnkers),
 };
 
-function maakVariant(voor, eigen, lijnSvg, geo) {
+function maakVariant(voor, eigen, lijnSvg, geo, ankerSvg) {
   const levelLagen = lagen
     .filter((laag) => laag.bestand in SVG)
     .map((laag) => ({
@@ -148,6 +149,7 @@ function maakVariant(voor, eigen, lijnSvg, geo) {
   return {
     voor,
     lijnSvg,
+    ankers: leesAnkers(ankerSvg, ANKERLAAG),
     vormen: geo.levels.tekenlijnen,
     vakken: geo.levels.tekenlijnen.map(lijnVak),
     lagen: [...levelLagen, ...TUTORIAL_LAGEN],
@@ -361,13 +363,39 @@ function tutorialVorm({ van, naar, lang }) {
 }
 
 function tekenAnker(scene, x, y) {
-  scene.add
-    .graphics()
-    .fillStyle(ANKER.binnen)
-    .lineStyle(ANKER.rand * SCHAAL, ANKER.buiten)
-    .fillCircle(x, y, ANKER.straal * SCHAAL)
-    .strokeCircle(x, y, ANKER.straal * SCHAAL)
-    .setDepth(-parseInt(LIJNLAAG.bestand, 10) + 1);
+  const anker = {
+    x,
+    y,
+    g: scene.add
+      .graphics()
+      .setPosition(x, y)
+      .setDepth(-parseInt(LIJNLAAG.bestand, 10) + 1),
+  };
+  vulAnker(anker, ANKER);
+  return anker;
+}
+
+function vulAnker({ g }, { binnen, buiten }) {
+  const straal = ANKER.straal * SCHAAL;
+  g.clear()
+    // zachte schaduw eronder, zoals de schaduw in het design (02-anchors.svg)
+    .fillStyle(0x000000, ANKER.schaduw)
+    .fillCircle(0, ANKER.schaduwY * SCHAAL, straal + (ANKER.rand / 2 + 2) * SCHAAL)
+    .fillStyle(binnen)
+    .lineStyle(ANKER.rand * SCHAAL, buiten)
+    .fillCircle(0, 0, straal)
+    .strokeCircle(0, 0, straal);
+}
+
+// Kleur van wie bij dit anker tekent (0 = speler 1/blauw, 1 = speler 2/oranje).
+export function kleurAnker(anker, speler) {
+  vulAnker(anker, ankerKleur(speler));
+}
+
+// Alle ankers van de levels (uit het design), op hun plek in de wereld, nog in de standaardkleur.
+export function maakAnkers(scene) {
+  if (KAAL) return [];
+  return variant().ankers.map(({ x, y }) => tekenAnker(scene, x * SCHAAL, y * SCHAAL));
 }
 
 function maakTutorialBrug(scene, links, rechts, gat) {
@@ -383,9 +411,12 @@ function maakTutorialBrug(scene, links, rechts, gat) {
       SCHAAL * (spiegel ? 2 * vak.x + vak.breedte - begin[0] : begin[0]),
     dy: gat.van + onder - SCHAAL * begin[1],
   };
-  tekenAnker(scene, links, gat.van + onder);
-  tekenAnker(scene, rechts, gat.naar + onder);
+  const ankers = [
+    tekenAnker(scene, links, gat.van + onder),
+    tekenAnker(scene, rechts, gat.naar + onder),
+  ];
   const lijn = maakBrug(scene, i, vak, vorm, plek);
+  lijn.ankers = ankers;
   lijn.zet(0);
   return lijn;
 }
