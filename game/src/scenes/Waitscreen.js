@@ -31,7 +31,7 @@ const PUNTJE = {
   terug: 30000,
   herinner: 15000,
   herinneringen: 2,
-  uitnodiging: 30000, // tikt niemand binnen 30 s nadat de startpijl verscheen, dan gaat hij weg (Ibe)
+  uitnodiging: 5000, // tikt niemand binnen 5 s nadat de startpijl verscheen, dan gaat hij weg (Ibe)
 };
 const SNEL = { rond: 0.04, weg: 0.14, anders: 0.07 };
 
