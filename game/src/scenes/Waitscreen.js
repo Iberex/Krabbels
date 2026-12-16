@@ -30,10 +30,11 @@ const PUNTJE = {
   weg: [400, 640],
   terug: 30000,
   herinner: 15000,
-  herinneringen: 2,
+  herinneringen: 4, // elke herinnering brengt ook de startpijl terug
   uitnodiging: 5000, // tikt niemand binnen 5 s nadat de startpijl verscheen, dan gaat hij weg (Ibe)
 };
 const SNEL = { rond: 0.04, weg: 0.14, anders: 0.07 };
+const OPNIEUW_GELDIG = 5000; // ms na het eindscherm: wie dan in beeld staat, mag meteen opnieuw
 
 const GRIJS = "#8f8f8f";
 const GEBOUWEN = [
@@ -103,7 +104,11 @@ export class Waitscreen extends Phaser.Scene {
     launcher.scene = "wait";
     launcher.level = null;
     this.cameras.main.setBackgroundColor(GRIJS);
-    if (this.scene.settings.data?.zacht) this.cameras.main.fadeIn(900, 244, 239, 230); // na het eindscherm (Ibe)
+    // Na het eindscherm (Ibe): zacht invloeien, en wie blijft staan kan meteen opnieuw spelen.
+    // Enkel voor wie er nu nog staat: een nieuwe groep die later komt, krijgt gewoon de hele begroeting.
+    this.opnieuw = Boolean(this.scene.settings.data?.zacht);
+    this.opnieuwTot = performance.now() + OPNIEUW_GELDIG;
+    if (this.opnieuw) this.cameras.main.fadeIn(900, 244, 239, 230);
     volgScherm(this, () => SIZE.width / 2);
     this.krabbels = [];
     this.bewoners = null;
@@ -201,23 +206,34 @@ export class Waitscreen extends Phaser.Scene {
       if (verteller.bezig) zwijg();
       this.puntjeStaat = "weg";
     }
-    if (this.puntjeStaat === "rond" && kind) {
+    const aantal = femto.spelers.filter(Boolean).length;
+    if (nu > this.opnieuwTot) this.opnieuw = false;
+    if (this.puntjeStaat === "rond" && kind && this.opnieuw) {
+      // Opnieuw spelen (net van het eindscherm): geen hele voorstelling, meteen de startpijl en "Tik op de iPad".
+      this.opnieuw = false;
+      this.puntjeStaat = "wacht";
+      this.herinnerd = 0;
+      zetSamen(aantal > 1);
+      this.nodigOpnieuwUit();
+    } else if (this.puntjeStaat === "rond" && kind) {
       this.puntjeStaat = "hallo";
       this.herinnerd = 0;
-      zetSamen(femto.spelers.filter(Boolean).length > 1);
+      zetSamen(aantal > 1);
       zeg("hallo").then((klaar) => {
         if (klaar && this.puntjeStaat === "hallo") this.puntjeStaat = "wacht";
         this.gezegdOp = performance.now();
         this.uitgenodigdOp = this.gezegdOp;
       });
     }
-    const herinner = this.herinnerd < PUNTJE.herinneringen && !this.uitnodigingVerlopen();
-    if (this.puntjeStaat === "wacht" && kind && !verteller.bezig && herinner) {
-      if (nu - this.gezegdOp > PUNTJE.herinner) {
-        this.gezegdOp = nu;
-        this.herinnerd += 1;
-        zeg("w5");
-      }
+    // Pijl weg en toch nog iemand die wil spelen? Puntjes herinnering, of iemand nieuw in beeld, brengt hem terug.
+    const nieuwIemand = aantal > (this.aantalGezien ?? 0);
+    this.aantalGezien = aantal;
+    const wacht = this.puntjeStaat === "wacht" && kind && !verteller.bezig;
+    if (wacht && nieuwIemand && this.uitnodigingVerlopen()) {
+      this.nodigOpnieuwUit();
+    } else if (wacht && this.herinnerd < PUNTJE.herinneringen && nu - this.gezegdOp > PUNTJE.herinner) {
+      this.herinnerd += 1;
+      this.nodigOpnieuwUit();
     }
     const wachtOfWeg =
       this.puntjeStaat === "weg" || this.puntjeStaat === "wacht";
@@ -261,8 +277,18 @@ export class Waitscreen extends Phaser.Scene {
 
   // De startpijl staat pas op de iPads als Puntje iemand ziet en uitgepraat is. Tekent er al iemand ("weg"),
   // dan blijft hij staan voor de tweede speler. Na een herverbinding sturen we hem opnieuw.
-  // Tikt er 30 s lang niemand, dan gaat de startpijl weg. Hij komt terug als iedereen weg was en er
-  // opnieuw iemand komt (Puntje zegt dan weer hallo).
+  // "Tik op de iPad": de startpijl staat er meteen, en nog PUNTJE.uitnodiging nadat Puntje uitgesproken is.
+  nodigOpnieuwUit() {
+    this.gezegdOp = performance.now();
+    this.uitgenodigdOp = Infinity; // zolang hij praat blijft de pijl staan
+    zeg("w5").then(() => {
+      this.gezegdOp = performance.now();
+      this.uitgenodigdOp = this.gezegdOp;
+    });
+  }
+
+  // Tikt er PUNTJE.uitnodiging lang niemand, dan gaat de startpijl weg. Hij komt terug met Puntjes herinnering,
+  // als er iemand nieuw in beeld komt, of als iedereen weg was en er opnieuw iemand komt.
   uitnodigingVerlopen() {
     return (
       this.puntjeStaat === "wacht" &&
