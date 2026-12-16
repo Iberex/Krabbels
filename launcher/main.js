@@ -47,11 +47,17 @@ function openSpel() {
   spelVenster.loadURL(SPEL);
 }
 
+const HOTSPOT = "192.168.137.1"; // vast adres van de mobiele hotspot in Windows
+
 function adressen() {
-  return Object.values(networkInterfaces())
+  const alle = Object.values(networkInterfaces())
     .flat()
     .filter((adres) => adres.family === "IPv4" && !adres.internal)
-    .map((adres) => adres.address);
+    .map((adres) => adres.address)
+    // 169.254.x.x = een adapter zonder netwerk (bv. Bluetooth): daar kan geen iPad bij.
+    .filter((adres) => !adres.startsWith("169.254."));
+  // Staat de hotspot aan, dan zitten de iPads daarop en niet op het andere netwerk.
+  return alle.includes(HOTSPOT) ? [HOTSPOT] : alle;
 }
 
 ipcMain.handle("processen", () =>
