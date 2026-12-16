@@ -236,6 +236,7 @@ export class GameScene extends Phaser.Scene {
     this.handBallon = null;
     this.tekenSinds = null;
     zetVasteSpeler(null);
+    this.vastSlot = null;
     this.hops = {};
     if (!this.intro) return;
     this.silhouetten.forEach((silhouet) => silhouet.verberg());
@@ -294,14 +295,28 @@ export class GameScene extends Phaser.Scene {
       this.hops[this.krabbels[krabbel].speler] = this.time.now;
       this.bevestiging.bevestigd[slot] = true;
       if (this.krabbels.length === 1) {
-        this.silhouetten.forEach((silhouet) => silhouet.zetVast(slot));
-        zetVasteSpeler(slot);
+        this.zetVastSlot(slot);
       }
     }
     this.toonHandvraag();
     this.handKlaar = this.handvraag.klaar;
     this.meldHandvraag(aanwezig);
     return this.handKlaar;
+  }
+
+  // Alleen spelen: het silhouet en de besturing horen bij het slot van wie zijn hand opstak.
+  zetVastSlot(slot) {
+    this.vastSlot = slot;
+    this.silhouetten.forEach((silhouet) => silhouet.zetVast(slot));
+    zetVasteSpeler(slot);
+  }
+
+  // Was de speler helemaal weg en komt hij (of iemand anders) terug in het andere gebied, dan krijgt hij
+  // van de brug het andere slot. Het silhouet gaat dan mee, anders bleef het wachten op het lege slot.
+  volgVastSlot() {
+    if (this.krabbels.length !== 1 || this.vastSlot == null) return;
+    const ander = 1 - this.vastSlot;
+    if (!femto.spelers[this.vastSlot] && femto.spelers[ander]) this.zetVastSlot(ander);
   }
 
   // Zegt de brug welke plek een opgestoken hand nu mag overnemen (null = geen). Zo wordt wie zijn hand
@@ -1039,6 +1054,7 @@ export class GameScene extends Phaser.Scene {
     const [links, rechts] =
       beeld.width > 0 ? [beeld.x, beeld.right] : [this.pageX, this.pageX + SIZE.width];
     const plekken = klemPlekken(ruw, links, rechts);
+    this.volgVastSlot();
     this.silhouetten.forEach((silhouet, i) => {
       silhouet.plek = plekken[i];
       silhouet.update(grond, this.nadrukVoor(silhouet, volgend, dichtbij));
