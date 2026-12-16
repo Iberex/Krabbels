@@ -28,6 +28,7 @@ import {
 } from "./puntje.js";
 import { brabbel, toonVoor } from "../onboarding/krabbelstem.js";
 import { praat } from "../onboarding/stem.js";
+import { zoef } from "../onboarding/zoef.js";
 import { tik as klik, plof, startKras, kras, stopKras, rekToon } from "./geluidjes.js";
 
 const LEVEN = {
@@ -1295,6 +1296,7 @@ async function verstuurNa() {
   if (leven === null) return;
   document.body.classList.add("weg");
   draagWeg();
+  zoef({ richting: "weg" });
   vliegKlaar = wacht(LEVEN.wegVliegen);
   verstuur();
 }
