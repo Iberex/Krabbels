@@ -740,3 +740,41 @@ h2 .knop {
   color: var(--rood);
   background: var(--rood-zacht);
 }
+
+/* De Krabbels van vandaag, om test-Krabbels te kunnen verwijderen. */
+.tussenkop {
+  margin: 16px 0 0;
+  font-size: 14px;
+}
+.vandaag {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+  max-height: 260px;
+  margin: 10px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.vandaag .leeg {
+  grid-column: 1 / -1;
+}
+.vandaag-krabbel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--lijn);
+  border-radius: 8px;
+  background: var(--wit);
+}
+.vandaag-beeld {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+.vandaag-uur {
+  font-size: 12px;
+  color: var(--zacht);
+}

@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { readFileSync, writeFileSync } from "node:fs";
+import { vanVandaag, verwijderKrabbel } from "./beheer.js";
 import { extname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { networkInterfaces } from "node:os";
@@ -182,6 +183,7 @@ function stuurLaatste() {
 
 function stuurAantal() {
   stuurNaar("launcher", { type: "aantal", bewoners: bewoners.length });
+  stuurNaar("launcher", { type: "vandaag", lijst: vanVandaag(bewoners) });
 }
 
 function geefBeurt(socket, id) {
@@ -477,6 +479,22 @@ function verwerk(socket, bericht) {
     bewaarScores();
     stuurScorebord();
     console.log("Scores gewist");
+  }
+
+  if (bericht.type === "verwijder" && socket.rol === "launcher") {
+    const na = verwijderKrabbel(bericht.id, { bewoners, scores });
+    if (na.bewoners.length === bewoners.length) return;
+    const scoreWeg = na.scores.length !== scores.length;
+    if (laatste) laatste = na.scores.find((score) => score.id === laatste.id) ?? null;
+    bewoners = na.bewoners;
+    scores = na.scores;
+    bewaarWereld();
+    bewaarScores();
+    stuurNaar("wereld", { type: "vertrek", id: bericht.id });
+    stuurScorebord();
+    stuurAantal();
+    stuurLaatste();
+    console.log(`Krabbel ${bericht.id} verwijderd${scoreWeg ? " (en zijn score)" : ""}`);
   }
 
   if (

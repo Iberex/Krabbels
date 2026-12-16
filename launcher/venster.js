@@ -248,6 +248,7 @@ function verbind() {
       document.getElementById("bewoners").textContent =
         `${bericht.bewoners} in de wereld`;
     }
+    if (bericht.type === "vandaag") tekenVandaag(bericht.lijst);
   });
 }
 
@@ -351,6 +352,38 @@ function gevaarKnop(id, bericht) {
 }
 gevaarKnop("leegmaken", { type: "leegmaken" });
 gevaarKnop("scoreswissen", { type: "scoreswissen" });
+
+// De Krabbels van vandaag, nieuwste eerst, elk met een wisknop (twee keer klikken).
+function tekenVandaag(lijst) {
+  document.getElementById("vandaag-aantal").textContent = lijst.length;
+  const items = [...lijst].reverse().map(({ id, png, tijd }) => {
+    const item = maak("li", "vandaag-krabbel");
+    const beeld = maak("img", "vandaag-beeld");
+    beeld.src = png;
+    beeld.alt = "Krabbel";
+    const uur = new Date(tijd).toLocaleTimeString("nl-BE", { hour: "2-digit", minute: "2-digit" });
+    const knop = maak("button", "knop knop-klein knop-gevaar", "✕");
+    knop.title = "Verwijder deze Krabbel";
+    knop.onclick = () => {
+      if (knop.dataset.zeker) {
+        stuur({ type: "verwijder", id });
+        knop.disabled = true;
+        return;
+      }
+      knop.dataset.zeker = "ja";
+      knop.textContent = "Zeker?";
+      setTimeout(() => {
+        delete knop.dataset.zeker;
+        knop.textContent = "✕";
+      }, 3000);
+    };
+    item.append(beeld, maak("span", "vandaag-uur", uur), knop);
+    return item;
+  });
+  const lijstElement = document.getElementById("vandaag");
+  if (items.length === 0) lijstElement.replaceChildren(maak("li", "leeg", "Nog geen Krabbels vandaag."));
+  else lijstElement.replaceChildren(...items);
+}
 
 async function tekenLinks() {
   const adressen = await window.launcher.adressen();
