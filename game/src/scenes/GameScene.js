@@ -98,6 +98,9 @@ const PAPIER_BUITEN = 250;
 const VAN_TUT = (380 / 1920) * SIZE.width;
 const GLIJ_DUUR = 1700;
 const AFTEL_X = 17;
+const OP_PAPIER = 30; // zoveel ruimte tussen de papierrand en de achterste Krabbel als ze stoppen
+const REMMEN = 160; // px/s² afremmen op het einde van de overgang
+const MIN_SNELHEID = 25; // het laatste stukje niet eindeloos kruipen
 const MERK_BOVEN = 26;
 const ANKER_MARGE = 60; // zo ver mag een anker van de rand van zijn obstakel liggen
 const BORD_VOORUIT = 250;
@@ -347,11 +350,21 @@ export class GameScene extends Phaser.Scene {
     this.showPage(GLIJ_DUUR, "Cubic.easeInOut");
   }
 
+  // Ze lopen door tot ook de laatste Krabbel helemaal op het gekleurde papier staat, en remmen zacht af:
+  // aan 200 px/s en REMMEN duurt dat samen ongeveer even lang als de camera (GLIJ_DUUR), dus één beweging.
+  overgangStop() {
+    const rand = this.pageX + pagina(1).ground[0].x;
+    const achter = Math.max(0, this.krabbels.length - 1) * VOLG_AFSTAND;
+    return Math.max(rand + AFTEL_X, rand + KRABBEL_MAAT / 2 + OP_PAPIER + achter);
+  }
+
   speelOvergang() {
     this.regie.overgang();
-    const aftelX = this.pageX + pagina(1).ground[0].x + AFTEL_X;
-    const daar = this.block.x >= aftelX;
-    this.block.body.setVelocityX(daar ? 0 : LOOP_SNELHEID);
+    const rest = this.overgangStop() - this.block.x;
+    const daar = rest <= 1;
+    this.block.body.setVelocityX(
+      daar ? 0 : Math.min(LOOP_SNELHEID, Math.max(MIN_SNELHEID, Math.sqrt(2 * REMMEN * rest))),
+    );
     this.volgKrabbels(false);
     this.ballon.update(undefined, 0);
     this.puntje.update(null);
