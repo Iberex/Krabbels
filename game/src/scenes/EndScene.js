@@ -60,6 +60,7 @@ export class EndScene extends Phaser.Scene {
     this.gepraat = null;
     this.gewezen = false;
     this.weg = false;
+    this.kijkKlaar = false;
     vak.hidden = false;
     this.teken();
 
@@ -93,13 +94,15 @@ export class EndScene extends Phaser.Scene {
       this.gewezen = true;
       zetWereldfase("einde");
       this.gepraat.then(() => {
-        if (this.scene.isActive()) zeg("kijk");
+        if (this.scene.isActive()) zeg("kijk").then(() => (this.kijkKlaar = true));
       });
     }
     this.teken();
     // Eerst het effect laten staan en Puntje laten uitpraten, dan zacht terug naar het wachtscherm.
+    // Zodra het scorebord er staat en Puntje "Kijk!" gezegd heeft, niet meer stil blijven staan.
     const uitgepraat = !verteller.bezig || this.t >= EINDE.terug + MAX_NAPRATEN;
-    if (this.t >= EINDE.terug && uitgepraat && !this.weg) this.gaTerug();
+    const vroeg = this.t >= EINDE.bord && this.kijkKlaar && !verteller.bezig;
+    if (!this.weg && (vroeg || (this.t >= EINDE.terug && uitgepraat))) this.gaTerug();
   }
 
   gaTerug() {
