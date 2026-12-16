@@ -26,8 +26,14 @@ VLOER_METINGEN = 60
 BEKKEN_BOVEN_VLOER = 950
 VOET_METINGEN = 5  # mediaan van de laatste 5 enkel-afstanden: weg met ruis, nauwelijks vertraging
 MEET_BLOK = 4  # meten op de vloer: mediaan van een blokje van 9x9 dieptepixels
+NIEUW_ID = 0.5  # s: een nummer dat pas zo kort bestaat, mag een kwijte speler zijn (de tracker hernummerde hem)
+HAND_TIJD = 0.4  # s: zo lang moet een hand omhoog om bij de handvraag een plek over te nemen
+HANDVRAAG_MAX = 20.0  # s: noodrem als het spel de handvraag niet meer afsluit
 
 plaatsen = [None] * MAX_SPELERS
+eerst_gezien = {}
+hand_sinds = {}
+handvraag = {"slot": None, "tot": 0.0}
 kalibratie = Kalibratie()
 camera = {"calibratie": None}
 vloeren = {}
@@ -205,7 +211,8 @@ def start_femto(kleur=True):
 
 
 def zoek_mensen(body_frame, diepte, body_map):
-    return {id: mens for id, mens in alle_mensen(body_frame, diepte, body_map).items() if mens["ruim"] is not None}
+    # Iedereen: wie al speelt, blijft gevolgd ook buiten het gebied. Nieuwe spelers kiest werk_plaatsen_bij.
+    return alle_mensen(body_frame, diepte, body_map)
 
 
 def op_beeld(punt):
@@ -246,7 +253,9 @@ def alle_mensen(body_frame, diepte, body_map):
         ]
         id = body_frame.get_body_id(i)
         mensen[id] = {
+            "id": id,
             "index": i,
+            "hand": hand_omhoog(gewrichten),
             "afstand": np.median(pixels),
             "pos": (bekken.x, bekken.z),
             "bekken": (bekken.x, bekken.y, bekken.z),
@@ -262,6 +271,18 @@ def alle_mensen(body_frame, diepte, body_map):
         beoordeel(mens)
 
     return mensen
+
+
+def hand_omhoog(gewrichten):
+    """Een pols boven het hoofd (y van de camera wijst naar beneden), net als gebaren.js in het spel."""
+    hoofd = gewrichten[pykinect.K4ABT_JOINT_HEAD]
+    if hoofd.confidence_level < pykinect.K4ABT_JOINT_CONFIDENCE_LOW:
+        return False
+    for nummer in (pykinect.K4ABT_JOINT_WRIST_LEFT, pykinect.K4ABT_JOINT_WRIST_RIGHT):
+        pols = gewrichten[nummer]
+        if pols.confidence_level >= pykinect.K4ABT_JOINT_CONFIDENCE_LOW and pols.position.xyz.y < hoofd.position.xyz.y:
+            return True
+    return False
 
 
 def beoordeel(mens):
@@ -282,6 +303,18 @@ def afstand_tussen(a, b):
 
 
 def werk_plaatsen_bij(mensen, nu):
+    """mensen = iedereen die de camera ziet.
+
+    Speler worden kan enkel in het getekende gebied (zone). Wie eenmaal speler is, blijft het het hele spel,
+    ook buiten het gebied: pas als de camera hem helemaal kwijt is (WACHTTIJD), komt zijn plek vrij.
+    Bij de handvraag van het spel neemt wie zijn hand opsteekt de plek over (neem_over_met_hand).
+    """
+    for id in mensen:
+        eerst_gezien.setdefault(id, nu)
+    for id in list(eerst_gezien):
+        if id not in mensen:
+            del eerst_gezien[id]
+
     bezet = [p for p, plaats in enumerate(plaatsen) if plaats is not None]
 
     beste, beste_kost = {}, None
@@ -292,17 +325,16 @@ def werk_plaatsen_bij(mensen, nu):
             if id is None:
                 kost += MAX_SPRONG
                 continue
-            sprong = afstand_tussen(plaatsen[p]["pos"], mensen[id]["pos"])
-            if mensen[id]["ruim"] != p:
-                mogelijk = False
-                break
             if id == plaatsen[p]["id"]:
-                kost += min(sprong, MAX_SPRONG) - ID_BONUS
-            elif sprong > MAX_SPRONG:
+                kost -= ID_BONUS
+                continue
+            # Een ander nummer mag de speler alleen zijn als het net verschenen is, vlak bij waar hij stond:
+            # de tracker gaf dezelfde persoon een nieuw nummer. Iemand die al rondliep, pikt de plek nooit.
+            sprong = afstand_tussen(plaatsen[p]["pos"], mensen[id]["pos"])
+            if sprong > MAX_SPRONG or nu - eerst_gezien[id] > NIEUW_ID:
                 mogelijk = False
                 break
-            else:
-                kost += sprong
+            kost += sprong
         if mogelijk and (beste_kost is None or kost < beste_kost):
             beste, beste_kost = dict(zip(bezet, keuze)), kost
 
@@ -313,6 +345,8 @@ def werk_plaatsen_bij(mensen, nu):
         elif nu - plaatsen[p]["laatst_gezien"] > WACHTTIJD:
             plaatsen[p] = None
 
+    neem_over_met_hand(mensen, nu)
+
     vast = {plaats["id"] for plaats in plaatsen if plaats is not None}
     nieuw = sorted((id for id in mensen if id not in vast), key=lambda id: mensen[id]["afstand"])
 
@@ -322,6 +356,35 @@ def werk_plaatsen_bij(mensen, nu):
             id = aan_mijn_kant[0]
             nieuw.remove(id)
             plaatsen[p] = {"id": id, "pos": mensen[id]["pos"], "laatst_gezien": nu}
+
+
+def zet_handvraag(slot, nu):
+    """Het spel vraagt "Van wie is deze Krabbel?": wie (nog geen speler) zijn hand opsteekt, krijgt plek slot."""
+    if slot not in range(MAX_SPELERS):
+        slot = None
+    handvraag.update(slot=slot, tot=nu + HANDVRAAG_MAX)
+    hand_sinds.clear()
+
+
+def neem_over_met_hand(mensen, nu):
+    slot = handvraag["slot"]
+    if slot is None or nu > handvraag["tot"]:
+        handvraag["slot"] = None
+        hand_sinds.clear()
+        return
+    vast = {plaats["id"] for plaats in plaatsen if plaats is not None}
+    for id in list(hand_sinds):
+        if id not in mensen or id in vast or not mensen[id].get("hand"):
+            del hand_sinds[id]
+    for id, mens in mensen.items():
+        if id not in vast and mens.get("hand"):
+            hand_sinds.setdefault(id, nu)
+    klaar = [id for id, sinds in hand_sinds.items() if nu - sinds >= HAND_TIJD]
+    if not klaar:
+        return
+    id = min(klaar, key=lambda id: hand_sinds[id])
+    plaatsen[slot] = {"id": id, "pos": mensen[id]["pos"], "laatst_gezien": nu}
+    hand_sinds.clear()
 
 
 def speler_in_beeld(p, mensen):

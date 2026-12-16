@@ -19,10 +19,10 @@ import {
   KAAL_KLEUR,
 } from "../config.js";
 import { maakKrabbel, tekenKrabbel } from "../krabbel.js";
-import { femto } from "../beweging/femto.js";
+import { femto, stuurNaarBrug } from "../beweging/femto.js";
 import { gebaren, GEBAAR } from "../beweging/gebaren.js";
 import { maakBevestiging, statusVan } from "../beweging/bevestiging.js";
-import { maakHandvraag, stap } from "../onboarding/handvraag.js";
+import { HANDVRAAG, maakHandvraag, stap } from "../onboarding/handvraag.js";
 import { zeg, verteller } from "../onboarding/verteller.js";
 import { stuur, launcher, ipads } from "../verbinding.js";
 import { volgScherm, zetOpScherm } from "../scherm.js";
@@ -232,6 +232,7 @@ export class GameScene extends Phaser.Scene {
     this.bevestiging = maakBevestiging();
     this.handvraag = null;
     this.handKlaar = false;
+    this.handvraagSlot = undefined; // eerste meldHandvraag stuurt dan zeker "geen"
     this.handBallon = null;
     this.tekenSinds = null;
     zetVasteSpeler(null);
@@ -299,7 +300,22 @@ export class GameScene extends Phaser.Scene {
     }
     this.toonHandvraag();
     this.handKlaar = this.handvraag.klaar;
+    this.meldHandvraag(aanwezig);
     return this.handKlaar;
+  }
+
+  // Zegt de brug welke plek een opgestoken hand nu mag overnemen (null = geen). Zo wordt wie zijn hand
+  // opsteekt de speler, ook als de brug eerst iemand anders uit het getekende gebied koos.
+  meldHandvraag(aanwezig) {
+    const { fase, sinds, vraag, slots } = this.handvraag;
+    let slot = null;
+    if (!this.handKlaar && fase === "vraagt" && performance.now() - sinds >= HANDVRAAG.vanaf) {
+      if (this.krabbels.length > 1) slot = [vraag, 1 - vraag].find((s) => !slots.includes(s)) ?? null;
+      else slot = Math.max(0, aanwezig.findIndex(Boolean));
+    }
+    if (slot === this.handvraagSlot) return;
+    this.handvraagSlot = slot;
+    stuurNaarBrug({ type: "spel", actie: "handvraag", slot });
   }
 
   // De pijl boven de Krabbel waar het over gaat, en in Puntjes ballon een figuurtje dat zijn hand opsteekt.
@@ -980,8 +996,10 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  // Ziet de Femto niemand: na 5 s "Ben je er nog?", na 15 s terug naar het wachtscherm (afwezig.js).
-  // Enkel met een Femto: zonder (toetsen, test) is er niemand te zien.
+  // Een speler blijft het hele spel gevolgd; pas als de camera hem helemaal kwijt is, komt zijn plek vrij
+  // (femto/gedeeld.py) en kan iemand anders in het getekende gebied hem overnemen. Neemt niemand de plek in
+  // (bij twee Krabbels moeten er twee spelers zijn): na 5 s "Ben je er nog?", na 15 s terug naar het
+  // wachtscherm (afwezig.js). Enkel met een Femto: zonder (toetsen, test) is er niemand te zien.
   letOpAfwezig() {
     this.afwezig ??= maakAfwezig();
     const element = document.getElementById("nogdaar");
@@ -990,12 +1008,15 @@ export class GameScene extends Phaser.Scene {
       element.classList.remove("zichtbaar");
       return false;
     }
-    const fase = this.afwezig.stap(femto.spelers.some(Boolean), this.time.now);
+    const nodig = Math.min(2, Math.max(1, this.krabbels.length));
+    const compleet = femto.spelers.filter(Boolean).length >= nodig;
+    const fase = this.afwezig.stap(compleet, this.time.now);
     element.firstElementChild.textContent =
       this.tekeningen.length > 1 ? "Zijn jullie er nog?" : "Ben je er nog?";
     element.classList.toggle("zichtbaar", fase === "vraag");
     if (fase !== "terug") return false;
     element.classList.remove("zichtbaar");
+    stuurNaarBrug({ type: "spel", actie: "handvraag", slot: null });
     this.scene.start("wait");
     return true;
   }

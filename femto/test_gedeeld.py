@@ -9,11 +9,12 @@ RECHTS = [[0.6, 0.6], [0.9, 0.6], [0.9, 0.9], [0.6, 0.9]]
 LINKS = [[0.1, 0.6], [0.4, 0.6], [0.4, 0.9], [0.1, 0.9]]
 
 
-def mens(punt, x=0, z=2000, afstand=None):
+def mens(punt, x=0, z=2000, afstand=None, hand=False):
     pos = (x, z)
     return gedeeld.beoordeel(
         {
             "index": 0,
+            "hand": hand,
             "afstand": afstand if afstand is not None else z,
             "pos": pos,
             "punt": punt,
@@ -27,6 +28,9 @@ class TestPlaatsen(unittest.TestCase):
         gedeeld.kalibratie = Kalibratie(bestand=None, masker_beeld=None)
         gedeeld.kalibratie.zet_vormen([[RECHTS], [LINKS]])
         gedeeld.plaatsen[:] = [None, None]
+        gedeeld.eerst_gezien.clear()
+        gedeeld.hand_sinds.clear()
+        gedeeld.handvraag.update(slot=None, tot=0.0)
 
     def toegewezen(self):
         return [plaats and plaats["id"] for plaats in gedeeld.plaatsen]
@@ -53,10 +57,68 @@ class TestPlaatsen(unittest.TestCase):
         gedeeld.werk_plaatsen_bij({1: mens((0.6 - 10 / 1280, 0.8))}, 0)
         self.assertEqual(self.toegewezen(), [None, None])
 
-    def test_speler_verdwijnt_na_wachttijd_buiten_gebied(self):
+    def test_speler_blijft_ook_ver_buiten_gebied(self):
         gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8))}, 0)
         gedeeld.werk_plaatsen_bij({1: mens((0.5, 0.2))}, gedeeld.WACHTTIJD + 0.1)
+        self.assertEqual(self.toegewezen(), [1, None])
+
+    def test_speler_die_de_camera_kwijt_is_valt_weg_na_wachttijd(self):
+        gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8))}, 0)
+        gedeeld.werk_plaatsen_bij({}, 0.5)
+        self.assertEqual(self.toegewezen(), [1, None])
+        gedeeld.werk_plaatsen_bij({}, gedeeld.WACHTTIJD + 0.1)
         self.assertEqual(self.toegewezen(), [None, None])
+
+    def test_daarna_neemt_iemand_in_het_gebied_de_plek(self):
+        gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8))}, 0)
+        gedeeld.werk_plaatsen_bij({}, gedeeld.WACHTTIJD + 0.1)
+        gedeeld.werk_plaatsen_bij({4: mens((0.7, 0.7), x=900)}, gedeeld.WACHTTIJD + 0.2)
+        self.assertEqual(self.toegewezen(), [4, None])
+
+    def test_nieuw_nummer_vlak_bij_is_dezelfde_speler(self):
+        gedeeld.werk_plaatsen_bij({1: mens((0.5, 0.2))}, 0)  # buiten elk gebied: geen speler
+        gedeeld.plaatsen[0] = {"id": 1, "pos": (0, 2000), "laatst_gezien": 0}
+        gedeeld.werk_plaatsen_bij({2: mens((0.5, 0.2), x=100)}, 0.1)
+        self.assertEqual(self.toegewezen(), [2, None])
+
+    def test_omstaander_pikt_de_plek_van_een_kwijte_speler_niet(self):
+        for stap in range(10):
+            gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8)), 7: mens((0.5, 0.2), x=100)}, stap * 0.1)
+        for stap in range(10, 25):
+            gedeeld.werk_plaatsen_bij({7: mens((0.5, 0.2), x=100)}, stap * 0.1)
+        self.assertEqual(self.toegewezen(), [None, None])
+
+    def test_hand_neemt_de_plek_over_bij_de_handvraag(self):
+        gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8)), 7: mens((0.5, 0.2), x=900)}, 0)
+        gedeeld.zet_handvraag(0, 0)
+        gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8)), 7: mens((0.5, 0.2), x=900, hand=True)}, 0.1)
+        self.assertEqual(self.toegewezen(), [1, None])
+        gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8)), 7: mens((0.5, 0.2), x=900, hand=True)}, 0.1 + gedeeld.HAND_TIJD)
+        self.assertEqual(self.toegewezen(), [7, None])
+        gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8)), 7: mens((0.5, 0.2), x=900)}, 1.0)
+        self.assertEqual(self.toegewezen(), [7, None])
+
+    def test_hand_zonder_handvraag_verandert_niets(self):
+        gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8)), 7: mens((0.5, 0.2), x=900, hand=True)}, 0)
+        gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8)), 7: mens((0.5, 0.2), x=900, hand=True)}, 2)
+        self.assertEqual(self.toegewezen(), [1, None])
+
+    def test_korte_hand_telt_niet(self):
+        gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8))}, 0)
+        gedeeld.zet_handvraag(0, 0)
+        gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8)), 7: mens((0.5, 0.2), hand=True)}, 0.1)
+        gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8)), 7: mens((0.5, 0.2))}, 0.2)
+        gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8)), 7: mens((0.5, 0.2), hand=True)}, 0.3)
+        gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8)), 7: mens((0.5, 0.2), hand=True)}, 0.5)
+        self.assertEqual(self.toegewezen(), [1, None])
+
+    def test_handvraag_stopt(self):
+        gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8))}, 0)
+        gedeeld.zet_handvraag(0, 0)
+        gedeeld.zet_handvraag(None, 0.05)
+        gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8)), 7: mens((0.5, 0.2), hand=True)}, 0.1)
+        gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8)), 7: mens((0.5, 0.2), hand=True)}, 1)
+        self.assertEqual(self.toegewezen(), [1, None])
 
     def test_speler_1_in_gebied_2_stuurt_nooit_speler_2(self):
         gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8))}, 0)
@@ -71,13 +133,13 @@ class TestPlaatsen(unittest.TestCase):
             ids = [plaats["id"] for plaats in gedeeld.plaatsen if plaats is not None]
             self.assertEqual(len(ids), len(set(ids)))
 
-    def test_wie_naar_gebied_2_loopt_wordt_pas_na_de_wachttijd_speler_2(self):
+    def test_wie_naar_gebied_2_loopt_blijft_speler_1(self):
         gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8))}, 0)
         gedeeld.werk_plaatsen_bij({1: mens((0.2, 0.8))}, 0.1)
         self.assertEqual(self.toegewezen(), [1, None])
         gedeeld.werk_plaatsen_bij({1: mens((0.2, 0.8))}, gedeeld.WACHTTIJD + 0.2)
         gedeeld.werk_plaatsen_bij({1: mens((0.2, 0.8))}, gedeeld.WACHTTIJD + 0.3)
-        self.assertEqual(self.toegewezen(), [None, 1])
+        self.assertEqual(self.toegewezen(), [1, None])
 
     def test_alleen_gebied_speler_1_getekend(self):
         gedeeld.kalibratie.zet_vormen([[RECHTS], []], bewaar=False)
@@ -101,6 +163,9 @@ class TestDiepte(unittest.TestCase):
         gedeeld.kalibratie = Kalibratie(bestand=None, masker_beeld=None)
         gedeeld.kalibratie.zet_vormen([[RECHTS], [LINKS]], bewaar=False, diepte=[[grens(1500), grens(2800)], None])
         gedeeld.plaatsen[:] = [None, None]
+        gedeeld.eerst_gezien.clear()
+        gedeeld.hand_sinds.clear()
+        gedeeld.handvraag.update(slot=None, tot=0.0)
 
     def toegewezen(self):
         return [plaats and plaats["id"] for plaats in gedeeld.plaatsen]
@@ -124,10 +189,10 @@ class TestDiepte(unittest.TestCase):
         gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8), z=2900)}, 0.1)
         self.assertEqual(self.toegewezen(), [1, None])
 
-    def test_speler_die_echt_te_ver_gaat_valt_weg(self):
+    def test_speler_die_echt_te_ver_gaat_blijft_speler(self):
         gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8), z=2700)}, 0)
         gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8), z=3200)}, gedeeld.WACHTTIJD + 0.1)
-        self.assertEqual(self.toegewezen(), [None, None])
+        self.assertEqual(self.toegewezen(), [1, None])
 
     def test_iemand_erachter_neemt_de_plek_niet_over(self):
         gedeeld.werk_plaatsen_bij({1: mens((0.8, 0.8), z=2000)}, 0)

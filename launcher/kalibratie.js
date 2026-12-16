@@ -29,6 +29,9 @@ const MEET_WACHT = 4000;
 const KANT = { voor: 0, achter: 1 };
 const KANT_NAAM = ["voor", "achter"];
 const DONKER = "rgba(15, 18, 30, 0.6)";
+const MIN_MM = 300; // zelfde grenzen als femto/kalibratie.py
+const MAX_MM = 10000;
+const STAP_MM = 50;
 
 const processen = await window.launcher.processen();
 const brugKan = processen.find((proces) => proces.id === "femto")?.kan ?? false;
@@ -285,6 +288,18 @@ function ontvangMeting({ id, mm, fout }) {
   klaarMetWijziging();
 }
 
+// Bijstellen met pijltjes of scrollwiel: zo kan een grens ook dichter dan de vloer die de Femto ziet.
+function verschuifGrens(mm) {
+  if (!(gereedschap in KANT)) return;
+  const kant = KANT[gereedschap];
+  const grens = diepte[speler][kant];
+  if (grens?.mm == null) return;
+  onthoud();
+  diepte[speler][kant] = { ...grens, mm: Math.min(MAX_MM, Math.max(MIN_MM, grens.mm + mm)) };
+  diepte[speler] = orden(diepte[speler]);
+  klaarMetWijziging();
+}
+
 function gumGrens(punt) {
   const { breedte, hoogte } = maat();
   for (const [p, speler] of diepte.entries()) {
@@ -437,6 +452,17 @@ teken.addEventListener("pointerup", () => {
   slepen = null;
   tekenAlles();
 });
+
+teken.addEventListener(
+  "wheel",
+  (event) => {
+    if (!(gereedschap in KANT)) return;
+    event.preventDefault();
+    const stap = event.shiftKey ? 10 : STAP_MM;
+    verschuifGrens(event.deltaY < 0 ? stap : -stap);
+  },
+  { passive: false },
+);
 
 teken.addEventListener("pointerleave", () => {
   muis = null;
@@ -677,6 +703,11 @@ document.addEventListener("keydown", (event) => {
     onthoud();
     open = null;
     klaarMetWijziging();
+  }
+  if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+    event.preventDefault();
+    const stap = event.shiftKey ? 10 : STAP_MM;
+    return verschuifGrens(event.key === "ArrowUp" ? stap : -stap);
   }
   if (event.key === "1" || event.key === "2") kiesSpeler(Number(event.key) - 1);
   if (event.key.toLowerCase() === "p") kiesGereedschap("pen");

@@ -15,13 +15,25 @@ export const femto = {
 };
 
 const houdVast = maakVasthouder();
+const ids = [null, null];
+let socket = null;
 
 export function zetSpelers(nieuw, nu) {
   const lijst = houdVast(nieuw, nu);
   femto.spelers = lijst.map(({ speler }) => speler);
   lijst.forEach(({ speler, vers }, s) => {
-    if (vers) leesGebaren(gebaren[s], speler, nu);
+    if (!vers) return;
+    // Een ander kind op deze plek (de handvraag nam ze over): eerst alles vergeten, dan opnieuw ijken.
+    const id = speler?.id ?? null;
+    if (speler && ids[s] !== null && id !== null && id !== ids[s]) leesGebaren(gebaren[s], null, nu);
+    ids[s] = speler ? id : null;
+    leesGebaren(gebaren[s], speler, nu);
   });
+}
+
+// Naar de brug, bv. { type: "spel", actie: "handvraag", slot }. Zonder verbinding gebeurt er niets.
+export function stuurNaarBrug(bericht) {
+  if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(bericht));
 }
 
 const teller = { start: 0, aantal: 0, leeftijd: 0, metLeeftijd: 0, vorige: 0, tussenMax: 0 };
@@ -46,7 +58,7 @@ function meet(bericht, nu) {
 }
 
 function verbind() {
-  const socket = new WebSocket(ADRES);
+  socket = new WebSocket(ADRES);
 
   socket.addEventListener("open", () => {
     femto.verbonden = true;

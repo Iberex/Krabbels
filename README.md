@@ -46,8 +46,15 @@ Open in de launcher het tabblad **Kalibratie**. Je ziet het camerabeeld van de F
 
 Alles buiten de getekende gebieden is achtergrond: wie daar staat, wordt nooit speler. De brug zet onder elke persoon
 een stip op de vloer (het punt onder het bekken, op vloerhoogte, dus springen of bukken verandert niets). Valt die stip
-in een gebied, dan is die persoon de speler van die kleur. Wie al speelt, mag een klein stukje (30 px) buiten de rand
-komen.
+in een gebied (en tussen de voor- en achtergrens), dan wordt die persoon de speler van die kleur.
+
+Het gebied is enkel de ingang. Wie eenmaal speler is, blijft het hele spel gevolgd en getekend, ook buiten zijn
+gebied. Pas als de camera hem helemaal kwijt is (1 s niet gezien), komt zijn plek vrij en kan iemand anders in het
+gebied hem overnemen. Neemt niemand de plek in, dan vraagt het spel na 5 s "Ben je er nog?" en gaat het na 15 s
+terug naar het wachtscherm (bij twee Krabbels moeten er twee spelers zijn).
+
+Bij "Van wie is deze Krabbel?" neemt wie zijn hand opsteekt de plek over, ook iemand buiten de gebieden. Steekt
+niemand zijn hand op, dan blijft de speler die het gebied koos.
 
 De brug bewaart de vormen in `femto/kalibratie.json` en maakt er een masker van (`femto/kalibratie-masker.png`, om
 te bekijken). Beide staan niet in git: elke opstelling is anders. Zonder getekende gebieden geldt de oude speelzone

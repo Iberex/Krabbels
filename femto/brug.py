@@ -34,6 +34,7 @@ VOORBEELD_FPS = 8
 VENSTER_FPS = 10
 WACHT_MS = 50
 STIL_MELDING = 5.0
+MEET_OMHOOG = 6  # stapjes van 1% omhoog in het beeld als er op het klikpunt geen diepte is
 # Hoeveel tracker-resultaten per seconde als er iemand speelt. Leeg = elk camerabeeld (30).
 ACTIEF_FPS = float(os.environ.get("KRABBELS_FEMTO_FPS") or 0) or None
 # Na hoeveel seconden zonder iemand de tracker gaat rusten.
@@ -70,7 +71,12 @@ def lees_opdracht(websocket, tekst):
         bericht = json.loads(tekst)
     except ValueError:
         return
-    if not isinstance(bericht, dict) or bericht.get("type") != "kalibratie":
+    if not isinstance(bericht, dict):
+        return
+    if bericht.get("type") == "spel":
+        opdrachten.put(bericht)
+        return
+    if bericht.get("type") != "kalibratie":
         return
     if bericht.get("actie") == "volg":
         volgers.add(websocket)
@@ -142,7 +148,8 @@ def maak_speler(body_frame, speler):
         for punt in gewrichten.values():
             punt[0] = -punt[0]
 
-    return {"gewrichten": gewrichten, "onzeker": onzeker}
+    # id: zo ziet het spel dat er een ander kind op deze plek staat (handvraag) en ijkt het opnieuw.
+    return {"id": speler.get("id"), "gewrichten": gewrichten, "onzeker": onzeker}
 
 
 def maak_bericht(body_frame, mensen, fps):
@@ -151,6 +158,10 @@ def maak_bericht(body_frame, mensen, fps):
 
 
 def voer_opdracht_uit(bericht):
+    if bericht.get("type") == "spel":
+        if bericht.get("actie") == "handvraag":
+            gedeeld.zet_handvraag(bericht.get("slot"), time.perf_counter())
+        return
     if bericht.get("actie") == "meet":
         te_meten.append(bericht)
         return
@@ -170,7 +181,14 @@ def meet_vloer(lichamen):
             u, v = float(vraag["u"]), float(vraag["v"])
         except (KeyError, TypeError, ValueError):
             continue
-        mm = lichamen.met_diepte(lambda handle, diepte: gedeeld.diepte_op_kleurpunt(handle, diepte, u, v))
+        # Onderaan het kleurbeeld ziet de dieptecamera niets: schuif dan een beetje omhoog naar de
+        # dichtstbijzijnde vloer die hij wel meet, anders kan de voorgrens daar nooit gezet worden.
+        mm = None
+        for stap in range(MEET_OMHOOG + 1):
+            hoger = max(0.0, v - stap * 0.01)
+            mm = lichamen.met_diepte(lambda handle, diepte: gedeeld.diepte_op_kleurpunt(handle, diepte, u, hoger))
+            if mm is not None:
+                break
         antwoord = {"type": "kalibratie-meting", "id": vraag.get("id"), "mm": None if mm is None else round(mm)}
         if mm is None:
             antwoord["fout"] = (
@@ -289,7 +307,8 @@ def verwerk(lichamen, nu):
     if te_meten:
         meet_vloer(lichamen)
     alle = alle_mensen(lichamen, diepte, body_map)
-    mensen = {id: mens for id, mens in alle.items() if mens["ruim"] is not None}
+    # Iedereen in beeld: een speler blijft het hele spel gevolgd, ook buiten zijn getekende gebied.
+    mensen = alle
     werk_plaatsen_bij(mensen, nu)
 
     bericht = maak_bericht(lichamen, mensen, fps)
