@@ -29,6 +29,7 @@ import { volgScherm, zetOpScherm } from "../scherm.js";
 import { Silhouet } from "../silhouet/silhouet.js";
 import { Ballon } from "../silhouet/ballon.js";
 import { silhouetSpelers } from "../silhouet/spelers.js";
+import { klemPlekken } from "../silhouet/plek.js";
 import { Puntje } from "../puntje.js";
 import { Regie } from "../onboarding/regie.js";
 import { laadSpelBestanden } from "../laden.js";
@@ -974,8 +975,17 @@ export class GameScene extends Phaser.Scene {
     const grond = this.silhouetGrond();
     const volgend = this.volgendObstakel();
     const dichtbij = this.isDichtbij(volgend);
-    this.silhouetten.forEach((silhouet) => {
-      silhouet.plek = this.silhouetPlek(silhouet, volgend, dichtbij);
+    // Altijd volledig in beeld (ook aan het begin van een level, waar de Krabbel vlak bij de rand staat),
+    // en speler 1 blijft links van speler 2.
+    const ruw = this.silhouetten.map(
+      (silhouet) => this.silhouetPlek(silhouet, volgend, dichtbij) ?? this.block.x - silhouet.achter,
+    );
+    const beeld = this.cameras.main.worldView;
+    const [links, rechts] =
+      beeld.width > 0 ? [beeld.x, beeld.right] : [this.pageX, this.pageX + SIZE.width];
+    const plekken = klemPlekken(ruw, links, rechts);
+    this.silhouetten.forEach((silhouet, i) => {
+      silhouet.plek = plekken[i];
       silhouet.update(grond, this.nadrukVoor(silhouet, volgend, dichtbij));
     });
     this.obstakels.forEach((o) => o.beeld?.update());
