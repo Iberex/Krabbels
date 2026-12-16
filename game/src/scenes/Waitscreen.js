@@ -31,6 +31,7 @@ const PUNTJE = {
   terug: 30000,
   herinner: 15000,
   herinneringen: 2,
+  uitnodiging: 30000, // tikt niemand binnen 30 s nadat de startpijl verscheen, dan gaat hij weg (Ibe)
 };
 const SNEL = { rond: 0.04, weg: 0.14, anders: 0.07 };
 
@@ -207,9 +208,10 @@ export class Waitscreen extends Phaser.Scene {
       zeg("hallo").then((klaar) => {
         if (klaar && this.puntjeStaat === "hallo") this.puntjeStaat = "wacht";
         this.gezegdOp = performance.now();
+        this.uitgenodigdOp = this.gezegdOp;
       });
     }
-    const herinner = this.herinnerd < PUNTJE.herinneringen;
+    const herinner = this.herinnerd < PUNTJE.herinneringen && !this.uitnodigingVerlopen();
     if (this.puntjeStaat === "wacht" && kind && !verteller.bezig && herinner) {
       if (nu - this.gezegdOp > PUNTJE.herinner) {
         this.gezegdOp = nu;
@@ -243,8 +245,9 @@ export class Waitscreen extends Phaser.Scene {
     const snel = SNEL[this.puntjeStaat] ?? SNEL.anders;
     this.puntjePlek.x += (doel.x - this.puntjePlek.x) * snel;
     this.puntjePlek.y += (doel.y - this.puntjePlek.y) * snel;
-    const houding =
-      { rond: "rust", wacht: "wijzen" }[this.puntjeStaat] ?? "zweven";
+    const houding = this.uitnodigingVerlopen()
+      ? "rust"
+      : ({ rond: "rust", wacht: "wijzen" }[this.puntjeStaat] ?? "zweven");
     if (!verteller.bezig) this.rig.houding(houding);
     const zoom = this.puntjeStaat === "hallo" ? PUNTJE.dichtbij.zoom : 1;
     this.puntjeZoom += (zoom - this.puntjeZoom) * snel;
@@ -258,12 +261,25 @@ export class Waitscreen extends Phaser.Scene {
 
   // De startpijl staat pas op de iPads als Puntje iemand ziet en uitgepraat is. Tekent er al iemand ("weg"),
   // dan blijft hij staan voor de tweede speler. Na een herverbinding sturen we hem opnieuw.
+  // Tikt er 30 s lang niemand, dan gaat de startpijl weg. Hij komt terug als iedereen weg was en er
+  // opnieuw iemand komt (Puntje zegt dan weer hallo).
+  uitnodigingVerlopen() {
+    return (
+      this.puntjeStaat === "wacht" &&
+      performance.now() - (this.uitgenodigdOp ?? Infinity) > PUNTJE.uitnodiging
+    );
+  }
+
+  pijlAan() {
+    return this.puntjeStaat === "weg" || (this.puntjeStaat === "wacht" && !this.uitnodigingVerlopen());
+  }
+
   nodigUit() {
     if (!ipads.verbonden) {
       this.uitgenodigd = null;
       return;
     }
-    const aan = ["wacht", "weg"].includes(this.puntjeStaat);
+    const aan = this.pijlAan();
     if (this.uitgenodigd === aan) return;
     this.uitgenodigd = aan;
     stuur({ type: "uitnodiging", aan });
@@ -272,7 +288,7 @@ export class Waitscreen extends Phaser.Scene {
   zetLabel(tekent) {
     const staat = tekent ? "teken" : "tik";
     if (this.label.dataset.staat !== staat) this.label.dataset.staat = staat;
-    const toon = tekent || ["wacht", "weg"].includes(this.puntjeStaat);
+    const toon = tekent || this.pijlAan();
     if (this.label.hidden === toon) this.label.hidden = !toon;
   }
 
