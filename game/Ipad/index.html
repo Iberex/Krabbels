@@ -13,7 +13,10 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Krabbels" />
     <meta name="theme-color" content="#fdefd4" />
-    <link rel="manifest" href="manifest.webmanifest" />
+    <script>
+      document.querySelector('meta[name="apple-mobile-web-app-title"]').content =
+        new URLSearchParams(location.search).get("speler") === "2" ? "Krabbels 2" : "Krabbels 1";
+    </script>
     <link rel="apple-touch-icon" href="assets/icoon-180.png" />
     <link rel="stylesheet" href="style/style.css" />
   </head>
